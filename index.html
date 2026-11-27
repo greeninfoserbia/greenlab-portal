@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greenlab</title>
+<style>
+:root{--g:#1f5a32;--g2:#eef4ec;--ink:#17211a;--mut:#4b5b51;--line:#d5ded3}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#f6f8f5}
+.top{background:#fff;border-bottom:1px solid var(--line)}.wrap{max-width:980px;margin:0 auto;padding:16px 20px}
+.top .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.logo{font-weight:800;font-size:1.5rem;color:var(--g);letter-spacing:.5px}
+.who{margin-left:auto;font-size:.92rem;color:var(--mut)}.btn{font:inherit;font-weight:600;border-radius:10px;padding:10px 16px;border:1.5px solid var(--g);background:#fff;color:var(--g);cursor:pointer;min-height:44px}
+.btn.pri{background:var(--g);color:#fff}h1{font-size:1.6rem;margin:8px 0 4px}p.sub{margin:0 0 20px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.tile{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;text-decoration:none;color:var(--ink);min-height:170px}
+.tile:hover{border-color:var(--g);box-shadow:0 2px 10px rgba(31,90,50,.12)}.tile h2{margin:0;font-size:1.25rem}.tile p{margin:0;color:var(--mut);line-height:1.45}
+.tag{align-self:flex-start;font-size:.78rem;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--g2);color:var(--g)}.tag.adm{background:#fde8e8;color:#b91c1c}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--g2);display:flex;align-items:center;justify-content:center}
+.soon{opacity:.55;pointer-events:none}
+#login{position:fixed;inset:0;background:#f4f6f3;display:flex;align-items:center;justify-content:center;padding:16px}
+#login form{background:#fff;max-width:380px;width:100%;border-radius:14px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.12);display:grid;gap:12px}
+#login input{font-size:1.05rem;padding:12px;border:1.5px solid #9db39a;border-radius:8px}#msg{color:#b91c1c;font-size:.95rem}
+.empty{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="login" hidden><form id="lf">
+<div class="logo">GREENLAB</div><div style="font-weight:600">Prijava</div>
+<label style="display:grid;gap:4px">Mejl<input id="lm" type="email" autocomplete="username" required></label>
+<label style="display:grid;gap:4px">Šifra<input id="lp" type="password" autocomplete="current-password" required></label>
+<button class="btn pri" type="submit">Prijavi se</button>
+<button class="btn" type="button" id="lr" style="border:none;text-decoration:underline">Zaboravljena šifra</button>
+<div id="msg" role="alert"></div></form></div>
+<div id="app" hidden>
+<div class="top"><div class="wrap"><span class="logo">GREENLAB</span><span class="who" id="who"></span><button class="btn" id="out">Odjavi se</button></div></div>
+<main class="wrap">
+<h1 id="hi">Dobro došli</h1><p class="sub">Izaberite modul.</p>
+<div class="grid" id="tiles"></div>
+</main></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyDjWv7luSD_DvKiKS-DXdWQ8Q0rj7gB0K8",authDomain:"greenlab-porudzbenica.firebaseapp.com",projectId:"greenlab-porudzbenica",storageBucket:"greenlab-porudzbenica.firebasestorage.app",messagingSenderId:"880740970339",appId:"1:880740970339:web:ac89061c2b7d304c736d56"});
+const auth=firebase.auth(),db=firebase.firestore();
+const $=s=>document.querySelector(s);
+const ICO={chart:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1f5a32" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',list:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1f5a32" stroke-width="2" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.5"/><circle cx="4" cy="12" r="1.5"/><circle cx="4" cy="18" r="1.5"/></svg>',box:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1f5a32" stroke-width="2" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>'};
+const MODULI=[
+ {id:"poslovna",naziv:"Greenlab poslovna baza",opis:"Izveštaj i analiza poslovanja: promet, kupci, linije dostave, seme, zarada, kompenzacija, opasnosti i potencijali. PDF jednim klikom.",href:"poslovna/",ico:"chart",samoAdmin:true,dodatak:'<a href="https://claude.ai/artifact/1dYgciikTE35D9DJ37EkHz" target="_blank" rel="noopener" style="color:#1f5a32;font-weight:600">Detaljna tabela baze →</a> &nbsp; <a href="https://claude.ai/artifact/TT8xw5VWtczEKVhu4CQCmA" target="_blank" rel="noopener" style="color:#1f5a32;font-weight:600">Kalkulacija cene semena →</a>'},
+ {id:"porudzbenica",naziv:"Greenlab porudžbenice",opis:"Pozivi, porudžbine, isporuke, paking lista i dostave po linijama.",href:"porudzbenica/",ico:"list"},
+ {id:"lager",naziv:"Lager i rezervacije",opis:"Uskoro: stanje semena po biku i rezervacije za farme.",ico:"box",uskoro:true}
+];
+const err=c=>({"auth/invalid-credential":"Pogrešan mejl ili šifra.","auth/too-many-requests":"Previše pokušaja. Sačekajte par minuta.","auth/network-request-failed":"Nema interneta."}[c]||"Prijava nije uspela ("+c+").");
+$("#lf").addEventListener("submit",async e=>{e.preventDefault();$("#msg").textContent="";try{await auth.signInWithEmailAndPassword($("#lm").value.trim(),$("#lp").value)}catch(x){$("#msg").textContent=err(x.code)}});
+$("#lr").addEventListener("click",async()=>{const m=$("#lm").value.trim();if(!m){$("#msg").textContent="Upišite mejl, pa kliknite ponovo.";return}try{await auth.sendPasswordResetEmail(m);$("#msg").style.color="#1f5a32";$("#msg").textContent="Poslat je mejl sa linkom za novu šifru."}catch(x){$("#msg").textContent=err(x.code)}});
+$("#out").addEventListener("click",()=>auth.signOut());
+function tile(m){const el=document.createElement(m.uskoro?"div":"a");el.className="tile"+(m.uskoro?" soon":"");if(!m.uskoro){el.href=m.href;if(m.novi){el.target="_blank";el.rel="noopener"}}
+ el.innerHTML='<div class="ico">'+ICO[m.ico]+'</div>';const h=document.createElement("h2");h.textContent=m.naziv;const p=document.createElement("p");p.textContent=m.opis;el.append(h,p);
+ const t=document.createElement("span");t.className="tag"+(m.samoAdmin?" adm":"");t.textContent=m.uskoro?"Uskoro":m.samoAdmin?"Samo administrator":"Ceo tim";el.append(t);
+ const w=document.createElement("div");w.style.display="grid";w.style.gap="6px";w.append(el);if(m.dodatak){const d=document.createElement("div");d.innerHTML=m.dodatak;d.style.paddingLeft="6px";w.append(d)}return w}
+auth.onAuthStateChanged(async u=>{if(!u){$("#app").hidden=true;$("#login").hidden=false;return}
+ $("#login").hidden=true;$("#app").hidden=false;$("#who").textContent=u.email;
+ let d=null;try{const s=await db.doc("dozvoljeni/"+u.email.toLowerCase()).get();d=s.exists?s.data():null}catch(e){}
+ const T=$("#tiles");T.innerHTML="";
+ if(!d){T.innerHTML='<div class="empty"><b>Nemate pristup modulima.</b><br>Javite administratoru da vas doda na spisak.</div>';return}
+ const _ime=d.ime||d.IME||d.Ime||"";$("#hi").textContent="Dobro došli"+(_ime?", "+_ime:"");
+ const admin=d.uloga==="admin";const dozv=Array.isArray(d.moduli)?d.moduli:null;
+ MODULI.filter(m=>(!m.samoAdmin||admin)&&(admin||!dozv||dozv.includes(m.id)||m.uskoro)).forEach(m=>T.append(tile(m)))});
+</script></body></html>

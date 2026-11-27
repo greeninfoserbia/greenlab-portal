@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greenlab · Poslovna baza</title>
+<style>
+:root{--g:#1f5a32;--g2:#eef4ec;--ink:#17211a;--mut:#4b5b51;--line:#d5ded3}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#eef1ed}
+.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.wrap{max-width:1000px;margin:0 auto;padding:12px 16px}
+.top .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.logo{font-weight:800;font-size:1.35rem;color:var(--g);letter-spacing:.5px;text-decoration:none}
+.sep{color:var(--mut)}.ttl{font-weight:600}.sp{margin-left:auto}
+.btn{font:inherit;font-weight:600;border-radius:10px;padding:9px 14px;border:1.5px solid var(--g);background:#fff;color:var(--g);cursor:pointer;min-height:42px;display:inline-flex;align-items:center}
+.btn.pri{background:var(--g);color:#fff}
+.info{font-size:.9rem;color:var(--mut)}
+#frm{display:block;width:100%;border:0;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.08);border-radius:10px;margin:14px 0 40px;min-height:600px}
+.empty{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:16px;line-height:1.5}
+#login{position:fixed;inset:0;background:#f4f6f3;display:flex;align-items:center;justify-content:center;padding:16px}
+#login form{background:#fff;max-width:380px;width:100%;border-radius:14px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.12);display:grid;gap:12px}
+#login input{font-size:1.05rem;padding:12px;border:1.5px solid #9db39a;border-radius:8px}#msg{color:#b91c1c;font-size:.95rem}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#17211a;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;z-index:9}
+.tabs{display:flex;gap:6px;margin-top:12px}.tab{font:inherit;font-weight:600;padding:9px 16px;border-radius:999px;border:1.5px solid var(--g);background:#fff;color:var(--g);cursor:pointer}.tab[aria-selected=true]{background:var(--g);color:#fff}
+#god{margin:14px 0 40px}.card{overflow-x:auto;background:#fff;border-radius:12px;box-shadow:0 1px 6px rgba(0,0,0,.07);padding:16px 18px;margin-bottom:14px}.card h3{margin:0 0 10px;font-size:1.05rem;color:var(--g)}
+.yrs{display:flex;flex-wrap:wrap;gap:6px}.yr{font:inherit;font-weight:700;padding:8px 12px;border-radius:9px;border:1.5px solid var(--line);background:#fff;cursor:pointer}.yr[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.kp div{background:var(--g2);border-radius:10px;padding:10px 12px}.kp b{display:block;font-size:1.35rem;color:var(--g)}.kp span{font-size:.82rem;color:var(--mut)}
+.gt{width:100%;border-collapse:collapse;font-size:.9rem}.gt th{background:var(--g);color:#fff;text-align:left;padding:6px 8px;font-weight:600}.scr .gt th{position:sticky;top:0}.gt td{padding:5px 8px;border-bottom:1px solid #e6ece7}.gt .r{text-align:right;white-space:nowrap}
+.bar{height:10px;background:#7cb342;border-radius:3px;display:inline-block;vertical-align:middle}.up{color:#1f6b3a}.dn{color:#c62828}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.two2{grid-template-columns:1fr}}
+.scr{max-height:520px;overflow:auto}input.srch{font:inherit;padding:8px 10px;border:1.5px solid #9db39a;border-radius:8px;width:100%;max-width:320px;margin-bottom:8px}
+.note{font-size:.82rem;color:var(--mut)}.cmpb{font:inherit;font-weight:700;padding:8px 14px;border-radius:9px;border:1.5px solid #c9a227;background:#fff8e1;color:#7a5b00;cursor:pointer;margin-left:auto}.cmpb[aria-pressed=true]{background:#c9a227;color:#fff}.lg{display:inline-flex;align-items:center;gap:6px;margin-right:14px;font-size:.88rem;font-weight:600}.lg i{width:14px;height:14px;border-radius:3px;display:inline-block}.yr.sel{outline:3px solid #c9a227;outline-offset:1px}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="login" hidden><form id="lf">
+<div class="logo">GREENLAB</div><div style="font-weight:600">Prijava · Poslovna baza</div>
+<label style="display:grid;gap:4px">Mejl<input id="lm" type="email" autocomplete="username" required></label>
+<label style="display:grid;gap:4px">Šifra<input id="lp" type="password" autocomplete="current-password" required></label>
+<button class="btn pri" type="submit">Prijavi se</button>
+<div id="msg" role="alert"></div></form></div>
+<div id="app" hidden>
+<div class="top"><div class="wrap"><a class="logo" href="../">GREENLAB</a><span class="sep">›</span><span class="ttl">Poslovna baza</span>
+<span class="sp"></span>
+<button class="btn pri" id="pdf" hidden>Preuzmi PDF</button>
+<label class="btn" id="uvozL" hidden>Uvoz podataka<input type="file" id="uvoz" accept=".json,application/json" hidden></label>
+</div><div class="wrap" style="padding-top:0"><span class="info" id="stanje"></span><div class="tabs" id="tabs" hidden><button class="tab" data-t="izv" aria-selected="true">Izveštaj</button><button class="tab" data-t="god" aria-selected="false">Po godinama</button></div></div></div>
+<main class="wrap">
+<div class="empty" id="poruka" hidden></div>
+<iframe id="frm" title="Izveštaj o poslovanju" hidden></iframe>
+<div id="god" hidden></div>
+</main></div>
+<div id="toast" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyDjWv7luSD_DvKiKS-DXdWQ8Q0rj7gB0K8",authDomain:"greenlab-porudzbenica.firebaseapp.com",projectId:"greenlab-porudzbenica",storageBucket:"greenlab-porudzbenica.firebasestorage.app",messagingSenderId:"880740970339",appId:"1:880740970339:web:ac89061c2b7d304c736d56"});
+const auth=firebase.auth(),db=firebase.firestore();
+const $=s=>document.querySelector(s);
+const toast=t=>{const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,3500)};
+const err=c=>({"auth/invalid-credential":"Pogrešan mejl ili šifra.","auth/too-many-requests":"Previše pokušaja. Sačekajte par minuta.","auth/network-request-failed":"Nema interneta."}[c]||"Prijava nije uspela ("+c+").");
+$("#lf").addEventListener("submit",async e=>{e.preventDefault();$("#msg").textContent="";try{await auth.signInWithEmailAndPassword($("#lm").value.trim(),$("#lp").value)}catch(x){$("#msg").textContent=err(x.code)}});
+const EKRAN='<style>@media screen{html{background:#fff}body{max-width:860px;margin:0 auto;padding:24px 22px}.cover{height:auto!important;padding-bottom:20px;border-bottom:1px solid #ddd;margin-bottom:24px}.cover .ctitle{margin-top:40px!important}.cover .kpis{margin-top:30px!important}.sec{margin-top:36px;border-top:1px dashed #cfd8d1;padding-top:14px}}@media screen and (max-width:640px){.kpis{grid-template-columns:1fr 1fr!important}.two{grid-template-columns:1fr!important}table{font-size:8.5pt!important}}</style>';
+function prikazi(d){
+ const f=$("#frm");$("#poruka").hidden=true;$("#tabs").hidden=false;
+ $("#stanje").textContent="Podaci do: "+(d.stanje||"–")+" · učitano: "+(d.uvezeno?new Date(d.uvezeno).toLocaleString("sr-Latn-RS"):"–");
+ f.onload=()=>{const fit=()=>{try{f.style.height=(f.contentDocument.documentElement.scrollHeight+20)+"px"}catch(e){}};fit();setTimeout(fit,400)};
+ f.srcdoc=d.html.replace("</head>",EKRAN+"</head>");setTab(TAB);
+}
+
+let GOD=null,GY=null,TAB="izv",CMP=false,CY=[],RAZ={};
+const RAZLOZI=["Prešao kod konkurencije","Cena / rabat","Nezadovoljan semenom ili rezultatima","Nezadovoljan uslugom ili dostavom","Smanjio stado","Prestao sa proizvodnjom / zatvorio farmu","Promenio veterinara ili službu","Isti vlasnik – kupuje preko druge firme","Neplaćanje – mi prekinuli saradnju","Povremeni / sezonski kupac","Nepoznato","Drugo"];
+async function sacuvajRaz(k,polje,v){const z=RAZ[k]||{};z[polje]=v;z.d=new Date().toLocaleDateString("sr-Latn-RS");z.ko=auth.currentUser.email;RAZ[k]=z;try{await db.doc("poslovna/razlozi").set({json:JSON.stringify(RAZ),izmenjeno:Date.now()});toast("Sačuvano.")}catch(x){toast("Nije sačuvano: "+(x.code||x.message))}}
+const CC=["#1f6b3a","#7cb342","#c9a227"];
+const fmt=n=>n==null?"–":Math.round(n).toLocaleString("sr-Latn-RS");
+const fM=n=>(n/1e6).toLocaleString("sr-Latn-RS",{minimumFractionDigits:2,maximumFractionDigits:2})+" M";
+const pc=(a,b)=>!b?"":(a/b-1)*100;
+const pcH=v=>v===""||v==null||!isFinite(v)?"–":'<span class="'+(v<0?"dn":"up")+'">'+(v>0?"+":"")+v.toFixed(1).replace(".",",")+"%</span>";
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function setTab(t){TAB=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+ $("#frm").hidden=t!=="izv"||!$("#frm").srcdoc;$("#pdf").hidden=t!=="izv"||!$("#frm").srcdoc;$("#god").hidden=t!=="god";if(t==="god")renderGod()}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.t)));
+function renderGod(){const el=$("#god");
+ if(!GOD){el.innerHTML='<div class="card">Podaci po godinama još nisu učitani. Kliknite <b>Uvoz podataka</b> i izaberite novi fajl <i>greenlab_poslovna_….json</i>.</div>';return}
+ const ys=Object.keys(GOD).sort();if(!GY)GY=ys[ys.length-2]||ys[ys.length-1];
+ const mx=Math.max(...ys.map(y=>GOD[y].promet));
+ let h='<div class="card"><h3>Promet po godinama</h3><svg viewBox="0 0 '+(ys.length*60)+' 170" width="100%" role="img" aria-label="Promet po godinama">'+ys.map((y,i)=>{const v=GOD[y].promet,bh=v/mx*120;return '<g data-y="'+y+'" style="cursor:pointer"><rect x="'+(i*60+10)+'" y="'+(135-bh)+'" width="40" height="'+bh+'" rx="3" fill="'+(y===GY?"#7cb342":"#1f6b3a")+'"/><text x="'+(i*60+30)+'" y="'+(130-bh)+'" font-size="11" text-anchor="middle">'+(v/1e6).toFixed(1).replace(".",",")+'</text><text x="'+(i*60+30)+'" y="152" font-size="11" text-anchor="middle" fill="#4b5b51">'+y+(GOD[y].delimicno?"*":"")+'</text></g>'}).join("")+'</svg><p class="note">Milioni RSD bez PDV. Kliknite godinu. * 2026: '+(GOD[ys[ys.length-1]].delimicno||"")+'</p><div class="yrs">'+ys.map(y=>'<button class="yr'+(CMP&&CY.includes(y)?' sel':'')+'" data-y="'+y+'" aria-pressed="'+(CMP?CY.includes(y):y===GY)+'">'+y+'</button>').join("")+'<button class="cmpb" id="cmpb" aria-pressed="'+CMP+'">'+(CMP?'✕ Zatvori poređenje':'⇄ Uporedi godine')+'</button></div>'+(CMP?'<p class="note">Izaberite do 3 godine (kliknite godinu da je dodate ili uklonite).</p>':'')+'</div>';
+ if(CMP){if(!CY.length){const f=ys.filter(y=>!GOD[y].delimicno);CY=f.slice(-3)}el.innerHTML=h+renderCmp();vezi(el);return}
+ const d=GOD[GY],p=GOD[String(+GY-1)];
+ h+='<div class="card"><h3>'+GY+(d.delimicno?" ("+d.delimicno+")":"")+'</h3><div class="kp">'+
+  '<div><b>'+fM(d.promet)+'</b><span>Promet bez PDV '+(p?pcH(pc(d.promet,p.promet))+" prema "+(+GY-1):"")+'</span></div>'+
+  '<div><b>'+d.kupaca+'</b><span>Kupaca'+(p?" ("+(p.kupaca)+" u "+(+GY-1)+")":"")+'</span></div>'+
+  '<div><b>'+(d.novi??"–")+'</b><span>Novih kupaca</span></div>'+
+  '<div><b class="dn">'+(d.izgubljeni??"–")+'</b><span>Izgubljenih kupaca</span></div>'+
+  '<div><b>'+fmt(d.faktura)+'</b><span>Faktura</span></div>'+
+  '<div><b>'+String(d.top10).replace(".",",")+'%</b><span>Udeo top 10 kupaca</span></div>'+
+  (d.seme?'<div><b>'+fmt(d.seme.doze)+'</b><span>Doza semena · '+fmt(d.seme.cena)+' RSD/doza · seks. '+String(d.seme.seks).replace(".",",")+'%</span></div>':'')+'</div></div>';
+ if(d.rase){const pr=p&&p.rase?Object.fromEntries(p.rase.flatMap(r=>[[r[0],r[1]]].concat((r[3]||[]).map(t=>[t[0],t[1]])))):{};const tot=d.rase.reduce((a,r)=>a+r[1],0);
+  const ln=(r,sub)=>'<tr'+(sub?' style="font-size:.86rem;color:#4b5b51"':'')+'><td>'+(sub?'&nbsp;&nbsp;&nbsp;– ':'<b>')+esc(r[0])+(sub?'':'</b>')+'</td><td class="r">'+fmt(r[1])+'</td><td class="r">'+(sub?'':(r[1]/tot*100).toFixed(1).replace(".",",")+'%')+'</td><td class="r">'+fmt(r[2]/r[1])+'</td><td class="r">'+(p&&p.rase?(pr[r[0]]?pcH(pc(r[1],pr[r[0]])):'<span class="up">novo</span>'):'–')+'</td></tr>';
+  h+='<div class="card"><h3>Seme po rasama '+GY+' – ukupno '+fmt(tot)+' doza</h3><table class="gt"><thead><tr><th>Rasa</th><th class="r">Doze</th><th class="r">Udeo</th><th class="r">Prosečna cena</th><th class="r">Promena doza</th></tr></thead><tbody>'+d.rase.map(r=>ln(r)+(r[3]||[]).sort((x,y)=>y[1]-x[1]).map(t=>ln(t,1)).join("")).join("")+'</tbody></table><p class="note">Prosečna prodajna cena po dozi, bez PDV-a. Tovne rase: tovni simentalac, angus (crni i crveni), belgijsko plavo, limuzin, šarole, wagyu, hereford…</p></div>';}
+ if(d.konvSeks){const pk=p&&p.konvSeks?Object.fromEntries(p.konvSeks.map(r=>[r[0],r])):{};
+  h+='<div class="card"><h3>Konvencionalno i seksirano seme '+GY+'</h3><table class="gt"><thead><tr><th>Rasa</th><th class="r">Konv. doze</th><th class="r">Konv. cena</th><th class="r">Seks. doze</th><th class="r">Seks. cena</th><th class="r">Udeo seks.</th><th class="r">Seks. doze – promena</th></tr></thead><tbody>'+d.konvSeks.map(r=>{const q=pk[r[0]];return '<tr><td><b>'+esc(r[0])+'</b></td><td class="r">'+fmt(r[1])+'</td><td class="r">'+(r[1]?fmt(r[2]/r[1]):'–')+'</td><td class="r">'+fmt(r[3])+'</td><td class="r">'+(r[3]?fmt(r[4]/r[3]):'–')+'</td><td class="r">'+((r[3]/(r[1]+r[3])*100)||0).toFixed(1).replace(".",",")+'%</td><td class="r">'+(q?(q[3]?pcH(pc(r[3],q[3])):(r[3]?'<span class="up">novo</span>':'–')):'–')+'</td></tr>'}).join("")+'</tbody></table><p class="note">Seksirano = bikovi sa oznakom SEX/SEKSIRANO u nazivu. Cene su prosečne prodajne po dozi, bez PDV-a.</p></div>';}
+ else if(d.delimicno)h+='<div class="card"><h3>Seme po rasama</h3><p class="note">Za '+GY+'. podela po rasama biće dostupna kad stigne promet po artiklima za 2026.</p></div>';
+ const mm=Math.max(...d.meseci,1),MN=["jan","feb","mar","apr","maj","jun","jul","avg","sep","okt","nov","dec"];
+ h+='<div class="card"><h3>Promet po mesecima '+GY+'</h3><svg viewBox="0 0 720 150" width="100%">'+d.meseci.map((v,i)=>{const bh=v/mm*105,pv=p?p.meseci[i]:0,ph=pv/mm*105;return (p?'<rect x="'+(i*60+8)+'" y="'+(120-Math.min(ph,105))+'" width="20" height="'+Math.min(ph,105)+'" fill="#cfdccf"/>':'')+'<rect x="'+(i*60+28)+'" y="'+(120-bh)+'" width="24" height="'+bh+'" rx="2" fill="#1f6b3a"/><text x="'+(i*60+40)+'" y="'+(115-bh)+'" font-size="10" text-anchor="middle">'+(v/1e6).toFixed(1).replace(".",",")+'</text><text x="'+(i*60+30)+'" y="138" font-size="11" text-anchor="middle" fill="#4b5b51">'+MN[i]+'</text>'}).join("")+'</svg><p class="note">Zeleno: '+GY+(p?'; svetlo sivo: '+(+GY-1):'')+'. Milioni RSD.</p></div>';
+ const tb=(rows,head)=>'<table class="gt"><thead><tr>'+head.map((x,i)=>'<th class="'+(i?"r":"")+'">'+x+'</th>').join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table>';
+ const pmap=a=>Object.fromEntries((a||[]).map(r=>[r[0],r[1]]));
+ const lp=pmap(p&&p.linije),lm=Math.max(...d.linije.map(r=>r[1]));
+ h+='<div class="two2"><div class="card"><h3>Linije dostave</h3>'+tb(d.linije.map(r=>'<tr><td>'+esc(r[0])+'<br><span class="bar" style="width:'+(r[1]/lm*100)+'%"></span></td><td class="r">'+fmt(r[1])+'</td><td class="r">'+r[2]+'</td><td class="r">'+(p?pcH(pc(r[1],lp[r[0]])):"–")+'</td></tr>'),["Linija","Promet","Kupaca","Promena"])+'</div>';
+ const gp=pmap(p&&p.grupe),gm=Math.max(...d.grupe.map(r=>r[1]));
+ h+='<div class="card"><h3>Grupe proizvoda</h3>'+tb(d.grupe.map(r=>'<tr><td>'+esc(r[0])+'<br><span class="bar" style="width:'+(r[1]/gm*100)+'%"></span></td><td class="r">'+fmt(r[1])+'</td><td class="r">'+(d.grupeNapomena?"–":p?pcH(pc(r[1],gp[r[0]])):"–")+'</td></tr>'),["Grupa","Promet","Promena"])+(d.grupeNapomena?'<p class="note">'+d.grupeNapomena+'</p>':'')+'</div></div>';
+ if(d.seme||d.segmenti){h+='<div class="two2">';
+  if(d.seme)h+='<div class="card"><h3>Seme po cenovnim kategorijama</h3>'+tb(d.seme.kat.map(r=>'<tr><td>'+esc(r[0])+'</td><td class="r">'+fmt(r[1])+'</td><td class="r">'+fmt(r[2])+'</td><td class="r">'+fmt(r[2]/r[1])+'</td><td class="r">'+r[3]+'</td></tr>'),["Kategorija","Doze","Promet","Cena","Bikova"])+'</div>';
+  if(d.segmenti){const sp=pmap(p&&p.segmenti);h+='<div class="card"><h3>Tip kupca</h3>'+tb(d.segmenti.map(r=>'<tr><td>'+esc(r[0])+'</td><td class="r">'+fmt(r[1])+'</td><td class="r">'+(r[1]/d.promet*100).toFixed(1).replace(".",",")+'%</td><td class="r">'+(p?pcH(pc(r[1],sp[r[0]])):"–")+'</td></tr>'),["Tip","Promet","Udeo","Promena"])+'</div>'}
+  h+='</div>'}
+ h+='<div class="card"><h3>Kupci '+GY+' ('+d.kupci.length+')</h3><input class="srch" id="ks" placeholder="Pretraga kupca ili linije…" aria-label="Pretraga kupaca"><div class="scr" id="kl"></div></div>';
+ const lost=p?p.kupci.filter(r=>r[1]>0&&!d.kupci.some(k=>k[0]===r[0])).map(r=>[r[0],r[1],r[3]]):[];
+ const cnt={};lost.forEach(r=>{const z=RAZ[r[0]];const k=z&&z.r?z.r:"Nije upisano";cnt[k]=(cnt[k]||0)+1});
+ h+='<div class="card"><h3>Izgubljeni kupci (kupovali '+(+GY-1)+', ne i '+GY+') – '+lost.length+'</h3>'+(lost.length?'<p class="note">Razlog se čuva odmah posle izbora. Isti razlog važi za kupca u svim godinama.</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px">'+Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<span style="background:'+(k==="Nije upisano"?"#fdecec":"#eef4ec")+';border-radius:999px;padding:3px 10px;font-size:.82rem">'+esc(k)+': <b>'+v+'</b></span>').join("")+'</div><div class="scr">'+tb(lost.sort((a,b)=>b[1]-a[1]).map((r,i)=>{const z=RAZ[r[0]]||{};return '<tr><td>'+esc(r[0])+'<br><span class="note">'+esc(r[2]||"")+'</span></td><td class="r">'+fmt(r[1])+'</td><td><select class="raz" data-k="'+esc(r[0])+'" aria-label="Razlog za '+esc(r[0])+'" style="font:inherit;padding:5px;border:1.5px solid #9db39a;border-radius:7px;max-width:100%"><option value="">– razlog –</option>'+RAZLOZI.map(x=>'<option'+(z.r===x?' selected':'')+'>'+x+'</option>').join("")+'</select><input class="razn" data-k="'+esc(r[0])+'" value="'+esc(z.n||"")+'" placeholder="napomena" aria-label="Napomena za '+esc(r[0])+'" style="font:inherit;padding:5px;border:1.5px solid #cfd8d1;border-radius:7px;width:100%;margin-top:4px;box-sizing:border-box">'+(z.d?'<span class="note">upisano '+esc(z.d)+'</span>':'')+'</td></tr>'}),["Kupac","Promet "+(+GY-1),"Razlog"])+'</div>':'<p class="note">Nema podataka za prethodnu godinu.</p>')+'</div>';
+ el.innerHTML=h;
+ const kl=()=>{const q=($("#ks").value||"").toLowerCase();$("#kl").innerHTML=tb(d.kupci.filter(r=>!q||r[0].toLowerCase().includes(q)||r[3].toLowerCase().includes(q)).map((r,i)=>'<tr><td>'+(i+1)+'. '+esc(r[0])+'<br><span class="note">'+esc(r[3])+'</span></td><td class="r">'+fmt(r[1])+'</td><td class="r">'+(r[2]?pcH(pc(r[1],r[2])):'<span class="up">novi</span>')+'</td></tr>'),["Kupac","Promet","Promena"])};
+ kl();$("#ks").addEventListener("input",kl);
+ vezi(el);
+}
+function vezi(el){
+ el.querySelectorAll(".raz").forEach(x=>x.addEventListener("change",async()=>{await sacuvajRaz(x.dataset.k,"r",x.value);renderGod()}));
+ el.querySelectorAll(".razn").forEach(x=>x.addEventListener("change",()=>sacuvajRaz(x.dataset.k,"n",x.value.trim())));
+ el.querySelectorAll("[data-y]").forEach(b=>b.addEventListener("click",()=>{const y=b.dataset.y;if(CMP){if(CY.includes(y))CY=CY.filter(x=>x!==y);else{if(CY.length>=3){toast("Najviše 3 godine. Prvo uklonite jednu.");return}CY.push(y)}CY.sort()}else GY=y;renderGod();}));
+ const c=$("#cmpb");if(c)c.addEventListener("click",()=>{CMP=!CMP;renderGod()});
+}
+
+function renderCmp(){
+ if(!CY.length)return '<div class="card">Izaberite godine za poređenje.</div>';
+ const Y=CY,D=Y.map(y=>GOD[y]),n=Y.length;
+ const legend='<div style="margin-bottom:8px">'+Y.map((y,i)=>'<span class="lg"><i style="background:'+CC[i]+'"></i>'+y+(GOD[y].delimicno?" *":"")+'</span>').join("")+'</div>';
+ const dlt=(a,b)=>n>1?pcH(pc(b,a)):"";
+ const th=(first)=>'<tr><th>'+first+'</th>'+Y.map(y=>'<th class="r">'+y+'</th>').join("")+(n>1?'<th class="r">'+Y[0]+'→'+Y[n-1]+'</th>':'')+'</tr>';
+ const row=(lab,vals,f,inv)=>{let d=(n>1?(vals[0]!=null&&vals[n-1]!=null&&vals[0]?dlt(vals[0],vals[n-1]):"–"):"");if(inv)d=d.replace('class="up"','class="X"').replace('class="dn"','class="up"').replace('class="X"','class="dn"');return '<tr><td>'+lab+'</td>'+vals.map(v=>'<td class="r">'+(v==null?"–":f(v))+'</td>').join("")+(n>1?'<td class="r">'+d+'</td>':'')+'</tr>'};
+ const pct1=v=>String(v).replace(".",",")+"%";
+ let h='<div class="card"><h3>Poređenje: '+Y.join(" · ")+'</h3>'+legend+'<table class="gt"><thead>'+th("Pokazatelj")+'</thead><tbody>'+
+  row("Promet bez PDV",D.map(d=>d.promet),fmt)+row("Kupaca",D.map(d=>d.kupaca),fmt)+row("Novih kupaca",D.map(d=>d.novi),fmt)+row("Izgubljenih kupaca",D.map(d=>d.izgubljeni),fmt,1)+row("Faktura",D.map(d=>d.faktura),fmt)+
+  row("Prosek po kupcu",D.map(d=>d.promet/d.kupaca),fmt)+row("Udeo top 10 kupaca",D.map(d=>d.top10),pct1,1)+
+  row("Doza semena",D.map(d=>d.seme?d.seme.doze:null),fmt)+row("Cena po dozi",D.map(d=>d.seme?d.seme.cena:null),fmt)+row("Seksirano (% doza)",D.map(d=>d.seme?d.seme.seks:null),pct1)+
+  '</tbody></table>'+(D.some(d=>d.delimicno)?'<p class="note">* 2026: '+D.find(d=>d.delimicno).delimicno+' – delimična godina.</p>':'')+'</div>';
+ if(D.some(d=>d.rase)){const keys=[],subs={};D.forEach(d=>(d.rase||[]).forEach(r=>{if(!keys.includes(r[0]))keys.push(r[0]);(r[3]||[]).forEach(t=>{(subs[r[0]]=subs[r[0]]||[]);if(!subs[r[0]].includes(t[0]))subs[r[0]].push(t[0])})}));
+  const v=(d,k,par)=>{if(!d.rase)return null;if(par){const r=d.rase.find(x=>x[0]===par);const t=r&&r[3]?r[3].find(x=>x[0]===k):null;return t?t[1]:0}const r=d.rase.find(x=>x[0]===k);return r?r[1]:0};
+  const ks=keys.sort((a,b)=>Math.max(...D.map(d=>v(d,b)||0))-Math.max(...D.map(d=>v(d,a)||0)));
+  h+='<div class="card"><h3>Seme po rasama – doze</h3><table class="gt"><thead>'+th("Rasa")+'</thead><tbody>'+row("<b>Ukupno</b>",D.map(d=>d.rase?d.rase.reduce((a,r)=>a+r[1],0):null),fmt)+ks.map(k=>row("<b>"+esc(k)+"</b>",D.map(d=>v(d,k)),fmt)+(subs[k]||[]).map(t=>row('&nbsp;&nbsp;&nbsp;– '+esc(t),D.map(d=>v(d,t,k)),fmt)).join("")).join("")+'</tbody></table>'+(D.some(d=>!d.rase)?'<p class="note">2026: podela po rasama čeka promet po artiklima.</p>':'')+'</div>';}
+ if(D.some(d=>d.konvSeks)){const R=["Holštajn","Crveni holštajn","Simentalac"];const g=(d,r,k)=>{if(!d.konvSeks)return null;const x=d.konvSeks.find(z=>z[0]===r);return x?x[k]:0};
+  h+='<div class="card"><h3>Konvencionalno i seksirano – doze</h3><table class="gt"><thead>'+th("")+'</thead><tbody>'+R.map(r=>row("<b>"+r+"</b> – konvencionalno",D.map(d=>g(d,r,1)),fmt)+row("<b>"+r+"</b> – seksirano",D.map(d=>g(d,r,3)),fmt)).join("")+'</tbody></table></div>';}
+ const MN=["jan","feb","mar","apr","maj","jun","jul","avg","sep","okt","nov","dec"],mm=Math.max(...D.flatMap(d=>d.meseci),1),bw=Math.floor(48/n);
+ h+='<div class="card"><h3>Promet po mesecima</h3>'+legend+'<svg viewBox="0 0 720 150" width="100%">'+MN.map((m,i)=>D.map((d,k)=>{const v=d.meseci[i],bh=v/mm*110;return '<rect x="'+(i*60+6+k*bw)+'" y="'+(120-bh)+'" width="'+(bw-2)+'" height="'+bh+'" rx="2" fill="'+CC[k]+'"><title>'+Y[k]+' '+m+': '+fmt(v)+'</title></rect>'}).join("")+'<text x="'+(i*60+30)+'" y="138" font-size="11" text-anchor="middle" fill="#4b5b51">'+m+'</text>').join("")+'</svg></div>';
+ const tbl=(title,key,lim,note)=>{const keys=[];D.forEach(d=>(d[key]||[]).forEach(r=>{if(!keys.includes(r[0]))keys.push(r[0])}));if(!keys.length)return"";
+  const val=(d,k)=>{const r=(d[key]||[]).find(x=>x[0]===k);return r?r[1]:(d[key]?0:null)};
+  const ks=keys.sort((a,b)=>Math.max(...D.map(d=>val(d,b)||0))-Math.max(...D.map(d=>val(d,a)||0))).slice(0,lim||99);
+  return '<div class="card"><h3>'+title+'</h3><div class="scr"><table class="gt"><thead>'+th("")+'</thead><tbody>'+ks.map(k=>row(esc(k),D.map(d=>val(d,k)),fmt)).join("")+'</tbody></table></div>'+(note?'<p class="note">'+note+'</p>':'')+'</div>'};
+ h+=tbl("Linije dostave","linije")+tbl("Grupe proizvoda","grupe",0,D.some(d=>d.grupeNapomena)?"2026: grupe iz obračuna zarade, nisu potpuno uporedive.":"");
+ const sk=D.map(d=>d.seme?{...d.seme,kat:d.seme.kat.map(r=>[r[0],r[1]])}:null);
+ const semeT=(()=>{if(!sk.some(Boolean))return"";const keys=[];sk.forEach(s=>s&&s.kat.forEach(r=>{if(!keys.includes(r[0]))keys.push(r[0])}));
+  return '<div class="card"><h3>Seme – doze po cenovnoj kategoriji</h3><table class="gt"><thead>'+th("")+'</thead><tbody>'+keys.map(k=>row(esc(k),sk.map(s=>{if(!s)return null;const r=s.kat.find(x=>x[0]===k);return r?r[1]:0}),fmt)).join("")+'</tbody></table></div>'})();
+ h+=semeT+tbl("Tip kupca","segmenti");
+ const kk={};D.forEach((d,i)=>d.kupci.forEach(r=>{(kk[r[0]]=kk[r[0]]||Array(n).fill(0))[i]=r[1]}));
+ const top=Object.entries(kk).sort((a,b)=>Math.max(...b[1])-Math.max(...a[1])).slice(0,30);
+ h+='<div class="card"><h3>Najveći kupci u izabranim godinama (30)</h3><div class="scr"><table class="gt"><thead>'+th("Kupac")+'</thead><tbody>'+top.map(([k,v])=>row(esc(k),v,x=>x?fmt(x):'<span class="note">–</span>')).join("")+'</tbody></table></div></div>';
+ return h;
+}
+
+function prazno(t){$("#frm").hidden=true;$("#pdf").hidden=true;const p=$("#poruka");p.hidden=false;p.innerHTML=t}
+$("#pdf").addEventListener("click",()=>{const w=$("#frm").contentWindow;if(w){w.focus();w.print()}});
+$("#uvoz").addEventListener("change",async e=>{const fl=e.target.files[0];e.target.value="";if(!fl)return;
+ let d;try{d=JSON.parse(await fl.text())}catch(x){toast("Fajl nije ispravan.");return}
+ if(!d||d.tip!=="greenlab-poslovna"||typeof d.html!=="string"){toast("Ovo nije fajl poslovne baze.");return}
+ if(!confirm("Zameniti izveštaj podacima do "+(d.stanje||"?")+"?"))return;
+ if(d.godine){try{await db.doc("poslovna/godine").set({json:JSON.stringify(d.godine),stanje:d.stanje||"",uvezeno:Date.now()});GOD=d.godine;GY=null}catch(x){}}
+ const zapis={tip:d.tip,verzija:d.verzija||1,naslov:d.naslov||"",stanje:d.stanje||"",html:d.html,uvezeno:Date.now(),uvezao:auth.currentUser.email};
+ try{await db.doc("poslovna/izvestaj").set(zapis);await db.doc("poslovna/arhiva_"+((d.stanje||"").replace(/\D/g,"")||Date.now())).set(zapis);prikazi(zapis);toast("Izveštaj je ažuriran.")}
+ catch(x){toast(x.code==="permission-denied"?"Nemate pravo upisa (samo administrator).":"Upis nije uspeo: "+(x.code||x.message))}
+});
+auth.onAuthStateChanged(async u=>{if(!u){$("#app").hidden=true;$("#login").hidden=false;return}
+ $("#login").hidden=true;$("#app").hidden=false;
+ let dz=null;try{const s=await db.doc("dozvoljeni/"+u.email.toLowerCase()).get();dz=s.exists?s.data():null}catch(e){}
+ if(!dz||dz.uloga!=="admin"){prazno("<b>Ovaj modul je samo za administratora.</b><br><a href='../'>‹ Nazad na Greenlab</a>");return}
+ $("#uvozL").hidden=false;
+ try{const g=await db.doc("poslovna/godine").get();if(g.exists)GOD=JSON.parse(g.data().json)}catch(e){}
+ try{const r=await db.doc("poslovna/razlozi").get();if(r.exists)RAZ=JSON.parse(r.data().json||"{}")}catch(e){}
+ try{const s=await db.doc("poslovna/izvestaj").get();
+  if(s.exists)prikazi(s.data());else prazno("<b>Izveštaj još nije učitan.</b><br>Kliknite <b>Uvoz podataka</b> gore desno i izaberite fajl <i>greenlab_poslovna_….json</i>.")}
+ catch(x){prazno(x.code==="permission-denied"?"<b>Firebase ne dozvoljava čitanje.</b><br>Proverite da su objavljena nova pravila i da vaš nalog ima polje <b>uloga = admin</b>.":"Greška pri čitanju: "+(x.code||x.message))}
+});
+</script></body></html>
