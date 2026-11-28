@@ -177,8 +177,8 @@ function renderGod(){const el=$("#god");
     '<div><b>'+f2(se.a)+' €</b><span>Plaćeno u EUR · '+se.n+' plaćanja</span></div>'+
     '<div><b>'+f2(su.a)+' $</b><span>Plaćeno u USD · '+su.n+' plaćanja</span></div>'+
     '<div><b>'+fM(rsd)+'</b><span>Dinara za kupovinu deviza</span></div>'+
-    '<div><b>'+f2(se.rsd/se.aok)+'</b><span>Prosečni kurs EUR (banka)</span></div>'+
-    '<div><b>'+f2(su.rsd/su.aok)+'</b><span>Prosečni kurs USD (banka)</span></div>'+
+    '<div><b>'+f2(se.rsd/se.aok)+'</b><span>Prosečni kurs EUR (banka, ponderisan iznosom)</span></div>'+
+    '<div><b>'+f2(su.rsd/su.aok)+'</b><span>Prosečni kurs USD (banka, ponderisan iznosom)</span></div>'+
     '<div><b>'+fmt(tb)+'</b><span>Troškovi banke (SWIFT) · '+(tb/rsd*100).toFixed(2).replace(".",",")+'% vrednosti</span></div></div><p class="note">'+esc(d.deviz.napomena)+' '+esc(d.deviz.ceka)+'</p></div>';
    const MN2=["jan","feb","mar","apr","maj","jun","jul","avg","sep","okt","nov","dec"],mv=c=>MN2.map((m,i)=>P.filter(x=>x[1]===c&&+x[0].slice(5,7)===i+1).reduce((a,x)=>a+(x[5]||0),0));
    const me=mv("EUR"),mu=mv("USD"),mx=Math.max(1,...me.map((v,i)=>v+mu[i]));
@@ -187,7 +187,6 @@ function renderGod(){const el=$("#god");
    const kp=c=>P.filter(x=>x[1]===c&&x[5]);const kv=[...kp("EUR"),...kp("USD")];
    const kch=c=>{const r=kp(c);if(!r.length)return'';const ks=r.map(x=>x[5]/x[4]),lo=Math.min(...ks)-.5,hi=Math.max(...ks)+.5,X=dt=>40+((new Date(dt)-new Date("2026-01-01"))/864e5)/365*640,Y=v=>12+(1-(v-lo)/(hi-lo))*110;
     return '<div><h3 style="font-size:.95rem">Kurs '+c+' po plaćanju</h3><svg viewBox="0 0 700 150" width="100%">'+[lo,(lo+hi)/2,hi].map(v=>'<line x1="40" x2="690" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#e3e9e2"/><text x="36" y="'+(Y(v)+4)+'" text-anchor="end" font-size="10" fill="#4b5b51">'+v.toFixed(1).replace(".",",")+'</text>').join("")+'<polyline fill="none" stroke="'+CCd[c]+'" stroke-width="2" points="'+r.map(x=>X(x[0])+','+Y(x[5]/x[4])).join(" ")+'"/>'+r.map(x=>'<circle cx="'+X(x[0])+'" cy="'+Y(x[5]/x[4])+'" r="4" fill="'+CCd[c]+'"><title>'+x[0].split("-").reverse().join(".")+' '+esc(x[2])+': '+f2(x[5]/x[4])+'</title></circle>').join("")+MN2.map((m,i)=>'<text x="'+X("2026-"+String(i+1).padStart(2,"0")+"-15")+'" y="144" text-anchor="middle" font-size="10" fill="#4b5b51">'+m+'</text>').join("")+'</svg></div>'};
-   h+='<div class="card" data-sec="dev"><h3>Kurs po kome je banka prodala devize</h3>'+kch("EUR")+kch("USD")+'<p class="note">Svaka tačka je jedno plaćanje (dinari / iznos u valuti). Pređite mišem preko tačke za detalje.</p></div>';
    const D={};P.forEach(x=>{const k=x[2]+'|'+x[1];(D[k]=D[k]||{p:x[2],c:x[1],k:KAT(x[2]),n:0,a:0,r:0,ar:0,t:0});const o=D[k];o.n++;o.a+=x[4];o.t+=x[6];if(x[5]){o.r+=x[5];o.ar+=x[4]}});
    const DL=Object.values(D).sort((a,b)=>b.r-a.r);
    const KS={};DL.forEach(o=>{(KS[o.k]=KS[o.k]||0);KS[o.k]+=o.r});
