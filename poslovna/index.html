@@ -49,6 +49,18 @@ b,strong{font-weight:600}
 input.srch{font-size:.8rem;padding:5px 8px;border-width:1px}
 #toast{font-size:.8rem;font-weight:500;padding:8px 14px}
 svg text{font-family:inherit}
+/* jedinstvena tipografija */
+b,strong{font-weight:500}
+[style*="font-weight:700"],[style*="font-weight:600"]{font-weight:500!important}
+summary{font-weight:500!important}
+svg text[font-weight]{font-weight:500}
+[style*="font-size:.84rem"],[style*="font-size:.85rem"],[style*="font-size:.86rem"],[style*="font-size:.82rem"]{font-size:.72rem!important}
+[style*="font-size:1.02rem"],[style*="font-size:.95rem"]{font-size:.84rem!important}
+.kp b{font-weight:500;font-size:1.02rem}
+.card h3{font-weight:500;font-size:.88rem}
+.gt td b{font-weight:500}
+.up,.dn{font-weight:400}
+
 @media (max-width:700px){
  body{font-size:13px}
  .top{position:static}
@@ -97,7 +109,7 @@ table:has(tr.k1) th:nth-child(2),table:has(tr.k1 td:nth-child(6)) th:nth-child(3
 .kp b{font-weight:500}
 
 #godc svg{max-height:150px}
-.card svg{max-width:100%}
+.card svg{max-width:min(100%,760px)}
 .tab{padding:5px 9px}
 </style></head><body>
 <div id="login" hidden><form id="lf">
