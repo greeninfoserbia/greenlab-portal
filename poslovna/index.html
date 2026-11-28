@@ -136,6 +136,7 @@ table:has(tr.k1) th:nth-child(2),table:has(tr.k1 td:nth-child(6)) th:nth-child(3
 .card svg{max-width:min(100%,760px)}
 .tab{padding:5px 9px}
 
+#god table:has(td .bar){max-width:640px}
 /* jedinstvene tabele: isti font i velicina svuda, manje za ~1.5px */
 #god table td,#god table th,#god table tbody td,#god table thead th{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif!important;font-size:10.4px!important;line-height:1.45}
 #god table td{font-weight:300}
@@ -439,9 +440,9 @@ const YS=Object.keys(GOD).filter(y=>GOD[y].artikli).sort(),last=YS[YS.length-1],
  const tb=(rows,head)=>'<table class="gt"><thead><tr>'+head.map((x,i)=>'<th class="'+(i?"r":"")+'">'+x+'</th>').join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table>';
  const pmap=a=>Object.fromEntries((a||[]).map(r=>[r[0],r[1]]));
  const lp=pmap(p&&p.linije),lm=Math.max(...d.linije.map(r=>r[1]));
- h+='<div><div class="card" data-sec="fin"><h3>Linije dostave</h3>'+tb(d.linije.map(r=>'<tr><td>'+esc(r[0])+'<br><span class="bar" style="width:'+(r[1]/lm*100)+'%"></span></td><td class="r">'+fmt(r[1])+'</td><td class="r">'+r[2]+'</td><td class="r">'+(p?pcH(pc(r[1],lp[r[0]])):"–")+'</td></tr>'),["Linija","Promet","Kupaca","Promena"])+'</div>';
+ h+='<div><div class="card" data-sec="fin"><h3>Linije dostave</h3>'+tb(d.linije.map(r=>'<tr><td>'+esc(r[0])+'</td><td class="r">'+fmt(r[1])+'</td><td class="r">'+r[2]+'</td><td class="r">'+(p?pcH(pc(r[1],lp[r[0]])):"–")+'</td>'+'<td style="width:22%"><span class="bar" style="height:7px;width:'+(r[1]/lm*100)+'%"></span></td>'+'</tr>'),["Linija","Promet","Kupaca","Promena",""])+'</div>';
  const gp=pmap(p&&p.grupe),gm=Math.max(...d.grupe.map(r=>r[1]));
- h+='<div class="card" data-sec="fin"><h3>Grupe proizvoda</h3>'+tb(d.grupe.map(r=>'<tr><td>'+esc(r[0])+'<br><span class="bar" style="width:'+(r[1]/gm*100)+'%"></span></td><td class="r">'+fmt(r[1])+'</td><td class="r">'+(d.grupeNapomena?"–":p?pcH(pc(r[1],gp[r[0]])):"–")+'</td></tr>'),["Grupa","Promet","Promena"])+(d.grupeNapomena?'<p class="note">'+d.grupeNapomena+'</p>':'')+'</div></div>';
+ h+='<div class="card" data-sec="fin"><h3>Grupe proizvoda</h3>'+tb(d.grupe.map(r=>'<tr><td>'+esc(r[0])+'</td><td class="r">'+fmt(r[1])+'</td><td class="r">'+(d.grupeNapomena?"–":p?pcH(pc(r[1],gp[r[0]])):"–")+'</td>'+'<td style="width:22%"><span class="bar" style="height:7px;width:'+(r[1]/gm*100)+'%"></span></td>'+'</tr>'),["Grupa","Promet","Promena",""])+(d.grupeNapomena?'<p class="note">'+d.grupeNapomena+'</p>':'')+'</div></div>';
  if(d.seme||d.segmenti){h+='<div>';
   if(d.seme)h+='<div class="card" data-sec="seme"><h3>Seme po cenovnim kategorijama (pravilo za simentalca)</h3>'+tb(d.seme.kat.map(r=>'<tr><td>'+esc(r[0])+'</td><td class="r">'+fmt(r[1])+'</td><td class="r">'+fmt(r[2])+'</td><td class="r">'+fmt(r[2]/r[1])+'</td><td class="r">'+r[3]+'</td></tr>'),["Kategorija","Doze","Promet","Cena","Bikova"])+'</div>';
   if(d.segmenti){const sp=pmap(p&&p.segmenti);h+='<div class="card" data-sec="kup"><h3>Tip kupca</h3>'+tb(d.segmenti.map(r=>'<tr><td>'+esc(r[0])+'</td><td class="r">'+fmt(r[1])+'</td><td class="r">'+(r[1]/d.promet*100).toFixed(1).replace(".",",")+'%</td><td class="r">'+(p?pcH(pc(r[1],sp[r[0]])):"–")+'</td></tr>'),["Tip","Promet","Udeo","Promena"])+'</div>'}
