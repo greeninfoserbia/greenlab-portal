@@ -106,7 +106,7 @@ function renderGod(){const el=$("#god");
  const ys=Object.keys(GOD).sort();if(!GY)GY=ys[ys.length-1];
  const mx=Math.max(...ys.map(y=>GOD[y].promet));
  let h='<div class="card" id="godc"><h3>Promet po godinama</h3><svg viewBox="0 0 '+(ys.length*60)+' 170" width="100%" role="img" aria-label="Promet po godinama">'+ys.map((y,i)=>{const v=GOD[y].promet,bh=v/mx*120;return '<g data-y="'+y+'" style="cursor:pointer"><rect x="'+(i*60+10)+'" y="'+(135-bh)+'" width="40" height="'+bh+'" rx="3" fill="'+(y===GY?"#7cb342":"#1f6b3a")+'"/><text x="'+(i*60+30)+'" y="'+(130-bh)+'" font-size="11" text-anchor="middle">'+(v/1e6).toFixed(1).replace(".",",")+'</text><text x="'+(i*60+30)+'" y="152" font-size="11" text-anchor="middle" fill="#4b5b51">'+y+(GOD[y].delimicno?"*":"")+'</text></g>'}).join("")+'</svg><p class="note">Milioni RSD bez PDV. Kliknite godinu. * 2026: '+(GOD[ys[ys.length-1]].delimicno||"")+'</p><div class="yrs">'+ys.map(y=>'<button class="yr'+(CMP&&CY.includes(y)?' sel':'')+'" data-y="'+y+'" aria-pressed="'+(CMP?CY.includes(y):y===GY)+'">'+y+'</button>').join("")+'<button class="cmpb" id="cmpb" aria-pressed="'+CMP+'">'+(CMP?'✕ Zatvori poređenje':'⇄ Uporedi godine')+'</button></div>'+(CMP?'<p class="note">Izaberite do 3 godine (kliknite godinu da je dodate ili uklonite).</p>':'')+'</div>';
- if(CMP){if(!CY.length){const f=ys.filter(y=>!GOD[y].delimicno);CY=f.slice(-3)}el.innerHTML=h+renderCmp();vezi(el);return}
+ if(CMP){if(!CY.length){CY=ys.slice(-3)}el.innerHTML=h+projekcija()+renderCmp();vezi(el);return}
  const d=GOD[GY],p=GOD[String(+GY-1)];
  h+='<div class="card" data-sec="fin"><h3>'+GY+(d.delimicno?" ("+d.delimicno+")":"")+'</h3><div class="kp">'+
   '<div><b>'+fM(d.promet)+'</b><span>Promet bez PDV '+(d.prethodniIstiPeriod?pcH(pc(d.promet,d.prethodniIstiPeriod))+" prema istom periodu "+(+GY-1):p?pcH(pc(d.promet,p.promet))+" prema "+(+GY-1):"")+'</span></div>'+
@@ -115,7 +115,7 @@ function renderGod(){const el=$("#god");
   '<div><b class="dn">'+(d.izgubljeni??"–")+'</b><span>Izgubljenih kupaca</span></div>'+
   '<div><b>'+fmt(d.faktura)+'</b><span>Faktura</span></div>'+
   '<div><b>'+String(d.top10).replace(".",",")+'%</b><span>Udeo top 10 kupaca</span></div>'+
-  (d.seme?'<div><b>'+fmt(d.seme.doze)+'</b><span>Doza semena · '+fmt(d.seme.cena)+' RSD/doza · seks. '+String(d.seme.seks).replace(".",",")+'%</span></div>':'')+'</div></div>';
+  (d.seme?'<div><b>'+fmt(d.seme.doze)+'</b><span>Doza semena · '+fmt(d.seme.cena)+' RSD/doza · seksirano '+String(d.seme.seks).replace(".",",")+'% prometa</span></div>':'')+'</div></div>';
  if(d.rase){const pr=p&&p.rase?Object.fromEntries(p.rase.flatMap(r=>[[r[0],r[1]]].concat((r[3]||[]).map(t=>[t[0],t[1]])))):{};const tot=d.rase.reduce((a,r)=>a+r[1],0);
   const ln=(r,sub)=>'<tr'+(sub?' style="font-size:.86rem;color:#4b5b51"':'')+'><td>'+(sub?'&nbsp;&nbsp;&nbsp;– ':'<b>')+esc(r[0])+(sub?'':'</b>')+'</td><td class="r">'+fmt(r[1])+'</td><td class="r">'+(sub?'':(r[1]/tot*100).toFixed(1).replace(".",",")+'%')+'</td><td class="r">'+fmt(r[2]/r[1])+'</td><td class="r">'+(p&&p.rase?(pr[r[0]]?pcH(pc(r[1],pr[r[0]])):'<span class="up">novo</span>'):'–')+'</td></tr>';
   h+='<div class="card" data-sec="seme"><h3>Seme po rasama '+GY+' – ukupno '+fmt(tot)+' doza</h3><table class="gt"><thead><tr><th>Rasa</th><th class="r">Doze</th><th class="r">Udeo</th><th class="r">Prosečna cena</th><th class="r">Promena doza</th></tr></thead><tbody>'+d.rase.map(r=>ln(r)+(r[3]||[]).sort((x,y)=>y[1]-x[1]).map(t=>ln(t,1)).join("")).join("")+'</tbody></table><p class="note">Prosečna prodajna cena po dozi, bez PDV-a. Tovne rase: tovni simentalac, angus (crni i crveni), belgijsko plavo, limuzin, šarole, wagyu, hereford…</p></div>';}
@@ -358,6 +358,21 @@ function vezi(el){
  const c=$("#cmpb");if(c)c.addEventListener("click",()=>{CMP=!CMP;renderGod()});
 }
 
+function projekcija(){const ys=Object.keys(GOD).sort(),cy=ys[ys.length-1],D=GOD[cy];if(!D.delimicno)return'';
+ const m=(D.delimicno.match(/(\d+)\.(\d+)\.(\d{4})\s*$/)||[]);const dan=+m[1]||30,mes=+m[2]||12;const dim=new Date(+cy,mes,0).getDate(),fr=dan/dim;
+ const prev=ys.filter(y=>y<cy&&GOD[y].meseci).slice(-3),toDate=y=>{const M=GOD[y].meseci;return M.slice(0,mes-1).reduce((a,b)=>a+b,0)+M[mes-1]*fr};
+ const shares=prev.map(y=>toDate(y)/GOD[y].promet),sh=shares.reduce((a,b)=>a+b,0)/shares.length,meseciProsl=(mes-1)+fr;
+ const projS=D.promet/sh,projL=D.promet/meseciProsl*12,avgC=D.promet/meseciProsl;
+ const rows=ys.filter(y=>y<cy).slice(-5).map(y=>({y,p:GOD[y].promet,a:GOD[y].promet/12}));const lastP=GOD[ys[ys.length-2]].promet,toDatePrev=toDate(ys[ys.length-2]);
+ const f=D.fin,profP=f?f.profit/((f.period.match(/(\d+)\.(\d+)\.(\d{4})\s*$/)||[])[2]?((+(f.period.match(/(\d+)\.(\d+)\.(\d{4})\s*$/)[2])-1)+(+f.period.match(/(\d+)\.(\d+)\.(\d{4})\s*$/)[1])/30):meseciProsl)*12:null;
+ const dozeP=D.seme?D.seme.doze/sh:null;
+ const mx=Math.max(...rows.map(r=>r.p),projS);let g='';const all=rows.concat([{y:cy,p:D.promet,proj:projS}]);
+ all.forEach((r,i)=>{const x=40+i*110,h1=r.p/mx*150;if(r.proj){const hp=r.proj/mx*150;g+='<rect x="'+x+'" y="'+(175-hp)+'" width="70" height="'+hp+'" fill="#fff" stroke="#7cb342" stroke-width="1.5" stroke-dasharray="4 3"/><text x="'+(x+35)+'" y="'+(170-hp)+'" text-anchor="middle" font-size="11" font-weight="600" fill="#5b8f2a">≈ '+fM(r.proj)+'</text>'}
+  g+='<rect x="'+x+'" y="'+(175-h1)+'" width="70" height="'+h1+'" rx="2" fill="'+(r.proj?'#7cb342':'#1f6b3a')+'"/>'+(r.proj?'<text x="'+(x+35)+'" y="'+(175-h1/2+4)+'" text-anchor="middle" font-size="10.5" fill="#fff" font-weight="600">'+fM(r.p)+'</text>':'<text x="'+(x+35)+'" y="'+(170-h1)+'" text-anchor="middle" font-size="11" font-weight="600" fill="#1d2a22">'+fM(r.p)+'</text>')+'<text x="'+(x+35)+'" y="192" text-anchor="middle" font-size="11" fill="#5b6b61">'+r.y+(r.proj?' (proj.)':'')+'</text>'});
+ return '<div class="card"><h3>Tekuća godina '+cy+' i projekcija do kraja godine</h3><div class="kp"><div><b>'+fM(D.promet)+'</b><span>Promet do sada ('+D.delimicno+')</span></div><div><b>'+fM(avgC)+'</b><span>Prosečno mesečno '+cy+' · '+(+ys[ys.length-2])+': '+fM(lastP/12)+' '+pcH(pc(avgC,lastP/12))+'</span></div><div><b>'+fM(toDatePrev)+'</b><span>Isti period '+(+ys[ys.length-2])+' · '+pcH(pc(D.promet,toDatePrev))+'</span></div><div><b style="color:#5b8f2a">≈ '+fM(projS)+'</b><span>Projekcija prometa '+cy+' (po sezoni) · '+pcH(pc(projS,lastP))+' prema '+(+ys[ys.length-2])+'</span></div>'+(profP?'<div><b style="color:#5b8f2a">≈ '+fM(profP)+'</b><span>Projekcija profita '+cy+'</span></div>':'')+(dozeP?'<div><b style="color:#5b8f2a">≈ '+fmt(dozeP)+'</b><span>Projekcija doza semena '+cy+'</span></div>':'')+'</div>'+
+  '<svg viewBox="0 0 '+(all.length*110+40)+' 200" width="100%" style="max-width:720px;margin-top:10px" role="img" aria-label="Projekcija prometa">'+g+'</svg>'+
+  '<table class="gt" style="margin-top:8px;max-width:720px"><thead><tr><th>Način projekcije</th><th class="r">Promet '+cy+'</th><th class="r">Prema '+(+ys[ys.length-2])+'</th></tr></thead><tbody><tr><td><b>Po sezoni</b> – do sada je u poslednje 3 godine ostvareno prosečno '+(sh*100).toFixed(1).replace(".",",")+'% godišnjeg prometa</td><td class="r"><b>'+fmt(projS)+'</b></td><td class="r">'+pcH(pc(projS,lastP))+'</td></tr><tr><td>Po prosečnom mesecu ('+fM(avgC)+' × 12)</td><td class="r">'+fmt(projL)+'</td><td class="r">'+pcH(pc(projL,lastP))+'</td></tr></tbody></table>'+
+  '<p class="note">Projekcija se računa iz podataka do '+D.delimicno.replace(/^.*–/,'')+' i menja se svakim novim izvozom; na kraju godine zamenjuje je tačan iznos. Ista metoda važi za svaku sledeću godinu. Profit: profit do sada preračunat na 12 meseci. Doze: kao promet, po sezoni.</p></div>'}
 function renderCmp(){
  if(!CY.length)return '<div class="card">Izaberite godine za poređenje.</div>';
  const Y=CY,D=Y.map(y=>GOD[y]),n=Y.length;
@@ -369,7 +384,7 @@ function renderCmp(){
  let h='<div class="card"><h3>Poređenje: '+Y.join(" · ")+'</h3>'+legend+'<table class="gt"><thead>'+th("Pokazatelj")+'</thead><tbody>'+
   row("Promet bez PDV",D.map(d=>d.promet),fmt)+row("Kupaca",D.map(d=>d.kupaca),fmt)+row("Novih kupaca",D.map(d=>d.novi),fmt)+row("Izgubljenih kupaca",D.map(d=>d.izgubljeni),fmt,1)+row("Faktura",D.map(d=>d.faktura),fmt)+
   row("Prosek po kupcu",D.map(d=>d.promet/d.kupaca),fmt)+row("Udeo top 10 kupaca",D.map(d=>d.top10),pct1,1)+
-  row("Doza semena",D.map(d=>d.seme?d.seme.doze:null),fmt)+row("Cena po dozi",D.map(d=>d.seme?d.seme.cena:null),fmt)+row("Seksirano (% doza)",D.map(d=>d.seme?d.seme.seks:null),pct1)+
+  row("Doza semena",D.map(d=>d.seme?d.seme.doze:null),fmt)+row("Cena po dozi",D.map(d=>d.seme?d.seme.cena:null),fmt)+row("Seksirano (% prometa semena)",D.map(d=>d.seme?d.seme.seks:null),pct1)+
   '</tbody></table>'+(D.some(d=>d.delimicno)?'<p class="note">* 2026: '+D.find(d=>d.delimicno).delimicno+' – delimična godina.</p>':'')+'</div>';
  if(D.some(d=>d.rase)){const keys=[],subs={};D.forEach(d=>(d.rase||[]).forEach(r=>{if(!keys.includes(r[0]))keys.push(r[0]);(r[3]||[]).forEach(t=>{(subs[r[0]]=subs[r[0]]||[]);if(!subs[r[0]].includes(t[0]))subs[r[0]].push(t[0])})}));
   const v=(d,k,par)=>{if(!d.rase)return null;if(par){const r=d.rase.find(x=>x[0]===par);const t=r&&r[3]?r[3].find(x=>x[0]===k):null;return t?t[1]:0}const r=d.rase.find(x=>x[0]===k);return r?r[1]:0};
