@@ -268,6 +268,22 @@ nav.tabs button[aria-current="page"] svg{color:var(--red)}
 .gl-go:hover{background:#c8102e}
 .gl-link{background:none;border:0;color:#111;text-decoration:underline;text-decoration-color:#c8102e;text-underline-offset:3px;font-size:.88rem;padding:6px}
 #lgMsg{color:#c8102e;font-size:.9rem}
+.cen-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:6px 2px 10px}
+.cen-h h2{font-size:1rem;font-weight:600;letter-spacing:-.01em}.cen-h small{font-size:.74rem;color:var(--muted)}
+.cen-h input{width:180px;min-height:34px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:0 10px;font-size:.85rem}
+.cen{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;max-width:720px}
+.cen-h,.cen-f{max-width:720px}.cen-f{scrollbar-width:none}.cen-f::-webkit-scrollbar{display:none}
+.cen-f .chip{min-height:28px;padding:3px 10px;font-size:.72rem}
+.cen table{font-size:.8rem;line-height:1.3}
+.cen th{padding:5px 10px;font-size:.62rem;background:var(--surface);border-bottom:1px solid var(--line)}
+.cen td{padding:3px 10px;border-bottom:1px solid var(--line);vertical-align:baseline}
+.cen tr:last-child td{border-bottom:0}
+.cen td.n{white-space:nowrap;font-variant-numeric:tabular-nums}.cen td.m{color:var(--muted)}
+.cen td i{font-style:normal;color:var(--muted);font-size:.72rem;margin-left:6px}
+.cen td em{display:block;font-style:normal;color:var(--red);font-size:.7rem}
+.cen tr.ck td{background:var(--bg);font-size:.66rem;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);padding:6px 12px}
+.cen tbody tr:not(.ck):hover td{background:var(--accent-soft)}
+@media (max-width:480px){.cen-h{flex-direction:column;align-items:stretch}.cen-h input{width:100%}.cen td,.cen th{padding-left:8px;padding-right:8px}}
 @media (max-width:640px){.slogan{display:none}.brand h1{font-size:1.4rem}}
 @media (max-width:480px){nav.tabs button{font-size:.62rem}}
 </style>
@@ -935,28 +951,29 @@ function renderKlijenti(){
   $("#main").innerHTML=html;
 }
 /* ---------- cenovnik ---------- */
-const fmtC=n=>(n===""||n==null||isNaN(+n))?"—":r2(+n).toLocaleString("sr-RS",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtC=n=>(n===""||n==null||isNaN(+n))?"—":r2(+n).toLocaleString("sr-RS",{minimumFractionDigits:0,maximumFractionDigits:2});
 const datC=d=>fmtD(d).replace(/\.$/,"");
 function renderCenovnik(){
-  const C=S.cen||{},q=(S.cnq||"").trim().toLowerCase();
+  const C=S.cen||{},q=(S.cnq||"").trim().toLowerCase(),kf=S.cnk||"";
   const akt=S.art.filter(a=>a.aktivan!==false);
   const stari=C.oznaka?akt.filter(a=>a.izvor!==C.oznaka):[];
-  const lista=akt.filter(a=>!q||a.naziv.toLowerCase().includes(q)||String(a.hb||"").toLowerCase().includes(q));
-  const g={};lista.forEach(a=>{const k=a.kategorija||"Seme";(g[k]=g[k]||[]).push(a)});
-  const red=KAT.filter(k=>g[k]).concat(Object.keys(g).filter(k=>!KAT.includes(k)));
-  let html=tip("cenovnik")+`<div class="sec"><h3>${esc(C.naziv||"Cenovnik artikala")}</h3>
-  <p style="margin:0">Datum postavljanja: <b>${C.datum?esc(datC(C.datum)):"nije upisan"}</b> · ${akt.length} artikala</p>
-  <p class="note" style="margin:0">Cene su bez PDV-a; PDV je 10% za seme i 20% za ostalo. Kolona „sa PDV-om“ je samo za informaciju.</p>
-  <input class="big" id="cnq" type="search" placeholder="Traži artikal ili HB broj" value="${esc(S.cnq||"")}" aria-label="Traži artikal"></div>`;
-  html+=red.map(k=>`<div class="sec"><h3>${esc(k)} <small>${g[k].length}</small></h3><div style="overflow-x:auto"><table><thead><tr><th>Artikal</th><th class="n">Bez PDV-a</th><th class="n">Sa PDV-om</th></tr></thead><tbody>${g[k].sort((a,b)=>a.naziv.localeCompare(b.naziv)).map(a=>{const p=a.pdv??pdvZa(a.kategorija),c=a.cena;const nova=a.datumCene&&C.datum&&a.datumCene>C.datum;
-    return`<tr><td><b>${esc(a.naziv)}</b>${a.hb?` <small class="note">${esc(a.hb)}</small>`:""}${nova?`<br><small class="note">nova cena od ${esc(datC(a.datumCene))}</small>`:""}</td><td class="n">${fmtC(c)}</td><td class="n">${c===""||c==null?"—":fmtC(c*(1+p/100))}</td></tr>`}).join("")}</tbody></table></div></div>`).join("")||`<div class="empty">${akt.length?"Nema artikala za ovu pretragu.":"Cenovnik je prazan."}</div>`;
-  if(stari.length&&S.admin)html+=`<div class="sec"><h3>Nisu u cenovniku od ${esc(datC(C.datum))} <small>${stari.length}</small></h3>
-  <p class="note" style="margin:0">Ovi artikli su iz ranijeg cenovnika ili su dodati ručno, pa se i dalje nude u porudžbini. „Skloni“ ih ne briše iz istorije, samo ih više ne nudi.</p>
-  ${stari.sort((a,b)=>a.naziv.localeCompare(b.naziv)).map(a=>`<div class="mrow"><span class="m">${esc(a.naziv)}</span><span>${fmtC(a.cena)} <button class="x" data-artdel="${esc(a.id)}" aria-label="Skloni ${esc(a.naziv)}">×</button></span></div>`).join("")}
-  <button class="btn" data-act="censtari">Skloni sve (${stari.length})</button></div>`;
-  if(S.admin)html+=`<div class="sec"><details><summary>Izmeni datum i naziv cenovnika</summary>
+  const kat=a=>a.kategorija||"Seme";
+  const sveK=KAT.filter(k=>akt.some(a=>kat(a)===k)).concat([...new Set(akt.map(kat))].filter(k=>!KAT.includes(k)));
+  const lista=akt.filter(a=>(!kf||kat(a)===kf)&&(!q||a.naziv.toLowerCase().includes(q)||String(a.hb||"").toLowerCase().includes(q)));
+  const g={};lista.forEach(a=>{(g[kat(a)]=g[kat(a)]||[]).push(a)});
+  const red=sveK.filter(k=>g[k]);
+  let html=`<div class="cen-h"><div><h2>Cenovnik</h2><small>${C.datum?"važi od "+esc(datC(C.datum)):"datum nije upisan"} · ${akt.length} art. · cene bez PDV-a</small></div>
+  <input id="cnq" type="search" placeholder="Traži…" value="${esc(S.cnq||"")}" aria-label="Traži artikal ili HB broj"></div>
+  <div class="filters cen-f">${["",...sveK].map(k=>`<button class="chip" data-act="cnk" data-k="${esc(k)}" aria-pressed="${kf===k}">${esc(k||"Sve")}</button>`).join("")}</div>`;
+  html+=red.length?`<div class="cen"><table><thead><tr><th>Artikal</th><th class="n">Cena</th><th class="n">sa PDV</th></tr></thead><tbody>${red.map(k=>`<tr class="ck"><td colspan="3">${esc(k)}</td></tr>`+g[k].sort((a,b)=>a.naziv.localeCompare(b.naziv)).map(a=>{const p=a.pdv??pdvZa(a.kategorija),c=a.cena;const nova=a.datumCene&&C.datum&&a.datumCene>C.datum;
+    return`<tr><td>${esc(a.naziv)}${a.hb?`<i>${esc(a.hb)}</i>`:""}${nova?`<em>nova od ${esc(datC(a.datumCene))}</em>`:""}</td><td class="n">${fmtC(c)}</td><td class="n m">${c===""||c==null?"—":fmtC(c*(1+p/100))}</td></tr>`}).join("")).join("")}</tbody></table></div>`:`<div class="empty">${akt.length?"Nema artikala za ovu pretragu.":"Cenovnik je prazan. Uvezite ga u Podešavanja → Rezervna kopija → Uvezi."}</div>`;
+  html+=`<p class="note" style="margin:8px 2px">PDV: seme 10%, ostalo 20%.</p>`;
+  if(S.admin)html+=`<div class="sec"><details><summary class="note" style="cursor:pointer">Za administratora</summary><div style="display:grid;gap:10px;margin-top:10px">
   <div class="grid2"><label class="f">Datum postavljanja<input type="date" id="cenDatum" value="${esc(C.datum||"")}"></label><label class="f">Naziv cenovnika<input id="cenNaziv" value="${esc(C.naziv||"")}" placeholder="npr. Cenovnik artikala oktobar 2026"></label></div>
-  <p class="note" style="margin:0">Cene i artikle menjate u Podešavanja → Cenovnik. Kad se promeni cena, ovde se uz artikal vidi od kog je datuma nova cena.</p></details></div>`;
+  <p class="note" style="margin:0">Cene i artikle menjate u Podešavanja → Cenovnik.</p>
+  ${stari.length?`<p class="note" style="margin:0"><b>${stari.length}</b> artikala nije u ovom cenovniku (stari ili ručno dodati) i i dalje se nude u porudžbini.</p>
+  ${stari.sort((a,b)=>a.naziv.localeCompare(b.naziv)).map(a=>`<div class="mrow"><span class="m">${esc(a.naziv)}</span><span>${fmtC(a.cena)} <button class="x" data-artdel="${esc(a.id)}" aria-label="Skloni ${esc(a.naziv)}">×</button></span></div>`).join("")}
+  <button class="btn" data-act="censtari">Skloni sve stare (${stari.length})</button>`:""}</div></details></div>`;
   $("#main").innerHTML=html;
 }
 function cardHtml(k){
@@ -1398,7 +1415,11 @@ async function doUvoz(file){if(!file)return;let J;try{J=JSON.parse(await file.te
   el.innerHTML=`<p class="note" style="margin:0">Izaberite šta se uvozi. Osnova (linije, podešavanja, cenovnik) je već označena.</p>${KOLEKCIJE.filter(c=>Object.keys(K[c]||{}).length).map(c=>`<label style="display:flex;gap:10px;align-items:center;min-height:40px"><input type="checkbox" data-uvk="${c}"${UVOZ_OSNOVA.includes(c)?" checked":""} style="width:22px;height:22px">${esc(UVOZ_NAZ[c]||c)} <span class="note">(${Object.keys(K[c]).length})</span></label>`).join("")}<button class="btn pri" data-act="uvozok">Uvezi izabrano</button>`}
 async function uvozIzabrano(){const K=window.__uvozK;if(!K)return;const iz=[...document.querySelectorAll("[data-uvk]")].filter(x=>x.checked).map(x=>x.dataset.uvk);if(!iz.length){toast("Ništa nije izabrano");return}
   let n=0,gr=0;for(const c of iz){for(const [id,data] of Object.entries(K[c]||{})){try{await db.doc(c+"/"+id).set(data);n++}catch(e){gr++}if(n%25===0)toast("Uvoz: "+n+" zapisa…")}}
-  window.__uvozK=null;const el=$("#uvozPanel");if(el)el.innerHTML="";toast("Uvezeno "+n+" zapisa"+(gr?", grešaka "+gr:""))}
+  window.__uvozK=null;const el=$("#uvozPanel");if(el)el.innerHTML="";toast("Uvezeno "+n+" zapisa"+(gr?", grešaka "+gr:""));
+  /* novi cenovnik: stari artikli se sklanjaju (ne brišu se, istorija porudžbina ostaje) */
+  const oz=K.podesavanja?.cenovnik?.oznaka;
+  if(iz.includes("artikli")&&oz&&!gr){const novi=new Set(Object.keys(K.artikli||{}));const st=S.art.filter(a=>a.aktivan!==false&&!novi.has(a.id));
+    if(st.length&&confirm("Uvezen je novi cenovnik ("+novi.size+" artikala).\nUkloniti stari cenovnik ("+st.length+" artikala)?\n\nStari artikli se više neće nuditi u porudžbini; istorija porudžbina ostaje.")){let m=0;for(const a of st){if(await write(db.doc("artikli/"+a.id),{aktivan:false},"update"))m++;else break}toast("Stari cenovnik uklonjen: "+m+" artikala")}}}
 function pakSync(){return [...document.querySelectorAll("[data-pkrow]")].map(el=>({bik:el.dataset.bik,visak:!!el.dataset.visak,kanister:el.querySelector('[data-pk="kanister"]').value,boja:el.querySelector('[data-pk="boja"]').value}))}
 async function pakSave(){const st=pakSync();const id=S.linijaId+"_"+S.mesec;if(await write(db.doc("paking/"+id),{linijaId:S.linijaId,mesec:S.mesec,stavke:st,uneo:S.me||"",izmenjeno:new Date().toISOString()}))toast("Paking lista sačuvana");return st}
 function pakPrintHtml(){const L=linija();const R=pakRows();const e=esc;const K={};R.forEach(r=>(K[r.kanister||"?"]=K[r.kanister||"?"]||[]).push(r));
@@ -1538,6 +1559,7 @@ document.addEventListener("click",async e=>{
     case"tourskip":zavrsiTuru();break;
     case"tipsreset":Object.keys(SAVETI).forEach(k=>{try{localStorage.removeItem("gl_tip_"+k)}catch(e){}});toast("Saveti će se ponovo prikazati");break;
     case"lokset":askLok({type:"klijent",id:t.dataset.id,adresaId:t.dataset.aid||null});break;
+    case"cnk":S.cnk=t.dataset.k||"";render();break;
     case"lokgeo":await lokPoAdresi({id:t.dataset.id,adresaId:t.dataset.aid||null});break;
     case"lokadr":{if(!LT||LT.type!=="klijent")break;const tt={...LT};$("#lokDlg").hidden=true;LT=null;await lokPoAdresi(tt);break}
     case"adrgps":case"adrgeo":{const i=t.dataset.i,inp=document.querySelector(`[data-ai="${i}"][data-af="koord"]`);if(!inp)break;
