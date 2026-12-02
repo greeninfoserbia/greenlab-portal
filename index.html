@@ -19,6 +19,10 @@
 #login input{font-size:1.05rem;padding:12px;border:1.5px solid #9db39a;border-radius:8px}#msg{color:#b91c1c;font-size:.95rem}
 .empty{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}
 [hidden]{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:#fff;border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:14px 16px;display:grid;gap:2px}
+.stat b{font-size:1.9rem;font-weight:700;line-height:1.1}.stat span{color:var(--mut);font-size:.9rem}
+@media (max-width:520px){.stats{gap:8px}.stat{padding:10px}.stat b{font-size:1.5rem}}
 </style></head><body>
 <div id="login" hidden><form id="lf">
 <div class="logo">GREENLAB</div><div style="font-weight:600">Prijava</div>
@@ -31,6 +35,8 @@
 <div class="top"><div class="wrap"><span class="logo">GREENLAB</span><span class="who" id="who"></span><button class="btn" id="out">Odjavi se</button></div></div>
 <main class="wrap">
 <h1 id="hi">Dobro došli</h1><p class="sub">Izaberite modul.</p>
+<section id="izv" hidden style="margin:0 0 20px"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h2 style="margin:0;font-size:1.15rem">Porudžbine – <span id="izvMes"></span></h2><a href="porudzbenica/" style="color:var(--g);font-weight:600;font-size:.92rem">Otvori porudžbine →</a></div>
+<div class="stats" id="izvStat"></div><p id="izvFaze" style="margin:8px 0 0;color:var(--mut);font-size:.9rem"></p></section>
 <div class="grid" id="tiles"></div>
 </main></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -61,5 +67,18 @@ auth.onAuthStateChanged(async u=>{if(!u){$("#app").hidden=true;$("#login").hidde
  if(!d){T.innerHTML='<div class="empty"><b>Nemate pristup modulima.</b><br>Javite administratoru da vas doda na spisak.</div>';return}
  const _ime=d.ime||d.IME||d.Ime||"";$("#hi").textContent="Dobro došli"+(_ime?", "+_ime:"");
  const admin=d.uloga==="admin";const dozv=Array.isArray(d.moduli)?d.moduli:null;
- MODULI.filter(m=>(!m.samoAdmin||admin)&&(admin||!dozv||dozv.includes(m.id)||m.uskoro)).forEach(m=>T.append(tile(m)))});
+ const vid=MODULI.filter(m=>(!m.samoAdmin||admin)&&(admin||!dozv||dozv.includes(m.id)||m.uskoro));vid.forEach(m=>T.append(tile(m)));
+ if(vid.some(m=>m.id==="porudzbenica"))izvestaj()});
+/* Izveštaj o porudžbinama za tekući mesec: ukupno, poslato (dostava potvrđena), na čekanju */
+const MES=["januar","februar","mart","april","maj","jun","jul","avgust","septembar","oktobar","novembar","decembar"];
+let izvUn=null;
+function izvestaj(){const t=new Date(),mes=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0");$("#izvMes").textContent=MES[t.getMonth()]+" "+t.getFullYear()+".";
+ if(izvUn)izvUn();izvUn=db.collection("porudzbine").where("mesec","==",mes).onSnapshot(s=>{
+  const P=s.docs.map(d=>d.data()).filter(p=>p.van||p.ishod==="naruceno"||p.ishod==="n2"||p.isporuka);
+  const faza=p=>{let n=0;for(const k of["prijem","priprema","dostava","status"]){if(p.ver&&p.ver[k])n++;else break}return n};
+  const posl=P.filter(p=>faza(p)>=3||p.isporuka).length,ceka=P.length-posl;
+  const c=[0,0,0];P.forEach(p=>{const f=faza(p);if(f<3&&!p.isporuka)c[f]++});
+  $("#izvStat").innerHTML=[[P.length,"porudžbina ukupno","#1f5a32"],[posl,"poslato","#16a34a"],[ceka,"na čekanju","#ea580c"]].map(([n,l,b])=>`<div class="stat" style="--c:${b}"><b>${n}</b><span>${l}</span></div>`).join("");
+  $("#izvFaze").textContent=ceka?`Na čekanju: ${c[0]} čeka prijem · ${c[1]} čeka pripremu · ${c[2]} čeka dostavu`:"";
+  $("#izv").hidden=false},()=>{$("#izv").hidden=true})}
 </script></body></html>
