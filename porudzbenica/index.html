@@ -667,9 +667,9 @@ async function init(){
   db.collection("uplate").onSnapshot(s=>{S.uplateSve=s.docs.map(d=>({id:d.id,...d.data()}))},err);
   db.doc("podesavanja/zaposleni").onSnapshot(s=>{S.zaposleni=s.exists?(s.data().lista||[]):[];if(S.tab==="komercijalisti"&&!$("#sheet").classList.contains("open"))render()},err);
   db.collection("paking").onSnapshot(s=>{S.pakSvi=s.docs.map(d=>({id:d.id,...d.data()}));render()},err);
-  try{const em=String(firebase.auth().currentUser?.email||"").toLowerCase();if(em)db.doc("dozvoljeni/"+em).get().then(s=>{S.admin=!!(s.exists&&s.data().uloga==="admin");kmProveri();kmSpisak2026();if(S.tab==="cenovnik"||S.tab==="komercijalisti")render()}).catch(()=>{})}catch(e){}
+  try{const em=String(firebase.auth().currentUser?.email||"").toLowerCase();if(em)db.doc("dozvoljeni/"+em).get().then(s=>{S.admin=!!(s.exists&&s.data().uloga==="admin");kmProveri();kmSpisak2026();kmOtvoriKartice();if(S.tab==="cenovnik"||S.tab==="komercijalisti")render()}).catch(()=>{})}catch(e){}
   db.collection("beleske").onSnapshot(s=>{S.beleske=s.docs.map(d=>({id:d.id,...d.data()}));if(S.tab==="beleske"&&!document.activeElement?.matches?.("input,textarea,select"))render()},err);
-  db.doc("podesavanja/komercijalisti").onSnapshot(s=>{S.komList=s.exists?(s.data().lista||[]):[];kmProveri();if(S.tab==="komercijalisti"&&!$("#sheet").classList.contains("open"))render()},err);
+  db.doc("podesavanja/komercijalisti").onSnapshot(s=>{S.komList=s.exists?(s.data().lista||[]):[];if(!s.metadata.fromCache){S.komUcitano=true;kmOtvoriKartice()}kmProveri();if(S.tab==="komercijalisti"&&!$("#sheet").classList.contains("open"))render()},err);
   db.doc("podesavanja/cenovnik").onSnapshot(s=>{S.cen=s.exists?s.data():{};if(S.tab==="cenovnik"&&!document.activeElement?.matches?.("input"))render()},err);
   db.doc("podesavanja/opste").onSnapshot(s=>{if(s.exists){const d=s.data();if(Array.isArray(d.komercijalisti))S.kom=d.komercijalisti;S.komV2=!!d.kom2026;S.opsteUcitano=true;kmSpisak2026();if(Array.isArray(d.nivoi))S.nivoi=d.nivoi;if(d.pragSim!=null)S.pragSim=d.pragSim;if(d.gotRabat!=null)S.gotRabat=d.gotRabat}render()},err);
 }
@@ -857,6 +857,13 @@ const KM_POLJA=[["prezime","Prezime"],["ime","Ime"],["mob1","Mobilni 1","tel"],[
 const kmIme=p=>[p?.prezime,p?.ime].filter(Boolean).join(" ");
 const kmMejl=p=>String(p?.pristupMejl||"").trim().toLowerCase();
 const kmNadji=id=>(S.komList||[]).find(x=>x.id===id);
+/* jednokratno (Vladimir, 3.12.2026): kartica za svakog komercijalistu sa spiska; ostale podatke upisuje Vladimir ručno */
+let kmKart=false;
+function kmOtvoriKartice(){if(kmKart||!S.admin||!S.komUcitano)return;
+  const ima=n=>(S.komList||[]).some(p=>String(p.ime||"").trim().toLowerCase()===n.toLowerCase());
+  const nova=["Vladimir","Nemanja","Aleksandar","Office"].filter(n=>!ima(n));kmKart=true;if(!nova.length)return;
+  const L=[...(S.komList||[]),...nova.map(n=>({id:"km-"+n.toLowerCase(),ime:n,prezime:"",aktivan:true}))];
+  write(db.doc("podesavanja/komercijalisti"),{lista:L},"merge").then(ok=>{if(ok)toast("Otvorene kartice: "+nova.join(", "))})}
 let kmRadi=false;
 async function kmProveri(){if(!S.admin||kmRadi)return;kmRadi=true;S.kmDoz=S.kmDoz||{};
   for(const p of (S.komList||[])){const m=kmMejl(p);if(!m)continue;try{const s=await db.doc("dozvoljeni/"+m).get();S.kmDoz[m]=s.exists?(s.data().uloga||"da"):"ne"}catch(e){S.kmDoz[m]="?"}}
