@@ -2,14 +2,16 @@
    Svaki element sa atributom data-slogan dobija jedan slogan (menja se pri svakom otvaranju).
    Slogane menjate samo ovde. */
 (function(){
+  /* Izvor: dokumenti\Greenlab - slogani.md (Greenlab digitalizacija) */
   var SLOGANI=[
-    "Genetika koja se vidi u štali.",
-    "Od porudžbine do farme, bez greške.",
-    "Svako grlo, svaka markica, na svom mestu.",
-    "Mi brinemo o detaljima, vi o stadu.",
-    "Bolja genetika, mirniji farmer.",
-    "Pouzdan partner vaše farme.",
-    "Kvalitet koji se meri u litrama."
+    "Genetika koja raste sa vašom farmom.",
+    "Testiramo. Biramo. Unapređujemo.",
+    "Svaka generacija bolja od prethodne.",
+    "Od danas – svaki broj tačan.",
+    "Kad tržište traži jeftino, mi nudimo pametno.",
+    "Ne prodajemo najjeftinije – prodajemo najisplativije.",
+    "Danas kupujemo pametno, sutra prodajemo kvalitetno.",
+    "Svaki fajl na svom mestu – svaka markica na svom uvu."
   ];
   function postavi(){
     var s=SLOGANI[Math.floor(Math.random()*SLOGANI.length)];
