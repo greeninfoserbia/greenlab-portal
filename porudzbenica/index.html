@@ -356,20 +356,36 @@ body:has(.sheet.open) #portalLink{display:none}
 /* tablet: opšte sabijanje */
 @media (min-width:560px){.sec{padding:12px 14px;gap:8px;margin:8px 0}label.f input,label.f select,label.f textarea{min-height:36px;padding:5px 9px;font-size:.88rem}.btn{min-height:38px}.sm{min-height:32px}.kontakt{padding-top:6px}}@media (max-width:640px){.slogan{display:none}.brand h1{font-size:1.4rem}}
 @media (max-width:480px){nav.tabs button{font-size:.62rem}}
+/* Početna/Statistika – kompaktno, da stane na jedan ekran (3.12.2026) */
+@media (min-width:900px){.wrap{max-width:1040px}}
+.st-tiles{gap:8px}.st-tiles .st-t{padding:7px 10px}.st-tiles .st-t b{font-size:1.25rem}.st-tiles .st-t span{font-size:.66rem}.st-t small{font-size:.66rem;margin-top:0}
+.st-2>.sec{margin:6px 0;padding:10px 12px;gap:6px}
+.st-r{grid-template-columns:6.5em 1fr 2em 3.4em;gap:6px;font-size:.78rem;padding:1px 0}
+.st-r i{height:8px}
+.st-col{height:90px}
+#main .cen-h{margin:4px 2px 6px}
 /* Select Sires – zastupnik za Srbiju */
-.ss-brand{display:flex;align-items:center;gap:8px;padding-right:10px;margin-right:2px;border-right:1px solid var(--line)}
-.ss-brand img{height:26px;width:auto;display:block}
-.ss-brand em{font-family:var(--serif);font-style:italic;font-weight:400;font-size:.82rem;color:var(--muted);white-space:nowrap}
-@media (max-width:900px){.ss-brand em{display:none}}
-@media (max-width:420px){.ss-brand img{height:20px}.ss-brand{padding-right:7px}}
-.gl-ss{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #e6e6e6}
-.gl-ss img{height:30px;width:auto}
-.gl-ss span{font-family:var(--serif);font-style:italic;font-size:.88rem;color:#6b6b6b}
+.ss-brand{display:flex;align-items:center;padding-right:8px;border-right:1px solid var(--line)}
+.ss-brand img{height:22px;width:auto;display:block}
+@media (max-width:420px){.ss-brand img{height:18px}.ss-brand{padding-right:6px}}
+/* prijava – kompaktno, da stane na jedan ekran */
+.gl-login{overflow-y:auto}
+.gl-login form{max-width:340px;padding:20px 20px 14px;gap:8px}
+.gl-word{font-size:1.9rem}
+.gl-slogan{margin:-2px 0 2px;font-size:.92rem}
+.gl-login input{padding:8px 10px}
+.gl-go{padding:10px;margin-top:2px}
+.gl-link{padding:2px}
+#lgMsg:empty{display:none}
+.gl-ss{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:2px;padding-top:8px;border-top:1px solid #e6e6e6}
+.gl-ss img{height:20px;width:auto}
+.gl-ss span{font-family:var(--serif);font-style:italic;font-size:.8rem;color:#6b6b6b}
+@media (max-height:560px){.gl-login{align-items:flex-start;padding:8px}.gl-login form{padding:14px 16px 10px;gap:6px}.gl-word{font-size:1.6rem}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>porudžbenica</small></h1><p class="slogan" data-slogan></p></div><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Greenlab – zastupnik Select Sires za Srbiju"><img src="../img/select-sires.png" alt="Select Sires"><em>Vaš uspeh je naša strast.</em></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>porudžbenica</small></h1><p class="slogan" data-slogan></p></div><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span></div>
   <div class="ctl">
     <select class="big" id="selLinija" aria-label="Linija dostave"></select>
     <div class="month"><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div>
@@ -822,24 +838,23 @@ function renderStatistika(poc){
   const tl=(n,t,b,s)=>`<div class="tile st-t" style="--c:${b}"><b>${kom(n)}</b><span>${t}</span>${s?`<small>${s}</small>`:""}</div>`;
   let html=`<div class="cen-h"><div><h2>${poc?"Tekući mesec":"Statistika"} · ${esc(mLabel(MES))}</h2><small>sve linije i porudžbine van linija${poc?"":" · mesec se bira gore"}</small></div></div>
   <div class="tiles st-tiles">${tl(M.length,"poručeno",ST_B.por,kom(sum(M,p=>p.stavke))+" kom.")}${tl(pri.length,"pripremljeno",ST_B.pri,kom(sum(pri,p=>p.stavke))+" kom.")}${tl(dos.length,"dostavljeno",ST_B.dos,kom(sum(dos,ispSt))+" kom.")}${tl(ceka,"na čekanju","#9ca3af",nije.length?nije.length+" nije dostavljeno":"")}</div>`;
-  /* tok: poručeno → pripremljeno → dostavljeno */
-  const mx=Math.max(1,M.length);
-  html+=`<div class="sec"><h3>Tok porudžbina <small>broj porudžbina</small></h3>${[["Poručeno",M.length,ST_B.por],["Pripremljeno",pri.length,ST_B.pri],["Dostavljeno",dos.length,ST_B.dos]].map(([t,n,b])=>`<div class="st-r" title="${t}: ${n} od ${M.length}"><span>${t}</span><i><em style="width:${100*n/mx}%;background:${b}"></em></i><b>${n}</b><small>${M.length?Math.round(100*n/M.length)+"%":""}</small></div>`).join("")}</div>`;
+  /* „Tok porudžbina“ uklonjen 3.12.2026 – isti brojevi su već u pločicama gore */
   /* po artiklima */
   const A={};const dod=(L,f,k)=>L.forEach(p=>(f(p)||[]).forEach(s=>{const q=num(s.kol);if(!q||!s.bik)return;const a=A[s.bik]=A[s.bik]||{por:0,pri:0,dos:0};a[k]+=q}));
   dod(M,p=>p.stavke,"por");dod(pri,p=>p.stavke,"pri");dod(dos,ispSt,"dos");
   const AR=Object.entries(A).sort((a,b)=>b[1].por-a[1].por||a[0].localeCompare(b[0]));const amx=Math.max(1,...AR.map(([,v])=>Math.max(v.por,v.dos)));
-  html+=`<div class="sec"><h3>Po artiklima <small>${AR.length} artikala · količine</small></h3>${AR.length?`<p class="note st-leg">${[["poručeno",ST_B.por],["pripremljeno",ST_B.pri],["dostavljeno",ST_B.dos]].map(([t,b])=>`<span><i style="background:${b}"></i>${t}</span>`).join("")}</p>
-  <div class="cen"><table class="st-a"><thead><tr><th>Artikal</th><th class="n">Poruč.</th><th class="n">Priprem.</th><th class="n">Dostav.</th><th class="st-bc"></th></tr></thead><tbody>${AR.slice(0,S.stSve?999:15).map(([n,v])=>`<tr title="${esc(n)}: poručeno ${v.por}, pripremljeno ${v.pri}, dostavljeno ${v.dos}"><td>${esc(n)}</td><td class="n">${kom(v.por)}</td><td class="n">${kom(v.pri)}</td><td class="n">${kom(v.dos)}</td><td class="st-bc"><span class="st-b3">${[["por",ST_B.por],["pri",ST_B.pri],["dos",ST_B.dos]].map(([k,b])=>`<em style="width:${100*v[k]/amx}%;background:${b}"></em>`).join("")}</span></td></tr>`).join("")}</tbody></table></div>
-  ${AR.length>15?`<button class="btn" data-act="stsve">${S.stSve?"Prikaži prvih 15":"Prikaži sve ("+AR.length+")"}</button>`:""}`:'<p class="note" style="margin:0">Nema porudžbina u ovom mesecu.</p>'}</div>`;
-  /* po linijama */
+  /* prvi red: po linijama + poslednjih 6 meseci; ispod: po artiklima */
   const Lb={};M.forEach(p=>{const k=p.van?"Van linije":(S.linije.find(l=>l.id===p.linijaId)?.naziv||"?");const o=Lb[k]=Lb[k]||{n:0,d:0};o.n++;if(stDost(p))o.d++});
   const LR=Object.entries(Lb).sort((a,b)=>b[1].n-a[1].n),lmx=Math.max(1,...LR.map(([,v])=>v.n));
   html+=`<div class="st-2"><div class="sec"><h3>Po linijama <small>porudžbine / dostavljeno</small></h3>${LR.map(([t,v])=>`<div class="st-r" title="${esc(t)}: ${v.n} porudžbina, ${v.d} dostavljeno"><span>${esc(t)}</span><i><em style="width:${100*v.n/lmx}%;background:${ST_B.por}"></em><em class="st-o" style="width:${100*v.d/lmx}%;background:${ST_B.dos}"></em></i><b>${v.n}</b><small>${v.d} dost.</small></div>`).join("")||'<p class="note" style="margin:0">Nema podataka.</p>'}</div>`;
+  const artH=`<div class="sec"><h3>Po artiklima <small>${AR.length} artikala · količine</small></h3>${AR.length?`<p class="note st-leg">${[["poručeno",ST_B.por],["pripremljeno",ST_B.pri],["dostavljeno",ST_B.dos]].map(([t,b])=>`<span><i style="background:${b}"></i>${t}</span>`).join("")}</p>
+  <div class="cen"><table class="st-a"><thead><tr><th>Artikal</th><th class="n">Poruč.</th><th class="n">Priprem.</th><th class="n">Dostav.</th><th class="st-bc"></th></tr></thead><tbody>${AR.slice(0,S.stSve?999:15).map(([n,v])=>`<tr title="${esc(n)}: poručeno ${v.por}, pripremljeno ${v.pri}, dostavljeno ${v.dos}"><td>${esc(n)}</td><td class="n">${kom(v.por)}</td><td class="n">${kom(v.pri)}</td><td class="n">${kom(v.dos)}</td><td class="st-bc"><span class="st-b3">${[["por",ST_B.por],["pri",ST_B.pri],["dos",ST_B.dos]].map(([k,b])=>`<em style="width:${100*v[k]/amx}%;background:${b}"></em>`).join("")}</span></td></tr>`).join("")}</tbody></table></div>
+  ${AR.length>15?`<button class="btn" data-act="stsve">${S.stSve?"Prikaži prvih 15":"Prikaži sve ("+AR.length+")"}</button>`:""}`:'<p class="note" style="margin:0">Nema porudžbina u ovom mesecu.</p>'}</div>`;
   /* po mesecima */
   const MS=stMeseci(MES,6).map(m=>{const L=sve.filter(p=>p.mesec===m);return{m,n:L.length,d:L.filter(stDost).length}});const mmx=Math.max(1,...MS.map(x=>x.n));
   html+=`<div class="sec"><h3>Poslednjih 6 meseci <small>porudžbine / dostavljeno</small></h3><div class="st-col">${MS.map(x=>`<div title="${esc(mLabel(x.m))}: ${x.n} porudžbina, ${x.d} dostavljeno"><b>${x.n||""}</b><i><em style="height:${100*x.n/mmx}%;background:${x.m===MES?ST_B.por:"#9db7ee"}"></em><em class="st-o" style="height:${100*x.d/mmx}%;background:${ST_B.dos}"></em></i><span>${esc(mLabel(x.m).slice(0,3))}</span></div>`).join("")}</div>
   <p class="note st-leg"><span><i style="background:${ST_B.por}"></i>porudžbine</span><span><i style="background:${ST_B.dos}"></i>dostavljeno</span></p></div></div>`;
+  html+=artH;
   $("#main").innerHTML=html}
 /* ---------- porudžbine: verifikacija u 4 koraka ---------- */
 const VER_K=[["prijem","Prijem porudžbine"],["priprema","Priprema porudžbine"],["dostava","Dostava porudžbine"],["status","Status porudžbine"]];
