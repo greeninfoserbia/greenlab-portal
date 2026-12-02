@@ -303,7 +303,23 @@ h1,h2,h3{font-weight:500}
 .pill{font-weight:500}
 nav.tabs button{font-weight:400}nav.tabs button[aria-current="page"]{font-weight:500}
 label.f{font-size:.8rem}
-.gl-word{font-weight:500}.gl-go{font-weight:500}@media (max-width:640px){.slogan{display:none}.brand h1{font-size:1.4rem}}
+.gl-word{font-weight:500}.gl-go{font-weight:500}/* Tahoma + veći naslov + tanke linije + podvučena zaglavlja (Vladimir, 3.12.2026) */
+:root{--body:Tahoma,Verdana,"Segoe UI",Roboto,"DejaVu Sans",sans-serif;--display:var(--body);--line:#e8e8e6}
+body{font-family:var(--body);font-size:14px;letter-spacing:0}
+button,input,select,textarea{font-family:var(--body)}
+.brand h1{font-size:1.9rem;font-weight:500}
+.brand h1 small{font-family:var(--body);font-size:.6rem}
+.group h2,.sec h3{font-weight:700;font-size:.74rem;padding-bottom:5px;border-bottom:1px solid var(--ink)}
+.sec h3 small{font-weight:400}
+.group h2::before{display:none}
+.group{border-bottom:0}
+.cen-h h2,.sh-head h2{font-weight:700;font-size:1.05rem;display:inline-block;padding-bottom:3px;border-bottom:2px solid var(--red)}
+.cen th{font-weight:700;color:var(--ink);border-bottom:1px solid var(--ink)}
+.cen tr.ck td{font-weight:700;color:var(--ink);background:var(--surface);border-bottom:1px solid var(--muted);padding-top:9px}
+th{font-weight:700;color:var(--ink)}
+.card,.sec,.tile,.stop,.cen,.item,.empty{border-width:1px}
+.card{border-left-width:2px}
+.cen-h small{display:block;margin-top:5px}@media (max-width:640px){.slogan{display:none}.brand h1{font-size:1.4rem}}
 @media (max-width:480px){nav.tabs button{font-size:.62rem}}
 </style>
 </head>
