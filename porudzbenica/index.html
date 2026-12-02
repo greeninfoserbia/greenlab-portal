@@ -332,6 +332,7 @@ nav.tabs button[aria-current="page"] svg{color:var(--red)}
   <p class="note" id="lokMsg"></p>
   <a class="btn pri" id="lokFind" target="_blank" rel="noopener" hidden>Nađi adresu u Google Maps</a>
   <button class="btn" data-act="lokgps">Očitaj GPS ponovo</button>
+  <button class="btn" data-act="lokadr">Odredi po adresi klijenta</button>
   <label class="f">Koordinate iz Google Maps<input id="lokIn" inputmode="decimal" placeholder="45.123456, 20.123456" autocomplete="off"></label>
   <p class="note">U Google Maps pritisni i drži prst na mestu gde stoji vozilo. Gore se pojave koordinate: dodirni ih da se kopiraju, pa ih nalepi ovde. Može i ceo link iz pregledača.</p>
   <div class="toggle"><button class="btn" data-act="lokcancel">Otkaži</button><button class="btn pri" data-act="loksave">Sačuvaj mesto</button></div>
@@ -508,10 +509,10 @@ function askLok(target){const k=target.id?S.klijenti.find(x=>x.id===target.id):n
   $("#lokIn").value="";$("#lokDlg").hidden=false;tryGps()}
 function tryGps(){$("#lokMsg").textContent="Tražim GPS lokaciju telefona…";
   getGeo().then(p=>saveLok(p)).catch(()=>{$("#lokMsg").textContent="Telefon ne daje GPS ovoj stranici. Uzmi koordinate iz Google Maps (tvoje mesto ili adresa klijenta) i nalepi ih ovde.";$("#lokIn").focus()})}
-async function saveLok(p){if(!LT)return;const t=LT;const lok={lat:+p.lat.toFixed(6),lng:+p.lng.toFixed(6),vreme:new Date().toISOString(),uneo:S.me||""};
+async function saveLok(p){if(!LT)return;const t=LT;const lok={lat:+p.lat.toFixed(6),lng:+p.lng.toFixed(6),vreme:new Date().toISOString(),uneo:S.me||"",izvor:p.naziv?(p.tacno?"adresa":"mesto"):"gps"};
   let ok;
   if(t.type==="start")ok=await write(db.doc("linije/"+S.linijaId),{start:{[t.dan]:lok}},"update");
-  else{const k=S.klijenti.find(x=>x.id===t.id);if(!k)return;const A=adrese(k).map(a=>a.id===t.adresaId?{...a,lok}:{...a});ok=await write(db.doc("klijenti/"+t.id),{adrese:A},"update");if(ok&&D&&D.k&&!D.forma&&D.k.id===t.id){syncInputs();D.k={...D.k,adrese:A}}}
+  else{const k=S.klijenti.find(x=>x.id===t.id)||S.klijentiSvi.find(x=>x.id===t.id);if(!k)return;const A=adrese(k).map(a=>a.id===t.adresaId?{...a,lok}:{...a});ok=await write(db.doc("klijenti/"+t.id),{adrese:A},"update");if(ok&&D&&D.k&&!D.forma&&D.k.id===t.id){syncInputs();D.k={...D.k,adrese:A}}}
   if(!ok)return;
   if(t.deliver)await write(db.doc("porudzbine/"+porId(t.id)),{isporuceno:true,isporucenoVreme:new Date().toISOString()},"update");
   $("#lokDlg").hidden=true;LT=null;toast(t.deliver?"Isporučeno, mesto zapamćeno":"Mesto zapamćeno");
@@ -520,6 +521,23 @@ function adrese(k){if(Array.isArray(k?.adrese)&&k.adrese.length)return k.adrese;
 function adresaOf(k,p){const A=adrese(k);return A.find(a=>a.id===p?.adresaId)||A[0]}
 function lokOf(k,p){return adresaOf(k,p)?.lok||null}
 function findHref(k,a){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([a?.adresa,k.mesto,"Srbija"].filter(Boolean).join(", "))}
+/* „Vodi me“: navigacija do klijenta – po sačuvanoj tački, a ako je nema, po adresi */
+function adrTxt(k,a){return[a?.adresa,k?.mesto].filter(Boolean).join(", ")}
+function vodiHref(k,a){if(a?.lok)return navHref(a.lok);const t=adrTxt(k,a);return t?"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(t+", Srbija")+"&travelmode=driving":""}
+function vodiBtn(k,a,cls){const h=vodiHref(k,a);return h?`<a class="${cls||"sm pri"}" href="${esc(h)}" target="_blank" rel="noopener" title="${a?.lok?"Do sačuvane tačke":"Po adresi (tačka još nije sačuvana)"}">Vodi me${a?.lok?"":" (po adresi)"}</a>`:""}
+/* Lokacija iz adrese (OpenStreetMap, besplatno): prvo ulica i mesto, pa samo mesto */
+async function geoAdresa(adresa,mesto){
+  const q=async t=>{const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=rs&accept-language=sr-Latn&q="+encodeURIComponent(t));if(!r.ok)throw new Error("mreza");const j=await r.json();return j[0]?{lat:+j[0].lat,lng:+j[0].lon,naziv:j[0].display_name,vrsta:j[0].addresstype||""}:null};
+  if(adresa&&mesto){const p=await q(adresa+", "+mesto);if(p)return{...p,tacno:["house","building","road","amenity","farm","farmyard"].includes(p.vrsta)}}
+  if(mesto){const p=await q(mesto);if(p)return{...p,tacno:false}}
+  if(adresa){const p=await q(adresa);if(p)return{...p,tacno:false}}
+  return null}
+async function lokPoAdresi(t){const k=S.klijenti.find(x=>x.id===t.id)||S.klijentiSvi.find(x=>x.id===t.id);if(!k)return;const a=adrese(k).find(x=>x.id===t.adresaId)||adrese(k)[0];
+  if(!a.adresa&&!k.mesto){toast("Klijent nema upisanu adresu ni mesto");return}
+  toast("Tražim adresu na mapi…");let p;try{p=await geoAdresa(a.adresa,k.mesto)}catch(e){toast("Nema veze sa mapom. Pokušaj ponovo.");return}
+  if(!p){toast("Adresa nije pronađena na mapi. Upotrebi „Ovde sam“ kod klijenta.");return}
+  if(!confirm("Pronađeno:\n"+p.naziv+(p.tacno?"":"\n\nPAŽNJA: pronađeno je samo mesto, ne tačna adresa. Kada budeš kod klijenta, pritisni „Ovde sam“ za tačnu lokaciju.")+"\n\nSačuvati ovu lokaciju za klijenta?"))return;
+  LT={type:"klijent",id:k.id,adresaId:a.id};await saveLok(p)}
 function ruta(dan){
   const st=klijentiLinije().filter(k=>(k.dan||"")===dan).map(k=>({k,p:porOf(k.id)})).filter(x=>x.p&&(x.p.ishod==="naruceno"||x.p.ishod==="n2")).map(x=>({...x,A:adresaOf(x.k,x.p),L:lokOf(x.k,x.p)}));
   const rem=st.filter(x=>x.L),bez=st.filter(x=>!x.L);
@@ -548,11 +566,11 @@ function renderRuta(){
   else if(nxt&&aktivna(S.rutaDan)){const k=nxt.k,tel=(k.kontakti||[]).find(c=>c.tel)?.tel;const vise=adrese(k).length>1;
     html+=`<div class="next"><small>Sledeća stanica</small><h2>${esc(k.naziv)}</h2><div>${esc(k.mesto||"")}${[vise?nxt.A.naziv:"",nxt.A?.adresa||""].filter(Boolean).map(x=>" · "+esc(x)).join("")} · <b>${esc(summary(nxt.p))}</b></div>${(()=>{const d=dugKlijenta(k.id);return d>0?`<div style="background:var(--accent-ink);color:var(--alert);border-radius:8px;padding:6px 10px;font-weight:700">Naplatiti raniji dug: ${esc(din(d))}</div>`:""})()}
     ${uslHtml(k)}${podsHtml(k,"background:var(--accent-ink)")}
-    <div class="acts">${nxt.L?`<a href="${esc(navHref(nxt.L))}" target="_blank" rel="noopener" class="full">Navigacija do klijenta</a>`:`<button class="full" data-act="lokset" data-id="${esc(k.id)}" data-aid="${esc(nxt.A.id)}">Nema lokacije: odredi je</button>`}
+    <div class="acts">${nxt.L?`<a href="${esc(navHref(nxt.L))}" target="_blank" rel="noopener" class="full">Vodi me do klijenta</a>`:`${vodiHref(k,nxt.A)?`<a href="${esc(vodiHref(k,nxt.A))}" target="_blank" rel="noopener" class="full">Vodi me (po adresi)</a>`:""}<button class="full" data-act="lokset" data-id="${esc(k.id)}" data-aid="${esc(nxt.A.id)}">Nema lokacije: odredi je</button>`}
     ${tel?`<a href="${esc(telHref(tel))}">Pozovi</a>`:`<button data-k="${esc(k.id)}">Otvori</button>`}<button data-isp="${esc(k.id)}">Isporučeno</button></div></div>`}
   else if(!nxt)html+=`<div class="empty" style="margin-bottom:12px">Sve stanice za ${esc(S.rutaDan.toLowerCase())} su isporučene.</div>`;
   const stopHtml=(x,i)=>{const k=x.k,done=x.p.isporuceno;const vise=adrese(k).length>1;return `<div class="stop${done?" done":""}"><span class="no">${i}</span><div><b>${esc(k.naziv)}</b> <span class="km">${x.km!=null?"· "+x.km.toFixed(1)+" km":""}</span><br><span class="note">${esc(k.mesto||"")}${vise?" · "+esc(x.A.naziv):""}</span> · ${esc(summary(x.p))}</div>
-    <div class="acts">${x.L?`<a class="sm" href="${esc(navHref(x.L))}" target="_blank" rel="noopener">Navigacija</a>`:`<button class="sm" data-act="lokset" data-id="${esc(k.id)}" data-aid="${esc(x.A.id)}">Odredi lokaciju</button>`}
+    <div class="acts">${x.L?`<a class="sm" href="${esc(navHref(x.L))}" target="_blank" rel="noopener">Vodi me</a>`:`${vodiBtn(k,x.A,"sm")}<button class="sm" data-act="lokset" data-id="${esc(k.id)}" data-aid="${esc(x.A.id)}">Odredi lokaciju</button>`}
     ${dostava(S.rutaDan)?.status==="zavrsena"?"":done?`<button class="sm" data-vrati="${esc(k.id)}">Vrati na neisporučeno</button>`:`<button class="sm pri" data-isp="${esc(k.id)}">Isporučeno</button>`}<button class="sm" data-k="${esc(k.id)}">Detalji</button></div></div>`};
   html+=`<div class="sec"><h3>Redosled <small>najkraći put po sačuvanim lokacijama</small></h3><div class="list">${order.map((x,i)=>stopHtml(x,i+1)).join("")||'<p class="note">Nijedan klijent sa porudžbinom još nema sačuvanu lokaciju.</p>'}</div></div>`;
   if(bez.length)html+=`<div class="sec"><h3>Bez lokacije <small>po redosledu iz tabele</small></h3><div class="list">${bez.map((x,i)=>stopHtml(x,order.length+i+1)).join("")}</div><p class="note">Lokacija se određuje na dva načina: „Isporučeno“ na licu mesta pamti mesto parkiranja, a „Odredi lokaciju“ otvara adresu klijenta u Google Maps. Klijent sa lokacijom ulazi u najkraću rutu.</p></div>`;
@@ -566,7 +584,7 @@ function renderRuta(){
 /* ---------- uputstvo i saveti ---------- */
 const SAVETI={
  pozivi:["Pozivi","Izaberi liniju i mesec gore. Dodirni klijenta da upišeš porudžbinu, ili zeleno dugme da ga odmah pozoveš. Filter „Nepozvani“ pokazuje koga još treba zvati."],
- ruta:["Dan dostave","Prvo pritisni „Započni dostavu“ i potvrdi ko vozi, vreme i kilometražu. Zatim prati „Sledeću stanicu“: Navigacija → Isporučeno. Na kraju dana pritisni „Gotova dostava“."],
+ ruta:["Dan dostave","Prvo pritisni „Započni dostavu“ i potvrdi ko vozi, vreme i kilometražu. Zatim prati „Sledeću stanicu“: Vodi me → Isporučeno. Na kraju dana pritisni „Gotova dostava“."],
  pregled:["Pregled za kancelariju","Ovde se vidi poručeno naspram isporučenog. Proveri razlike i pritisni „Potvrdi isporuku“; potvrđene isporuke idu u finansijski obračun, ne brišu se i menjaju se samo kroz „Ispravka“ uz razlog."],
  utovar:["Utovar","Zbir doza po biku za ovaj mesec, plus roba koju voziš „u višku“. „Kopiraj spisak za Viber“ šalje spisak vozaču ili magacinu."],
  porudzbine:["Porudžbine","Svaka porudžbina prolazi 4 koraka redom: prijem (plavo), priprema (žuto), dostava (narandžasto) i status: dostavljeno (zeleno) ili nepotpuno / nije dostavljeno (crveno). Svaki korak se potvrđuje dugmetom; izmena samo preko „Ispravka“ uz razlog."],
@@ -583,7 +601,7 @@ const TURA=[
  ["Dobro došli","Ovo je Greenlab porudžbenica: pozivanje klijenata, porudžbine, dostava, naplata i pregled, sve na jednom mestu i isto za sve komercijaliste."],
  ["1. Izaberi svoje ime","U kartici Podešavanja izaberi ko si (Vladimir, Aleksandar, Nemanja). Uz svaku porudžbinu i isporuku se upisuje tvoje ime."],
  ["2. Pozivi i porudžbine","U kartici Pozivi biraš liniju i mesec, zoveš klijenta i upisuješ šta naručuje. Svi vide sve porudžbine odmah."],
- ["3. Dan dostave","U kartici Ruta: Započni dostavu → Navigacija → Isporučeno (količine, cena, plaćanje) → Gotova dostava sa kilometražom."],
+ ["3. Dan dostave","U kartici Ruta: Započni dostavu → Vodi me → Isporučeno (količine, cena, plaćanje) → Gotova dostava sa kilometražom."],
  ["4. Kancelarija","U kartici Pregled se proveravaju i potvrđuju isporuke za finansijski obračun. Uputstvo je uvek iza dugmeta „?“ gore desno."]];
 let turaKorak=0;
 function tura(){turaKorak=0;crtajTuru();$("#tourDlg").hidden=false}
@@ -604,7 +622,7 @@ function otvoriUputstvo(){D={uputstvo:true};$("#sheet").innerHTML=`<div class="s
 <li>Žuta traka „Podsetnik klijenta“ je napomena sa prošle dostave. Kad je rešena, ukloni je.</li></ol></details>
 <details><summary>Dan dostave</summary><ol>
 <li>U kartici <b>Ruta</b> izaberi dan i pritisni <b>Započni dostavu</b>: komercijalista, datum, vreme i početna kilometraža.</li>
-<li>Gore je <b>Sledeća stanica</b>. Dodirni <b>Navigacija</b> za Google Maps.</li>
+<li>Gore je <b>Sledeća stanica</b>. Dodirni <b>Vodi me</b> za navigaciju.</li>
 <li>Kod klijenta pritisni <b>Isporučeno</b>: proveri količine, cenu i rabat, azot (naplaćuje se ili ne), izaberi <b>virman</b> (upiši broj otpremnice) ili <b>gotovinu</b> (upiši preuzet novac).</li>
 <li>Ako klijent nema lokaciju, aplikacija je traži posle isporuke: u Google Maps pritisni i drži na mestu gde je vozilo, kopiraj koordinate i nalepi ih.</li>
 <li>Na kraju dana pritisni <b>Gotova dostava</b> i upiši vreme i završnu kilometražu. Dan se zaključava.</li>
@@ -905,7 +923,7 @@ function renderKlijenti(){
   <label class="f">Odakle je klijent<select id="kli"><option value="">Svi</option><option value="knjigovodstvo"${iz==="knjigovodstvo"?" selected":""}>Iz knjigovodstva</option><option value="rucno"${iz==="rucno"?" selected":""}>Uneti ručno</option></select></label></div>
   <label class="f">Tip klijenta<select id="klt"><option value="">Svi tipovi</option>${TIP_KL.map(t=>`<option value="${esc(t)}"${tp===t?" selected":""}>${esc(t)} (${sve.filter(k=>k.tip===t).length})</option>`).join("")}<option value="__bez"${tp==="__bez"?" selected":""}>Tip nije upisan (${sve.filter(k=>!k.tip).length})</option></select></label>
   <button class="btn pri" data-act="newkl">+ Novi klijent (ručno)</button></div>`;
-  html+=`<div class="sec"><h3>${lista.length===sve.length?"Spisak":"Pronađeno"} <small>${lista.length}</small></h3>${lista.slice(0,MAX).map(k=>`<div class="klrow" data-kl="${esc(k.id)}" role="button" tabindex="0"><span><b>${esc(k.naziv)}</b><br><small>${[k.tip,k.mesto,k.pib?"PIB "+k.pib:"",ln(k.linijaId)?"Linija "+ln(k.linijaId):"Bez linije"].filter(Boolean).map(esc).join(" · ")}</small></span><span class="pill ${izv(k)==="knjigovodstvo"?"p-naruceno":"p-none"}">${izv(k)==="knjigovodstvo"?"Knjigovodstvo":"Ručno"}</span></div>`).join("")||`<div class="empty">${sve.length?"Nema klijenata za ovu pretragu.":"Još nema klijenata."}</div>`}
+  html+=`<div class="sec"><h3>${lista.length===sve.length?"Spisak":"Pronađeno"} <small>${lista.length}</small></h3>${lista.slice(0,MAX).map(k=>`<div class="klrow" data-kl="${esc(k.id)}" role="button" tabindex="0"><span><b>${esc(k.naziv)}</b><br><small>${[k.tip,k.mesto,k.pib?"PIB "+k.pib:"",ln(k.linijaId)?"Linija "+ln(k.linijaId):"Bez linije"].filter(Boolean).map(esc).join(" · ")}</small></span><span style="display:flex;gap:6px;align-items:center;flex:none">${vodiBtn(k,adrese(k)[0],"sm")}<span class="pill ${izv(k)==="knjigovodstvo"?"p-naruceno":"p-none"}">${izv(k)==="knjigovodstvo"?"Knjigovodstvo":"Ručno"}</span></span></div>`).join("")||`<div class="empty">${sve.length?"Nema klijenata za ovu pretragu.":"Još nema klijenata."}</div>`}
   ${lista.length>MAX?`<p class="note">Prikazano prvih ${MAX}. Suzite pretragu da vidite ostale.</p>`:""}</div>`;
   $("#main").innerHTML=html;
 }
@@ -1000,9 +1018,9 @@ function drawSheet(){
       ${zapList(k).map(z=>`<div class="mrow"><span class="m">${esc(fmtD(z.datum))}</span><span>${esc(z.tekst)}${z.uneo?`<small>${esc(z.uneo)}</small>`:""}</span></div>`).join("")||'<p class="note" style="margin:0">Još nema zapažanja.</p>'}
     </div>
     <div class="sec"><h3>${adrese(k).length>1?"Adrese dostave":"Adresa dostave"}</h3>
-      ${adrese(k).map(a=>`<div class="kontakt" style="flex-wrap:wrap"><span>${adrese(k).length>1?`<b>${esc(a.naziv)}</b> `:""}<b style="font-size:1.05rem">${esc([a.adresa,k.mesto].filter(Boolean).join(", ")||"bez adrese")}</b><small>${a.lok?"Lokacija sačuvana "+esc(fmtDate(a.lok.vreme))+(a.lok.uneo?" · "+esc(a.lok.uneo):""):"Lokacija nije određena"}</small></span>
-        <span class="quick">${a.lok?`<a class="sm pri" href="${esc(navHref(a.lok))}" target="_blank" rel="noopener">Navigacija</a><button class="sm" data-act="lokset" data-id="${esc(k.id)}" data-aid="${esc(a.id)}">Promeni</button>`:`<button class="sm pri" data-act="lokset" data-id="${esc(k.id)}" data-aid="${esc(a.id)}">Odredi lokaciju</button>`}</span></div>`).join("")}
-      <p class="note" style="margin:0">Lokacija se određuje na isporuci (mesto parkiranja) ili prema adresi u Google Maps. Nova adresa se dodaje u „Izmeni podatke o klijentu“.</p>
+      ${adrese(k).map(a=>`<div class="kontakt" style="flex-wrap:wrap"><span>${adrese(k).length>1?`<b>${esc(a.naziv)}</b> `:""}<b style="font-size:1.05rem">${esc([a.adresa,k.mesto].filter(Boolean).join(", ")||"bez adrese")}</b><small>${a.lok?"Lokacija sačuvana "+esc(fmtDate(a.lok.vreme))+({gps:" · GPS na licu mesta",adresa:" · po adresi",mesto:" · približno (samo mesto)"}[a.lok.izvor]||"")+(a.lok.uneo?" · "+esc(a.lok.uneo):""):"Lokacija nije određena"}</small></span>
+        <span class="quick">${vodiBtn(k,a)}<button class="sm" data-act="lokset" data-id="${esc(k.id)}" data-aid="${esc(a.id)}" title="Upiši trenutnu GPS lokaciju telefona kao lokaciju klijenta">Ovde sam</button><button class="sm" data-act="lokgeo" data-id="${esc(k.id)}" data-aid="${esc(a.id)}" title="Odredi lokaciju iz upisane adrese">Po adresi</button></span></div>`).join("")}
+      <p class="note" style="margin:0"><b>Vodi me</b> otvara navigaciju do klijenta odakle god da ste. <b>Ovde sam</b>: kada ste kod klijenta, trenutna lokacija se odmah pridruži klijentu (najtačnije). <b>Po adresi</b>: lokacija se sama odredi iz upisane adrese. Nova adresa se dodaje u „Izmeni podatke o klijentu“.</p>
     </div>
     ${(()=>{const d=dugKlijenta(k.id);const U=S.uplate.filter(u=>u.klijentId===k.id).sort((a,b)=>String(b.datum).localeCompare(a.datum));if(!d&&!U.length)return"";
       return `<div class="sec"><h3>Dugovanje <small>${d>0?`<span class="dug">${esc(din(d))}</span>`:"nema duga"}</small></h3>
@@ -1163,7 +1181,7 @@ function drawForm(){
   </div>
   <div class="sec"><h3>Adrese dostave <small>klijent može imati više mesta isporuke</small></h3>
     ${k.adrese.map((a,i)=>`<div class="item"><div class="grid2"><label class="f">Naziv mesta<input data-ai="${i}" data-af="naziv" value="${esc(a.naziv)}" placeholder="npr. Farma, Ambulanta"></label><label class="f">Ulica i broj<input data-ai="${i}" data-af="adresa" value="${esc(a.adresa||"")}"></label></div>
-      <label class="f">Koordinate (nije obavezno)<input data-ai="${i}" data-af="koord" inputmode="decimal" value="${a.lok?esc(ll(a.lok)):""}" placeholder="45.123456, 20.123456"></label>${k.adrese.length>1?`<button class="sm" data-act="deladr" data-i="${i}">Ukloni ovu adresu</button>`:""}</div>`).join("")}
+      <label class="f">Koordinate (nije obavezno)<input data-ai="${i}" data-af="koord" inputmode="decimal" value="${a.lok?esc(ll(a.lok)):""}" placeholder="45.123456, 20.123456"></label><div class="quick"><button class="sm" data-act="adrgps" data-i="${i}">Ovde sam (GPS)</button><button class="sm" data-act="adrgeo" data-i="${i}">Odredi po adresi</button>${vodiBtn(k,a,"sm")}</div>${k.adrese.length>1?`<button class="sm" data-act="deladr" data-i="${i}">Ukloni ovu adresu</button>`:""}</div>`).join("")}
     <button class="btn" data-act="addadr">+ Dodaj adresu dostave</button></div>
   <div class="sec"><h3>Kontakt osobe <small>do 3 osobe</small></h3>
     ${k.kontakti.map((c,i)=>`<fieldset style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px"><legend style="font-weight:700;padding:0 6px">Kontakt ${i+1}</legend>
@@ -1513,6 +1531,14 @@ document.addEventListener("click",async e=>{
     case"tourskip":zavrsiTuru();break;
     case"tipsreset":Object.keys(SAVETI).forEach(k=>{try{localStorage.removeItem("gl_tip_"+k)}catch(e){}});toast("Saveti će se ponovo prikazati");break;
     case"lokset":askLok({type:"klijent",id:t.dataset.id,adresaId:t.dataset.aid||null});break;
+    case"lokgeo":await lokPoAdresi({id:t.dataset.id,adresaId:t.dataset.aid||null});break;
+    case"lokadr":{if(!LT||LT.type!=="klijent")break;const tt={...LT};$("#lokDlg").hidden=true;LT=null;await lokPoAdresi(tt);break}
+    case"adrgps":case"adrgeo":{const i=t.dataset.i,inp=document.querySelector(`[data-ai="${i}"][data-af="koord"]`);if(!inp)break;
+      if(t.dataset.act==="adrgps"){toast("Tražim GPS…");try{const p=await getGeo();inp.value=ll(p);toast("Trenutna lokacija upisana. Sačuvaj klijenta.")}catch(e){toast("Telefon ne daje GPS ovoj stranici. Dozvoli lokaciju u pregledaču.")}break}
+      const adr=document.querySelector(`[data-ai="${i}"][data-af="adresa"]`)?.value.trim()||$("#fAdr")?.value.trim()||"",mesto=$("#fMesto")?.value.trim()||"";
+      if(!adr&&!mesto){toast("Prvo upiši adresu i mesto");break}
+      toast("Tražim adresu na mapi…");try{const p=await geoAdresa(adr,mesto);if(!p){toast("Adresa nije pronađena. Upotrebi „Ovde sam“ kod klijenta.");break}
+        inp.value=ll(p);toast(p.tacno?"Lokacija pronađena po adresi. Sačuvaj klijenta.":"Pronađeno samo mesto (približno). Sačuvaj, a tačnu tačku uzmi sa „Ovde sam“.")}catch(e){toast("Nema veze sa mapom. Pokušaj ponovo.")}break}
     case"adr":D.adresaId=t.dataset.aid;drawSheet();break;
     case"addadr":D.k.adrese.push({id:"a"+Date.now().toString(36),naziv:"Adresa "+(D.k.adrese.length+1),adresa:"",lok:null});drawForm();break;
     case"deladr":if(D.k.adrese.length>1){D.k.adrese.splice(+t.dataset.i,1);drawForm()}break;
