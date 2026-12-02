@@ -364,6 +364,18 @@ body:has(.sheet.open) #portalLink{display:none}
 .st-r i{height:8px}
 .st-col{height:90px}
 #main .cen-h{margin:4px 2px 6px}
+.st-3{display:grid;gap:6px 16px}
+@media (min-width:560px){.st-2{grid-template-columns:1fr 1fr}.st-2>.sec{margin-top:6px}}
+@media (min-width:560px) and (max-width:899px){.st-r{grid-template-columns:5.2em 1fr 1.6em 3em}}
+@media (min-width:560px) and (max-width:899px){.st-3{grid-template-columns:1fr 1fr;grid-template-areas:"s m" "c m";align-items:start}.st-z:nth-child(1){grid-area:s}.st-z:nth-child(2){grid-area:m}.st-z:nth-child(3){grid-area:c}}
+@media (min-width:900px){.st-3{grid-template-columns:1.15fr 1.15fr .8fr}}
+/* položen tablet (nizak ekran): još zbijenije da sve stane bez skrolovanja */
+@media (max-height:760px){#main .cen-h small{display:none}#main .cen-h{margin:2px 2px 4px}.st-tiles .st-t{padding:5px 9px}.st-tiles .st-t b{font-size:1.05rem}.st-t small{display:inline;margin-left:6px}
+ .st-2>.sec,.st-art{padding:7px 11px;gap:4px;margin:5px 0}.st-col{height:52px}.st-2 .st-leg{display:none}.st-r{padding:0}.st-zr{padding:1px 0;font-size:.72rem}.st-art h3,.st-2 h3{padding-bottom:3px}}
+.st-z h4{margin:0 0 2px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.st-zr{display:grid;grid-template-columns:1fr 2.6em 2.6em 2.6em;gap:4px;align-items:baseline;font-size:.76rem;padding:2px 0;border-bottom:1px solid var(--line)}
+.st-zr>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st-zr>b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.st-zr>b.z0{color:var(--line);font-weight:400}
+.st-zh{border-bottom:0;padding:0}.st-zh small{text-align:right;font-size:.6rem;color:var(--muted)}
 /* Select Sires – zastupnik za Srbiju */
 .ss-brand{display:flex;align-items:center;padding-right:8px;border-right:1px solid var(--line)}
 .ss-brand img{height:22px;width:auto;display:block}
@@ -828,6 +840,24 @@ const ST_B={por:"#2563eb",pri:"#eab308",dos:"#16a34a",nije:"#dc2626"};
 const stDost=p=>!!p.isporuka||(verN(p)===4&&["celost","dodatno","nepotpuno"].includes(p.ver.status.vrednost));
 const stPri=p=>verN(p)>=2||stDost(p);
 function stMeseci(m,n){const [y,mm]=m.split("-").map(Number);const o=[];for(let i=n-1;i>=0;i--){const d=new Date(y,mm-1-i,1);o.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"))}return o}
+/* Grupe za „Po artiklima“ (zbirno), tačno po Vladimirovom spisku (3.12.2026). Redosled = redosled prikaza. Artikli van ovih grupa se ne prikazuju. */
+const ST_GRUPE=[
+  ["Zamrznuto seme",["Holštajn · konvencionalno","Holštajn · seksirano","Crveni holštajn · konvencionalno","Crveni holštajn · seksirano","Simentalac · konvencionalno","Simentalac · seksirano"]],
+  ["Identifikacija – 1. Ušne markice",["Svinje M10 bele sa HID-om","Svinje M10 bele","Svinje M10 žute","Ovce","Ovce – duplikati","Goveda – duplikati","Goveda – selekcijske"]],
+  ["Identifikacija – 2. Mikročipovi",["1,25 mm","1,4 mm","2,12 mm"]]];
+function stGrupa(n){
+  const a=artByName(n),N=String(n).toUpperCase(),kat=a?.kategorija||(/AZOT|MARKIC|MAR\.|INSEMIN|MIKRO/.test(N)?"":"Seme");
+  if(/^Seme/.test(kat)){const sx=jeSeks(n)||/F?SEX\b/.test(N);
+    const r=/holštajn/i.test(kat)?(/\bRED\b|\bRC\b/.test(N)?"Crveni holštajn":"Holštajn"):/simentalac/i.test(kat)?"Simentalac":null;
+    return r?["Zamrznuto seme",r+" · "+(sx?"seksirano":"konvencionalno")]:null}
+  if(/MIKRO[ČC]IP/.test(N)&&!/[ČC]ITA[ČC]/.test(N)){const m=/1[.,]25/.test(N)?"1,25 mm":/1[.,]4(?!\d)/.test(N)?"1,4 mm":/2[.,]12/.test(N)?"2,12 mm":null;return m?["Identifikacija – 2. Mikročipovi",m]:null}
+  if(!/[ČC]ITA[ČC]/.test(N)&&(kat==="Markice"||/U[ŠS]N\w*\s*MAR/.test(N)||/MARKIC/.test(N))){const M="Identifikacija – 1. Ušne markice";
+    if(/SVINJ/.test(N)&&/M-?10/.test(N)){if(/HID/.test(N))return[M,"Svinje M10 bele sa HID-om"];if(/[ŽZ]UT/.test(N))return[M,"Svinje M10 žute"];if(/BEL/.test(N))return[M,"Svinje M10 bele"]}
+    if(/DUPLIKAT/.test(N))return /OVC/.test(N)?[M,"Ovce – duplikati"]:/GOVED/.test(N)?[M,"Goveda – duplikati"]:null;
+    if(/SELEK/.test(N)&&/GOVED/.test(N))return[M,"Goveda – selekcijske"];
+    if(/OVC/.test(N)&&!/SELEK/.test(N))return[M,"Ovce"];
+    return null}
+  return null}/* sve van Vladimirovih grupa se ne prikazuje u „Po artiklima“ */
 function renderStatistika(poc){
   const _d=new Date(),MES=poc?_d.getFullYear()+"-"+String(_d.getMonth()+1).padStart(2,"0"):S.mesec;
   const sve=verLista(),M=sve.filter(p=>p.mesec===MES);
@@ -847,9 +877,14 @@ function renderStatistika(poc){
   const Lb={};M.forEach(p=>{const k=p.van?"Van linije":(S.linije.find(l=>l.id===p.linijaId)?.naziv||"?");const o=Lb[k]=Lb[k]||{n:0,d:0};o.n++;if(stDost(p))o.d++});
   const LR=Object.entries(Lb).sort((a,b)=>b[1].n-a[1].n),lmx=Math.max(1,...LR.map(([,v])=>v.n));
   html+=`<div class="st-2"><div class="sec"><h3>Po linijama <small>porudžbine / dostavljeno</small></h3>${LR.map(([t,v])=>`<div class="st-r" title="${esc(t)}: ${v.n} porudžbina, ${v.d} dostavljeno"><span>${esc(t)}</span><i><em style="width:${100*v.n/lmx}%;background:${ST_B.por}"></em><em class="st-o" style="width:${100*v.d/lmx}%;background:${ST_B.dos}"></em></i><b>${v.n}</b><small>${v.d} dost.</small></div>`).join("")||'<p class="note" style="margin:0">Nema podataka.</p>'}</div>`;
-  const artH=`<div class="sec"><h3>Po artiklima <small>${AR.length} artikala · količine</small></h3>${AR.length?`<p class="note st-leg">${[["poručeno",ST_B.por],["pripremljeno",ST_B.pri],["dostavljeno",ST_B.dos]].map(([t,b])=>`<span><i style="background:${b}"></i>${t}</span>`).join("")}</p>
-  <div class="cen"><table class="st-a"><thead><tr><th>Artikal</th><th class="n">Poruč.</th><th class="n">Priprem.</th><th class="n">Dostav.</th><th class="st-bc"></th></tr></thead><tbody>${AR.slice(0,S.stSve?999:15).map(([n,v])=>`<tr title="${esc(n)}: poručeno ${v.por}, pripremljeno ${v.pri}, dostavljeno ${v.dos}"><td>${esc(n)}</td><td class="n">${kom(v.por)}</td><td class="n">${kom(v.pri)}</td><td class="n">${kom(v.dos)}</td><td class="st-bc"><span class="st-b3">${[["por",ST_B.por],["pri",ST_B.pri],["dos",ST_B.dos]].map(([k,b])=>`<em style="width:${100*v[k]/amx}%;background:${b}"></em>`).join("")}</span></td></tr>`).join("")}</tbody></table></div>
-  ${AR.length>15?`<button class="btn" data-act="stsve">${S.stSve?"Prikaži prvih 15":"Prikaži sve ("+AR.length+")"}</button>`:""}`:'<p class="note" style="margin:0">Nema porudžbina u ovom mesecu.</p>'}</div>`;
+  /* po artiklima – samo zbirno, po grupama (Vladimir, 3.12.2026) */
+  const G={};AR.forEach(([n,v])=>{const gp=stGrupa(n);if(!gp)return;const[g,pg]=gp;const o=(G[g]=G[g]||{})[pg]=(G[g]||{})[pg]||{por:0,pri:0,dos:0};o.por+=v.por;o.pri+=v.pri;o.dos+=v.dos});
+  /* tri uske kolone (seme | markice | mikročipovi), sve podgrupe uvek vidljive – staje na tablet 7–9" */
+  const z=v=>v?`<b>${kom(v)}</b>`:`<b class="z0">–</b>`;
+  const kol=([g,pgs])=>{const sg=G[g]||{};const nz=g.replace(/^Identifikacija – \d\. /,"");
+    return`<div class="st-z"><h4>${esc(nz)}</h4><div class="st-zr st-zh"><span></span><small>por.</small><small>prip.</small><small>dost.</small></div>${pgs.map(k=>{const v=sg[k]||{por:0,pri:0,dos:0};
+    return`<div class="st-zr" title="${esc(k)}: poručeno ${v.por}, pripremljeno ${v.pri}, dostavljeno ${v.dos}"><span>${esc(k.replace(" · konvencionalno"," konv.").replace(" · seksirano"," seks.").replace("Crveni holštajn","Crv. holštajn"))}</span>${z(v.por)}${z(v.pri)}${z(v.dos)}</div>`}).join("")}</div>`};
+  const artH=`<div class="sec st-art"><h3>Po artiklima <small>zbirno · količine u mesecu</small></h3><div class="st-3">${ST_GRUPE.map(kol).join("")}</div></div>`;
   /* po mesecima */
   const MS=stMeseci(MES,6).map(m=>{const L=sve.filter(p=>p.mesec===m);return{m,n:L.length,d:L.filter(stDost).length}});const mmx=Math.max(1,...MS.map(x=>x.n));
   html+=`<div class="sec"><h3>Poslednjih 6 meseci <small>porudžbine / dostavljeno</small></h3><div class="st-col">${MS.map(x=>`<div title="${esc(mLabel(x.m))}: ${x.n} porudžbina, ${x.d} dostavljeno"><b>${x.n||""}</b><i><em style="height:${100*x.n/mmx}%;background:${x.m===MES?ST_B.por:"#9db7ee"}"></em><em class="st-o" style="height:${100*x.d/mmx}%;background:${ST_B.dos}"></em></i><span>${esc(mLabel(x.m).slice(0,3))}</span></div>`).join("")}</div>
