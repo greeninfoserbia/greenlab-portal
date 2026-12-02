@@ -6,7 +6,7 @@
 <title>Greenlab porudžbenica</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Plan: telefon prvo. Gore linija i mesec, u sredini spisak klijenata po danu, dole četiri kartice. Dodir na klijenta otvara porudžbinu preko celog ekrana. */
 :root{
@@ -284,7 +284,26 @@ nav.tabs button[aria-current="page"] svg{color:var(--red)}
 .cen tr.ck td{background:var(--bg);font-size:.66rem;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);padding:6px 12px}
 .cen tbody tr:not(.ck):hover td{background:var(--accent-soft)}
 @media (max-width:480px){.cen-h{flex-direction:column;align-items:stretch}.cen-h input{width:100%}.cen td,.cen th{padding-left:8px;padding-right:8px}}
-@media (max-width:640px){.slogan{display:none}.brand h1{font-size:1.4rem}}
+/* finiji font (Vladimir, 3.12.2026) */
+body{font-weight:400;font-size:14.5px;color:var(--ink);letter-spacing:.005em}
+b,strong{font-weight:500}
+h1,h2,h3{font-weight:500}
+.brand h1{font-weight:500;font-size:1.5rem}
+.brand h1 small{font-weight:400;font-size:.62rem;letter-spacing:.22em}
+.slogan{font-weight:400;font-size:.9rem}
+.r1 b{font-weight:500;font-size:.96rem}
+.group h2,.sec h3{font-weight:500;font-size:.72rem}
+.cen-h h2{font-weight:500}
+.cen table{font-weight:400;font-size:.78rem}
+.cen td.n{font-weight:400}
+.cen th,.cen tr.ck td{font-weight:500}
+.btn,.sm,.chip,.back,.call{font-weight:400}
+.btn.pri,.sm.pri{font-weight:500}
+.tile b{font-weight:400}.stop .no{font-weight:400}
+.pill{font-weight:500}
+nav.tabs button{font-weight:400}nav.tabs button[aria-current="page"]{font-weight:500}
+label.f{font-size:.8rem}
+.gl-word{font-weight:500}.gl-go{font-weight:500}@media (max-width:640px){.slogan{display:none}.brand h1{font-size:1.4rem}}
 @media (max-width:480px){nav.tabs button{font-size:.62rem}}
 </style>
 </head>
