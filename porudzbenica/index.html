@@ -581,6 +581,8 @@ nav.tabs .wrap{justify-content:space-between!important;gap:0!important}nav.tabs 
 .pod-g>.sec.pod-o{font-size:.8rem}.pod-g>.sec.pod-o .mrow{padding:3px 0!important;font-size:.8rem}.pod-g>.sec.pod-o table{font-size:.76rem}.pod-g>.sec.pod-o td,.pod-g>.sec.pod-o th{padding:3px 6px!important}
 .pod-g>.sec.pod-o .grid2{gap:6px 10px!important}.pod-g>.sec.pod-o .toggle{gap:6px!important}.pod-g>.sec.pod-o .note{font-size:.7rem!important}.pod-g>.sec.pod-o textarea{font-size:.8rem!important;min-height:60px}
 .pod-g>.sec.pod-o .x{width:26px;height:26px;min-height:26px}
+.rl-w{max-width:1100px!important}.rl-lay{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:10px;align-items:start}.rl-side{position:sticky;top:8px;display:grid;gap:0}.rl-side .rl-t2{border-left:4px solid #ea580c;background:#fff7ed}.rl-cur td{font-weight:700;background:#ffedd5}
+@media (max-width:700px){.rl-lay{grid-template-columns:1fr}.rl-side{position:static}}
 </style>
 </head>
 <body>
@@ -1277,12 +1279,16 @@ function renderRadniList(){if(!rlSub){rlSub=db.collection("radnilist").onSnapsho
   const dani={};L.forEach(x=>(dani[x.datum]=dani[x.datum]||[]).push(x));
   const R=[];L.forEach(x=>(x.stavke||[]).forEach(st=>R.push({d:x.datum,a:st.a,k:num(st.k),ko:x.ko,id:x.id})));
   $("#main").innerHTML=`<div class="rl-w"><div class="cen-h"><div><h2>Radni list</h2><small>odštampane markice · ${esc(mLabel(S.mesec))}</small></div></div>
+  <div class="rl-lay"><div class="rl-left">
   <table class="rl-t2 rl-in"><thead><tr><th>Datum</th><th>Artikal</th><th class="n">Komada</th><th></th></tr></thead><tbody>
   ${F.st.map((r,i)=>`<tr data-rlr="${i}"><td>${i===0?`<input type="date" id="rlDat" value="${esc(F.datum)}" max="${danas()}">`:""}</td><td><select><option value="">Izaberi artikal…</option>${rlArtOpt(r.a)}</select></td><td class="n"><input inputmode="numeric" value="${esc(r.k)}" placeholder="0"></td><td>${F.st.length>1?`<button class="x" data-act="rldel" data-i="${i}" aria-label="Ukloni red">×</button>`:""}</td></tr>`).join("")}
   <tr><td></td><td><button class="rl-lk" data-act="rladd">+ još jedan artikal</button></td><td class="n" colspan="2"><button class="btn sitno rl-ok" data-act="rlsave">Sačuvaj</button></td></tr></tbody></table>
-  <div class="rl-2"><table class="rl-t2"><thead><tr><th>Datum</th><th>Artikal</th><th class="n">Kom.</th><th>Uneo</th></tr></thead><tbody>
-  ${R.map((r,i)=>`<tr${i&&R[i-1].d!==r.d?' class="rl-nd"':""}><td>${i&&R[i-1].d===r.d?"":esc(datC(r.d))}</td><td>${esc(r.a)}</td><td class="n">${kom(r.k)}</td><td class="m">${esc(r.ko||"")}${S.admin&&(!R[i+1]||R[i+1].id!==r.id)?` <button class="x" data-act="rlx" data-id="${esc(r.id)}" aria-label="Obriši unos">×</button>`:""}</td></tr>`).join("")||'<tr><td colspan="4" class="m">U ovom mesecu još nema unosa.</td></tr>'}</tbody></table>
-  <table class="rl-t2"><thead><tr><th>Ukupno u mesecu</th><th class="n">Kom.</th></tr></thead><tbody>${Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([a,k])=>`<tr><td>${esc(a)}</td><td class="n">${kom(k)}</td></tr>`).join("")||'<tr><td class="m" colspan="2">—</td></tr>'}${Object.keys(tot).length?`<tr class="rl-tt"><td>Ukupno</td><td class="n">${kom(Object.values(tot).reduce((a,b)=>a+b,0))}</td></tr>`:""}</tbody></table></div></div>`}
+  <table class="rl-t2"><thead><tr><th>Datum</th><th>Artikal</th><th class="n">Kom.</th><th>Uneo</th></tr></thead><tbody>
+  ${R.map((r,i)=>`<tr${i&&R[i-1].d!==r.d?' class="rl-nd"':""}><td>${i&&R[i-1].d===r.d?"":esc(datC(r.d))}</td><td>${esc(r.a)}</td><td class="n">${kom(r.k)}</td><td class="m">${esc(r.ko||"")}${S.admin&&(!R[i+1]||R[i+1].id!==r.id)?` <button class="x" data-act="rlx" data-id="${esc(r.id)}" aria-label="Obriši unos">×</button>`:""}</td></tr>`).join("")||'<tr><td colspan="4" class="m">U ovom mesecu još nema unosa.</td></tr>'}</tbody></table></div>
+  <aside class="rl-side"><table class="rl-t2"><thead><tr><th>Ukupno ${esc(mLabel(S.mesec))}</th><th class="n">Kom.</th></tr></thead><tbody>${Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([a,k])=>`<tr><td>${esc(a)}</td><td class="n">${kom(k)}</td></tr>`).join("")||'<tr><td class="m" colspan="2">—</td></tr>'}${Object.keys(tot).length?`<tr class="rl-tt"><td>Ukupno</td><td class="n">${kom(Object.values(tot).reduce((a,b)=>a+b,0))}</td></tr>`:""}</tbody></table>${rlGodina()}</aside></div></div>`}
+function rlGodina(){const g=S.mesec.slice(0,4),M={},A={};(S.rl||[]).filter(x=>String(x.datum||"").startsWith(g)).forEach(x=>(x.stavke||[]).forEach(st=>{const m=String(x.datum).slice(0,7);M[m]=(M[m]||0)+num(st.k);A[st.a]=(A[st.a]||0)+num(st.k)}));const uk=Object.values(M).reduce((a,b)=>a+b,0);
+  return`<table class="rl-t2"><thead><tr><th>Ukupno ${g}. po mesecima</th><th class="n">Kom.</th></tr></thead><tbody>${Object.keys(M).sort().map(m=>`<tr${m===S.mesec?' class="rl-cur"':""}><td>${esc(mLabel(m))}</td><td class="n">${kom(M[m])}</td></tr>`).join("")||'<tr><td class="m" colspan="2">—</td></tr>'}${uk?`<tr class="rl-tt"><td>Ukupno ${g}.</td><td class="n">${kom(uk)}</td></tr>`:""}</tbody></table>
+  ${Object.keys(A).length?`<table class="rl-t2"><thead><tr><th>Ukupno ${g}. po artiklu</th><th class="n">Kom.</th></tr></thead><tbody>${Object.entries(A).sort((a,b)=>b[1]-a[1]).map(([a,k])=>`<tr><td>${esc(a)}</td><td class="n">${kom(k)}</td></tr>`).join("")}</tbody></table>`:""}`}
 async function rlSave(){rlCitaj();const F=S.rlF;if(!S.me){toast("Prvo izaberi svoje ime u Podešavanjima");return}
   const st=F.st.filter(r=>r.a&&num(r.k)>0).map(r=>({a:r.a,k:num(r.k)}));if(!st.length){toast("Izaberi artikal i upiši broj komada");return}
   if(F.st.some(r=>r.a&&!(num(r.k)>0))){toast("Upiši broj komada za svaki izabrani artikal");return}
