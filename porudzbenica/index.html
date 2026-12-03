@@ -1030,8 +1030,8 @@ const VER_FAZA=["Čeka prijem","Čeka pripremu","Čeka dostavu","Čeka status","
 const VER_BOJA=["#9ca3af","#2563eb","#eab308","#ea580c"];/* čeka prijem (sivo), primljeno (plavo), pripremljeno (žuto), u dostavi (narandžasto) */
 const VER_SBOJA={celost:"#16a34a",dodatno:"#16a34a",nepotpuno:"#dc2626",nije:"#dc2626"};/* dostavljeno zeleno, nepotpuno/nije crveno */
 const VER_FAZA_B=["Čeka prijem","Primljeno","Pripremljeno","U dostavi"];
-const verBoja=p=>{const n=verN(p);return n===4?(VER_SBOJA[p.ver.status.vrednost]||"#16a34a"):VER_BOJA[n]};
-const verTekst=p=>{const n=verN(p);return n===4?(p.ver.faktura?"Fakturisano":p.ver.otpremnica?"Čeka fakturu":verDost(p)?(VER_STATUS[p.ver.status.vrednost]||"")+" · fali otpremnica":(VER_STATUS[p.ver.status.vrednost]||"")):VER_FAZA_B[n]};
+const verBoja=p=>{const n=verN(p);return n===4&&p.ver?.otpremnica?.problem&&!p.ver?.faktura?"#dc2626":n===4?(VER_SBOJA[p.ver.status.vrednost]||"#16a34a"):VER_BOJA[n]};
+const verTekst=p=>{const n=verN(p);return n===4?(p.ver.faktura?"Fakturisano":p.ver.otpremnica?.problem?"Otpremnica nije u redu":p.ver.otpremnica?"Čeka fakturu":verDost(p)?(VER_STATUS[p.ver.status.vrednost]||"")+" · fali otpremnica":(VER_STATUS[p.ver.status.vrednost]||"")):VER_FAZA_B[n]};
 const verKBoja=(k,o)=>k==="prijem"?VER_BOJA[1]:k==="priprema"?VER_BOJA[2]:k==="dostava"?VER_BOJA[3]:(VER_SBOJA[o?.vrednost]||"#16a34a");
 const verN=p=>{let n=0;for(const [k] of VER_K){if(p?.ver?.[k])n++;else break}return n};
 
@@ -1040,19 +1040,19 @@ const verDost=p=>verN(p)===4&&["celost","dodatno","nepotpuno"].includes(p.ver?.s
 const verFakturisano=p=>!!p.ver?.faktura;
 function slikaSmanji(file,max=1600,q=.72){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=()=>rej(new Error("čitanje"));fr.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error("slika"));im.onload=()=>{let w=im.width,h=im.height;const s=Math.min(1,max/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);let d=c.toDataURL("image/jpeg",q);if(d.length>900000)d=c.toDataURL("image/jpeg",.5);res(d)};im.src=fr.result};fr.readAsDataURL(file)})}
 function verDodatno(p){if(!verDost(p))return"";const V=p.ver||{},O=V.otpremnica,F=V.faktura,ko=o=>o?`<small class="note">${esc(o.ko||"")} · ${esc(fmtDate(o.vreme))}</small>`:"";
-  const s5=O?`<div>Potpisana otpremnica: <b>${O.strana||1} ${(O.strana||1)===1?"slika":"slike"}</b>${O.broj?" · otpremnica br. "+esc(O.broj):""}</div>${ko(O)}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="sm" data-act="votpshow">Prikaži otpremnicu</button>${!F?`<label class="sm btn" style="cursor:pointer">+ Dodaj stranu<input type="file" accept="image/*" capture="environment" data-otpadd="1" hidden></label>`:""}</div><div id="otpSlike"></div>`
+  const s5=O?`${O.problem?`<p style="margin:0 0 6px;padding:6px 8px;border-radius:6px;background:#fee2e2;color:#b91c1c;font-weight:700">✗ Otpremnica nije u redu: ${esc(O.problem.razlog)} <small style="font-weight:400">(${esc(O.problem.ko||"")} · ${esc(fmtDate(O.problem.vreme))})</small><br><button class="sm" data-act="votpresi" style="margin-top:4px">Rešeno – otpremnica je sada u redu</button></p>`:""}<div>Potpisana otpremnica: <b>${O.strana||1} ${(O.strana||1)===1?"slika":"slike"}</b>${O.broj?" · otpremnica br. "+esc(O.broj):""}</div>${ko(O)}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="sm" data-act="votpshow">Prikaži otpremnicu</button>${!F?`<label class="sm btn" style="cursor:pointer">+ Dodaj stranu<input type="file" accept="image/*" capture="environment" data-otpadd="1" hidden></label>`:""}</div><div id="otpSlike"></div>`
    :`<p class="note" style="margin:0">Slikajte otpremnicu <b>koju je kupac potpisao</b>. Potpis i pečat moraju da se vide na slici. Ako ima više strana, izaberite sve slike odjednom.</p>
    <label class="f">Broj otpremnice<input id="otpBr" value="${esc(V.dostava?.otpremnica||p.isporuka?.otpremnica||"")}" placeholder="npr. 1234"></label>
    <label class="f">Slika potpisane otpremnice<input type="file" id="otpFile" accept="image/*" capture="environment" multiple class="big"></label>
    <label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0"><input type="checkbox" id="otpPotpis" style="width:22px;height:22px"><span><b>Otpremnicu je potpisao kupac</b> (bez potpisa se ne šalje)</span></label>
    <button class="btn pri" data-act="votp">Pošalji potpisanu otpremnicu</button>`;
   const s6=F?`<div>Faktura br. <b>${esc(F.broj)}</b> · ${esc(datC(F.datum))}${F.iznos?" · "+esc(din(F.iznos))+" din":""}</div>${ko(F)}`
-   :O?`<div class="grid2"><label class="f">Broj fakture (obavezno)<input id="fakBr" class="big"></label><label class="f">Datum fakture<input type="date" id="fakDat" value="${danas()}"></label></div>
+   :O&&O.problem?`<p class="note" style="margin:0;color:#b91c1c">Fakturisanje čeka dok se problem sa otpremnicom ne reši.</p>`:O?`<div class="grid2"><label class="f">Broj fakture (obavezno)<input id="fakBr" class="big"></label><label class="f">Datum fakture<input type="date" id="fakDat" value="${danas()}"></label></div>
    <label class="f">Iznos fakture sa PDV-om (din)<input id="fakIz" inputmode="decimal" value="${esc(din(verIznos(p).ukupno))}"></label>
    <button class="btn pri" data-act="vfak">Potvrdi fakturisanje</button>`
    :`<p class="note" style="margin:0">Fakturisanje je moguće tek kada se pošalje slika potpisane otpremnice (korak 5).</p>`;
   const blok=(i,t,b,done,akt,body)=>`<div class="sec" style="${!done&&!akt?"opacity:.55;":""}border-left:6px solid ${done?b:akt?b:"var(--line)"}"><h3>${i}. ${t} <small>${done?"završeno":akt?"sledeći korak":"čeka korak "+(i-1)}</small></h3>${body}</div>`;
-  return blok(5,"Potpisana otpremnica","#0d9488",!!O,!O,s5)+blok(6,"Fakturisanje","#7c3aed",!!F,!!O&&!F,s6)}
+  return blok(5,"Potpisana otpremnica",O&&O.problem?"#dc2626":"#0d9488",!!O&&!O.problem,!O||!!O.problem,s5)+blok(6,"Fakturisanje","#7c3aed",!!F,!!O&&!F,s6)}
 async function otpUpload(files,dodaj){const p=S.porSvi.find(x=>x.id===D.ver);if(!p)return;if(!S.me){toast("Prvo izaberi svoje ime u Podešavanjima");return}
   if(!files||!files.length){toast("Izaberi ili slikaj otpremnicu");return}
   if(!dodaj&&!$("#otpPotpis")?.checked){toast("Potvrdi da je otpremnicu potpisao kupac");return}
@@ -1067,7 +1067,7 @@ async function otpPrikazi(){const p=S.porSvi.find(x=>x.id===D.ver);const n=p?.ve
     el.innerHTML=L.filter(g=>g.exists).map(g=>`<a href="${g.data().slika}" target="_blank" rel="noopener" title="Otvori u punoj veličini"><img src="${g.data().slika}" alt="Otpremnica, strana ${g.data().strana}" style="max-width:100%;margin-top:8px;border:1px solid var(--line);border-radius:6px"></a>`).join("")||'<p class="note">Slike nisu nađene.</p>'}
   catch(e){el.innerHTML='<p class="note">Slike nisu učitane.</p>'}}
 async function fakSave(){const p=S.porSvi.find(x=>x.id===D.ver);if(!p)return;if(!S.me){toast("Prvo izaberi svoje ime u Podešavanjima");return}
-  if(!p.ver?.otpremnica){toast("Prvo pošalji sliku potpisane otpremnice");return}
+  if(!p.ver?.otpremnica){toast("Prvo pošalji sliku potpisane otpremnice");return}if(p.ver.otpremnica.problem){toast("Otpremnica je označena crveno – prvo reši problem");return}
   const br=($("#fakBr")?.value||"").trim(),dat=$("#fakDat")?.value||danas(),iz=num($("#fakIz")?.value);if(!br){toast("Upiši broj fakture");$("#fakBr")?.focus();return}
   if(!confirm("Potvrditi fakturisanje – faktura br. "+br+" od "+datC(dat)+(iz?", "+din(iz)+" din":"")+"?\n\nUpisuje: "+S.me))return;
   if(await write(db.doc("porudzbine/"+p.id),{ver:{faktura:{broj:br,datum:dat,iznos:iz,ko:S.me,vreme:new Date().toISOString()}}},"merge")){toast("Fakturisanje je sačuvano – porudžbina je završena");setTimeout(()=>{if(D?.ver)drawVer()},300)}}
@@ -1076,26 +1076,36 @@ function fpListe(){const L=(S.porSvi||[]).filter(verDost);
   const kl=(a,b)=>String(a.ver.otpremnica?.vreme||a.ver.status?.vreme||"").localeCompare(String(b.ver.otpremnica?.vreme||b.ver.status?.vreme||""));
   return{za:L.filter(p=>p.ver.otpremnica&&!p.ver.faktura).sort(kl),fali:L.filter(p=>!p.ver.otpremnica).sort(kl),gotovo:L.filter(p=>p.ver.faktura).sort((a,b)=>String(b.ver.faktura.vreme).localeCompare(String(a.ver.faktura.vreme))).slice(0,30)}}
 function fakPregled(){D={fp:true,fpIds:[]};const{za,fali,gotovo}=fpListe();D.fpIds=za.map(p=>p.id);
-  const red=(p,i)=>{const O=p.ver.otpremnica,iz=verIznos(p).ukupno;return`<div class="sec" style="border-left:6px solid #0d9488">
+  const red=(p,i)=>{const O=p.ver.otpremnica,iz=verIznos(p).ukupno,PR=O.problem;return`<div class="sec" style="border-left:6px solid ${PR?"#dc2626":"#0d9488"}${PR?";background:#fee2e2":""}">${PR?`<p style="margin:0 0 6px;color:#b91c1c;font-weight:700">✗ Otpremnica nije u redu: ${esc(PR.razlog)} <small style="font-weight:400">(${esc(PR.ko||"")} · ${esc(fmtDate(PR.vreme))})</small></p>`:""}
    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span><b>${esc(verKl(p))}</b><br><small>${esc(verLin(p))} · ${esc(mLabel(p.mesec))} · otpremnica br. <b>${esc(O.broj||p.ver.dostava?.otpremnica||"—")}</b> · ${O.strana||1} ${(O.strana||1)===1?"slika":"slike"} · poslao ${esc(O.ko||"")} ${esc(fmtDate(O.vreme))}</small><br><small>Isporučeno: ${esc(stavkeTxt(p.isporuka?.stavke||p.stavke)||"—")}</small></span>
    <span style="display:flex;gap:6px;align-items:flex-start"><button class="sm" data-act="fpshow" data-fi="${i}">Prikaži otpremnicu</button><button class="sm" data-act="fpopen" data-fi="${i}">Otvori porudžbinu</button></span></div>
    <div id="fpImg${i}"></div>
    <div class="grid2" style="margin-top:6px"><label class="f">Broj fakture<input id="fpBr${i}" class="big"></label><label class="f">Datum fakture<input type="date" id="fpDat${i}" value="${danas()}"></label></div>
    <div class="grid2"><label class="f">Iznos sa PDV-om (din)<input id="fpIz${i}" inputmode="decimal" value="${esc(din(iz))}"></label><label style="display:flex;gap:8px;align-items:center;margin-top:22px"><input type="checkbox" id="fpOk${i}" style="width:22px;height:22px"><span>Pregledao sam potpisanu otpremnicu</span></label></div>
-   <button class="btn pri" data-act="fpfak" data-fi="${i}">✓ Fakturisano</button></div>`};
+   ${PR?`<p class="note" style="margin:4px 0">Dok je otpremnica označena crveno, ne može da se fakturiše. Pošaljite novu sliku u porudžbini (Otvori porudžbinu → + Dodaj stranu), pa kliknite „Rešeno“.</p><button class="btn" data-act="fpresi" data-fi="${i}">Rešeno – otpremnica je sada u redu</button>`:`<button class="btn pri" data-act="fpfak" data-fi="${i}">✓ Fakturisano</button>`}
+   ${PR?"":`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px"><select id="fpRaz${i}" style="max-width:260px"><option value="">Otpremnica nije u redu – razlog…</option>${OTP_RAZ.map(r=>`<option>${r}</option>`).join("")}</select><button class="sm" data-act="fpprob" data-fi="${i}" style="color:#b91c1c;border-color:#dc2626">✗ Označi crveno</button></div>`}</div>`};
   $("#sheet").innerHTML=`<div class="sh-head"><div class="wrap"><button class="back" data-act="close">‹ Nazad</button><h2>Za fakturisanje <small style="font-size:.9rem;color:var(--muted)">${za.length}</small></h2></div></div>
   <div class="wrap"><p class="note">Porudžbine sa potpisanom otpremnicom koje čekaju fakturu, najstarije prve. Pogledajte otpremnicu, upišite broj fakture, štiklirajte i potvrdite.</p>
   ${za.map(red).join("")||'<div class="empty">Nema porudžbina koje čekaju fakturu.</div>'}
   ${fali.length?`<div class="sec"><h3>Dostavljeno, fali potpisana otpremnica <small>${fali.length}</small></h3><p class="note" style="margin:0">Ove se ne mogu fakturisati dok se ne pošalje slika potpisane otpremnice (korak 5 u porudžbini).</p>${fali.map(p=>`<div class="klrow" data-ver="${esc(p.id)}" role="button" tabindex="0"><span><b>${esc(verKl(p))}</b><br><small>${esc(verLin(p))} · ${esc(mLabel(p.mesec))} · ${esc(VER_STATUS[p.ver.status.vrednost]||"")}</small></span><span class="pill" style="background:#dc2626;color:#fff">fali otpremnica</span></div>`).join("")}</div>`:""}
   ${gotovo.length?`<details class="sec"><summary style="cursor:pointer"><b>Poslednje fakturisano</b> <small>${gotovo.length}</small></summary>${gotovo.map(p=>`<div class="mrow"><span class="m">${esc(datC(p.ver.faktura.datum))}</span><span>${esc(verKl(p))} · faktura br. <b>${esc(p.ver.faktura.broj)}</b>${p.ver.faktura.iznos?" · "+esc(din(p.ver.faktura.iznos))+" din":""} <small>${esc(p.ver.faktura.ko||"")}</small></span></div>`).join("")}</details>`:""}
   </div>`;$("#sheet").classList.add("open");$("#sheet").scrollTop=0}
+const OTP_RAZ=["Nije potpisana","Nema pečata","Nečitka ili nepotpuna slika","Količine se ne slažu sa isporukom","Pogrešan kupac ili datum","Drugo"];
+async function otpProblem(id,razlog){const p=S.porSvi.find(x=>x.id===id);if(!p?.ver?.otpremnica)return;if(!S.me){toast("Prvo izaberi svoje ime u Podešavanjima");return}
+  if(!razlog){toast("Izaberi razlog");return}if(razlog==="Drugo"){const r=prompt("Upiši šta nije u redu sa otpremnicom:");if(!r||!r.trim())return;razlog=r.trim()}
+  if(!confirm(verKl(p)+"\nOtpremnica NIJE u redu: "+razlog+"\n\nUpisuje: "+S.me))return;
+  if(await write(db.doc("porudzbine/"+p.id),{ver:{otpremnica:{problem:{razlog,ko:S.me,vreme:new Date().toISOString()}}}},"merge")){toast("Označeno crveno: "+razlog);setTimeout(()=>{if(D?.fp)fakPregled();else if(D?.ver)drawVer()},400)}}
+async function otpResi(id){const p=S.porSvi.find(x=>x.id===id);const P=p?.ver?.otpremnica?.problem;if(!P)return;if(!S.me){toast("Prvo izaberi svoje ime u Podešavanjima");return}
+  if(!confirm(verKl(p)+"\nProblem „"+P.razlog+"“ je rešen (npr. poslata nova slika potpisane otpremnice)?\n\nUpisuje: "+S.me))return;
+  const h=(p.ver.otpremnica.problemi||[]).concat([{...P,reseno:S.me,resenoVreme:new Date().toISOString()}]);
+  if(await write(db.doc("porudzbine/"+p.id),{ver:{otpremnica:{problem:firebase.firestore.FieldValue.delete(),problemi:h}}},"merge")){toast("Otpremnica je ponovo u redu");setTimeout(()=>{if(D?.fp)fakPregled();else if(D?.ver)drawVer()},400)}}
 async function fpShow(i){const id=D?.fpIds?.[i],p=S.porSvi.find(x=>x.id===id),el=$("#fpImg"+i);if(!p||!el)return;const n=p.ver?.otpremnica?.strana||0;el.innerHTML='<p class="note">Učitavam…</p>';
   try{const L=await Promise.all(Array.from({length:n},(_,k)=>db.doc("otpremnice/"+p.id+"_"+(k+1)).get()));
     el.innerHTML=L.filter(g=>g.exists).map(g=>`<a href="${g.data().slika}" target="_blank" rel="noopener"><img src="${g.data().slika}" alt="Otpremnica, strana ${g.data().strana}" style="max-width:100%;margin-top:8px;border:1px solid var(--line);border-radius:6px"></a>`).join("")||'<p class="note">Slike nisu nađene.</p>'}
   catch(e){el.innerHTML='<p class="note">Slike nisu učitane.</p>'}}
 async function fpFak(i){const id=D?.fpIds?.[i],p=S.porSvi.find(x=>x.id===id);if(!p)return;if(!S.me){toast("Prvo izaberi svoje ime u Podešavanjima");return}
   const br=($("#fpBr"+i)?.value||"").trim(),dat=$("#fpDat"+i)?.value||danas(),iz=num($("#fpIz"+i)?.value);
-  if(!br){toast("Upiši broj fakture");$("#fpBr"+i)?.focus();return}if(!$("#fpOk"+i)?.checked){toast("Štikliraj da si pregledao potpisanu otpremnicu");return}
+  if(p.ver?.otpremnica?.problem){toast("Otpremnica je označena crveno – prvo reši problem");return}if(!br){toast("Upiši broj fakture");$("#fpBr"+i)?.focus();return}if(!$("#fpOk"+i)?.checked){toast("Štikliraj da si pregledao potpisanu otpremnicu");return}
   if(!confirm(verKl(p)+"\nFaktura br. "+br+" od "+datC(dat)+(iz?", "+din(iz)+" din":"")+"\n\nUpisuje: "+S.me))return;
   if(await write(db.doc("porudzbine/"+p.id),{ver:{faktura:{broj:br,datum:dat,iznos:iz,pregledano:true,ko:S.me,vreme:new Date().toISOString()}}},"merge")){toast("Fakturisano: "+verKl(p));setTimeout(()=>{if(D?.fp)fakPregled()},400)}}
 const verZaposleni=()=>(S.zaposleni&&S.zaposleni.length)?S.zaposleni:S.kom;
@@ -2097,6 +2107,9 @@ document.addEventListener("click",async e=>{
     case"votpshow":await otpPrikazi();break;
     case"vfak":await fakSave();break;
     case"fpview":fakPregled();break;
+    case"fpprob":{const i=+t.dataset.fi;await otpProblem(D?.fpIds?.[i],$("#fpRaz"+i)?.value);break}
+    case"fpresi":await otpResi(D?.fpIds?.[+t.dataset.fi]);break;
+    case"votpresi":await otpResi(D?.ver);break;
     case"fpshow":await fpShow(+t.dataset.fi);break;
     case"fpfak":await fpFak(+t.dataset.fi);break;
     case"fpopen":{const id=D?.fpIds?.[+t.dataset.fi];if(id)verOpen(id);break}
