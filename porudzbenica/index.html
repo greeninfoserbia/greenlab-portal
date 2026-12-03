@@ -555,16 +555,16 @@ header.top .ctl{display:flex!important;justify-content:flex-end!important;width:
 .pod-g>.sec.pod-z>*:not(h3){display:none!important}.pod-g>.sec.pod-z>h3{border-bottom:0!important}.pod-g>.sec.pod-z h3 small{font-size:.62rem}
 .pod-g>.sec.pod-o{grid-column:1/-1;border-left:4px solid var(--red,#dc2626)}.pod-g>.sec.pod-o>h3::after{content:"▾"}
 .pod-g .btn{min-height:30px!important;font-size:.8rem!important;padding:0 12px!important}.pod-g input,.pod-g select{min-height:30px!important;font-size:.82rem!important}.pod-g label.f{font-size:.68rem}
+.month #selLinija{border:0!important;border-right:1px solid #94a3b8!important;border-radius:0!important;height:24px!important;min-height:24px!important;background-color:transparent!important;margin:0;flex:none}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="slogan" data-slogan></p></div><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span></div>
   <div class="ctl">
-    <select class="big" id="selLinija" aria-label="Linija dostave"></select>
     <button class="btn sitno hb-n" data-act="vannew" title="Prijem nove porudžbine">+ Porudžbina</button><button class="btn sitno hb-b" data-tab="beleske" title="Beleške i zapažanja sa poseta">Beleške</button><button class="btn sitno hb-c" data-tab="cenovnik" title="Cenovnik">Cenovnik</button><button class="btn sitno" id="hbPod" data-tab="podesavanja" title="Podešavanja">Podešavanja</button>
     <button class="btn sitno" data-act="porsve" id="porsveB" title="Poručena roba po datumima u izabranom mesecu">Po datumima</button>
-    <div class="month"><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div>
+    <div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div>
   </div>
 </div></header>
 
