@@ -461,6 +461,15 @@ button.st-t{font:inherit;text-align:left;cursor:pointer;color:inherit;width:100%
 .fk-pne{border-color:#fecaca!important;border-left-color:#dc2626!important;background:#fffafa!important;box-shadow:0 4px 14px rgba(185,28,28,.08)!important}.fk-pda{border-color:#bbf7d0!important;border-left-color:#16a34a!important;background:#fbfefc!important;box-shadow:0 4px 14px rgba(21,128,61,.08)!important}
 .fk-cap{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding-top:8px}.fk-pda .fk-cap{color:#15803d}.fk-pne .fk-cap{color:#b91c1c}
 @media (max-width:540px){.fk-2{grid-template-columns:1fr}}
+/* mali prozor za fakturu – sve vidljivo bez skrolovanja */
+.fk-dlg{width:clamp(270px,32vw,380px)!important;max-height:none!important;overflow:visible!important;padding:8px 10px!important;gap:5px!important;font-size:.82rem}
+.fkd-h{display:flex;justify-content:space-between;align-items:center;gap:6px}.fkd-h b{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fkd-x{border:0;background:none;font-size:1.2rem;line-height:1;color:var(--muted);cursor:pointer;padding:0 2px}
+.fkd-i{font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fkd-w{font-size:.74rem;color:#b91c1c;background:#fee2e2;border-radius:5px;padding:3px 6px}
+.fk-dlg label{display:grid;gap:1px;font-size:.72rem;color:var(--muted)}.fkd-g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.fk-dlg input:not([type=checkbox]),.fk-dlg select{height:30px!important;min-height:30px!important;font-size:.85rem!important;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:#fff;width:100%}
+.fk-dlg label.fkd-c{display:flex;align-items:center;gap:6px;font-size:.8rem;font-weight:600;color:var(--ink)}.fkd-c input{width:18px;height:18px}
+.fkd-b{display:flex;gap:6px}.fk-dlg .btn{min-height:32px!important;padding:0 12px;font-size:.85rem}
 </style>
 </head>
 <body>
@@ -1156,12 +1165,13 @@ function fakPregled(sel){D={fp:true,fpIds:[],fpSel:sel||""};let{za,fali,gotovo}=
   ${gotovo.length?`<details class="sec"><summary style="cursor:pointer"><b>Poslednje fakturisano</b> <small>${gotovo.length}</small></summary>${gotovo.map(p=>`<div class="mrow"><span class="m">${esc(datC(p.ver.faktura.datum))}</span><span>${esc(verKl(p))} · faktura br. <b>${esc(p.ver.faktura.broj)}</b>${p.ver.faktura.iznos?" · "+esc(din(p.ver.faktura.iznos))+" din":""} <small>${esc(p.ver.faktura.ko||"")}</small></span></div>`).join("")}</details>`:""}
   </div>`;$("#sheet").classList.add("open");$("#sheet").scrollTop=0}
 function fkPop(id){const p=fkFind(id);if(!p)return;const fkNem=!p.ver?.otpremnica?"fali potpisana otpremnica":p.ver.otpremnica.problem?p.ver.otpremnica.problem.razlog:"";if(fkNem&&!S.admin){toast("Ova dostava ne može da se fakturiše: "+fkNem);return}$("#fkDlg")?.remove();const d=document.createElement("div");d.id="fkDlg";d.className="fk-dlg";
-  d.innerHTML=`<b>${esc(verKl(p))}</b><small class="note">otpremnica br. ${esc(p.ver.otpremnica?.broj||p.ver.dostava?.otpremnica||"—")}</small>
-  <label class="f">Broj fakture<input id="fkBr" class="big"></label><label class="f">Datum<input type="date" id="fkDat" value="${danas()}"></label>
-  ${fkNem?`<p style="margin:0;padding:6px 8px;border-radius:6px;background:#fee2e2;color:#b91c1c;font-size:.85rem"><b>Nema svu dokumentaciju:</b> ${esc(fkNem)}.<br>Zatvaraš fakturu kao administrator.</p><label class="f">Napomena (zašto se zatvara)<input id="fkNap"></label>`:""}<div class="note">Iznos: <b>${esc(din(verIznos(p).ukupno))}</b> · ${esc(stavkeTxt(p.isporuka?.stavke||p.stavke)||"")}</div>
-  <label class="f">Ko je fakturisao<select id="fkKo" class="big">${verZaposleni().map(z=>`<option${z===S.me?" selected":""}>${esc(z)}</option>`).join("")}</select></label>
-  <label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="fkPotv" style="width:22px;height:22px">Potvrđujem da je faktura izdata</label>
-  <div style="display:flex;gap:6px"><button class="btn pri" data-act="fkok" data-id="${esc(id)}">Potvrdi</button><button class="btn" data-act="fkx">Odustani</button></div>`;
+  d.innerHTML=`<div class="fkd-h"><b>${esc(verKl(p))}</b><button class="fkd-x" data-act="fkx" aria-label="Zatvori">×</button></div>
+  <div class="fkd-i">otpr. ${esc(p.ver.otpremnica?.broj||p.ver.dostava?.otpremnica||"—")} · <b>${esc(din(verIznos(p).ukupno))}</b> · ${esc(stavkeTxt(p.isporuka?.stavke||p.stavke)||"")}</div>
+  ${fkNem?`<div class="fkd-w">Nema svu dokumentaciju: ${esc(fkNem)} – zatvaraš kao administrator</div><input id="fkNap" placeholder="Napomena: zašto se zatvara">`:""}
+  <div class="fkd-g"><label>Broj fakture<input id="fkBr"></label><label>Datum<input type="date" id="fkDat" value="${danas()}"></label></div>
+  <label>Ko je fakturisao<select id="fkKo">${verZaposleni().map(z=>`<option${z===S.me?" selected":""}>${esc(z)}</option>`).join("")}</select></label>
+  <label class="fkd-c"><input type="checkbox" id="fkPotv">Potvrđujem da je faktura izdata</label>
+  <div class="fkd-b"><button class="btn pri" data-act="fkok" data-id="${esc(id)}">Potvrdi</button><button class="btn" data-act="fkx">Odustani</button></div>`;
   document.body.appendChild(d);$("#fkBr").focus()}
 async function fkPotvrdi(id){const p=fkFind(id);if(!p)return;if(!p.demo&&!S.me){toast("Prvo izaberi svoje ime u Podešavanjima");return}
   const bezDok=!p.ver?.otpremnica||!!p.ver.otpremnica.problem;if(bezDok&&!S.admin){toast("Ova dostava ne može da se fakturiše");return}
