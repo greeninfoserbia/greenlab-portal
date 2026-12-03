@@ -517,6 +517,10 @@ nav.tabs button{min-height:38px!important;padding:0 4px!important;font-size:.72r
 nav.tabs button[aria-current=page]::before{height:2px!important}.nb{top:2px!important;min-width:15px!important;height:15px!important;line-height:15px!important;font-size:.6rem!important}
 main{padding-bottom:60px!important}
 @media (max-width:480px){nav.tabs button{grid-auto-flow:row!important;gap:1px!important;font-size:.58rem!important;min-height:42px!important}}
+/* cenovnik po kategorijama u kolonama */
+.cen-h,.cen-f{max-width:none!important}
+.cen-g{columns:260px;column-gap:8px}.cen-k{max-width:none!important;break-inside:avoid;margin:0 0 8px;display:block}.cen-k.cen-big{break-inside:auto}
+.cen-k table{font-size:.7rem!important;width:100%}.cen-k th{font-size:.62rem!important;padding:4px 6px!important;background:var(--bg)!important;color:var(--ink)!important;text-transform:uppercase;letter-spacing:.06em}.cen-k th small{color:var(--muted);font-weight:400}.cen-k td{padding:2px 6px!important}.cen-k td i{font-size:.6rem!important}
 </style>
 </head>
 <body>
@@ -1524,16 +1528,17 @@ function renderCenovnik(){
   const C=S.cen||{},q=(S.cnq||"").trim().toLowerCase(),kf=S.cnk||"";
   const akt=S.art.filter(a=>a.aktivan!==false);
   const stari=C.oznaka?akt.filter(a=>a.izvor!==C.oznaka):[];
-  const kat=a=>a.kategorija||"Seme";
-  const sveK=KAT.filter(k=>akt.some(a=>kat(a)===k)).concat([...new Set(akt.map(kat))].filter(k=>!KAT.includes(k)));
+  const CG=["Zamrznuto seme","Identifikacija","Kontejneri i oprema","Genomsko testiranje","Hemija","Ruminta","Usluge – tečni azot","Ostalo"],CGN={"Genomsko testiranje":"Genomski testovi","Hemija":"Higijena","Usluge – tečni azot":"Usluge – azot"};
+  const kat=a=>prGrupa(a);
+  const sveK=CG.filter(k=>akt.some(a=>kat(a)===k));
   const lista=akt.filter(a=>(!kf||kat(a)===kf)&&(!q||a.naziv.toLowerCase().includes(q)||String(a.hb||"").toLowerCase().includes(q)));
   const g={};lista.forEach(a=>{(g[kat(a)]=g[kat(a)]||[]).push(a)});
   const red=sveK.filter(k=>g[k]);
   let html=`<div class="cen-h"><div><h2>Cenovnik</h2><small>${C.datum?"važi od "+esc(datC(C.datum)):"datum nije upisan"} · ${akt.length} art. · cene bez PDV-a</small></div>
   <input id="cnq" type="search" placeholder="Traži…" value="${esc(S.cnq||"")}" aria-label="Traži artikal ili HB broj"></div>
-  <div class="filters cen-f">${["",...sveK].map(k=>`<button class="chip" data-act="cnk" data-k="${esc(k)}" aria-pressed="${kf===k}">${esc(k||"Sve")}</button>`).join("")}</div>`;
-  html+=red.length?`<div class="cen"><table><thead><tr><th>Artikal</th><th class="n">Cena</th><th class="n">sa PDV</th></tr></thead><tbody>${red.map(k=>`<tr class="ck"><td colspan="3">${esc(k)}</td></tr>`+g[k].sort((a,b)=>a.naziv.localeCompare(b.naziv)).map(a=>{const p=a.pdv??pdvZa(a.kategorija),c=a.cena;const nova=a.datumCene&&C.datum&&a.datumCene>C.datum;
-    return`<tr><td>${esc(a.naziv)}${a.hb?`<i>${esc(a.hb)}</i>`:""}${nova?`<em>nova od ${esc(datC(a.datumCene))}</em>`:""}</td><td class="n">${fmtC(c)}</td><td class="n m">${c===""||c==null?"—":fmtC(c*(1+p/100))}</td></tr>`}).join("")).join("")}</tbody></table></div>`:`<div class="empty">${akt.length?"Nema artikala za ovu pretragu.":"Cenovnik je prazan. Uvezite ga u Podešavanja → Rezervna kopija → Uvezi."}</div>`;
+  <div class="filters cen-f">${["",...sveK].map(k=>`<button class="chip" data-act="cnk" data-k="${esc(k)}" aria-pressed="${kf===k}">${esc(CGN[k]||k||"Sve")}</button>`).join("")}</div>`;
+  html+=red.length?`<div class="cen-g">${red.map(k=>`<div class="cen cen-k${k==="Zamrznuto seme"?" cen-big":""}"><table><thead><tr><th>${esc(CGN[k]||k)} <small>${g[k].length}</small></th><th class="n">Cena</th><th class="n">sa PDV</th></tr></thead><tbody>`+g[k].sort((a,b)=>a.naziv.localeCompare(b.naziv)).map(a=>{const p=a.pdv??pdvZa(a.kategorija),c=a.cena;const nova=a.datumCene&&C.datum&&a.datumCene>C.datum;
+    return`<tr><td>${esc(a.naziv)}${a.hb?`<i>${esc(a.hb)}</i>`:""}${nova?`<em>nova od ${esc(datC(a.datumCene))}</em>`:""}</td><td class="n">${fmtC(c)}</td><td class="n m">${c===""||c==null?"—":fmtC(c*(1+p/100))}</td></tr>`}).join("")+`</tbody></table></div>`).join("")}</div>`:`<div class="empty">${akt.length?"Nema artikala za ovu pretragu.":"Cenovnik je prazan. Uvezite ga u Podešavanja → Rezervna kopija → Uvezi."}</div>`;
   html+=`<p class="note" style="margin:8px 2px">PDV: seme 10%, ostalo 20%.</p>`;
   if(S.admin)html+=`<div class="sec"><details><summary class="note" style="cursor:pointer">Za administratora</summary><div style="display:grid;gap:10px;margin-top:10px">
   <div class="grid2"><label class="f">Datum postavljanja<input type="date" id="cenDatum" value="${esc(C.datum||"")}"></label><label class="f">Naziv cenovnika<input id="cenNaziv" value="${esc(C.naziv||"")}" placeholder="npr. Cenovnik artikala oktobar 2026"></label></div>
