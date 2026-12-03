@@ -583,6 +583,7 @@ nav.tabs .wrap{justify-content:space-between!important;gap:0!important}nav.tabs 
 .pod-g>.sec.pod-o .x{width:26px;height:26px;min-height:26px}
 .rl-w{max-width:1100px!important}.rl-lay{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:10px;align-items:start}.rl-side{position:sticky;top:8px;display:grid;gap:0}.rl-side .rl-t2{border-left:4px solid #ea580c;background:#fff7ed}.rl-cur td{font-weight:700;background:#ffedd5}
 @media (max-width:700px){.rl-lay{grid-template-columns:1fr}.rl-side{position:static}}
+.rl-del{border:1px solid #fca5a5;background:#fef2f2;color:#b91c1c;border-radius:5px;font-size:.62rem;padding:0 6px;height:18px;cursor:pointer;margin-left:4px}.cen-h .rl-del{height:24px;font-size:.7rem;padding:0 10px}
 </style>
 </head>
 <body>
@@ -1002,7 +1003,7 @@ async function init(){
   db.doc("podesavanja/zaposleni").onSnapshot(s=>{S.zaposleni=s.exists?(s.data().lista||[]):[];if(S.tab==="komercijalisti"&&!$("#sheet").classList.contains("open"))render()},err);
   db.collection("paking").onSnapshot(s=>{S.pakSvi=s.docs.map(d=>({id:d.id,...d.data()}));render()},err);
   try{const em=String(firebase.auth().currentUser?.email||"").toLowerCase();if(em)db.doc("dozvoljeni/"+em).get().then(s=>{S.admin=!!(s.exists&&s.data().uloga==="admin");meIzPrijave();render();kmProveri();kmSpisak2026();kmOtvoriKartice();if(S.tab==="cenovnik"||S.tab==="komercijalisti")render()}).catch(()=>{})}catch(e){}
-  db.collection("beleske").onSnapshot(s=>{S.beleske=s.docs.map(d=>({id:d.id,...d.data()}));if(S.tab==="beleske"&&!document.activeElement?.matches?.("input,textarea,select"))render()},err);
+  db.collection("beleske").onSnapshot(s=>{S.beleske=s.docs.map(d=>({id:d.id,...d.data()}));if((S.tab==="beleske"||S.tab==="radnilist")&&!document.activeElement?.matches?.("input,textarea,select"))render()},err);
   db.doc("podesavanja/komercijalisti").onSnapshot(s=>{S.komList=s.exists?(s.data().lista||[]):[];meIzPrijave();if(!s.metadata.fromCache){S.komUcitano=true;kmOtvoriKartice()}kmProveri();if(S.tab==="komercijalisti"&&!$("#sheet").classList.contains("open"))render()},err);
   db.doc("podesavanja/cenovnik").onSnapshot(s=>{S.cen=s.exists?s.data():{};if(S.tab==="cenovnik"&&!document.activeElement?.matches?.("input"))render()},err);
   db.doc("podesavanja/opste").onSnapshot(s=>{if(s.exists){const d=s.data();if(Array.isArray(d.komercijalisti))S.kom=d.komercijalisti;S.komV2=!!d.kom2026;S.opsteUcitano=true;kmSpisak2026();if(Array.isArray(d.nivoi))S.nivoi=d.nivoi;if(d.pragSim!=null)S.pragSim=d.pragSim;if(d.gotRabat!=null)S.gotRabat=d.gotRabat}render()},err);
@@ -1267,33 +1268,38 @@ async function fakSave(){const p=S.porSvi.find(x=>x.id===D.ver);if(!p)return;if(
 let FK_DEMO=null;
 /* ---------- Radni list: dnevni unos odštampanih markica – 3.12.2026 ---------- */
 let rlSub=null;
+const rlSve=()=>(S.rl||[]).concat((S.beleske||[]).filter(b=>b.tip==="radnilist").map(b=>({...b,src:"beleske"})));
 function rlPod(a){const n=String(a.naziv||"").toUpperCase(),k=String(a.kategorija||"");if(/Aplikator/i.test(k))return"Aplikatori";if(/Mikro/i.test(k))return"Mikročipovi i čitači";if(/SELEK/.test(n))return"Selekcijske markice";if(/ELEKTRON|HDX|FDX/.test(n))return"Elektronske markice";return"Ušne markice"}
 function rlArtOpt(sel){const RD=["Ušne markice","Selekcijske markice","Elektronske markice","Aplikatori","Mikročipovi i čitači"],A=(S.art||[]).filter(a=>a.aktivan!==false&&prGrupa(a)==="Identifikacija"),G={};
   A.forEach(a=>(G[rlPod(a)]=G[rlPod(a)]||[]).push(a));
   return RD.filter(g=>G[g]).map(g=>`<optgroup label="${g.toUpperCase()}">${G[g].sort((a,b)=>a.naziv.localeCompare(b.naziv)).map(a=>`<option${a.naziv===sel?" selected":""}>${esc(a.naziv)}</option>`).join("")}</optgroup>`).join("")}
 function rlCitaj(){const F=S.rlF;if(!F||!$("#rlDat"))return;F.datum=$("#rlDat").value||danas();F.st=[...document.querySelectorAll("[data-rlr]")].map(r=>({a:r.querySelector("select").value,k:r.querySelector("td.n input").value}))}
-function renderRadniList(){if(!rlSub){rlSub=db.collection("radnilist").onSnapshot(q=>{S.rl=q.docs.map(d=>({id:d.id,...d.data()}));if(S.tab==="radnilist"&&!document.activeElement?.matches?.("input,select"))render()},err)}
+function renderRadniList(){if(!rlSub){rlSub=db.collection("radnilist").onSnapshot(q=>{S.rl=q.docs.map(d=>({id:d.id,src:"radnilist",...d.data()}));if(S.tab==="radnilist"&&!document.activeElement?.matches?.("input,select"))render()},e=>{console.warn("radnilist",e);S.rlNema=true})}
+  const RLS=rlSve();
   const F=S.rlF=S.rlF||{datum:danas(),st:[{a:"",k:""}]};
-  const L=(S.rl||[]).filter(x=>String(x.datum||"").startsWith(S.mesec)).sort((a,b)=>String(b.datum).localeCompare(String(a.datum))||String(b.vreme).localeCompare(String(a.vreme)));
+  const L=RLS.filter(x=>String(x.datum||"").startsWith(S.mesec)).sort((a,b)=>String(b.datum).localeCompare(String(a.datum))||String(b.vreme).localeCompare(String(a.vreme)));
   const tot={};L.forEach(x=>(x.stavke||[]).forEach(s=>tot[s.a]=(tot[s.a]||0)+num(s.k)));
   const dani={};L.forEach(x=>(dani[x.datum]=dani[x.datum]||[]).push(x));
-  const R=[];L.forEach(x=>(x.stavke||[]).forEach(st=>R.push({d:x.datum,a:st.a,k:num(st.k),ko:x.ko,id:x.id})));
-  $("#main").innerHTML=`<div class="rl-w"><div class="cen-h"><div><h2>Radni list</h2><small>odštampane markice · ${esc(mLabel(S.mesec))}</small></div></div>
+  const R=[];L.forEach(x=>(x.stavke||[]).forEach(st=>R.push({d:x.datum,a:st.a,k:num(st.k),ko:x.ko,id:x.id,src:x.src})));
+  $("#main").innerHTML=`<div class="rl-w"><div class="cen-h"><div><h2>Radni list</h2><small>odštampane markice · ${esc(mLabel(S.mesec))}</small></div>${S.admin&&L.length?`<button class="rl-del" data-act="rlxall">Obriši sve unose u mesecu (${L.length})</button>`:""}</div>
   <div class="rl-lay"><div class="rl-left">
   <table class="rl-t2 rl-in"><thead><tr><th>Datum</th><th>Artikal</th><th class="n">Komada</th><th></th></tr></thead><tbody>
   ${F.st.map((r,i)=>`<tr data-rlr="${i}"><td>${i===0?`<input type="date" id="rlDat" value="${esc(F.datum)}" max="${danas()}">`:""}</td><td><select><option value="">Izaberi artikal…</option>${rlArtOpt(r.a)}</select></td><td class="n"><input inputmode="numeric" value="${esc(r.k)}" placeholder="0"></td><td>${F.st.length>1?`<button class="x" data-act="rldel" data-i="${i}" aria-label="Ukloni red">×</button>`:""}</td></tr>`).join("")}
   <tr><td></td><td><button class="rl-lk" data-act="rladd">+ još jedan artikal</button></td><td class="n" colspan="2"><button class="btn sitno rl-ok" data-act="rlsave">Sačuvaj</button></td></tr></tbody></table>
   <table class="rl-t2"><thead><tr><th>Datum</th><th>Artikal</th><th class="n">Kom.</th><th>Uneo</th></tr></thead><tbody>
-  ${R.map((r,i)=>`<tr${i&&R[i-1].d!==r.d?' class="rl-nd"':""}><td>${i&&R[i-1].d===r.d?"":esc(datC(r.d))}</td><td>${esc(r.a)}</td><td class="n">${kom(r.k)}</td><td class="m">${esc(r.ko||"")}${S.admin&&(!R[i+1]||R[i+1].id!==r.id)?` <button class="x" data-act="rlx" data-id="${esc(r.id)}" aria-label="Obriši unos">×</button>`:""}</td></tr>`).join("")||'<tr><td colspan="4" class="m">U ovom mesecu još nema unosa.</td></tr>'}</tbody></table></div>
+  ${R.map((r,i)=>`<tr${i&&R[i-1].d!==r.d?' class="rl-nd"':""}><td>${i&&R[i-1].d===r.d?"":esc(datC(r.d))}</td><td>${esc(r.a)}</td><td class="n">${kom(r.k)}</td><td class="m">${esc(r.ko||"")}${S.admin&&(!R[i+1]||R[i+1].id!==r.id)?` <button class="rl-del" data-act="rlx" data-id="${esc(r.id)}" data-src="${esc(r.src||"radnilist")}">Obriši</button>`:""}</td></tr>`).join("")||'<tr><td colspan="4" class="m">U ovom mesecu još nema unosa.</td></tr>'}</tbody></table></div>
   <aside class="rl-side"><table class="rl-t2"><thead><tr><th>Ukupno ${esc(mLabel(S.mesec))}</th><th class="n">Kom.</th></tr></thead><tbody>${Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([a,k])=>`<tr><td>${esc(a)}</td><td class="n">${kom(k)}</td></tr>`).join("")||'<tr><td class="m" colspan="2">—</td></tr>'}${Object.keys(tot).length?`<tr class="rl-tt"><td>Ukupno</td><td class="n">${kom(Object.values(tot).reduce((a,b)=>a+b,0))}</td></tr>`:""}</tbody></table>${rlGodina()}</aside></div></div>`}
-function rlGodina(){const g=S.mesec.slice(0,4),M={},A={};(S.rl||[]).filter(x=>String(x.datum||"").startsWith(g)).forEach(x=>(x.stavke||[]).forEach(st=>{const m=String(x.datum).slice(0,7);M[m]=(M[m]||0)+num(st.k);A[st.a]=(A[st.a]||0)+num(st.k)}));const uk=Object.values(M).reduce((a,b)=>a+b,0);
+function rlGodina(){const g=S.mesec.slice(0,4),M={},A={};rlSve().filter(x=>String(x.datum||"").startsWith(g)).forEach(x=>(x.stavke||[]).forEach(st=>{const m=String(x.datum).slice(0,7);M[m]=(M[m]||0)+num(st.k);A[st.a]=(A[st.a]||0)+num(st.k)}));const uk=Object.values(M).reduce((a,b)=>a+b,0);
   return`<table class="rl-t2"><thead><tr><th>Ukupno ${g}. po mesecima</th><th class="n">Kom.</th></tr></thead><tbody>${Object.keys(M).sort().map(m=>`<tr${m===S.mesec?' class="rl-cur"':""}><td>${esc(mLabel(m))}</td><td class="n">${kom(M[m])}</td></tr>`).join("")||'<tr><td class="m" colspan="2">—</td></tr>'}${uk?`<tr class="rl-tt"><td>Ukupno ${g}.</td><td class="n">${kom(uk)}</td></tr>`:""}</tbody></table>
   ${Object.keys(A).length?`<table class="rl-t2"><thead><tr><th>Ukupno ${g}. po artiklu</th><th class="n">Kom.</th></tr></thead><tbody>${Object.entries(A).sort((a,b)=>b[1]-a[1]).map(([a,k])=>`<tr><td>${esc(a)}</td><td class="n">${kom(k)}</td></tr>`).join("")}</tbody></table>`:""}`}
 async function rlSave(){rlCitaj();const F=S.rlF;if(!S.me){toast("Prvo izaberi svoje ime u Podešavanjima");return}
   const st=F.st.filter(r=>r.a&&num(r.k)>0).map(r=>({a:r.a,k:num(r.k)}));if(!st.length){toast("Izaberi artikal i upiši broj komada");return}
   if(F.st.some(r=>r.a&&!(num(r.k)>0))){toast("Upiši broj komada za svaki izabrani artikal");return}
   if(F.datum>danas()){toast("Datum ne može biti u budućnosti");return}
-  const v=new Date();if(await write(db.doc("radnilist/r"+v.getTime().toString(36)),{datum:F.datum,stavke:st,ko:S.me,vreme:v.toISOString()})){toast("Sačuvano: "+st.map(x=>x.a+" "+x.k).join(", "));S.rlF={datum:F.datum,st:[{a:"",k:""}]};render()}}
+  const v=new Date(),id="r"+v.getTime().toString(36),data={datum:F.datum,stavke:st,ko:S.me,vreme:v.toISOString()};let ok=false;
+  if(!S.rlNema){try{await db.doc("radnilist/"+id).set(data);ok=true}catch(e){console.warn("radnilist upis",e);S.rlNema=true}}
+  if(!ok){try{await db.doc("beleske/"+id).set({...data,tip:"radnilist",klijentId:"",kom:S.me,tekst:""});ok=true}catch(e){console.warn("radnilist rezerva",e);toast("Nije sačuvano: "+(e?.code||"greška")+". Javi administratoru.")}}
+  if(ok){toast("Sačuvano: "+st.map(x=>x.a+" "+x.k).join(", "));S.rlF={datum:F.datum,st:[{a:"",k:""}]};render()}}
 /* Podešavanja: odeljci kao sklopive pločice u mreži – 3.12.2026 */
 function podHarm(){const L=[...document.querySelectorAll("#main .pod-g > .sec, #main .pod-g > details.sec")];if(S.podOtv===undefined)S.podOtv=S.me?null:0;
   L.forEach((el,i)=>{const h=el.querySelector(":scope > h3, :scope > summary");if(!h)return;el.dataset.pi=i;const otv=S.podOtv===i;el.classList.toggle("pod-z",!otv);el.classList.toggle("pod-o",otv);h.dataset.act="podt";h.dataset.pi=i;h.setAttribute("role","button")})}
@@ -1539,7 +1545,7 @@ function blKlijentOpt(sel){const L=S.linije,K=S.klijentiSvi.slice().sort((a,b)=>
   return L.map(l=>{const ks=K.filter(k=>k.linijaId===l.id);return ks.length?`<optgroup label="Linija ${esc(l.naziv)}">${ks.map(o).join("")}</optgroup>`:""}).join("")+(()=>{const ost=K.filter(k=>!L.some(l=>l.id===k.linijaId));return ost.length?`<optgroup label="Bez linije">${ost.map(o).join("")}</optgroup>`:""})()}
 function renderBeleske(){
   const kl=S.blK||"",km=S.blKom||"";const kNaz=id=>S.klijentiSvi.find(k=>k.id===id)?.naziv;
-  const sve=(S.beleske||[]).map(b=>({...b,stara:false})).concat(S.klijentiSvi.flatMap(k=>(k.zapazanja||[]).map(z=>({...z,klijentId:k.id,klijent:k.naziv,kom:z.uneo||"",stara:true}))));
+  const sve=(S.beleske||[]).filter(b=>b.tip!=="radnilist").map(b=>({...b,stara:false})).concat(S.klijentiSvi.flatMap(k=>(k.zapazanja||[]).map(z=>({...z,klijentId:k.id,klijent:k.naziv,kom:z.uneo||"",stara:true}))));
   const lista=sve.filter(b=>(!kl||b.klijentId===kl)&&(!km||b.kom===km)).sort(blRed);
   const komovi=[...new Set(S.kom.concat(sve.map(b=>b.kom).filter(Boolean)))];
   let html=tip("beleske")+`<div class="sec blf"><h3>Novo zapažanje sa posete</h3>
@@ -2438,7 +2444,8 @@ document.addEventListener("click",async e=>{
     case"rladd":rlCitaj();S.rlF.st.push({a:"",k:""});render();break;
     case"rldel":rlCitaj();S.rlF.st.splice(+t.dataset.i,1);render();break;
     case"rlsave":await rlSave();break;
-    case"rlx":if(confirm("Obrisati ovaj unos iz radnog lista?")&&await write(db.doc("radnilist/"+t.dataset.id),null,"delete"))toast("Obrisano");break;
+    case"rlx":{if(!S.admin)break;if(!confirm("Obrisati ovaj unos iz radnog lista?"))break;try{await db.doc((t.dataset.src||"radnilist")+"/"+t.dataset.id).delete();toast("Obrisano")}catch(e){toast("Brisanje nije uspelo: "+(e?.code||""))}break}
+    case"rlxall":{if(!S.admin)break;const L=rlSve().filter(x=>String(x.datum||"").startsWith(S.mesec));if(!L.length||!confirm("Obrisati SVE unose radnog lista za "+mLabel(S.mesec)+" ("+L.length+")?"))break;let n=0;for(const x of L){try{await db.doc((x.src||"radnilist")+"/"+x.id).delete();n++}catch(e){}}toast("Obrisano: "+n);break}
     case"podt":{const i=+t.dataset.pi;S.podOtv=S.podOtv===i?null:i;if(S.podOtv!=null){try{history.pushState({gl:1},"")}catch(e){}}podHarm();try{nazadBar()}catch(e){}if(S.podOtv!=null)document.querySelector(".pod-o")?.scrollIntoView({block:"start"});break}
     case"kmkom":S.kmOtv=S.kmOtv===t.dataset.id?"":t.dataset.id;render();break;
     case"kmkx":S.kmOtv="";render();break;
