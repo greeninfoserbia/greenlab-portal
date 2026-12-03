@@ -536,9 +536,13 @@ function prazno(t){$("#frm").hidden=true;$("#pdf").hidden=true;const p=$("#poruk
 $("#pdf").addEventListener("click",()=>{const w=$("#frm").contentWindow;if(w){w.focus();w.print()}});
 $("#uvoz").addEventListener("change",async e=>{const fl=e.target.files[0];e.target.value="";if(!fl)return;
  let d;try{d=JSON.parse(await fl.text())}catch(x){toast("Fajl nije ispravan.");return}
- if(!d||d.tip!=="greenlab-poslovna"||typeof d.html!=="string"){toast("Ovo nije fajl poslovne baze.");return}
- if(!confirm("Zameniti izveštaj podacima do "+(d.stanje||"?")+"?"))return;
- if(d.godine){try{await db.doc("poslovna/godine").set({json:JSON.stringify(d.godine),stanje:d.stanje||"",uvezeno:Date.now()});GOD=d.godine;GY=null}catch(x){alert("Podaci po godinama NISU sačuvani: "+(x.code||x.message)+"\nJavite ovu poruku.");return}}
+ const dop=!!(d&&d.dopuna);
+ if(!d||d.tip!=="greenlab-poslovna"||(!dop&&typeof d.html!=="string")){toast("Ovo nije fajl poslovne baze.");return}
+ if(!confirm(dop?"Dopuniti podatke ("+Object.keys(d.godine||{}).join(", ")+") stanjem do "+(d.stanje||"?")+"? Ostali podaci ostaju.":"Zameniti izveštaj podacima do "+(d.stanje||"?")+"?"))return;
+ if(d.godine){let G=d.godine;if(dop){let st=null;try{const g=await db.doc("poslovna/godine").get();st=g.exists?JSON.parse(g.data().json):{}}catch(x){alert("Postojeći podaci nisu pročitani, dopuna je prekinuta: "+(x.code||x.message));return}
+  G=st;for(const y in d.godine)G[y]=Object.assign({},G[y]||{},d.godine[y])}
+  try{await db.doc("poslovna/godine").set({json:JSON.stringify(G),stanje:d.stanje||"",uvezeno:Date.now()});GOD=G;GY=null}catch(x){alert("Podaci po godinama NISU sačuvani: "+(x.code||x.message)+"\nJavite ovu poruku.");return}}
+ if(dop&&typeof d.html!=="string"){toast("Podaci su dopunjeni.");setTimeout(()=>location.reload(),900);return}
  const zapis={tip:d.tip,verzija:d.verzija||1,naslov:d.naslov||"",stanje:d.stanje||"",html:d.html,uvezeno:Date.now(),uvezao:auth.currentUser.email};
  try{await db.doc("poslovna/izvestaj").set(zapis);await db.doc("poslovna/arhiva_"+((d.stanje||"").replace(/\D/g,"")||Date.now())).set(zapis);prikazi(zapis);toast("Izveštaj je ažuriran.")}
  catch(x){toast(x.code==="permission-denied"?"Nemate pravo upisa (samo administrator).":"Upis nije uspeo: "+(x.code||x.message))}
