@@ -561,13 +561,20 @@ header.top .ctl{flex-wrap:wrap!important;box-sizing:border-box;max-width:100%}.m
 .brand h1{font-size:2.3rem!important}.brand h1 i{width:8px!important;height:8px!important}.brand h1 small{font-size:.72rem!important}.slogan{font-size:1.05rem!important}
 /* donji meni: sve u jednoj liniji, bez Više */
 nav.tabs .wrap{display:flex!important;justify-content:space-between;gap:2px;overflow-x:auto;scrollbar-width:none}nav.tabs button{flex:1 1 auto;min-width:0}#viseB,#viseP{display:none!important}
+/* Radni list */
+.btn.sitno.hb-r{border-color:#ea580c!important;color:#c2410c!important;font-weight:600}
+.rl-f{max-width:640px;padding:8px 12px!important;gap:6px!important}.rl-g{display:grid;grid-template-columns:180px;gap:8px}.rl-r{display:grid;grid-template-columns:1fr 110px 28px;gap:8px;align-items:end}
+.rl-f label.f{font-size:.68rem}.rl-f select,.rl-f input{min-height:32px!important;height:32px;font-size:.85rem!important;padding:2px 8px!important}.rl-f optgroup{font-weight:800;font-style:normal}.rl-f option{font-weight:400}
+.rl-b{display:flex;gap:8px;align-items:center}.rl-b .btn.pri{min-height:34px!important;padding:0 18px}
+.rl-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px;align-items:start}.rl-l{padding:8px 12px!important;gap:4px!important;margin:6px 0!important;font-size:.8rem}
+.rl-d{border:1px solid var(--line);border-left:3px solid #ea580c;border-radius:6px;padding:4px 8px;display:grid;gap:1px}.rl-s{display:flex;justify-content:space-between;gap:8px}.rl-t{border-top:1px solid var(--ink);font-weight:700;margin-top:2px;padding-top:2px}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="slogan" data-slogan></p></div><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span></div>
   <div class="ctl">
-    <button class="btn sitno hb-n" data-act="vannew" title="Prijem nove porudžbine">+ Porudžbina</button><button class="btn sitno hb-b" data-tab="beleske" title="Beleške i zapažanja sa poseta">Beleške</button><button class="btn sitno hb-c" data-tab="cenovnik" title="Cenovnik">Cenovnik</button><button class="btn sitno" id="hbPod" data-tab="podesavanja" title="Podešavanja">Podešavanja</button>
+    <button class="btn sitno hb-n" data-act="vannew" title="Prijem nove porudžbine">+ Porudžbina</button><button class="btn sitno hb-r" data-tab="radnilist" title="Radni list – dnevna proizvodnja markica">Radni list</button><button class="btn sitno hb-b" data-tab="beleske" title="Beleške i zapažanja sa poseta">Beleške</button><button class="btn sitno hb-c" data-tab="cenovnik" title="Cenovnik">Cenovnik</button><button class="btn sitno" id="hbPod" data-tab="podesavanja" title="Podešavanja">Podešavanja</button>
     <button class="btn sitno" data-act="porsve" id="porsveB" title="Poručena roba po datumima u izabranom mesecu">Po datumima</button>
     <div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div>
   </div>
@@ -1017,7 +1024,7 @@ function render(){
   const ks=klijentiLinije();const pozvano=ks.filter(k=>porOf(k.id)?.ishod).length;
   if(!tabOk(S.tab))S.tab="pocetna";
   try{nazadBar()}catch(e){}
-  {const LIN=["pozivi","utovar","ruta","pregled","podesavanja"],MES=["pocetna","statistika","porudzbine",...LIN],sl=$("#selLinija"),mo=document.querySelector(".ctl .month"),ct=document.querySelector(".top .ctl");if(sl)sl.style.display=LIN.includes(S.tab)?"":"none";if(mo)mo.style.display=MES.includes(S.tab)?"":"none";if(ct)ct.style.display="";const pb=$("#porsveB");if(pb)pb.style.display=["pocetna","statistika","porudzbine"].includes(S.tab)?"":"none"}
+  {const LIN=["pozivi","utovar","ruta","pregled","podesavanja"],MES=["pocetna","statistika","porudzbine","radnilist",...LIN],sl=$("#selLinija"),mo=document.querySelector(".ctl .month"),ct=document.querySelector(".top .ctl");if(sl)sl.style.display=LIN.includes(S.tab)?"":"none";if(mo)mo.style.display=MES.includes(S.tab)?"":"none";if(ct)ct.style.display="";const pb=$("#porsveB");if(pb)pb.style.display=["pocetna","statistika","porudzbine"].includes(S.tab)?"":"none"}
   try{const n=fpListe().za.filter(p=>!p.ver.otpremnica.problem).length,bg=$("#fpBadge");if(bg){bg.textContent=n;bg.hidden=!n}}catch(e){}
   const nbSet=(id,n,t)=>{const b=$("#"+id);if(b){b.textContent=n>999?"999+":n;b.hidden=!n;b.title=t}};
   try{const n=verLista().filter(p=>p.mesec===S.mesec&&verN(p)<4).length;nbSet("nbPor",n,n+" porudžbina u mesecu nema završena sva 4 koraka")}catch(e){}
@@ -1028,7 +1035,7 @@ function render(){
   document.querySelectorAll("nav.tabs button").forEach(b=>{if(!b.dataset.tab)return;b.hidden=!tabOk(b.dataset.tab);b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false")});
   if(!S.ready.linije)return;
   if(posebna(S.linijaId)&&["pozivi","ruta","pregled","utovar"].includes(S.tab)){renderPosebna();return}
-  if(S.tab==="pocetna")renderStatistika(true);else if(S.tab==="statistika")renderStatistika(false);else if(S.tab==="lager")renderLager();else if(S.tab==="pozivi")renderPozivi(ks);else if(S.tab==="ruta")renderRuta();else if(S.tab==="pregled"){renderPregled(ks);renderTok()}else if(S.tab==="utovar")renderUtovar(ks);else if(S.tab==="cenovnik")renderCenovnik();else if(S.tab==="klijenti")renderKlijenti();else if(S.tab==="komercijalisti")renderKomercijalisti();else if(S.tab==="beleske")renderBeleske();else if(S.tab==="porudzbine")renderPorudzbine();else renderPodesavanja(ks);
+  if(S.tab==="radnilist")renderRadniList();else if(S.tab==="pocetna")renderStatistika(true);else if(S.tab==="statistika")renderStatistika(false);else if(S.tab==="lager")renderLager();else if(S.tab==="pozivi")renderPozivi(ks);else if(S.tab==="ruta")renderRuta();else if(S.tab==="pregled"){renderPregled(ks);renderTok()}else if(S.tab==="utovar")renderUtovar(ks);else if(S.tab==="cenovnik")renderCenovnik();else if(S.tab==="klijenti")renderKlijenti();else if(S.tab==="komercijalisti")renderKomercijalisti();else if(S.tab==="beleske")renderBeleske();else if(S.tab==="porudzbine")renderPorudzbine();else renderPodesavanja(ks);
 }
 /* ---------- statistika (početna kartica): poručeno, pripremljeno, dostavljeno ---------- */
 const ST_B={por:"#2563eb",pri:"#eab308",dos:"#16a34a",nije:"#dc2626",int:"#7c3aed"};
@@ -1242,6 +1249,29 @@ async function fakSave(){const p=S.porSvi.find(x=>x.id===D.ver);if(!p)return;if(
 /* ---------- Pregled dokumenata za fakturisanje – 3.12.2026 ---------- */
 /* PRIMER za Faktura DA/NE – samo u memoriji, ništa se ne upisuje u bazu */
 let FK_DEMO=null;
+/* ---------- Radni list: dnevni unos odštampanih markica – 3.12.2026 ---------- */
+let rlSub=null;
+function rlPod(a){const n=String(a.naziv||"").toUpperCase(),k=String(a.kategorija||"");if(/Aplikator/i.test(k))return"Aplikatori";if(/Mikro/i.test(k))return"Mikročipovi i čitači";if(/SELEK/.test(n))return"Selekcijske markice";if(/ELEKTRON|HDX|FDX/.test(n))return"Elektronske markice";return"Ušne markice"}
+function rlArtOpt(sel){const RD=["Ušne markice","Selekcijske markice","Elektronske markice","Aplikatori","Mikročipovi i čitači"],A=(S.art||[]).filter(a=>a.aktivan!==false&&prGrupa(a)==="Identifikacija"),G={};
+  A.forEach(a=>(G[rlPod(a)]=G[rlPod(a)]||[]).push(a));
+  return RD.filter(g=>G[g]).map(g=>`<optgroup label="${g.toUpperCase()}">${G[g].sort((a,b)=>a.naziv.localeCompare(b.naziv)).map(a=>`<option${a.naziv===sel?" selected":""}>${esc(a.naziv)}</option>`).join("")}</optgroup>`).join("")}
+function rlCitaj(){const F=S.rlF;if(!F||!$("#rlDat"))return;F.datum=$("#rlDat").value||danas();F.st=[...document.querySelectorAll("[data-rlr]")].map(r=>({a:r.querySelector("select").value,k:r.querySelector("input").value}))}
+function renderRadniList(){if(!rlSub){rlSub=db.collection("radnilist").onSnapshot(q=>{S.rl=q.docs.map(d=>({id:d.id,...d.data()}));if(S.tab==="radnilist"&&!document.activeElement?.matches?.("input,select"))render()},err)}
+  const F=S.rlF=S.rlF||{datum:danas(),st:[{a:"",k:""}]};
+  const L=(S.rl||[]).filter(x=>String(x.datum||"").startsWith(S.mesec)).sort((a,b)=>String(b.datum).localeCompare(String(a.datum))||String(b.vreme).localeCompare(String(a.vreme)));
+  const tot={};L.forEach(x=>(x.stavke||[]).forEach(s=>tot[s.a]=(tot[s.a]||0)+num(s.k)));
+  const dani={};L.forEach(x=>(dani[x.datum]=dani[x.datum]||[]).push(x));
+  $("#main").innerHTML=`<div class="cen-h"><div><h2>Radni list</h2><small>dnevni unos odštampanih markica · ${esc(mLabel(S.mesec))}</small></div></div>
+  <div class="sec rl-f"><div class="rl-g"><label class="f">Datum<input type="date" id="rlDat" value="${esc(F.datum)}" max="${danas()}"></label></div>
+  ${F.st.map((r,i)=>`<div class="rl-r" data-rlr="${i}"><label class="f">Artikal<select><option value="">Izaberi artikal…</option>${rlArtOpt(r.a)}</select></label><label class="f">Komada<input inputmode="numeric" value="${esc(r.k)}" placeholder="0"></label>${F.st.length>1?`<button class="x" data-act="rldel" data-i="${i}" aria-label="Ukloni red">×</button>`:"<span></span>"}</div>`).join("")}
+  <div class="rl-b"><button class="btn sitno" data-act="rladd">+ Još jedan artikal</button><button class="btn pri" data-act="rlsave">Sačuvaj</button></div></div>
+  <div class="rl-2"><div class="sec rl-l"><h3>Po danima <small>${L.length} unosa</small></h3>${Object.keys(dani).sort().reverse().map(d=>`<div class="rl-d"><b>${esc(datC(d))}</b>${dani[d].map(x=>(x.stavke||[]).map(s=>`<div class="rl-s"><span>${esc(s.a)}</span><b>${kom(num(s.k))}</b></div>`).join("")+`<small class="note">${esc(x.ko||"")}${S.admin?` <button class="x" data-act="rlx" data-id="${esc(x.id)}" aria-label="Obriši unos">×</button>`:""}</small>`).join("")}</div>`).join("")||'<p class="note" style="margin:0">U ovom mesecu još nema unosa.</p>'}</div>
+  <div class="sec rl-l"><h3>Ukupno u mesecu <small>komada</small></h3>${Object.entries(tot).sort((a,b)=>b[1]-a[1]).map(([a,k])=>`<div class="rl-s"><span>${esc(a)}</span><b>${kom(k)}</b></div>`).join("")||'<p class="note" style="margin:0">—</p>'}${Object.keys(tot).length?`<div class="rl-s rl-t"><span>Ukupno</span><b>${kom(Object.values(tot).reduce((a,b)=>a+b,0))}</b></div>`:""}</div></div>`}
+async function rlSave(){rlCitaj();const F=S.rlF;if(!S.me){toast("Prvo izaberi svoje ime u Podešavanjima");return}
+  const st=F.st.filter(r=>r.a&&num(r.k)>0).map(r=>({a:r.a,k:num(r.k)}));if(!st.length){toast("Izaberi artikal i upiši broj komada");return}
+  if(F.st.some(r=>r.a&&!(num(r.k)>0))){toast("Upiši broj komada za svaki izabrani artikal");return}
+  if(F.datum>danas()){toast("Datum ne može biti u budućnosti");return}
+  const v=new Date();if(await write(db.doc("radnilist/r"+v.getTime().toString(36)),{datum:F.datum,stavke:st,ko:S.me,vreme:v.toISOString()})){toast("Sačuvano: "+st.map(x=>x.a+" "+x.k).join(", "));S.rlF={datum:F.datum,st:[{a:"",k:""}]};render()}}
 /* Podešavanja: odeljci kao sklopive pločice u mreži – 3.12.2026 */
 function podHarm(){const L=[...document.querySelectorAll("#main .pod-g > .sec, #main .pod-g > details.sec")];if(S.podOtv===undefined)S.podOtv=S.me?null:0;
   L.forEach((el,i)=>{const h=el.querySelector(":scope > h3, :scope > summary");if(!h)return;el.dataset.pi=i;const otv=S.podOtv===i;el.classList.toggle("pod-z",!otv);el.classList.toggle("pod-o",otv);h.dataset.act="podt";h.dataset.pi=i;h.setAttribute("role","button")})}
@@ -1271,7 +1301,7 @@ function renderTok(){const m=S.mesec,L=verLista().filter(p=>p.mesec===m),st=p=>p
   ${tokKom(L)}
   <details class="sec tok-old"><summary class="note" style="cursor:pointer">Detaljan pregled linije i potvrda isporuka (stari prikaz)</summary>${old}</details>`}
 /* ---------- Nazad: vraća na prethodnu karticu umesto izlaska iz aplikacije – 3.12.2026 ---------- */
-const TAB_NAZ={pocetna:"Početna",pozivi:"Pozivi",porudzbine:"Porudžbine",utovar:"Utovar",ruta:"Ruta",pregled:"Pregled",klijenti:"Klijenti",beleske:"Beleške",cenovnik:"Cenovnik",lager:"Lager",statistika:"Statistika",komercijalisti:"Komercijalisti",podesavanja:"Podešavanja"};
+const TAB_NAZ={radnilist:"Radni list",pocetna:"Početna",pozivi:"Pozivi",porudzbine:"Porudžbine",utovar:"Utovar",ruta:"Ruta",pregled:"Pregled",klijenti:"Klijenti",beleske:"Beleške",cenovnik:"Cenovnik",lager:"Lager",statistika:"Statistika",komercijalisti:"Komercijalisti",podesavanja:"Podešavanja"};
 function glNazad(){const sh=$("#sheet");if(sh?.classList.contains("open")){closeSheet();return true}$("#fkDlg")?.remove();if(S.hist?.length){S.tab=S.hist.pop();S.vise=false;render();window.scrollTo(0,0);return true}if(S.tab!=="pocetna"){S.tab="pocetna";render();return true}return false}
 function nazadBar(){const b=$("#nazadBar");if(!b)return;const pr=S.hist?.length?S.hist[S.hist.length-1]:(S.tab!=="pocetna"?"pocetna":"");b.hidden=!pr;b.innerHTML=pr?`<button class="nz" data-act="nazad">‹ Nazad<small> · ${esc(TAB_NAZ[pr]||"")}</small></button>`:""}
 try{history.pushState({gl:1},"")}catch(e){}
@@ -2383,6 +2413,10 @@ document.addEventListener("click",async e=>{
     case"vfak":await fakSave();break;
     case"fpview":S.vise=false;fkIdi();break;
     case"vise":S.vise=!S.vise;render();break;
+    case"rladd":rlCitaj();S.rlF.st.push({a:"",k:""});render();break;
+    case"rldel":rlCitaj();S.rlF.st.splice(+t.dataset.i,1);render();break;
+    case"rlsave":await rlSave();break;
+    case"rlx":if(confirm("Obrisati ovaj unos iz radnog lista?")&&await write(db.doc("radnilist/"+t.dataset.id),null,"delete"))toast("Obrisano");break;
     case"podt":{const i=+t.dataset.pi;S.podOtv=S.podOtv===i?null:i;podHarm();break}
     case"kmkom":S.kmOtv=S.kmOtv===t.dataset.id?"":t.dataset.id;render();break;
     case"kmkx":S.kmOtv="";render();break;
