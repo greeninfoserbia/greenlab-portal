@@ -560,6 +560,7 @@ auth.onAuthStateChanged(async u=>{if(!u){$("#app").hidden=true;$("#login").hidde
  if(!dz||dz.uloga!=="admin"){prazno("<b>Ovaj modul je samo za administratora.</b><br><a href='../'>‹ Nazad na Greenlab</a>");return}
  $("#uvozL").hidden=false; $("#izvozG").hidden=false;
  try{const g=await db.doc("poslovna/godine").get();if(g.exists)GOD=JSON.parse(g.data().json)}catch(e){}
+ if(GOD)Object.values(GOD).forEach(Y=>(Y.artikli||[]).forEach(r=>{if(r[0]===0&&/UŠNA MAR\.|UŠNA MARKICA|SELEK\. (UŠNA )?MAR/i.test(r[2])){r[0]=1;r[1]="";if(r[3]==="doza")r[3]="kom"}}));
  try{const r=await db.doc("poslovna/razlozi").get();if(r.exists)RAZ=JSON.parse(r.data().json||"{}")}catch(e){}
  try{const s=await db.doc("poslovna/izvestaj").get();
   if(s.exists)prikazi(s.data());else prazno("<b>Izveštaj još nije učitan.</b><br>Kliknite <b>Uvoz podataka</b> gore desno i izaberite fajl <i>greenlab_poslovna_….json</i>.")}
