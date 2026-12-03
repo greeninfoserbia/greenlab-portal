@@ -430,7 +430,6 @@ button.st-t{font:inherit;text-align:left;cursor:pointer;color:inherit;width:100%
     <select class="big" id="selLinija" aria-label="Linija dostave"></select>
     <div class="month"><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div>
   </div>
-  <div class="progress"><span id="progTxt"></span><div class="bar"><i id="progBar" style="width:0"></i></div></div>
 </div></header>
 
 <div class="wrap" id="alarm" aria-live="polite"></div>
@@ -873,8 +872,6 @@ function render(){
   $("#mLabel").textContent=mLabel(S.mesec);
   $("#who").textContent=S.me?"Unosi: "+S.me:"";renderAlarm();
   const ks=klijentiLinije();const pozvano=ks.filter(k=>porOf(k.id)?.ishod).length;
-  if(posebna(S.linijaId)){const n=posebnaLista().length;$("#progTxt").textContent=VRSTA_NAZ[S.linijaId.slice(2)]+" · u mesecu: "+n;$("#progBar").style.width="0"}else
-  {$("#progTxt").textContent=`Pozvano ${pozvano} od ${ks.length}`;$("#progBar").style.width=ks.length?(100*pozvano/ks.length)+"%":"0"}
   if(!tabOk(S.tab))S.tab="pocetna";
   try{const n=fpListe().za.filter(p=>!p.ver.otpremnica.problem).length,bg=$("#fpBadge");if(bg){bg.textContent=n;bg.hidden=!n}}catch(e){}
   document.querySelectorAll("nav.tabs button").forEach(b=>{b.hidden=!tabOk(b.dataset.tab);b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false")});
