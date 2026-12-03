@@ -549,6 +549,12 @@ header.top .ctl{display:flex!important;justify-content:flex-end!important;width:
 /* Nazad svuda isto: samo tekst */
 .back,button.back,#nazadBar .nz{background:none!important;border:0!important;box-shadow:none!important;min-height:0!important;height:auto!important;padding:2px 4px 2px 0!important;font-size:.95rem!important;font-weight:700!important;color:var(--ink)!important;border-radius:0!important;cursor:pointer}
 #nazadBar .nz small{font-weight:400;font-size:.74rem}
+/* Podešavanja kompaktno */
+.pod-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;align-items:start}.pod-g>.tip,.pod-g>div:not(.sec):not(details){grid-column:1/-1}
+.pod-g>.sec{margin:0!important;padding:7px 10px!important;gap:5px!important;font-size:.82rem}.pod-g>.sec>h3{cursor:pointer;font-size:.7rem!important;padding-bottom:2px!important;margin:0}.pod-g>.sec>h3::after{content:"▸";margin-left:auto;padding-left:6px;color:var(--muted)}
+.pod-g>.sec.pod-z>*:not(h3){display:none!important}.pod-g>.sec.pod-z>h3{border-bottom:0!important}.pod-g>.sec.pod-z h3 small{font-size:.62rem}
+.pod-g>.sec.pod-o{grid-column:1/-1;border-left:4px solid var(--red,#dc2626)}.pod-g>.sec.pod-o>h3::after{content:"▾"}
+.pod-g .btn{min-height:30px!important;font-size:.8rem!important;padding:0 12px!important}.pod-g input,.pod-g select{min-height:30px!important;font-size:.82rem!important}.pod-g label.f{font-size:.68rem}
 </style>
 </head>
 <body>
@@ -1231,6 +1237,9 @@ async function fakSave(){const p=S.porSvi.find(x=>x.id===D.ver);if(!p)return;if(
 /* ---------- Pregled dokumenata za fakturisanje – 3.12.2026 ---------- */
 /* PRIMER za Faktura DA/NE – samo u memoriji, ništa se ne upisuje u bazu */
 let FK_DEMO=null;
+/* Podešavanja: odeljci kao sklopive pločice u mreži – 3.12.2026 */
+function podHarm(){const L=[...document.querySelectorAll("#main .pod-g > .sec, #main .pod-g > details.sec")];if(S.podOtv===undefined)S.podOtv=S.me?null:0;
+  L.forEach((el,i)=>{const h=el.querySelector(":scope > h3, :scope > summary");if(!h)return;el.dataset.pi=i;const otv=S.podOtv===i;el.classList.toggle("pod-z",!otv);el.classList.toggle("pod-o",otv);h.dataset.act="podt";h.dataset.pi=i;h.setAttribute("role","button")})}
 /* ---------- Pregled: statistika toka robe za mesec (sve linije) – 3.12.2026 ---------- */
 function tokKom(L){const P={},o=n=>P[n||"?"]=P[n||"?"]||{k:0,g:0,d:{}};const gr=(n,t)=>{const x=o(n);x.g++;x.d[t]=(x.d[t]||0)+1};
   L.forEach(p=>{const V=p.ver||{};["prijem","priprema","dostava","otpremnica","faktura"].forEach(k=>{if(V[k]?.ko)o(V[k].ko).k++});
@@ -2196,13 +2205,13 @@ function renderPodesavanja(ks){
   <div class="grid2"><label class="f">Kategorija<select id="caKat">${KAT.map(c=>`<option>${c}</option>`).join("")}</select></label><button class="btn" data-act="artnew" style="align-self:end">Dodaj u cenovnik</button></div></div>
   <div class="sec"><h3>Linije dostave</h3>${S.linije.map(l=>`<div class="mrow"><span class="m">${esc(l.naziv)}</span><span>${esc((l.dani||[]).join(", "))}</span></div>`).join("")}
   <div class="grid2"><label class="f">Nova linija<input id="nlNaziv" placeholder="npr. Srem"></label><label class="f">Dani (zarezom)<input id="nlDani" value="Prvi dan, Drugi dan"></label></div><button class="btn" data-act="newl">Dodaj liniju</button></div>`;
-  html+=`<div class="sec"><h3>Nalog</h3><p class="note" style="margin:0">Prijavljen: <b>${esc(firebase.auth().currentUser?.email||"")}</b></p><button class="btn" onclick="odjava()">Odjavi se</button></div>`;html+=`<div class="sec"><h3>Rezervna kopija <small>svi podaci u jednom fajlu</small></h3>${downloads?'<button class="btn" data-act="backup">Preuzmi rezervnu kopiju (JSON)</button>':""}${window.__FB?'<label class="f">Uvezi rezervnu kopiju (samo za prenos u novu bazu)<input type="file" id="uvozFajl" accept=".json,application/json"></label><div id="uvozPanel" style="display:grid;gap:4px"></div>':""}<p class="note" style="margin:0">Čuvajte kopiju povremeno, npr. jednom mesečno, van telefona.</p></div>`;html+=`<div class="sec"><h3>Kontakti za Google <small>svi klijenti sa telefonima, za uvoz u Google kontakte</small></h3>${downloads?'<button class="btn" data-act="kontaktiexp">Preuzmi kontakte (Google CSV)</button>':'<p class="note">Preuzimanje nije dostupno.</p>'}<p class="note" style="margin:0">contacts.google.com → Uvezi → izaberite preuzeti fajl. Klijenti dolaze u grupe po linijama, sa svim telefonima i podacima o stadu.</p></div>`+dnevnikHtml();$("#main").innerHTML=html;
+  html+=`<div class="sec"><h3>Nalog</h3><p class="note" style="margin:0">Prijavljen: <b>${esc(firebase.auth().currentUser?.email||"")}</b></p><button class="btn" onclick="odjava()">Odjavi se</button></div>`;html+=`<div class="sec"><h3>Rezervna kopija <small>svi podaci u jednom fajlu</small></h3>${downloads?'<button class="btn" data-act="backup">Preuzmi rezervnu kopiju (JSON)</button>':""}${window.__FB?'<label class="f">Uvezi rezervnu kopiju (samo za prenos u novu bazu)<input type="file" id="uvozFajl" accept=".json,application/json"></label><div id="uvozPanel" style="display:grid;gap:4px"></div>':""}<p class="note" style="margin:0">Čuvajte kopiju povremeno, npr. jednom mesečno, van telefona.</p></div>`;html+=`<div class="sec"><h3>Kontakti za Google <small>svi klijenti sa telefonima, za uvoz u Google kontakte</small></h3>${downloads?'<button class="btn" data-act="kontaktiexp">Preuzmi kontakte (Google CSV)</button>':'<p class="note">Preuzimanje nije dostupno.</p>'}<p class="note" style="margin:0">contacts.google.com → Uvezi → izaberite preuzeti fajl. Klijenti dolaze u grupe po linijama, sa svim telefonima i podacima o stadu.</p></div>`+dnevnikHtml();$("#main").innerHTML=`<div class="pod-g">`+html+`</div>`;podHarm();
 }
 
 /* ---------- događaji ---------- */
 document.addEventListener("click",e=>{if(S.vise&&!e.target.closest("#viseP,#viseB")){S.vise=false;const v=$("#viseP");if(v)v.hidden=true}},true);
 document.addEventListener("click",async e=>{
-  const t=e.target.closest("button,[data-k],[data-ek],[data-kl],[data-ver],a");if(!t)return;
+  const t=e.target.closest("button,[data-k],[data-ek],[data-kl],[data-ver],a,h3[data-act]");if(!t)return;
   if(t.tagName==="A"){return}
   if(t.dataset.ver){verOpen(t.dataset.ver);return}
   if(t.dataset.zpdel!==undefined){const L=(S.zaposleni||[]).slice();const z=L[+t.dataset.zpdel];if(!z||!confirm("Ukloniti „"+z+"“ sa spiska za pripremu?"))return;L.splice(+t.dataset.zpdel,1);if(await write(db.doc("podesavanja/zaposleni"),{lista:L},"merge"))toast("Uklonjeno: "+z);return}
@@ -2369,6 +2378,7 @@ document.addEventListener("click",async e=>{
     case"vfak":await fakSave();break;
     case"fpview":S.vise=false;fkIdi();break;
     case"vise":S.vise=!S.vise;render();break;
+    case"podt":{const i=+t.dataset.pi;S.podOtv=S.podOtv===i?null:i;podHarm();break}
     case"kmkom":S.kmOtv=S.kmOtv===t.dataset.id?"":t.dataset.id;render();break;
     case"kmkx":S.kmOtv="";render();break;
     case"kmkadd":{const p=kmNadji(t.dataset.id);if(!p)break;const tx=(prompt("Beleška za "+kmIme(p)+":")||"").trim();if(!tx)break;
