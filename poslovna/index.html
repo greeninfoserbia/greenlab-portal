@@ -164,7 +164,7 @@ body{background:#f7f7f6;color:#111}
 <div class="top"><div class="wrap"><a class="logo" href="../">Greenlab</a><span class="sep">›</span><span class="ttl">Poslovna baza</span><span class="slogan" data-slogan></span>
 <span class="sp"></span>
 <button class="btn pri" id="pdf" hidden>Preuzmi PDF</button>
-<label class="btn" id="uvozL" hidden>Uvoz podataka<input type="file" id="uvoz" accept=".json,application/json" hidden></label>
+<button class="btn" id="izvozG" type="button" hidden>Preuzmi podatke (za proveru)</button><label class="btn" id="uvozL" hidden>Uvoz podataka<input type="file" id="uvoz" accept=".json,application/json" hidden></label>
 </div><div class="wrap" style="padding-top:0"><span class="info" id="stanje"></span><div class="tabs" id="tabs" hidden><button class="tab" data-t="fin" aria-selected="true">Finansije</button><button class="tab" data-t="art" aria-selected="false">Analiza po artiklima</button><button class="tab" data-t="dev" aria-selected="false">Devizno poslovanje</button><button class="tab" data-t="kli" aria-selected="false">Analiza klijenata</button><button class="tab" data-t="zar" aria-selected="false">Zarade zaposlenih</button><button class="tab" data-t="kup" aria-selected="false">Kupci</button><button class="tab" data-t="cmp" aria-selected="false">Uporedi</button><button class="tab" data-t="izv" aria-selected="false">Izveštaj (PDF)</button></div></div></div>
 <main class="wrap">
 <div class="empty" id="poruka" hidden></div>
@@ -532,6 +532,7 @@ function renderCmp(){
 
 function prazno(t){$("#frm").hidden=true;$("#pdf").hidden=true;const p=$("#poruka");p.hidden=false;p.innerHTML=t}
 $("#pdf").addEventListener("click",()=>{const w=$("#frm").contentWindow;if(w){w.focus();w.print()}});
+$("#izvozG").addEventListener("click",async()=>{try{const g=await db.doc("poslovna/godine").get();const t=g.exists?g.data().json:JSON.stringify(GOD);const u=URL.createObjectURL(new Blob([t],{type:"application/json"}));const el=document.createElement("a");el.href=u;el.download="Poslovna_baza_podaci_"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(x){toast("Preuzimanje nije uspelo: "+(x.code||x.message))}});
 $("#uvoz").addEventListener("change",async e=>{const fl=e.target.files[0];e.target.value="";if(!fl)return;
  let d;try{d=JSON.parse(await fl.text())}catch(x){toast("Fajl nije ispravan.");return}
  const dop=!!(d&&d.dopuna);
@@ -557,7 +558,7 @@ auth.onAuthStateChanged(async u=>{if(!u){$("#app").hidden=true;$("#login").hidde
  $("#login").hidden=true;$("#app").hidden=false;
  let dz=null;try{const s=await db.doc("dozvoljeni/"+u.email.toLowerCase()).get();dz=s.exists?s.data():null}catch(e){}
  if(!dz||dz.uloga!=="admin"){prazno("<b>Ovaj modul je samo za administratora.</b><br><a href='../'>‹ Nazad na Greenlab</a>");return}
- $("#uvozL").hidden=false;
+ $("#uvozL").hidden=false; $("#izvozG").hidden=false;
  try{const g=await db.doc("poslovna/godine").get();if(g.exists)GOD=JSON.parse(g.data().json)}catch(e){}
  try{const r=await db.doc("poslovna/razlozi").get();if(r.exists)RAZ=JSON.parse(r.data().json||"{}")}catch(e){}
  try{const s=await db.doc("poslovna/izvestaj").get();
