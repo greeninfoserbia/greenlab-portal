@@ -428,6 +428,11 @@ button.st-t{font:inherit;text-align:left;cursor:pointer;color:inherit;width:100%
 /* diskretne pločice statusa – 3.12.2026 */
 .st-tiles{gap:6px!important;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))!important}.st-tiles .st-t{display:flex!important;justify-content:space-between;align-items:center;gap:6px;padding:4px 8px!important;min-height:0;border-top:0!important;border-left:3px solid var(--c);border-radius:6px;box-shadow:none}
 .st-tiles .st-t span{font-size:.68rem!important;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:0;text-align:left;line-height:1.2}.st-tiles .st-t b{font-size:.95rem!important;font-weight:600}.st-tiles .st-t small{display:none!important}
+/* Faktura DA / NE – 3.12.2026 */
+.fk-row{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}.fk-row>.st-6{flex:1 1 220px;max-width:340px;padding:6px 10px!important;gap:2px!important;margin:6px 0!important}.st-6 h3{font-size:.68rem!important;padding-bottom:2px}.st-6 h3 small,.st-6 .st-leg{display:none}.st-6 .st-col{height:46px!important;gap:4px}.st-6 .st-col>div{font-size:.62rem}
+.fk-b{display:flex;gap:8px;align-items:center;margin:6px 0}.fk-b button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;font-size:.85rem;font-weight:600;cursor:pointer;border-left:4px solid #16a34a}.fk-b .fk-ne{border-left-color:#dc2626}.fk-b button.on{background:var(--bg)}.fk-b b{margin-left:4px}
+.fk-pan{padding:6px 10px!important;gap:2px!important;margin:4px 0!important}.fk-r{display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:6px 2px;font-size:.85rem;cursor:pointer;color:var(--ink)}.fk-r small{color:var(--muted);white-space:nowrap}.fk-ok{cursor:default}.fk-ok small{color:#16a34a;font-weight:700}.fk-x small{color:#b91c1c;font-weight:600}
+.fk-dlg{position:fixed;z-index:50;right:16px;top:50%;transform:translateY(-50%);width:min(300px,calc(100vw - 32px));background:var(--surface);border:1px solid var(--line);border-left:5px solid #7c3aed;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.25);padding:12px;display:grid;gap:8px}
 </style>
 </head>
 <body>
@@ -929,7 +934,12 @@ function renderStatistika(poc){
   /* prvi red: po linijama + poslednjih 6 meseci; ispod: po artiklima */
   const Lb={};M.forEach(p=>{const k=p.van?VRSTA_NAZ[vrstaOf(p)]:(S.linije.find(l=>l.id===p.linijaId)?.naziv||"?");const o=Lb[k]=Lb[k]||{n:0,d:0};o.n++;if(stDost(p))o.d++});
   const LR=Object.entries(Lb).sort((a,b)=>b[1].n-a[1].n),lmx=Math.max(1,...LR.map(([,v])=>v.n));
-  html+=`<div>`; /* Po linijama uklonjeno (Vladimir, 3.12.2026) */
+  /* Faktura DA / Faktura NE (Vladimir, 3.12.2026) */
+  const FL=fpListe(),fkDa=FL.za.filter(p=>!p.ver.otpremnica.problem),fkNe=[...FL.za.filter(p=>p.ver.otpremnica.problem),...FL.fali],fkGot=(S.porSvi||[]).filter(p=>verDost(p)&&p.ver.faktura&&p.mesec===MES);
+  const fkBtn=`<div class="fk-b"><button type="button" class="fk-da${S.fkOtv==="da"?" on":""}" data-act="fktog" data-fk="da">Faktura DA <b>${fkDa.length}</b> ▾</button><button type="button" class="fk-ne${S.fkOtv==="ne"?" on":""}" data-act="fktog" data-fk="ne">Faktura NE <b>${fkNe.length}</b> ▾</button></div>`;
+  const fkPan=S.fkOtv==="da"?`<div class="sec fk-pan">${fkDa.map(p=>`<button type="button" class="fk-r" data-act="fkpop" data-id="${esc(p.id)}"><span><b>${esc(verKl(p))}</b> · otpr. ${esc(p.ver.otpremnica.broj||p.ver.dostava?.otpremnica||"—")} · ${esc(fmtDate(p.ver.otpremnica.vreme))}</span><small>klikni za fakturu</small></button>`).join("")}${fkGot.map(p=>`<div class="fk-r fk-ok"><span><b>${esc(verKl(p))}</b> · faktura br. ${esc(p.ver.faktura.broj)} · ${esc(datC(p.ver.faktura.datum))} · ${esc(p.ver.faktura.ko||"")}</span><small>✓ fakturisano i potvrđeno</small></div>`).join("")}${fkDa.length||fkGot.length?"":'<p class="note" style="margin:0">Nema dostava za fakturisanje.</p>'}</div>`
+   :S.fkOtv==="ne"?`<div class="sec fk-pan">${fkNe.map(p=>`<div class="fk-r fk-x" data-ver="${esc(p.id)}" role="button" tabindex="0"><span><b>${esc(verKl(p))}</b> · ${esc(mLabel(p.mesec))}</span><small>✗ ${esc(p.ver.otpremnica?.problem?.razlog||"fali potpisana otpremnica")}</small></div>`).join("")||'<p class="note" style="margin:0">Nema blokiranih dostava.</p>'}</div>`:"";
+  html+=`<div class="fk-row">`;
   /* po artiklima – samo zbirno, po grupama (Vladimir, 3.12.2026) */
   const G={};AR.forEach(([n,v])=>{const gp=stGrupa(n);if(!gp)return;const[g,pg]=gp;const o=(G[g]=G[g]||{})[pg]=(G[g]||{})[pg]||{por:0,pri:0,dos:0};o.por+=v.por;o.pri+=v.pri;o.dos+=v.dos});
   /* tri uske kolone (seme | markice | mikročipovi), sve podgrupe uvek vidljive – staje na tablet 7–9" */
@@ -940,8 +950,8 @@ function renderStatistika(poc){
   const artH=`<div class="sec st-art"><h3>Po artiklima <small>zbirno · količine u mesecu</small></h3><div class="st-3">${ST_GRUPE.map(kol).join("")}</div></div>`;
   /* po mesecima */
   const MS=stMeseci(MES,6).map(m=>{const L=sve.filter(p=>p.mesec===m);return{m,n:L.length,d:L.filter(stDost).length}});const mmx=Math.max(1,...MS.map(x=>x.n));
-  html+=`<div class="sec"><h3>Poslednjih 6 meseci <small>porudžbine / dostavljeno</small></h3><div class="st-col">${MS.map(x=>`<div title="${esc(mLabel(x.m))}: ${x.n} porudžbina, ${x.d} dostavljeno"><b>${x.n||""}</b><i><em style="height:${100*x.n/mmx}%;background:${x.m===MES?ST_B.por:"#9db7ee"}"></em><em class="st-o" style="height:${100*x.d/mmx}%;background:${ST_B.dos}"></em></i><span>${esc(mLabel(x.m).slice(0,3))}</span></div>`).join("")}</div>
-  <p class="note st-leg"><span><i style="background:${ST_B.por}"></i>porudžbine</span><span><i style="background:${ST_B.dos}"></i>dostavljeno</span></p></div></div>`;
+  html+=`<div class="sec st-6"><h3>Poslednjih 6 meseci <small>porudžbine / dostavljeno</small></h3><div class="st-col">${MS.map(x=>`<div title="${esc(mLabel(x.m))}: ${x.n} porudžbina, ${x.d} dostavljeno"><b>${x.n||""}</b><i><em style="height:${100*x.n/mmx}%;background:${x.m===MES?ST_B.por:"#9db7ee"}"></em><em class="st-o" style="height:${100*x.d/mmx}%;background:${ST_B.dos}"></em></i><span>${esc(mLabel(x.m).slice(0,3))}</span></div>`).join("")}</div>
+  <p class="note st-leg"><span><i style="background:${ST_B.por}"></i>porudžbine</span><span><i style="background:${ST_B.dos}"></i>dostavljeno</span></p></div>${fkBtn}</div>${fkPan}`;
   html+=artH;
   $("#main").innerHTML=html}
 /* ---------- Prijem porudžbine (prvi deo porudžbine) – 3.12.2026 ---------- */
@@ -1102,6 +1112,16 @@ function fakPregled(sel){D={fp:true,fpIds:[],fpSel:sel||""};let{za,fali,gotovo}=
   ${fali.length?`<div class="sec"><h3>Dostavljeno, fali potpisana otpremnica <small>${fali.length}</small></h3><p class="note" style="margin:0">Ove se ne mogu fakturisati dok se ne pošalje slika potpisane otpremnice (korak 5 u porudžbini).</p>${fali.map(p=>`<div class="klrow" data-ver="${esc(p.id)}" role="button" tabindex="0"><span><b>${esc(verKl(p))}</b><br><small>${esc(verLin(p))} · ${esc(mLabel(p.mesec))} · ${esc(VER_STATUS[p.ver.status.vrednost]||"")}</small></span><span class="pill" style="background:#dc2626;color:#fff">fali otpremnica</span></div>`).join("")}</div>`:""}
   ${gotovo.length?`<details class="sec"><summary style="cursor:pointer"><b>Poslednje fakturisano</b> <small>${gotovo.length}</small></summary>${gotovo.map(p=>`<div class="mrow"><span class="m">${esc(datC(p.ver.faktura.datum))}</span><span>${esc(verKl(p))} · faktura br. <b>${esc(p.ver.faktura.broj)}</b>${p.ver.faktura.iznos?" · "+esc(din(p.ver.faktura.iznos))+" din":""} <small>${esc(p.ver.faktura.ko||"")}</small></span></div>`).join("")}</details>`:""}
   </div>`;$("#sheet").classList.add("open");$("#sheet").scrollTop=0}
+function fkPop(id){const p=S.porSvi.find(x=>x.id===id);if(!p)return;$("#fkDlg")?.remove();const d=document.createElement("div");d.id="fkDlg";d.className="fk-dlg";
+  d.innerHTML=`<b>${esc(verKl(p))}</b><small class="note">otpremnica br. ${esc(p.ver.otpremnica?.broj||p.ver.dostava?.otpremnica||"—")}</small>
+  <label class="f">Broj fakture<input id="fkBr" class="big"></label><label class="f">Datum<input type="date" id="fkDat" value="${danas()}"></label>
+  <label class="f">Ko je fakturisao<select id="fkKo" class="big">${verZaposleni().map(z=>`<option${z===S.me?" selected":""}>${esc(z)}</option>`).join("")}</select></label>
+  <div style="display:flex;gap:6px"><button class="btn pri" data-act="fkok" data-id="${esc(id)}">Potvrdi</button><button class="btn" data-act="fkx">Odustani</button></div>`;
+  document.body.appendChild(d);$("#fkBr").focus()}
+async function fkPotvrdi(id){const p=S.porSvi.find(x=>x.id===id);if(!p)return;if(!S.me){toast("Prvo izaberi svoje ime u Podešavanjima");return}
+  if(!p.ver?.otpremnica||p.ver.otpremnica.problem){toast("Ova dostava ne može da se fakturiše");return}
+  const br=($("#fkBr")?.value||"").trim(),dat=$("#fkDat")?.value||danas(),ko=$("#fkKo")?.value||S.me;if(!br){toast("Upiši broj fakture");$("#fkBr")?.focus();return}
+  if(await write(db.doc("porudzbine/"+p.id),{ver:{faktura:{broj:br,datum:dat,iznos:verIznos(p).ukupno,pregledano:true,ko,upisao:S.me,vreme:new Date().toISOString()}}},"merge")){$("#fkDlg")?.remove();toast("Fakturisano i potvrđeno: "+verKl(p));S.fkOtv="da";setTimeout(render,400)}}
 const OTP_RAZ=["Nije potpisana","Nema pečata","Nečitka ili nepotpuna slika","Količine se ne slažu sa isporukom","Pogrešan kupac ili datum","Drugo"];
 async function otpProblem(id,razlog){const p=S.porSvi.find(x=>x.id===id);if(!p?.ver?.otpremnica)return;if(!S.me){toast("Prvo izaberi svoje ime u Podešavanjima");return}
   if(!razlog){toast("Izaberi razlog");return}if(razlog==="Drugo"){const r=prompt("Upiši šta nije u redu sa otpremnicom:");if(!r||!r.trim())return;razlog=r.trim()}
@@ -2120,6 +2140,10 @@ document.addEventListener("click",async e=>{
     case"votpshow":await otpPrikazi();break;
     case"vfak":await fakSave();break;
     case"fpview":fakPregled();break;
+    case"fktog":S.fkOtv=S.fkOtv===t.dataset.fk?"":t.dataset.fk;render();break;
+    case"fkpop":fkPop(t.dataset.id);break;
+    case"fkx":$("#fkDlg")?.remove();break;
+    case"fkok":await fkPotvrdi(t.dataset.id);break;
     case"fpprob":{const i=+t.dataset.fi;await otpProblem(D?.fpIds?.[i],$("#fpRaz"+i)?.value);break}
     case"fpresi":await otpResi(D?.fpIds?.[+t.dataset.fi]);break;
     case"votpresi":await otpResi(D?.ver);break;
