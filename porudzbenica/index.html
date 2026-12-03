@@ -559,6 +559,8 @@ header.top .ctl{display:flex!important;justify-content:flex-end!important;width:
 header.top .ctl{flex-wrap:wrap!important;box-sizing:border-box;max-width:100%}.month{margin-left:auto!important;order:9}
 .month #selLinija{height:30px!important;min-height:30px!important;font-size:.85rem!important;padding:0 22px 0 8px!important}.month button{min-height:30px!important;width:26px!important;font-size:.95rem!important}.month span{font-size:.85rem!important;padding:0 6px!important}
 .brand h1{font-size:2.3rem!important}.brand h1 i{width:8px!important;height:8px!important}.brand h1 small{font-size:.72rem!important}.slogan{font-size:1.05rem!important}
+/* donji meni: sve u jednoj liniji, bez Više */
+nav.tabs .wrap{display:flex!important;justify-content:space-between;gap:2px;overflow-x:auto;scrollbar-width:none}nav.tabs button{flex:1 1 auto;min-width:0}#viseB,#viseP{display:none!important}
 </style>
 </head>
 <body>
@@ -581,15 +583,15 @@ header.top .ctl{flex-wrap:wrap!important;box-sizing:border-box;max-width:100%}.m
   <button data-tab="porudzbine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 14l2 2 4-4"/></svg><span class="tl">Porudžbine</span><span class="ts">Porudž.</span><b class="nb" id="nbPor" hidden></b></button>
   <button data-tab="utovar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="6" width="14" height="11" rx="1"/><path d="M15 9h4l3 3v5h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>Utovar</button>
   <button data-tab="ruta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Ruta</button>
-  <button data-tab="pregled" class="nv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Pregled</button>
+  <button data-tab="pregled"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Pregled</button>
   <button data-tab="klijenti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>Klijenti<b class="nb" id="nbKl" hidden></b></button>
   <button data-tab="beleske" class="nv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>Notes</button>
   <button data-tab="cenovnik" class="nv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Cenovnik</button>
-  <button data-tab="lager" class="nv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6"/><path d="M8 8h8l1 12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/></svg>Lager</button>
-  <button data-tab="statistika" class="nv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="tl">Statistika</span><span class="ts">Stat.</span></button>
-  <button data-tab="komercijalisti" class="nv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg><span class="tl">Komercijalisti</span><span class="ts">Komerc.</span></button>
+  <button data-tab="lager"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6"/><path d="M8 8h8l1 12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/></svg>Lager</button>
+  <button data-tab="statistika"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="tl">Statistika</span><span class="ts">Stat.</span></button>
+  <button data-tab="komercijalisti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg><span class="tl">Komercijalisti</span><span class="ts">Komerc.</span></button>
   <button data-tab="podesavanja" class="nv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="tl">Podešavanja</span><span class="ts">Podeš.</span></button>
-  <button data-act="vise" id="viseB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span class="tl">Više</span><span class="ts">Više</span></button>
+  <button data-act="vise" id="viseB" hidden style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span class="tl">Više</span><span class="ts">Više</span></button>
 </div></nav>
 <div id="viseP" class="vise-p" hidden></div>
 
@@ -1020,7 +1022,7 @@ function render(){
   const nbSet=(id,n,t)=>{const b=$("#"+id);if(b){b.textContent=n>999?"999+":n;b.hidden=!n;b.title=t}};
   try{const n=verLista().filter(p=>p.mesec===S.mesec&&verN(p)<4).length;nbSet("nbPor",n,n+" porudžbina u mesecu nema završena sva 4 koraka")}catch(e){}
   try{const n=S.klijentiSvi.filter(k=>!klTel(k)||!klMejl(k)).length;nbSet("nbKl",n,n+" klijenata nema telefon ili mejl")}catch(e){}
-  {const hp=$("#hbPod");if(hp)hp.style.display=tabOk("podesavanja")?"":"none";const NV=["pregled","lager","statistika","komercijalisti"],NZ={pregled:"Pregled",beleske:"Beleške",cenovnik:"Cenovnik",lager:"Lager",statistika:"Statistika",komercijalisti:"Komercijalisti",podesavanja:"Podešavanja"},vp=$("#viseP"),vb=$("#viseB");
+  {const hp=$("#hbPod");if(hp)hp.style.display=tabOk("podesavanja")?"":"none";const NV=[],NZ={pregled:"Pregled",beleske:"Beleške",cenovnik:"Cenovnik",lager:"Lager",statistika:"Statistika",komercijalisti:"Komercijalisti",podesavanja:"Podešavanja"},vp=$("#viseP"),vb=$("#viseB");
    if(vp){vp.hidden=!S.vise;if(S.vise)vp.innerHTML=NV.filter(tabOk).map(t=>`<button data-tab="${t}"${S.tab===t?' aria-current="page"':""}>${document.querySelector('nav.tabs button[data-tab="'+t+'"] svg')?.outerHTML||""}<span>${NZ[t]}</span></button>`).join("")}
    if(vb)setTimeout(()=>vb.setAttribute("aria-current",NV.includes(S.tab)?"page":"false"),0)}
   document.querySelectorAll("nav.tabs button").forEach(b=>{if(!b.dataset.tab)return;b.hidden=!tabOk(b.dataset.tab);b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false")});
