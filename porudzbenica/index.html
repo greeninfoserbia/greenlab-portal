@@ -1107,11 +1107,10 @@ function verDodatno(p){if(!verDost(p))return"";const V=p.ver||{},O=V.otpremnica,
    <label class="f">Slika potpisane otpremnice<input type="file" id="otpFile" accept="image/*" capture="environment" multiple class="big"></label>
    <label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0"><input type="checkbox" id="otpPotpis" style="width:22px;height:22px"><span><b>Otpremnicu je potpisao kupac</b> (bez potpisa se ne šalje)</span></label>
    <button class="btn pri" data-act="votp">Pošalji potpisanu otpremnicu</button>`;
-  const s6=F?`<div>Faktura br. <b>${esc(F.broj)}</b> · ${esc(datC(F.datum))}${F.iznos?" · "+esc(din(F.iznos))+" din":""}</div>${ko(F)}`
-   :O&&O.problem?`<p class="note" style="margin:0;color:#b91c1c">Fakturisanje čeka dok se problem sa otpremnicom ne reši.</p>`:O?`<div class="grid2"><label class="f">Broj fakture (obavezno)<input id="fakBr" class="big"></label><label class="f">Datum fakture<input type="date" id="fakDat" value="${danas()}"></label></div>
-   <label class="f">Iznos fakture sa PDV-om (din)<input id="fakIz" inputmode="decimal" value="${esc(din(verIznos(p).ukupno))}"></label>
-   <button class="btn pri" data-act="vfak">Potvrdi fakturisanje</button>`
-   :`<p class="note" style="margin:0">Fakturisanje je moguće tek kada se pošalje slika potpisane otpremnice (korak 5).</p>`;
+  const fBtn=t=>`<button class="btn pri" data-act="fkpop" data-id="${esc(p.id)}">${t}</button>`;
+  const s6=F?`<div>Faktura br. <b>${esc(F.broj)}</b> · ${esc(datC(F.datum))}${F.iznos?" · "+esc(din(F.iznos)):""}${F.bezDok?" · <small>admin, bez pune dokumentacije</small>":""}</div>${ko(F)}`
+   :O&&!O.problem?fBtn("Fakturiši")
+   :`<p class="note" style="margin:0;color:#b91c1c">${O?"Fakturisanje čeka dok se problem sa otpremnicom ne reši.":"Fakturisanje je moguće tek kada se pošalje slika potpisane otpremnice (korak 5)."}</p>${S.admin?fBtn("Zatvori fakturu (admin)"):""}`;
   const blok=(i,t,b,done,akt,body)=>done&&!(i===5&&O?.problem)?`<div class="vd" style="border-left:5px solid ${b};display:block"><b class="t">${i}. ${t} ✓</b>${body}</div>`:`<div class="sec" style="${!done&&!akt?"opacity:.55;":""}border-left:6px solid ${done?b:akt?b:"var(--line)"}"><h3>${i}. ${t} <small>${done?"završeno":akt?"sledeći korak":"čeka korak "+(i-1)}</small></h3>${body}</div>`;
   return blok(5,"Potpisana otpremnica",O&&O.problem?"#dc2626":"#0d9488",!!O&&!O.problem,!O||!!O.problem,s5)+blok(6,"Fakturisanje","#7c3aed",!!F,!!O&&!F,s6)}
 async function otpUpload(files,dodaj){const p=S.porSvi.find(x=>x.id===D.ver);if(!p)return;if(!S.me){toast("Prvo izaberi svoje ime u Podešavanjima");return}
@@ -1135,6 +1134,7 @@ async function fakSave(){const p=S.porSvi.find(x=>x.id===D.ver);if(!p)return;if(
 /* ---------- Pregled dokumenata za fakturisanje – 3.12.2026 ---------- */
 /* PRIMER za Faktura DA/NE – samo u memoriji, ništa se ne upisuje u bazu */
 let FK_DEMO=null;
+function fkIdi(){if(D)closeSheet();S.tab="pocetna";S.fk_da=true;S.fk_ne=true;render();setTimeout(()=>{const e=document.querySelector(".fk-row");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})},60)}
 const klTel=k=>(k.kontakti||[]).some(c=>(c.tel||"").trim()||(c.tel2||"").trim());
 const klMejl=k=>!!(k.mejl||"").trim()||(k.kontakti||[]).some(c=>(c.mejl1||"").trim()||(c.mejl2||"").trim());
 function fkDemoNapravi(){const m=S.mesec,li=S.linije[0]?.id||"",t=new Date().toISOString(),ok={ko:"Primer",vreme:t};
@@ -1177,8 +1177,8 @@ async function fkPotvrdi(id){const p=fkFind(id);if(!p)return;if(!p.demo&&!S.me){
   const bezDok=!p.ver?.otpremnica||!!p.ver.otpremnica.problem;if(bezDok&&!S.admin){toast("Ova dostava ne može da se fakturiše");return}
   const br=($("#fkBr")?.value||"").trim(),dat=$("#fkDat")?.value||danas(),ko=$("#fkKo")?.value||S.me;if(!br){toast("Upiši broj fakture");$("#fkBr")?.focus();return}if(!$("#fkPotv")?.checked){toast("Štikliraj: Potvrđujem da je faktura izdata");return}
   const fx=bezDok?{bezDok:true,bezDokRazlog:!p.ver?.otpremnica?"fali potpisana otpremnica":p.ver.otpremnica.problem.razlog,napomena:($("#fkNap")?.value||"").trim()}:{};
-  if(p.demo){p.ver.faktura={broj:br,datum:dat,ko,vreme:new Date().toISOString(),...fx};$("#fkDlg")?.remove();toast("PRIMER – fakturisano i potvrđeno (nije upisano u bazu)");S.fk_da=true;render();return}
-  if(await write(db.doc("porudzbine/"+p.id),{ver:{faktura:{broj:br,datum:dat,iznos:verIznos(p).ukupno,pregledano:!bezDok,ko,upisao:S.me,vreme:new Date().toISOString(),...fx}}},"merge")){$("#fkDlg")?.remove();toast("Fakturisano i potvrđeno: "+verKl(p));S.fk_da=true;setTimeout(render,400)}}
+  if(p.demo){p.ver.faktura={broj:br,datum:dat,ko,vreme:new Date().toISOString(),...fx};$("#fkDlg")?.remove();toast("PRIMER – fakturisano i potvrđeno (nije upisano u bazu)");S.fk_da=true;render();if(D?.ver)drawVer();return}
+  if(await write(db.doc("porudzbine/"+p.id),{ver:{faktura:{broj:br,datum:dat,iznos:verIznos(p).ukupno,pregledano:!bezDok,ko,upisao:S.me,vreme:new Date().toISOString(),...fx}}},"merge")){$("#fkDlg")?.remove();toast("Fakturisano i potvrđeno: "+verKl(p));S.fk_da=true;setTimeout(()=>{render();if(D?.ver)drawVer()},400)}}
 const OTP_RAZ=["Nije potpisana","Nema pečata","Nečitka ili nepotpuna slika","Količine se ne slažu sa isporukom","Pogrešan kupac ili datum","Drugo"];
 async function otpProblem(id,razlog){const p=S.porSvi.find(x=>x.id===id);if(!p?.ver?.otpremnica)return;if(!S.me){toast("Prvo izaberi svoje ime u Podešavanjima");return}
   if(!razlog){toast("Izaberi razlog");return}if(razlog==="Drugo"){const r=prompt("Upiši šta nije u redu sa otpremnicom:");if(!r||!r.trim())return;razlog=r.trim()}
@@ -2197,7 +2197,7 @@ document.addEventListener("click",async e=>{
     case"votp":await otpUpload($("#otpFile")?.files,false);break;
     case"votpshow":await otpPrikazi();break;
     case"vfak":await fakSave();break;
-    case"fpview":fakPregled();break;
+    case"fpview":fkIdi();break;
     case"fktog":S["fk_"+t.dataset.fk]=!S["fk_"+t.dataset.fk];render();break;
     case"fkpop":fkPop(t.dataset.id);break;
     case"fkdemo":S.fkDemo=!S.fkDemo;if(S.fkDemo){FK_DEMO=fkDemoNapravi();S.fk_da=true;S.fk_ne=true;toast("Primer: 3 za fakturu, 3 ne mogu – ništa se ne upisuje u bazu")}else{S.fk_da=false;S.fk_ne=false}$("#fkDlg")?.remove();render();break;
