@@ -924,9 +924,7 @@ function renderPorudzbine(){
   const fz=S.vF??"",fl=S.vL||"";
   const sve=verLista().filter(p=>p.mesec===S.mesec);
   const lista=sve.filter(p=>(fz===""||verN(p)===+fz)&&(!fl||(fl==="__van"?p.van:p.linijaId===fl))).sort((a,b)=>verN(a)-verN(b)||verKl(a).localeCompare(verKl(b),"sr"));
-  const zav=sve.filter(p=>verN(p)===4),dob=zav.filter(p=>VER_SBOJA[p.ver.status.vrednost]==="#16a34a").length;
-  const tl=(n,t,b)=>`<div class="tile" style="border-top:4px solid ${b}"><b>${n}</b><span>${t}</span></div>`;
-  let html=tip("porudzbine")+`<div class="tiles">${VER_FAZA_B.map((t,i)=>tl(sve.filter(p=>verN(p)===i).length,t.toLowerCase(),VER_BOJA[i])).join("")}${tl(dob,"dostavljeno","#16a34a")}${tl(zav.length-dob,"nepotpuno / nije","#dc2626")}</div>
+  let html=tip("porudzbine")+`
   <div class="sec"><h3>Porudžbine za ${esc(mLabel(S.mesec))} <small>${sve.length}</small></h3><p class="note" style="margin:0">Svaka porudžbina prolazi 4 koraka, redom: prijem → priprema → dostava → status. Mesec se bira gore.</p>
   <div class="grid2"><label class="f">Faza<select id="vF"><option value="">Sve faze</option>${VER_FAZA.map((t,i)=>`<option value="${i}"${fz!==""&&+fz===i?" selected":""}>${t}</option>`).join("")}</select></label>
   <label class="f">Linija<select id="vL"><option value="">Sve</option>${S.linije.map(l=>`<option value="${esc(l.id)}"${fl===l.id?" selected":""}>${esc(l.naziv)}</option>`).join("")}<option value="__van"${fl==="__van"?" selected":""}>Van linije (kurir, vanredna…)</option></select></label></div>
