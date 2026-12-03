@@ -480,6 +480,9 @@ nav.tabs button.nv{display:none!important}
 .month{border:1px solid #94a3b8!important;border-radius:6px!important;background:var(--surface)}.month button{width:20px!important;min-height:24px!important;font-size:.8rem!important;color:var(--ink)!important}.month span{font-size:.74rem!important;color:var(--ink)!important;padding:0 4px!important}
 .btn.sitno{min-height:26px!important;height:26px;padding:0 10px!important;font-size:.74rem!important;font-weight:500;border:1px solid #94a3b8!important;border-radius:6px!important;background:var(--surface)!important;color:var(--ink)!important;box-shadow:none!important}
 .top .ctl{justify-self:end;justify-content:flex-end!important;margin-left:auto;width:auto}
+/* kompaktna tabela porudžbina */
+.pt-w{max-width:960px}.pt-w>.sec{padding:6px 10px!important;margin:6px 0!important}
+table.pt{font-size:.78rem;width:100%}table.pt th{font-size:.62rem!important;letter-spacing:.06em;color:var(--muted);padding:3px 6px!important;font-weight:600}table.pt td{padding:4px 6px!important;vertical-align:middle;line-height:1.25}table.pt td b{font-weight:500}table.pt .pill{font-size:.66rem;padding:1px 7px;white-space:nowrap}table.pt tr:hover td{background:var(--bg)}
 </style>
 </head>
 <body>
@@ -1086,12 +1089,12 @@ document.addEventListener("change",e=>{const t=e.target;if(!D?.prijem||!S.prD)re
   if(t.id==="prKl")S.prD.adr="";
   if(["prNac","prKl","prDat","prN2"].includes(t.id)){prSync();if(t.id==="prDat")S.prD.broj=prBroj(S.prD.datum);prijemForma(true)}});
 function stSve(){const L=verLista().slice().sort((a,b)=>porDat(b).localeCompare(porDat(a)));D=null;
-  $("#sheet").innerHTML=`<div class="sh-head"><div class="wrap"><button class="back" data-act="close">‹ Nazad</button><h2>Poručena roba po datumima <small style="font-size:.9rem;color:var(--muted)">${L.length}</small></h2></div></div><div class="wrap"><div class="sec"><p class="note" style="margin:0">Sve porudžbine (linije, slanje i interna dostava), najnovije prvo.</p>${porTabela(L)}</div></div>`;
+  $("#sheet").innerHTML=`<div class="sh-head"><div class="wrap"><button class="back" data-act="close">‹ Nazad</button><h2>Po datumima <small style="font-size:.9rem;color:var(--muted)">${L.length}</small></h2></div></div><div class="wrap pt-w"><div class="sec">${porTabela(L)}</div></div>`;
   $("#sheet").classList.add("open");$("#sheet").scrollTop=0}
 function posebnaLista(){const v=S.linijaId.slice(2);return verLista().filter(p=>p.van&&p.mesec===S.mesec&&vrstaOf(p)===v)}
 function porTabela(L){if(!L.length)return'<div class="empty">Nema zapisa.</div>';
-  const st=p=>verN(p)===4?(VER_STATUS[p.ver.status.vrednost]||"Završeno"):VER_FAZA[verN(p)];
-  return`<div style="overflow-x:auto"><table class="pt"><thead><tr><th>Datum / br.</th><th>Klijent</th><th>Način</th><th>Artikli</th><th class="n">Kom.</th><th>Faza / status</th></tr></thead><tbody>${L.slice().sort((a,b)=>porDat(b).localeCompare(porDat(a))||String(b.broj||"").localeCompare(String(a.broj||""))).map(p=>`<tr data-ver="${esc(p.id)}" role="button" tabindex="0" style="cursor:pointer"><td>${esc(porDat(p).length===10?datC(porDat(p)):mLabel(p.mesec))}${p.broj?`<br><small class="note">${esc(p.broj)}</small>`:""}</td><td><b>${esc(verKl(p))}</b></td><td>${esc(verLin(p))}</td><td>${esc(stavkeTxt(p.stavke))}</td><td class="n">${(p.stavke||[]).reduce((a,x)=>a+num(x.kol),0)}</td><td><span class="pill" style="background:${verBoja(p)};color:${verN(p)===2?"#3b2f00":"#fff"}">${esc(st(p))}</span></td></tr>`).join("")}</tbody></table></div><p class="note">Klik na red otvara porudžbinu.</p>`}
+  const st=p=>verTekst(p);
+  return`<div style="overflow-x:auto"><table class="pt"><thead><tr><th>Datum</th><th>Klijent</th><th>Način</th><th>Artikli</th><th class="n">Kom.</th><th>Status</th></tr></thead><tbody>${L.slice().sort((a,b)=>porDat(b).localeCompare(porDat(a))||String(b.broj||"").localeCompare(String(a.broj||""))).map(p=>`<tr data-ver="${esc(p.id)}" role="button" tabindex="0" style="cursor:pointer"><td title="${esc(p.broj||"")}">${esc(porDat(p).length===10?datC(porDat(p)).replace(/.?$/,""):mLabel(p.mesec))}</td><td><b>${esc(verKl(p))}</b></td><td>${esc(verLin(p))}</td><td>${esc(stavkeTxt(p.stavke))}</td><td class="n">${(p.stavke||[]).reduce((a,x)=>a+num(x.kol),0)}</td><td><span class="pill" style="background:${verBoja(p)};color:${verN(p)===2?"#3b2f00":"#fff"}">${esc(st(p))}</span></td></tr>`).join("")}</tbody></table></div>`}
 function renderPosebna(){const vr=S.linijaId.slice(2),int=vr==="interna",L=posebnaLista();
   $("#main").innerHTML=`<div class="sec"><h3>${{interna:"Interna dostava",slanje:"Slanje kurirskom službom",vanredna:"Vanredna linija"}[vr]} · ${esc(mLabel(S.mesec))} <small>${L.length}</small></h3>
   <p class="note" style="margin:0">${int?"Roba koju jedan komercijalista odnese drugom, a on je dostavlja klijentu. Ne ulazi u promet artikala ni u lager.":vr==="vanredna"?"Porudžbine koje dostavljamo vanrednom linijom (van redovnog rasporeda).":"Porudžbine koje šaljemo kurirskom službom. Koraci (prijem → priprema → dostava → status) se vode u kartici Porudžbine."} Pozivi, Ruta, Pregled i Utovar važe samo za linije dostave.</p>
