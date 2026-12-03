@@ -562,7 +562,7 @@ header.top .ctl{display:flex!important;justify-content:flex-end!important;width:
   <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="slogan" data-slogan></p></div><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span></div>
   <div class="ctl">
     <select class="big" id="selLinija" aria-label="Linija dostave"></select>
-    <button class="btn sitno hb-n" data-act="vannew" title="Prijem nove porudžbine">+ Porudžbina</button><button class="btn sitno hb-b" data-tab="beleske" title="Beleške i zapažanja sa poseta">Beleške</button><button class="btn sitno hb-c" data-tab="cenovnik" title="Cenovnik">Cenovnik</button>
+    <button class="btn sitno hb-n" data-act="vannew" title="Prijem nove porudžbine">+ Porudžbina</button><button class="btn sitno hb-b" data-tab="beleske" title="Beleške i zapažanja sa poseta">Beleške</button><button class="btn sitno hb-c" data-tab="cenovnik" title="Cenovnik">Cenovnik</button><button class="btn sitno" id="hbPod" data-tab="podesavanja" title="Podešavanja">Podešavanja</button>
     <button class="btn sitno" data-act="porsve" id="porsveB" title="Poručena roba po datumima u izabranom mesecu">Po datumima</button>
     <div class="month"><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div>
   </div>
@@ -1017,7 +1017,7 @@ function render(){
   const nbSet=(id,n,t)=>{const b=$("#"+id);if(b){b.textContent=n>999?"999+":n;b.hidden=!n;b.title=t}};
   try{const n=verLista().filter(p=>p.mesec===S.mesec&&verN(p)<4).length;nbSet("nbPor",n,n+" porudžbina u mesecu nema završena sva 4 koraka")}catch(e){}
   try{const n=S.klijentiSvi.filter(k=>!klTel(k)||!klMejl(k)).length;nbSet("nbKl",n,n+" klijenata nema telefon ili mejl")}catch(e){}
-  {const NV=["pregled","lager","statistika","komercijalisti","podesavanja"],NZ={pregled:"Pregled",beleske:"Beleške",cenovnik:"Cenovnik",lager:"Lager",statistika:"Statistika",komercijalisti:"Komercijalisti",podesavanja:"Podešavanja"},vp=$("#viseP"),vb=$("#viseB");
+  {const hp=$("#hbPod");if(hp)hp.style.display=tabOk("podesavanja")?"":"none";const NV=["pregled","lager","statistika","komercijalisti"],NZ={pregled:"Pregled",beleske:"Beleške",cenovnik:"Cenovnik",lager:"Lager",statistika:"Statistika",komercijalisti:"Komercijalisti",podesavanja:"Podešavanja"},vp=$("#viseP"),vb=$("#viseB");
    if(vp){vp.hidden=!S.vise;if(S.vise)vp.innerHTML=NV.filter(tabOk).map(t=>`<button data-tab="${t}"${S.tab===t?' aria-current="page"':""}>${document.querySelector('nav.tabs button[data-tab="'+t+'"] svg')?.outerHTML||""}<span>${NZ[t]}</span></button>`).join("")}
    if(vb)setTimeout(()=>vb.setAttribute("aria-current",NV.includes(S.tab)?"page":"false"),0)}
   document.querySelectorAll("nav.tabs button").forEach(b=>{if(!b.dataset.tab)return;b.hidden=!tabOk(b.dataset.tab);b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false")});
