@@ -930,6 +930,7 @@ function render(){
   const ks=klijentiLinije();const pozvano=ks.filter(k=>porOf(k.id)?.ishod).length;
   if(!tabOk(S.tab))S.tab="pocetna";
   try{nazadBar()}catch(e){}
+  {const LIN=["pozivi","utovar","ruta","pregled","podesavanja"],MES=["pocetna","statistika","porudzbine",...LIN],sl=$("#selLinija"),mo=document.querySelector(".ctl .month"),ct=document.querySelector(".top .ctl");if(sl)sl.style.display=LIN.includes(S.tab)?"":"none";if(mo)mo.style.display=MES.includes(S.tab)?"":"none";if(ct)ct.style.display=MES.includes(S.tab)?"":"none"}
   try{const n=fpListe().za.filter(p=>!p.ver.otpremnica.problem).length,bg=$("#fpBadge");if(bg){bg.textContent=n;bg.hidden=!n}}catch(e){}
   const nbSet=(id,n,t)=>{const b=$("#"+id);if(b){b.textContent=n>999?"999+":n;b.hidden=!n;b.title=t}};
   try{const n=verLista().filter(p=>p.mesec===S.mesec&&verN(p)<4).length;nbSet("nbPor",n,n+" porudžbina u mesecu nema završena sva 4 koraka")}catch(e){}
