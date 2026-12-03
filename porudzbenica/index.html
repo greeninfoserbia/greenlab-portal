@@ -362,6 +362,25 @@ table.pz td{vertical-align:middle}table.pz tr.pz-g td{background:var(--bg);font-
 .pz-u{display:flex;gap:4px;align-items:center}.pz-u select{max-width:150px;min-height:36px}.pz-u input{width:60px;min-height:36px}.pz-u .btn{min-height:36px;padding:0 12px}table.pz select{font:inherit;font-size:.85rem}
 .pz-c{display:inline-flex;align-items:center;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:1px 4px 1px 8px;margin:2px 4px 2px 0;font-size:.82rem;white-space:nowrap}.pz-c button{border:none;background:none;cursor:pointer;color:#dc2626;font-size:1rem;line-height:1;padding:0 2px}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}@media (max-width:700px){.g4{grid-template-columns:1fr 1fr}}#sheet .sec{margin:6px 0}
+.prf{padding-top:12px;padding-bottom:96px;max-width:1040px}
+.prf label{display:flex;flex-direction:column;gap:4px;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0}
+.prf input,.prf select{font:inherit;font-size:.95rem;letter-spacing:0;text-transform:none;font-weight:400;color:#111;height:40px;min-height:40px;padding:0 10px;border:1px solid #d6d6d3;border-radius:8px;background:#fff;width:100%;box-sizing:border-box}
+.prf input:focus,.prf select:focus{outline:none;border-color:#111;box-shadow:0 0 0 3px rgba(200,16,46,.12)}
+.pf-g{display:grid;gap:10px;margin:0 0 10px}.pf-4{grid-template-columns:1fr .7fr 1.6fr}
+.pf-kl{display:flex;flex-wrap:wrap;gap:10px}.pf-kl label{flex:1 1 170px}.pf-kl .pf-w{flex:2.2 1 280px}
+.pf-info{margin:-2px 0 10px;font-size:.84rem;color:var(--muted)}.pf-info b{color:#111}.pf-err{color:#c8102e;font-weight:600}
+.pf-t{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#111;margin:6px 0 8px;padding-bottom:5px;border-bottom:1.5px solid #c8102e}
+.pf-kats{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px;margin:0 0 12px}
+.pf-kat{border:1px solid #e2e2df;border-radius:10px;padding:10px;background:#fff;display:grid;gap:6px;align-content:start}
+.pf-kh{display:flex;gap:6px;align-items:center}.pf-kh select{font-weight:700;border-color:#111}
+.pf-r{display:grid;grid-template-columns:1fr 72px 28px;gap:6px;align-items:center}
+.pf-x{border:none;background:none;color:#9a9a96;font-size:1.25rem;line-height:1;cursor:pointer;width:28px;height:28px;padding:0}.pf-x:hover{color:#c8102e}
+.pf-n{margin:2px 0;font-size:.82rem;color:var(--muted)}
+.pf-add{align-self:start;border-style:dashed;background:transparent;padding:6px}.pf-add select{border:none;background:transparent;color:#555;font-weight:600}
+.pf-end{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}.pf-end .pf-nap{flex:1 1 280px}.pf-end .pf-kg{flex:0 0 120px}
+.prf .pf-ck{flex-direction:row;align-items:center;gap:8px;height:40px;text-transform:none;letter-spacing:0;font-size:.92rem;color:#111;font-weight:400}.prf .pf-ck input{width:20px;height:20px;min-height:0;accent-color:#c8102e}
+.pf-br{font-weight:700;font-size:.85rem;letter-spacing:.05em;border:1.5px solid #111;border-radius:6px;padding:4px 9px;white-space:nowrap}
+@media (max-width:600px){.pf-4{grid-template-columns:1fr 1fr}.pf-4 label:last-child{grid-column:1/-1}.pf-kats{grid-template-columns:1fr}}
 .pr-st{display:grid;grid-template-columns:1fr 1.6fr 90px auto;gap:8px;align-items:end}@media (max-width:600px){.pr-st{grid-template-columns:1fr 1fr}}.cen-h .btn{white-space:nowrap}
 button.st-t{font:inherit;text-align:left;cursor:pointer;color:inherit;width:100%;display:block}button.st-t:hover{box-shadow:0 2px 8px rgba(0,0,0,.08)}table.pt td,table.pt th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:.85rem}table.pt .n{text-align:right}table.pt tbody tr:hover{background:var(--bg)}
 .st-tiles{gap:8px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.st-tiles .st-t{padding:7px 10px}.st-tiles .st-t b{font-size:1.25rem}.st-tiles .st-t span{font-size:.66rem}.st-t small{font-size:.66rem;margin-top:0}
@@ -922,38 +941,45 @@ function prGrupa(a){const k=a.kategorija||"Seme";if(/^Seme/.test(k))return"Zamrz
 function prArt(g){return S.art.filter(a=>a.aktivan!==false&&prGrupa(a)===g).sort((a,b)=>String(a.naziv).localeCompare(String(b.naziv),"sr"))}
 function prBroj(dat){const pre="GL-"+dat.slice(2,4)+dat.slice(5,7)+"-";let mx=0;S.porSvi.forEach(p=>{const b=String(p.broj||"");if(b.startsWith(pre))mx=Math.max(mx,parseInt(b.slice(pre.length),10)||0)});return pre+String(mx+1).padStart(3,"0")}
 const porDat=p=>String(p.datum||p.ver?.prijem?.datum||String(p.izmenjeno||p.vreme||"").slice(0,10)||p.mesec||"");
-function prijemNovi(nacin){const d=new Date();S.prD={nacin:nacin||"",prijem:"klijent",datum:danas(),vreme:String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"),kl:"",od:S.me||"",kome:"",st:[{kat:"",bik:"",kol:""}],nap:""};S.prD.broj=prBroj(S.prD.datum);prijemForma()}
-function prijemForma(ostani){const P=S.prD;if(!P)return;D={prijem:true};const Z=verZaposleni()||[],sc=$("#sheet").scrollTop;
-  const k=S.klijentiSvi.find(x=>x.id===P.kl),kl=k&&S.linije.find(l=>l.id===k.linijaId);
-  const zs=(id,v)=>`<select id="${id}" class="big"><option value="">Izaberi…</option>${Z.map(z=>`<option${v===z?" selected":""}>${esc(z)}</option>`).join("")}</select>`;
-  const sel=(id,M,v)=>`<select id="${id}" class="big"><option value="">Izaberi…</option>${Object.entries(M).map(([x,t])=>`<option value="${x}"${v===x?" selected":""}>${esc(t)}</option>`).join("")}</select>`;
-  $("#sheet").innerHTML=`<div class="sh-head"><div class="wrap"><button class="back" data-act="close">‹ Nazad</button><h2>Prijem porudžbine</h2></div></div>
-  <div class="wrap"><div class="sec"><div class="g4"><label class="f">Datum porudžbine<input type="date" id="prDat" value="${esc(P.datum)}" max="${danas()}"></label><label class="f">Vreme prijema<input type="time" id="prVr" value="${esc(P.vreme)}"></label>
-  <label class="f">Broj porudžbine<input id="prBr" value="${esc(P.broj)}" readonly tabindex="-1" style="background:var(--bg);font-weight:700"></label><label class="f">Kako je primljena${sel("prPr",VER_PRIJEM,P.prijem)}</label></div></div>
-  <div class="sec"><div class="grid2"><label class="f">Klijent<select id="prKl" class="big"><option value="">Izaberi klijenta…</option><option value="__novi">+ Novi klijent (nije na spisku)</option>${blKlijentOpt(P.kl)}</select></label>
-  <label class="f">Način dostave${sel("prNac",{dostava:"Dostava (linija klijenta)",vanredna:"Vanredna linija",slanje:"Slanje (kurirska služba)",interna:"Interna dostava"},P.nacin)}</label></div>
-  ${P.nacin==="dostava"&&k?(kl?`<p class="note" style="margin:0">Ide na liniju <b>${esc(kl.naziv)}</b> za ${esc(mLabel(P.datum.slice(0,7)))}${P.nacinAuto?" (izabrano automatski po klijentu)":""}.${(()=>{const ex=S.porSvi.find(x=>x.id===k.linijaId+"_"+P.datum.slice(0,7)+"_"+k.id);return ex&&(ex.stavke||[]).length?` Klijent već ima porudžbinu ovog meseca${ex.broj?" br. "+esc(ex.broj):""} (${esc(stavkeTxt(ex.stavke))}); novi artikli se <b>dodaju u nju</b>.`:""})()}</p>`:`<p class="note" style="margin:0;color:#dc2626">Klijent nema liniju dostave. Izaberi Slanje ili mu upiši liniju u kartici Klijenti.</p>`):""}
-  ${k&&adrese(k).length>1?`<label class="f">Adresa dostave<select id="prAdr" class="big">${adrese(k).map(a=>`<option value="${esc(a.id)}"${(P.adr||adrese(k)[0].id)===a.id?" selected":""}>${esc(a.naziv||"")}${a.adresa?" – "+esc(a.adresa):""}</option>`).join("")}</select></label>`:""}
-  ${P.nacin==="interna"?`<p class="note" style="margin:0">Jedan komercijalista odnese robu drugom, a on je dostavlja klijentu. Ne ulazi u promet artikala ni u lager.</p><div class="grid2"><label class="f">Od koga (nosi robu)${zs("prOd",P.od)}</label><label class="f">Kome (dostavlja klijentu)${zs("prKome",P.kome)}</label></div>`:""}</div>
-  <div class="sec"><h3>Šta je poručeno</h3>${P.st.map((x,i)=>{const A=x.kat?prArt(x.kat):[];return`<div class="pr-st"><label class="f">Kategorija<select data-pr="${i}" data-pf="kat"><option value="">Izaberi…</option>${PR_GRUPE.map(g=>`<option${x.kat===g?" selected":""}>${g}</option>`).join("")}</select></label>
-   <label class="f">Artikal<select data-pr="${i}" data-pf="bik"${x.kat?"":" disabled"}><option value="">${x.kat?(A.length?"Izaberi artikal…":"Nema artikala u ovoj kategoriji"):"Prvo kategorija"}</option>${A.map(a=>`<option${x.bik===a.naziv?" selected":""}>${esc(a.naziv)}</option>`).join("")}</select></label>
-   <label class="f">Količina<input data-pr="${i}" data-pf="kol" inputmode="numeric" value="${esc(x.kol)}"></label>${P.st.length>1?`<button class="btn" data-act="prdel" data-pri="${i}" aria-label="Ukloni artikal">×</button>`:""}</div>`}).join("")}
-  <button class="btn" data-act="pradd">+ Još jedan artikal</button>
-  <div class="grid2" style="align-items:end"><label class="f" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="prN2" style="width:22px;height:22px"${P.n2?" checked":""}> Tečni azot (N2)</label>${P.n2?`<label class="f">N2 količina (kg, ako se zna)<input id="prN2kg" inputmode="numeric" value="${esc(P.n2kg||"")}"></label>`:"<span></span>"}</div>
-  <label class="f">Napomena<input id="prNap" value="${esc(P.nap)}"></label></div>
-  <div class="foot"><div class="wrap"><button class="btn pri" data-act="prsave">Potvrdi</button></div></div></div>`;
-  $("#sheet").classList.add("open");$("#sheet").scrollTop=ostani?sc:0}
-function prSync(){const P=S.prD;if(!P||!$("#prDat"))return;document.querySelectorAll("[data-pr]").forEach(i=>{const x=P.st[+i.dataset.pr];if(x)x[i.dataset.pf]=i.value.trim()});
+function prijemNovi(nacin){const d=new Date();S.prD={nacin:nacin||"",prijem:"klijent",datum:danas(),vreme:String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"),kl:"",od:S.me||"",kome:"",grupe:[{kat:"",st:[{bik:"",kol:""}]}],nap:""};S.prD.broj=prBroj(S.prD.datum);prijemForma()}
+function prijemForma(ostani,fokus){const P=S.prD;if(!P)return;D={prijem:true};if(!P.grupe||!P.grupe.length)P.grupe=[{kat:"",st:[{bik:"",kol:""}]}];const Z=verZaposleni()||[],sc=$("#sheet").scrollTop;
+  const k=S.klijentiSvi.find(x=>x.id===P.kl),kl=k&&S.linije.find(l=>l.id===k.linijaId),mes=P.datum.slice(0,7);
+  const ex=k&&kl?S.porSvi.find(x=>x.id===k.linijaId+"_"+mes+"_"+k.id):null;
+  const zs=(id,v)=>`<select id="${id}"><option value="">Izaberi…</option>${Z.map(z=>`<option${v===z?" selected":""}>${esc(z)}</option>`).join("")}</select>`;
+  const sel=(id,M,v)=>`<select id="${id}"><option value="">Izaberi…</option>${Object.entries(M).map(([x,t])=>`<option value="${x}"${v===x?" selected":""}>${esc(t)}</option>`).join("")}</select>`;
+  let info="";
+  if(P.nacin==="dostava"&&k)info=kl?`Linija <b>${esc(kl.naziv)}</b> · ${esc(mLabel(mes))}${ex&&(ex.stavke||[]).length?` · već poručeno${ex.broj?" (br. "+esc(ex.broj)+")":""}: ${esc(stavkeTxt(ex.stavke))} – <b>dodaje se u istu porudžbinu</b>`:""}`:`<span class="pf-err">Klijent nema liniju dostave – izaberi drugi način dostave.</span>`;
+  if(P.nacin==="interna")info="Interna dostava: ne ulazi u promet artikala ni u lager.";
+  const kor=P.grupe.map((g,gi)=>{const A=g.kat?prArt(g.kat):[];
+    return`<div class="pf-kat"><div class="pf-kh"><select data-gk="${gi}" aria-label="Kategorija"><option value="">Kategorija…</option>${PR_GRUPE.map(x=>`<option${g.kat===x?" selected":""}>${x}</option>`).join("")}</select>${P.grupe.length>1?`<button class="pf-x" data-act="prgdel" data-gi="${gi}" aria-label="Ukloni kategoriju">×</button>`:""}</div>
+    ${g.kat?(A.length?g.st.map((x,ri)=>`<div class="pf-r"><select data-gi="${gi}" data-ri="${ri}" data-pf="bik" aria-label="Artikal"><option value="">Artikal…</option>${A.map(a=>`<option${x.bik===a.naziv?" selected":""}>${esc(a.naziv)}</option>`).join("")}</select><input data-gi="${gi}" data-ri="${ri}" data-pf="kol" inputmode="numeric" placeholder="kol." aria-label="Količina" value="${esc(x.kol)}">${x.bik?`<button class="pf-x" data-act="prdel" data-gi="${gi}" data-ri="${ri}" aria-label="Ukloni artikal">×</button>`:"<span></span>"}</div>`).join(""):`<p class="pf-n">Nema artikala u ovoj kategoriji (dodeli ih u Cenovniku).</p>`):`<p class="pf-n">Izaberi kategoriju, pa redom upiši sve artikle iz nje.</p>`}</div>`}).join("");
+  const isk=P.grupe.map(g=>g.kat),ost=PR_GRUPE.filter(x=>!isk.includes(x));
+  $("#sheet").innerHTML=`<div class="sh-head"><div class="wrap"><button class="back" data-act="close">‹ Nazad</button><h2>Prijem porudžbine</h2><span class="pf-br">${esc(P.broj)}</span></div></div>
+  <div class="wrap prf">
+   <div class="pf-g pf-4"><label>Datum<input type="date" id="prDat" value="${esc(P.datum)}" max="${danas()}"></label><label>Vreme<input type="time" id="prVr" value="${esc(P.vreme)}"></label><label>Primljeno${sel("prPr",VER_PRIJEM,P.prijem)}</label></div>
+   <div class="pf-g pf-kl"><label class="pf-w">Klijent<select id="prKl"><option value="">Izaberi klijenta…</option><option value="__novi">+ Novi klijent</option>${blKlijentOpt(P.kl)}</select></label><label>Dostava${sel("prNac",{dostava:"Linija klijenta",vanredna:"Vanredna linija",slanje:"Slanje (kurir)",interna:"Interna dostava"},P.nacin)}</label>
+   ${k&&adrese(k).length>1?`<label>Adresa<select id="prAdr">${adrese(k).map(a=>`<option value="${esc(a.id)}"${(P.adr||adrese(k)[0].id)===a.id?" selected":""}>${esc(a.naziv||"")}${a.adresa?" – "+esc(a.adresa):""}</option>`).join("")}</select></label>`:""}
+   ${P.nacin==="interna"?`<label>Od koga${zs("prOd",P.od)}</label><label>Kome${zs("prKome",P.kome)}</label>`:""}</div>
+   ${info?`<p class="pf-info">${info}</p>`:""}
+   <div class="pf-t">Šta je poručeno</div>
+   <div class="pf-kats">${kor}${P.grupe.every(g=>g.kat)&&ost.length?`<div class="pf-kat pf-add"><select id="prNovaKat" aria-label="Druga kategorija"><option value="">+ Druga kategorija…</option>${ost.map(x=>`<option>${x}</option>`).join("")}</select></div>`:""}</div>
+   <div class="pf-end"><label class="pf-ck"><input type="checkbox" id="prN2"${P.n2?" checked":""}> Tečni azot (N2)</label>${P.n2?`<label class="pf-kg">N2 kg<input id="prN2kg" inputmode="numeric" value="${esc(P.n2kg||"")}" placeholder="ako se zna"></label>`:""}<label class="pf-nap">Napomena<input id="prNap" value="${esc(P.nap)}"></label></div>
+  </div>
+  <div class="foot"><div class="wrap"><button class="btn pri" data-act="prsave">Potvrdi prijem</button></div></div>`;
+  $("#sheet").classList.add("open");$("#sheet").scrollTop=ostani?sc:0;if(fokus){const f=document.querySelector(fokus);if(f)f.focus()}}
+function prSync(){const P=S.prD;if(!P||!$("#prDat"))return;
+  document.querySelectorAll("#sheet [data-gi][data-pf]").forEach(i=>{const x=P.grupe?.[+i.dataset.gi]?.st[+i.dataset.ri];if(x)x[i.dataset.pf]=i.value.trim()});
   P.datum=$("#prDat").value||danas();P.vreme=$("#prVr").value;P.prijem=$("#prPr").value;const kv=$("#prKl").value;if(kv!=="__novi")P.kl=kv;P.nacin=$("#prNac").value;P.nap=$("#prNap").value.trim();if($("#prAdr"))P.adr=$("#prAdr").value;P.n2=!!$("#prN2")?.checked;if($("#prN2kg"))P.n2kg=$("#prN2kg").value.trim();if($("#prOd"))P.od=$("#prOd").value;if($("#prKome"))P.kome=$("#prKome").value}
+const prStavke=P=>(P.grupe||[]).flatMap(g=>g.st||[]);
 async function prSave(){prSync();const P=S.prD;if(!P)return;if(!S.me){toast("Prvo izaberi svoje ime u Podešavanjima");return}
   const k=S.klijentiSvi.find(x=>x.id===P.kl);if(!k){toast("Izaberi klijenta");return}
   if(!P.prijem){toast("Izaberi kako je primljena porudžbina");return}
   if(!P.nacin){toast("Izaberi način dostave");return}
   if(P.nacin==="interna"&&(!P.od||!P.kome||P.od===P.kome)){toast("Za internu dostavu izaberi dva različita komercijalista (od koga → kome)");return}
   if(P.nacin==="dostava"&&!S.linije.some(l=>l.id===k.linijaId)){toast("Klijent nema liniju dostave. Izaberi Slanje ili mu upiši liniju.");return}
-  const st=P.st.filter(x=>x.bik&&num(x.kol)>0).map(x=>({bik:x.bik,kol:num(x.kol)}));if(!st.length&&!P.n2){toast("Izaberi bar jedan artikal i upiši količinu (ili N2)");return}
+  const st=prStavke(P).filter(x=>x.bik&&num(x.kol)>0).map(x=>({bik:x.bik,kol:num(x.kol)}));if(!st.length&&!P.n2){toast("Izaberi bar jedan artikal i upiši količinu (ili N2)");return}
   const adr=(adrese(k).find(a=>a.id===P.adr)||adrese(k)[0]).id,n2kg=P.n2&&P.n2kg!==""&&P.n2kg!=null?num(P.n2kg):"";
-  if(P.st.some(x=>x.bik&&!(num(x.kol)>0))){toast("Upiši količinu za svaki izabrani artikal");return}
+  if(prStavke(P).some(x=>x.bik&&!(num(x.kol)>0))){toast("Upiši količinu za svaki izabrani artikal");return}
   const dat=P.datum||danas(),mes=dat.slice(0,7),broj=prBroj(dat),v=new Date().toISOString();
   const prijem={nacin:P.prijem,ko:S.me,vreme:v,datum:dat,vremePrijema:P.vreme||"",broj};let id,doc,how="set";
   if(P.nacin==="dostava"){id=k.linijaId+"_"+mes+"_"+k.id;const ex=S.porSvi.find(x=>x.id===id);
@@ -973,7 +999,9 @@ async function prSave(){prSync();const P=S.prD;if(!P)return;if(!S.me){toast("Prv
   if(await write(db.doc("porudzbine/"+id),doc,how)){S.prD=null;toast("Prijem potvrđen · br. "+broj+(mes!==S.mesec?" (vodi se u mesecu "+mLabel(mes)+")":""));setTimeout(()=>verOpen(id),400)}}
 document.addEventListener("change",e=>{const t=e.target;if(!D?.prijem||!S.prD)return;
   if(t.id==="prKl"&&t.value==="__novi"){prSync();openKlijentForm(null);return}
-  if(t.dataset?.pf==="kat"){prSync();const x=S.prD.st[+t.dataset.pr];if(x)x.bik="";prijemForma(true);return}
+  if(t.dataset?.gk!==undefined){prSync();const g=S.prD.grupe[+t.dataset.gk];if(g){g.kat=t.value;g.st=[{bik:"",kol:""}]}prijemForma(true,`[data-gi="${t.dataset.gk}"][data-ri="0"][data-pf="bik"]`);return}
+  if(t.id==="prNovaKat"&&t.value){prSync();S.prD.grupe.push({kat:t.value,st:[{bik:"",kol:""}]});const gi=S.prD.grupe.length-1;prijemForma(true,`[data-gi="${gi}"][data-ri="0"][data-pf="bik"]`);return}
+  if(t.dataset?.pf==="bik"&&t.dataset.gi!==undefined){prSync();const g=S.prD.grupe[+t.dataset.gi],ri=+t.dataset.ri;if(g&&t.value&&ri===g.st.length-1)g.st.push({bik:"",kol:""});prijemForma(true,`[data-gi="${t.dataset.gi}"][data-ri="${ri}"][data-pf="kol"]`);return}
   if(t.id==="prNac")S.prD.nacinAuto=false;
   if(t.id==="prKl"){const P=S.prD,k=S.klijentiSvi.find(x=>x.id===t.value),ima=k&&S.linije.some(l=>l.id===k.linijaId);if(ima&&(!P.nacin||P.nacinAuto)){P.nacin="dostava";P.nacinAuto=true;const n=$("#prNac");if(n)n.value="dostava"}else if(!ima&&P.nacinAuto){P.nacin="";P.nacinAuto=false;const n=$("#prNac");if(n)n.value=""}}
   if(t.id==="prKl")S.prD.adr="";
@@ -1324,7 +1352,7 @@ document.addEventListener("change",e=>{const t=e.target;
     if(t.dataset.pzf==="bik")document.querySelector(`[data-pzk="${CSS.escape(kid)}"][data-pzf="kol"]`)?.focus();return}
   if(t.dataset?.pzish)pzIshod(t.dataset.pzish,t.value,t)});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset?.pzk&&t.dataset.pzf==="kol"){const o=(S.pzD=S.pzD||{})[t.dataset.pzk]=S.pzD[t.dataset.pzk]||{};o.kol=t.value}});
-document.addEventListener("keydown",e=>{const t=e.target;if(e.key==="Enter"&&t.dataset?.pzk&&t.dataset.pzf==="kol"){e.preventDefault();pzAdd(t.dataset.pzk)}});
+document.addEventListener("keydown",e=>{const t=e.target;if(e.key==="Enter"&&D?.prijem&&t.dataset?.pf==="kol"&&t.dataset.gi!==undefined){e.preventDefault();const n=document.querySelector(`[data-gi="${t.dataset.gi}"][data-ri="${+t.dataset.ri+1}"][data-pf="bik"]`);if(n)n.focus();return}if(e.key==="Enter"&&t.dataset?.pzk&&t.dataset.pzf==="kol"){e.preventDefault();pzAdd(t.dataset.pzk)}});
 /* ---------- porudžbina klijenta ---------- */
 let D=null;
 function openKlijent(id){
@@ -1988,8 +2016,8 @@ document.addEventListener("click",async e=>{
     case"newk":openKlijentForm(null);break;
     case"kmnew":kmForma(null);break;
     case"vannew":D=null;prijemNovi(t.dataset.vrsta||"");break;
-    case"pradd":prSync();S.prD.st.push({kat:"",bik:"",kol:""});prijemForma(true);break;
-    case"prdel":prSync();S.prD.st.splice(+t.dataset.pri,1);prijemForma(true);break;
+    case"prdel":{prSync();const g=S.prD.grupe[+t.dataset.gi];if(g){g.st.splice(+t.dataset.ri,1);if(!g.st.length||g.st[g.st.length-1].bik)g.st.push({bik:"",kol:""})}prijemForma(true);break}
+    case"prgdel":{prSync();S.prD.grupe.splice(+t.dataset.gi,1);prijemForma(true);break}
     case"prsave":t.disabled=true;await prSave();t.disabled=false;break;
     case"porsve":stSve();break;
     case"pzmode":ls.set("gl_pz_kartice",ls.get("gl_pz_kartice")==="1"?"0":"1");render();break;
