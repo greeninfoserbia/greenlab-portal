@@ -576,6 +576,11 @@ nav.tabs .wrap{display:flex!important;justify-content:space-between;gap:2px;over
 /* donja linija: sličica iznad teksta, sve kartice */
 nav.tabs .wrap{justify-content:space-between!important;gap:0!important}nav.tabs button{grid-auto-flow:row!important;display:grid!important;place-items:center;gap:1px!important;min-height:44px!important;padding:2px 2px!important;font-size:.6rem!important;line-height:1.05;flex:1 1 0!important;min-width:46px!important;white-space:nowrap}nav.tabs button svg{width:17px!important;height:17px!important}
 .nb{top:1px!important;right:calc(50% - 20px)!important;position:absolute!important}nav.tabs button{position:relative}
+/* Podešavanja: otvoren odeljak sam na ekranu, kompaktno */
+.pod-g:has(.pod-o)>.sec.pod-z{display:none!important}
+.pod-g>.sec.pod-o{font-size:.8rem}.pod-g>.sec.pod-o .mrow{padding:3px 0!important;font-size:.8rem}.pod-g>.sec.pod-o table{font-size:.76rem}.pod-g>.sec.pod-o td,.pod-g>.sec.pod-o th{padding:3px 6px!important}
+.pod-g>.sec.pod-o .grid2{gap:6px 10px!important}.pod-g>.sec.pod-o .toggle{gap:6px!important}.pod-g>.sec.pod-o .note{font-size:.7rem!important}.pod-g>.sec.pod-o textarea{font-size:.8rem!important;min-height:60px}
+.pod-g>.sec.pod-o .x{width:26px;height:26px;min-height:26px}
 </style>
 </head>
 <body>
@@ -1313,8 +1318,8 @@ function renderTok(){const m=S.mesec,L=verLista().filter(p=>p.mesec===m),st=p=>p
   <details class="sec tok-old"><summary class="note" style="cursor:pointer">Detaljan pregled linije i potvrda isporuka (stari prikaz)</summary>${old}</details>`}
 /* ---------- Nazad: vraća na prethodnu karticu umesto izlaska iz aplikacije – 3.12.2026 ---------- */
 const TAB_NAZ={radnilist:"Radni list",pocetna:"Početna",pozivi:"Pozivi",porudzbine:"Porudžbine",utovar:"Utovar",ruta:"Ruta",pregled:"Pregled",klijenti:"Klijenti",beleske:"Beleške",cenovnik:"Cenovnik",lager:"Lager",statistika:"Statistika",komercijalisti:"Komercijalisti",podesavanja:"Podešavanja"};
-function glNazad(){const sh=$("#sheet");if(sh?.classList.contains("open")){closeSheet();return true}$("#fkDlg")?.remove();if(S.hist?.length){S.tab=S.hist.pop();S.vise=false;render();window.scrollTo(0,0);return true}if(S.tab!=="pocetna"){S.tab="pocetna";render();return true}return false}
-function nazadBar(){const b=$("#nazadBar");if(!b)return;const pr=S.hist?.length?S.hist[S.hist.length-1]:(S.tab!=="pocetna"?"pocetna":"");b.hidden=!pr;b.innerHTML=pr?`<button class="nz" data-act="nazad">‹ Nazad<small> · ${esc(TAB_NAZ[pr]||"")}</small></button>`:""}
+function glNazad(){const sh=$("#sheet");if(sh?.classList.contains("open")){closeSheet();return true}if(S.tab==="podesavanja"&&S.podOtv!=null){S.podOtv=null;podHarm();window.scrollTo(0,0);return true}$("#fkDlg")?.remove();if(S.hist?.length){S.tab=S.hist.pop();S.vise=false;render();window.scrollTo(0,0);return true}if(S.tab!=="pocetna"){S.tab="pocetna";render();return true}return false}
+function nazadBar(){const b=$("#nazadBar");if(!b)return;if(S.tab==="podesavanja"&&S.podOtv!=null){b.hidden=false;b.innerHTML=`<button class="nz" data-act="nazad">‹ Nazad<small> · Podešavanja</small></button>`;return}const pr=S.hist?.length?S.hist[S.hist.length-1]:(S.tab!=="pocetna"?"pocetna":"");b.hidden=!pr;b.innerHTML=pr?`<button class="nz" data-act="nazad">‹ Nazad<small> · ${esc(TAB_NAZ[pr]||"")}</small></button>`:""}
 try{history.pushState({gl:1},"")}catch(e){}
 window.addEventListener("popstate",()=>{if(glNazad()){try{history.pushState({gl:1},"")}catch(e){}}});
 new MutationObserver(()=>{if($("#sheet")?.classList.contains("open")&&!S._shPush){S._shPush=1;try{history.pushState({gl:1},"")}catch(e){}}else if(!$("#sheet")?.classList.contains("open"))S._shPush=0}).observe(document.getElementById("sheet")||document.body,{attributes:true,attributeFilter:["class"]});
@@ -2428,7 +2433,7 @@ document.addEventListener("click",async e=>{
     case"rldel":rlCitaj();S.rlF.st.splice(+t.dataset.i,1);render();break;
     case"rlsave":await rlSave();break;
     case"rlx":if(confirm("Obrisati ovaj unos iz radnog lista?")&&await write(db.doc("radnilist/"+t.dataset.id),null,"delete"))toast("Obrisano");break;
-    case"podt":{const i=+t.dataset.pi;S.podOtv=S.podOtv===i?null:i;podHarm();break}
+    case"podt":{const i=+t.dataset.pi;S.podOtv=S.podOtv===i?null:i;if(S.podOtv!=null){try{history.pushState({gl:1},"")}catch(e){}}podHarm();try{nazadBar()}catch(e){}if(S.podOtv!=null)document.querySelector(".pod-o")?.scrollIntoView({block:"start"});break}
     case"kmkom":S.kmOtv=S.kmOtv===t.dataset.id?"":t.dataset.id;render();break;
     case"kmkx":S.kmOtv="";render();break;
     case"kmkadd":{const p=kmNadji(t.dataset.id);if(!p)break;const tx=(prompt("Beleška za "+kmIme(p)+":")||"").trim();if(!tx)break;
