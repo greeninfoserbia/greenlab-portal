@@ -1,4 +1,4 @@
-/* Greenlab – zajednički slogani za portal, porudžbenicu i poslovnu bazu.
+/* Greenlab – zajednički slogani za portal, kretanje robe i poslovnu bazu.
    Svaki element sa atributom data-slogan dobija jedan slogan (menja se pri svakom otvaranju).
    Slogane menjate samo ovde. */
 (function(){

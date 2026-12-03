@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Greenlab porudžbenica</title>
+<title>Greenlab kretanje robe</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -397,7 +397,7 @@ body:has(.sheet.open) #portalLink{display:none}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>porudžbenica</small></h1><p class="slogan" data-slogan></p></div><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="slogan" data-slogan></p></div><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span></div>
   <div class="ctl">
     <select class="big" id="selLinija" aria-label="Linija dostave"></select>
     <div class="month"><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div>
@@ -475,7 +475,7 @@ body:has(.sheet.open) #portalLink{display:none}
  <form id="loginForm">
   <div class="gl-word">Greenlab<i></i></div>
   <p class="gl-slogan" data-slogan></p>
-  <div class="gl-sub">Porudžbenica · prijava</div>
+  <div class="gl-sub">Kretanje robe · prijava</div>
   <label>Mejl<input id="lgMail" type="email" autocomplete="username" required></label>
   <label>Šifra<input id="lgPass" type="password" autocomplete="current-password" required></label>
   <button type="submit" class="gl-go">Prijavi se</button>
@@ -715,7 +715,7 @@ const SAVETI={
  utovar:["Utovar","Zbir doza po biku za ovaj mesec, plus roba koju voziš „u višku“. „Kopiraj spisak za Viber“ šalje spisak vozaču ili magacinu."],
  porudzbine:["Porudžbine","Svaka porudžbina prolazi 4 koraka redom: prijem (plavo), priprema (žuto), dostava (narandžasto) i status: dostavljeno (zeleno) ili nepotpuno / nije dostavljeno (crveno). Svaki korak se potvrđuje dugmetom; izmena samo preko „Ispravka“ uz razlog."],
  beleske:["Notes","Zapažanja sa poseta klijentima. Izaberi klijenta, upiši ko je bio, datum i šta je primećeno. Najnovija poseta je prva na spisku. Upisano zapažanje se ne može menjati ni brisati."],
- komercijalisti:["Komercijalisti","Spisak ljudi koji rade u porudžbenici, sa telefonima i mejlovima. Administrator ovde dodaje komercijaliste i daje ili ukida pristup."],
+ komercijalisti:["Komercijalisti","Spisak ljudi koji rade u Kretanju robe, sa telefonima i mejlovima. Administrator ovde dodaje komercijaliste i daje ili ukida pristup."],
  klijenti:["Klijenti","Svi naši klijenti na jednom mestu: iz knjigovodstvenog programa i oni koje unosimo ručno, sa linijom ili bez nje. Dodirni klijenta da vidiš i izmeniš podatke."],
  cenovnik:["Cenovnik","Važeći cenovnik sa datumom postavljanja. Cene su bez PDV-a, po grupama artikala. Pretraga radi i po HB broju."],
  podesavanja:["Podešavanja","Prvo izaberi svoje ime. Ovde su datumi dostava (sa praznicima), klijenti, cenovnik i linije. Izmene se čuvaju odmah."],
@@ -724,7 +724,7 @@ const SAVETI={
 };
 function tip(k){if(ls.get("gl_tip_"+k))return"";const t=SAVETI[k];return t?`<div class="tip"><span><b>${esc(t[0])}</b>${esc(t[1])}</span><button data-tip="${k}">Razumem</button></div>`:""}
 const TURA=[
- ["Dobro došli","Ovo je Greenlab porudžbenica: pozivanje klijenata, porudžbine, dostava, naplata i pregled, sve na jednom mestu i isto za sve komercijaliste."],
+ ["Dobro došli","Ovo je Greenlab kretanje robe: pozivanje klijenata, porudžbine, dostava, naplata i pregled, sve na jednom mestu i isto za sve komercijaliste."],
  ["1. Izaberi svoje ime","U kartici Podešavanja izaberi ko si (Vladimir, Aleksandar, Nemanja). Uz svaku porudžbinu i isporuku se upisuje tvoje ime."],
  ["2. Pozivi i porudžbine","U kartici Pozivi biraš liniju i mesec, zoveš klijenta i upisuješ šta naručuje. Svi vide sve porudžbine odmah."],
  ["3. Dan dostave","U kartici Ruta: Započni dostavu → Vodi me → Isporučeno (količine, cena, plaćanje) → Gotova dostava sa kilometražom."],
@@ -799,7 +799,7 @@ async function init(){
   db.doc("podesavanja/cenovnik").onSnapshot(s=>{S.cen=s.exists?s.data():{};if(S.tab==="cenovnik"&&!document.activeElement?.matches?.("input"))render()},err);
   db.doc("podesavanja/opste").onSnapshot(s=>{if(s.exists){const d=s.data();if(Array.isArray(d.komercijalisti))S.kom=d.komercijalisti;S.komV2=!!d.kom2026;S.opsteUcitano=true;kmSpisak2026();if(Array.isArray(d.nivoi))S.nivoi=d.nivoi;if(d.pragSim!=null)S.pragSim=d.pragSim;if(d.gotRabat!=null)S.gotRabat=d.gotRabat}render()},err);
 }
-function err(e){console.warn(e);if(e?.code==="revoked")$("#main").innerHTML='<div class="empty">Pristup porudžbenici je promenjen.</div>'}
+function err(e){console.warn(e);if(e?.code==="revoked")$("#main").innerHTML='<div class="empty">Pristup Kretanju robe je promenjen.</div>'}
 function subLine(){
   unsubLine.forEach(u=>u());unsubLine=[];S.klijenti=[];S.uplate=[];S.dostave={};S.por={};S.visak={};S.paking={};
   if(!S.linijaId)return;
@@ -1053,9 +1053,9 @@ async function kmProveri(){if(!S.admin||kmRadi)return;kmRadi=true;S.kmDoz=S.kmDo
 function renderKomercijalisti(){
   const L=(S.komList||[]).filter(p=>p.aktivan!==false).sort((a,b)=>kmIme(a).localeCompare(kmIme(b),"sr"));
   const tel=(n,l)=>n?`<span><a href="tel:${esc(String(n).replace(/[^\d+]/g,""))}">${esc(n)}</a> <small class="note">${l}</small></span>`:"";
-  let html=tip("komercijalisti")+`<div class="sec"><h3>Komercijalisti <small>${L.length}</small></h3><p class="note" style="margin:0">Ljudi koji imaju pristup porudžbenici, unose porudžbine i osnovne podatke o klijentima.</p>${S.admin?'<button class="btn pri" data-act="kmnew">+ Novi komercijalista</button>':""}</div>`;
+  let html=tip("komercijalisti")+`<div class="sec"><h3>Komercijalisti <small>${L.length}</small></h3><p class="note" style="margin:0">Ljudi koji imaju pristup Kretanju robe, unose porudžbine i osnovne podatke o klijentima.</p>${S.admin?'<button class="btn pri" data-act="kmnew">+ Novi komercijalista</button>':""}</div>`;
   html+=L.map(p=>{const m=kmMejl(p),st=m?S.kmDoz?.[m]:"";
-    const pr=!m?"Nije upisan mejl za prijavu – nema pristup porudžbenici.":st==="admin"?"Administrator · prijava: "+m:st==="ne"?"Nema pristup · mejl za prijavu: "+m:st&&st!=="?"?"Ima pristup porudžbenici · prijava: "+m:"Mejl za prijavu: "+m;
+    const pr=!m?"Nije upisan mejl za prijavu – nema pristup Kretanju robe.":st==="admin"?"Administrator · prijava: "+m:st==="ne"?"Nema pristup · mejl za prijavu: "+m:st&&st!=="?"?"Ima pristup Kretanju robe · prijava: "+m:"Mejl za prijavu: "+m;
     const ima=st&&st!=="ne"&&st!=="?";
     return`<div class="sec"><h3>${esc(kmIme(p))}</h3><div style="display:grid;gap:4px">${[tel(p.mob1,"mobilni 1"),tel(p.mob2,"mobilni 2"),tel(p.fiksni,"fiksni")].filter(Boolean).join("")}
     ${[p.mejl1,p.mejl2].filter(Boolean).map(x=>`<span><a href="mailto:${esc(x)}">${esc(x)}</a></span>`).join("")}${p.adresa?`<span>${esc(p.adresa)}</span>`:""}</div>
@@ -1070,8 +1070,8 @@ function renderKomercijalisti(){
 function kmForma(id){const p=id?{...kmNadji(id)}:{id:"km-"+Date.now().toString(36)};S.kmEdit=p;S.kmNov=!id;
   $("#sheet").innerHTML=`<div class="sh-head"><div class="wrap"><button class="back" data-act="close">‹ Nazad</button><h2>${id?"Izmena komercijaliste":"Novi komercijalista"}</h2></div></div>
   <div class="wrap"><div class="sec">${KM_POLJA.map(([f,l,t])=>`<label class="f">${l}<input id="km_${f}"${t==="tel"?' inputmode="tel"':t==="email"?' inputmode="email"':""} value="${esc(p[f]||"")}"></label>`).join("")}
-  <label class="f">Mejl za prijavu u porudžbenicu<input id="km_pristupMejl" inputmode="email" value="${esc(p.pristupMejl||"")}" placeholder="ako ostane prazno, uzima se Mejl 1"></label>
-  <p class="note" style="margin:0">Kad mu date pristup, na ovaj mejl stiže poruka za postavljanje lozinke. Lozinku bira sam komercijalista i ne čuva se nigde u porudžbenici.</p>
+  <label class="f">Mejl za prijavu u Kretanje robe<input id="km_pristupMejl" inputmode="email" value="${esc(p.pristupMejl||"")}" placeholder="ako ostane prazno, uzima se Mejl 1"></label>
+  <p class="note" style="margin:0">Kad mu date pristup, na ovaj mejl stiže poruka za postavljanje lozinke. Lozinku bira sam komercijalista i ne čuva se nigde u Kretanju robe.</p>
   <button class="btn pri" data-act="kmsave">Sačuvaj</button>${id?'<button class="btn" data-act="kmdel">Ukloni sa spiska</button>':""}</div></div>`;
   $("#sheet").classList.add("open");$("#sheet").scrollTop=0}
 async function kmSacuvaj(brisi){const p=S.kmEdit;if(!p)return;
@@ -1084,7 +1084,7 @@ async function kmSacuvaj(brisi){const p=S.kmEdit;if(!p)return;
   if(!brisi&&p.ime&&!S.kom.includes(p.ime))await write(db.doc("podesavanja/opste"),{komercijalisti:[...S.kom,p.ime]},"merge");
   S.kmEdit=null;closeSheet();render();toast(brisi?"Uklonjeno sa spiska":"Komercijalista sačuvan")}
 async function kmPristupDaj(id){const p=kmNadji(id),m=kmMejl(p);if(!m)return;
-  if(!confirm("Dati pristup porudžbenici: "+kmIme(p)+" ("+m+")?\nNa taj mejl stiže poruka za postavljanje lozinke."))return;
+  if(!confirm("Dati pristup Kretanju robe: "+kmIme(p)+" ("+m+")?\nNa taj mejl stiže poruka za postavljanje lozinke."))return;
   try{const s=await db.doc("dozvoljeni/"+m).get();if(!(s.exists&&s.data().uloga==="admin"))await db.doc("dozvoljeni/"+m).set({ime:kmIme(p),uloga:"komercijalista"},{merge:true})}
   catch(e){toast("Baza nije dozvolila upis prava ("+(e?.code||"greška")+"). Javite Claude-u da podesi pravila baze.");return}
   let msg;try{const app2=firebase.apps.find(a=>a.name==="dodavanje")||firebase.initializeApp(firebase.app().options,"dodavanje");const a2=app2.auth();
@@ -1095,7 +1095,7 @@ async function kmPristupDaj(id){const p=kmNadji(id),m=kmMejl(p);if(!m)return;
   toast(msg);kmProveri()}
 async function kmPristupUkini(id){const p=kmNadji(id),m=kmMejl(p);if(!m)return;
   if(m===String(firebase.auth().currentUser?.email||"").toLowerCase()){toast("Ne možete ukinuti pristup sami sebi");return}
-  if(!confirm("Ukinuti pristup: "+kmIme(p)+" ("+m+")?\nViše neće moći da radi u porudžbenici."))return;
+  if(!confirm("Ukinuti pristup: "+kmIme(p)+" ("+m+")?\nViše neće moći da radi u Kretanju robe."))return;
   try{await db.doc("dozvoljeni/"+m).delete();toast("Pristup ukinut: "+kmIme(p))}catch(e){toast("Baza nije dozvolila ukidanje ("+(e?.code||"greška")+")")}
   kmProveri()}
 /* ---------- svi klijenti ---------- */
@@ -1499,7 +1499,7 @@ function bilansHtml(){const {L,T}=pakBilans();if(!L.length)return"";
   ${(()=>{const P=S.paking[S.mesec];if(P?.povrat)return `<div class="banner" style="margin:0;background:var(--ok-bg);color:var(--ok)"><b>Vraćeno u depo</b> ${esc(fmtD(P.povrat.datum))}${P.povrat.uneo?" · "+esc(P.povrat.uneo):""} · ${esc(P.povrat.ukupno)} doza</div>`;
     return `${P?.ceka?'<div class="banner" style="margin:0;background:#c8102e;color:#fff"><b>Dostava je završena, a seme još nije vraćeno u depo.</b></div>':""}<button class="btn pri" data-act="povrat">Vraćeno u depo${T.ost>0?" ("+T.ost+" doza)":""}</button>`})()}</div>`}
 function alarmi(){return S.pakSvi.filter(d=>d.ceka&&!d.povrat)}
-function alarmPoruka(a){const L=S.linije.find(l=>l.id===a.linijaId);return `UPOZORENJE GREENLAB: seme sa linije ${L?.naziv||a.linijaId} (${mLabel(a.mesec)}) nije vraćeno u depo kontejnere${a.ostalo?": "+a.ostalo+" doza":""}. Vratite seme i potvrdite dugmetom „Vraćeno u depo“ u porudžbenici.`}
+function alarmPoruka(a){const L=S.linije.find(l=>l.id===a.linijaId);return `UPOZORENJE GREENLAB: seme sa linije ${L?.naziv||a.linijaId} (${mLabel(a.mesec)}) nije vraćeno u depo kontejnere${a.ostalo?": "+a.ostalo+" doza":""}. Vratite seme i potvrdite dugmetom „Vraćeno u depo“ u Kretanju robe.`}
 function renderAlarm(){const el=$("#alarm");if(!el)return;const A=alarmi();
   el.innerHTML=A.map(a=>{const L=S.linije.find(l=>l.id===a.linijaId);const t=alarmPoruka(a);return `<div role="alert" style="background:#c8102e;color:#fff;border-radius:12px;padding:12px 14px;margin:10px 0;display:grid;gap:8px">
     <div><b style="font-size:1.05rem">SEME NIJE VRAĆENO U DEPO</b><br>Linija ${esc(L?.naziv||a.linijaId)} · ${esc(mLabel(a.mesec))}${a.cekaOd?" · dostava završena "+esc(fmtDate(a.cekaOd)):""}${a.ostalo?" · <b>"+esc(a.ostalo)+" doza</b> u radnom kontejneru":""}</div>
@@ -1576,7 +1576,7 @@ async function doBackup(){toast("Pripremam rezervnu kopiju…");const out={verzi
   try{await downloads.save({filename:`Greenlab_porudzbenica_rezervna_kopija_${danas()}.json`,data:JSON.stringify(out)});toast("Rezervna kopija: "+n+" zapisa")}catch(e){if(e?.code!=="declined")toast("Preuzimanje nije uspelo")}}
 const UVOZ_NAZ={linije:"Linije i raspored",podesavanja:"Podešavanja (komercijalisti, rabati)",artikli:"Cenovnik (artikli)",klijenti:"Klijenti",porudzbine:"Porudžbine i isporuke",dostave:"Dostave (km)",uplate:"Naplate duga",visak:"Višak",paking:"Paking liste",zalihe:"Lager i rezervacije",dnevnik:"Dnevnik promena"};
 const UVOZ_OSNOVA=["linije","podesavanja","artikli"];
-async function doUvoz(file){if(!file)return;let J;try{J=JSON.parse(await file.text())}catch(e){toast("Fajl nije ispravan");return}const K=J?.kolekcije;if(!K){toast("Fajl nije rezervna kopija porudžbenice");return}
+async function doUvoz(file){if(!file)return;let J;try{J=JSON.parse(await file.text())}catch(e){toast("Fajl nije ispravan");return}const K=J?.kolekcije;if(!K){toast("Fajl nije rezervna kopija Kretanja robe");return}
   window.__uvozK=K;const el=$("#uvozPanel");if(!el)return;
   el.innerHTML=`<p class="note" style="margin:0">Izaberite šta se uvozi. Osnova (linije, podešavanja, cenovnik) je već označena.</p>${KOLEKCIJE.filter(c=>Object.keys(K[c]||{}).length).map(c=>`<label style="display:flex;gap:10px;align-items:center;min-height:40px"><input type="checkbox" data-uvk="${c}"${UVOZ_OSNOVA.includes(c)?" checked":""} style="width:22px;height:22px">${esc(UVOZ_NAZ[c]||c)} <span class="note">(${Object.keys(K[c]).length})</span></label>`).join("")}<button class="btn pri" data-act="uvozok">Uvezi izabrano</button>`}
 async function uvozIzabrano(){const K=window.__uvozK;if(!K)return;const iz=[...document.querySelectorAll("[data-uvk]")].filter(x=>x.checked).map(x=>x.dataset.uvk);if(!iz.length){toast("Ništa nije izabrano");return}
