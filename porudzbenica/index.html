@@ -501,6 +501,13 @@ table.pt{font-size:.78rem;width:100%}table.pt th{font-size:.62rem!important;lett
 .prf .pf-x{min-height:26px!important;width:22px;font-size:.9rem}.prf .pf-add{min-height:0!important;padding:6px 10px!important;font-size:.8rem}
 .prf h3,.prf .pf-t{font-size:.66rem!important;padding-bottom:2px!important;margin:4px 0!important}.prf .btn{min-height:34px!important;font-size:.85rem}
 .prf input[type=checkbox]{width:18px!important;height:18px!important}
+/* prijem: bočna traka sa ranijim porudžbinama */
+.prf2{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px;align-items:start}.prf-main{min-width:0}
+.prf-side{position:sticky;top:8px;max-height:calc(100vh - 140px);overflow-y:auto;border:1px solid #c7d2fe;border-left:4px solid #4f46e5;background:#f8faff;border-radius:10px;padding:8px;display:grid;gap:6px;margin-top:6px}
+.ih-h{font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#4338ca}.ih-h small{color:var(--muted);margin-left:4px}
+.ih{background:#fff;border:1px solid var(--line);border-radius:7px;padding:5px 7px;font-size:.74rem}.ih.pr{border-style:dashed}.ih-d{font-weight:700;font-size:.72rem;border-bottom:1px solid var(--line);padding-bottom:2px;margin-bottom:2px}.ih-d i{font-weight:400;font-style:normal;color:#7c3aed;font-size:.62rem;margin-left:4px}
+.ih-s{display:flex;justify-content:space-between;gap:6px}.ih-s span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ih-pr{justify-self:start;border:1px solid var(--line);background:var(--surface);border-radius:6px;font-size:.66rem;padding:2px 8px;color:var(--muted);cursor:pointer}
+@media (max-width:700px){.prf2{grid-template-columns:1fr}.prf-side{position:static;max-height:none}}
 </style>
 </head>
 <body>
@@ -1055,7 +1062,7 @@ function prijemForma(ostani,fokus){const P=S.prD;if(!P)return;D={prijem:true};if
     ${g.kat?(A.length?g.st.map((x,ri)=>`<div class="pf-r"><select data-gi="${gi}" data-ri="${ri}" data-pf="bik" aria-label="Artikal"><option value="">Artikal…</option>${A.map(a=>`<option${x.bik===a.naziv?" selected":""}>${esc(a.naziv)}</option>`).join("")}</select><input data-gi="${gi}" data-ri="${ri}" data-pf="kol" inputmode="numeric" placeholder="kol." aria-label="Količina" value="${esc(x.kol)}">${x.bik?`<button class="pf-x" data-act="prdel" data-gi="${gi}" data-ri="${ri}" aria-label="Ukloni artikal">×</button>`:"<span></span>"}</div>`).join(""):`<p class="pf-n">Nema artikala u ovoj kategoriji (dodeli ih u Cenovniku).</p>`):`<p class="pf-n">Izaberi kategoriju, pa redom upiši sve artikle iz nje.</p>`}</div>`}).join("");
   const isk=P.grupe.map(g=>g.kat),ost=PR_GRUPE.filter(x=>!isk.includes(x));
   $("#sheet").innerHTML=`<div class="sh-head"><div class="wrap"><button class="back" data-act="close">‹ Nazad</button><h2>Prijem porudžbine</h2><span class="pf-br">${esc(P.broj)}</span></div></div>
-  <div class="wrap prf">
+  <div class="wrap prf prf2"><div class="prf-main">
    <div class="pf-g pf-4"><label>Datum<input type="date" id="prDat" value="${esc(P.datum)}" max="${danas()}"></label><label>Vreme<input type="time" id="prVr" value="${esc(P.vreme)}"></label><label>Primljeno${sel("prPr",VER_PRIJEM,P.prijem)}</label></div>
    <div class="pf-g pf-kl"><label class="pf-w">Klijent<select id="prKl"><option value="">Izaberi klijenta…</option><option value="__novi">+ Novi klijent</option>${blKlijentOpt(P.kl)}</select></label><label>Dostava${sel("prNac",{dostava:"Linija klijenta",vanredna:"Vanredna linija",slanje:"Slanje (kurir)",interna:"Interna dostava"},P.nacin)}</label>
    ${k&&adrese(k).length>1?`<label>Adresa<select id="prAdr">${adrese(k).map(a=>`<option value="${esc(a.id)}"${(P.adr||adrese(k)[0].id)===a.id?" selected":""}>${esc(a.naziv||"")}${a.adresa?" – "+esc(a.adresa):""}</option>`).join("")}</select></label>`:""}
@@ -1064,12 +1071,21 @@ function prijemForma(ostani,fokus){const P=S.prD;if(!P)return;D={prijem:true};if
    <div class="pf-t">Šta je poručeno</div>
    <div class="pf-kats">${kor}${P.grupe.every(g=>g.kat)&&ost.length?`<div class="pf-kat pf-add"><select id="prNovaKat" aria-label="Druga kategorija"><option value="">+ Druga kategorija…</option>${ost.map(x=>`<option>${x}</option>`).join("")}</select></div>`:""}</div>
    <div class="pf-end"><label class="pf-ck"><input type="checkbox" id="prN2"${P.n2?" checked":""}> Tečni azot (N2)</label>${P.n2?`<label class="pf-kg">N2 kg<input id="prN2kg" inputmode="numeric" value="${esc(P.n2kg||"")}" placeholder="ako se zna"></label>`:""}<label class="pf-nap">Napomena<input id="prNap" value="${esc(P.nap)}"></label></div>
-  </div>
+  </div><aside class="prf-side">${prIstorija(k)}</aside></div>
   <div class="foot"><div class="wrap"><button class="btn pri" data-act="prsave">Potvrdi prijem</button></div></div>`;
   $("#sheet").classList.add("open");$("#sheet").scrollTop=ostani?sc:0;if(fokus){const f=document.querySelector(fokus);if(f)f.focus()}}
 function prSync(){const P=S.prD;if(!P||!$("#prDat"))return;
   document.querySelectorAll("#sheet [data-gi][data-pf]").forEach(i=>{const x=P.grupe?.[+i.dataset.gi]?.st[+i.dataset.ri];if(x)x[i.dataset.pf]=i.value.trim()});
   P.datum=$("#prDat").value||danas();P.vreme=$("#prVr").value;P.prijem=$("#prPr").value;const kv=$("#prKl").value;if(kv!=="__novi")P.kl=kv;P.nacin=$("#prNac").value;P.nap=$("#prNap").value.trim();if($("#prAdr"))P.adr=$("#prAdr").value;P.n2=!!$("#prN2")?.checked;if($("#prN2kg"))P.n2kg=$("#prN2kg").value.trim();if($("#prOd"))P.od=$("#prOd").value;if($("#prKome"))P.kome=$("#prKome").value}
+/* bočna traka: ranije porudžbine klijenta u tekućoj godini – 3.12.2026 */
+function prIstorija(k){if(!k)return'<div class="ih-h">Ranije porudžbine</div><p class="note">Izaberite klijenta – ovde će se videti šta je kupovao ove godine.</p>';
+  const god=danas().slice(0,4);
+  let L=(S.porSvi||[]).filter(p=>p.klijentId===k.id&&String(p.isporuka?.datum||porDat(p)||p.mesec||"").startsWith(god)&&((p.stavke||[]).length||(p.isporuka?.stavke||[]).length));
+  if(S.prPrimer){const art=(S.art||[]).filter(a=>a.aktivan!==false).map(a=>a.naziv),pick=i=>art.length?art[(i*7+3)%art.length]:"ARTIKAL "+i,d=new Date();
+    for(let m=1;m<=4;m++){const x=new Date(d.getFullYear(),d.getMonth()-m,8+m*3).toISOString().slice(0,10);L.push({primer:true,isporuka:{datum:x,stavke:[{bik:pick(m),kol:5*m},{bik:pick(m+5),kol:m+1}]},stavke:[],mesec:x.slice(0,7)})}}
+  const dt=p=>String(p.isporuka?.datum||porDat(p)||"");L.sort((a,b)=>dt(b).localeCompare(dt(a)));
+  const box=p=>{const isp=p.isporuka?.stavke,d=dt(p);return`<div class="ih${p.primer?" pr":""}"><div class="ih-d">${d.length===10?esc(datC(d)):esc(mLabel(p.mesec))}${p.primer?' <i>primer</i>':isp?"":' <i>nije dostavljeno</i>'}</div>${(isp||p.stavke||[]).map(x=>`<div class="ih-s"><span>${esc(x.bik)}</span><b>${esc(x.kol)}</b></div>`).join("")}</div>`};
+  return`<div class="ih-h">Kupovao ${god}. <small>${L.length}</small></div>${L.map(box).join("")||'<p class="note">Ove godine nema porudžbina.</p>'}<button class="ih-pr" data-act="prprimer">${S.prPrimer?"Ukloni primer":"Primer: 4 meseca"}</button>`}
 const prStavke=P=>(P.grupe||[]).flatMap(g=>g.st||[]);
 async function prSave(){prSync();const P=S.prD;if(!P)return;if(!S.me){toast("Prvo izaberi svoje ime u Podešavanjima");return}
   const k=S.klijentiSvi.find(x=>x.id===P.kl);if(!k){toast("Izaberi klijenta");return}
@@ -2279,6 +2295,7 @@ document.addEventListener("click",async e=>{
     case"vfak":await fakSave();break;
     case"fpview":S.vise=false;fkIdi();break;
     case"vise":S.vise=!S.vise;render();break;
+    case"prprimer":prSync();S.prPrimer=!S.prPrimer;prijemForma(true);break;
     case"nazad":glNazad();break;
     case"kuok":await kuvozUpisi();break;
     case"fktog":S["fk_"+t.dataset.fk]=!S["fk_"+t.dataset.fk];render();break;
