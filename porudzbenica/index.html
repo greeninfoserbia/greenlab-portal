@@ -542,6 +542,7 @@ main{padding-bottom:60px!important}
 .km-t{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow-x:auto;margin:6px 0}.km-t table{width:100%;font-size:.74rem;border-collapse:collapse}.km-t th{font-size:.6rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--bg)}.km-t td{padding:3px 6px;border-bottom:1px solid var(--line);white-space:nowrap}.km-t tr:last-child td{border-bottom:0}.km-t b{font-weight:600}.km-a{display:flex;gap:4px}.km-a .btn.sitno{height:22px!important;min-height:22px!important;font-size:.66rem!important;padding:0 7px!important}
 .km-p{font-size:.64rem;padding:1px 6px;border-radius:8px;background:#fef2f2;color:#b91c1c}.km-p.da{background:#f0fdf4;color:#15803d}
 .km-k{display:flex;gap:4px;align-items:center}.km-kb{border:1px solid var(--line);background:var(--surface);border-radius:10px;font-size:.64rem;padding:1px 7px;cursor:pointer;color:var(--ink);white-space:nowrap}.km-kb.plus{color:var(--muted)}.km-kl{padding:8px 12px!important;gap:4px!important;font-size:.8rem}
+.cen-k tr.cen-pod td{font-weight:800!important;font-size:.66rem;background:#f1f5f9;color:var(--ink);padding:3px 5px!important;border-top:1px solid #cbd5e1}
 </style>
 </head>
 <body>
@@ -1569,8 +1570,9 @@ const fmtC=n=>(n===""||n==null||isNaN(+n))?"—":r2(+n).toLocaleString("sr-RS",{
 const datC=d=>fmtD(d).replace(/\.$/,"");
 function renderCenovnik(){
   const C=S.cen||{},q=(S.cnq||"").trim().toLowerCase(),kf=S.cnk||"";
-  const akt=S.art.filter(a=>a.aktivan!==false);
-  const stari=C.oznaka?akt.filter(a=>a.izvor!==C.oznaka):[];
+  const akt0=S.art.filter(a=>a.aktivan!==false),zv=C.oznaka&&akt0.some(a=>a.izvor===C.oznaka);
+  const akt=zv?akt0.filter(a=>a.izvor===C.oznaka):akt0;
+  const stari=C.oznaka?akt0.filter(a=>a.izvor!==C.oznaka):[];
   const CG=["Zamrznuto seme","Identifikacija","Kontejneri i oprema","Genomsko testiranje","Hemija","Ruminta","Usluge – tečni azot","Ostalo"],CGN={"Genomsko testiranje":"Genomski testovi","Hemija":"Higijena","Usluge – tečni azot":"Usluge – azot"};
   const kat=a=>prGrupa(a);
   const sveK=CG.filter(k=>akt.some(a=>kat(a)===k));
@@ -1580,8 +1582,14 @@ function renderCenovnik(){
   let html=`<div class="cen-h"><div><h2>Cenovnik</h2><small>${C.datum?"važi od "+esc(datC(C.datum)):"datum nije upisan"} · ${akt.length} art. · cene bez PDV-a</small></div>
   <input id="cnq" type="search" placeholder="Traži…" value="${esc(S.cnq||"")}" aria-label="Traži artikal ili HB broj"></div>
   <div class="filters cen-f">${["",...sveK].map(k=>`<button class="chip" data-act="cnk" data-k="${esc(k)}" aria-pressed="${kf===k}">${esc(CGN[k]||k||"Sve")}</button>`).join("")}</div>`;
-  const cenKart=k=>`<div class="cen cen-k${k==="Zamrznuto seme"?" cen-big":""}"><table><thead><tr><th>${esc(CGN[k]||k)} <small>${g[k].length}</small></th><th class="n">Cena</th><th class="n">sa PDV</th></tr></thead><tbody>`+g[k].sort((a,b)=>a.naziv.localeCompare(b.naziv)).map(a=>{const p=a.pdv??pdvZa(a.kategorija),c=a.cena;const nova=a.datumCene&&C.datum&&a.datumCene>C.datum;
-    return`<tr><td>${esc(a.naziv)}${a.hb?`<i>${esc(a.hb)}</i>`:""}${nova?`<em>nova od ${esc(datC(a.datumCene))}</em>`:""}</td><td class="n">${fmtC(c)}</td><td class="n m">${c===""||c==null?"—":fmtC(c*(1+p/100))}</td></tr>`}).join("")+`</tbody></table></div>`;
+  const POD=a=>{const k=String(a.kategorija||""),n=String(a.naziv||"").toUpperCase();
+    if(/^Seme/.test(k)){if(/tovne/i.test(k))return"Tovne rase";if(/simental/i.test(k))return"Simentalac";const red=/\bRED\b/.test(n);return(red?"Crveni holštajn":"Crni holštajn")+(/seksir/i.test(k)||/FSEX/.test(n)?" – seksirano":"")}
+    if(/Markice/i.test(k))return/SELEK/.test(n)?"Selekcijske markice":/ELEKTRON|HDX|FDX/.test(n)?"Elektronske markice":"Ušne markice";
+    if(/Aplikator/i.test(k))return"Aplikatori";if(/Mikro/i.test(k))return"Mikročipovi i čitači";return k.replace(/ za VO$/,"")};
+  const PRED=["Crni holštajn","Crni holštajn – seksirano","Crveni holštajn","Crveni holštajn – seksirano","Simentalac","Tovne rase","Ušne markice","Elektronske markice","Selekcijske markice","Aplikatori","Mikročipovi i čitači"];
+  const podSort=(a,b)=>{const x=PRED.indexOf(POD(a)),y=PRED.indexOf(POD(b));return(x<0?99:x)-(y<0?99:y)||POD(a).localeCompare(POD(b))||a.naziv.localeCompare(b.naziv)};
+  const cenKart=k=>`<div class="cen cen-k${k==="Zamrznuto seme"?" cen-big":""}"><table><thead><tr><th>${esc(CGN[k]||k)} <small>${g[k].length}</small></th><th class="n">Cena</th><th class="n">sa PDV</th></tr></thead><tbody>`+g[k].sort(podSort).map((a,ix,arr)=>{const ph=ix===0||POD(arr[ix-1])!==POD(a)?`<tr class="cen-pod"><td colspan="3">${esc(POD(a))}</td></tr>`:"";const p=a.pdv??pdvZa(a.kategorija),c=a.cena;const nova=a.datumCene&&C.datum&&a.datumCene>C.datum;
+    return ph+`<tr><td>${esc(a.naziv)}${a.hb?`<i>${esc(a.hb)}</i>`:""}${nova?`<em>nova od ${esc(datC(a.datumCene))}</em>`:""}</td><td class="n">${fmtC(c)}</td><td class="n m">${c===""||c==null?"—":fmtC(c*(1+p/100))}</td></tr>`}).join("")+`</tbody></table></div>`;
   const kol=[[],[],[],[]],vis=[0,0,0,0];red.forEach(k=>{const i=k==="Zamrznuto seme"?0:k==="Identifikacija"?1:(vis[2]<=vis[3]?2:3);kol[i].push(k);vis[i]+=g[k].length+3});
   html+=red.length?`<div class="cen-g4">${kol.filter(c=>c.length).map(c=>`<div class="cen-c">${c.map(cenKart).join("")}</div>`).join("")}</div>`:`<div class="empty">${akt.length?"Nema artikala za ovu pretragu.":"Cenovnik je prazan. Uvezite ga u Podešavanja → Rezervna kopija → Uvezi."}</div>`;
   html+=`<p class="note" style="margin:8px 2px">PDV: seme 10%, ostalo 20%.</p>`;
