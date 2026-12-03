@@ -447,6 +447,10 @@ button.st-t{font:inherit;text-align:left;cursor:pointer;color:inherit;width:100%
 .fk-go{background:none!important;color:#15803d!important;border:1px solid #86efac;border-radius:14px!important;padding:3px 12px!important;font-size:.76rem;font-weight:600!important}.fk-r:hover .fk-go{background:#f0fdf4!important}
 .fk-st{font-size:.7rem;font-weight:600;color:#15803d;background:#f0fdf4;border-radius:12px;padding:2px 9px;white-space:nowrap}.fk-st.adm{color:#6d28d9;background:#f5f3ff}.fk-st.ne{color:#b91c1c;background:#fef2f2;font-weight:500}
 .fk-ok .fk-t small,.fk-x .fk-t small{color:var(--muted)!important;font-weight:400!important}.fk-adm{border-radius:14px!important;padding:3px 10px!important;font-weight:600!important;font-size:.72rem!important}
+/* porudžbina: dve kolone po 3 koraka, kompaktno (tablet 7") */
+.vsh .sec h3{font-size:.7rem!important;padding-bottom:3px;letter-spacing:.08em}.vsh .sec h3 small{font-size:.72rem}.vsh .sec{font-size:.88rem}.vsh label.f{font-size:.8rem;gap:2px}.vsh input,.vsh select{min-height:36px!important;font-size:.88rem}.vsh .btn{min-height:38px}
+.vgrid>*{margin:6px 0!important}
+@media (min-width:560px){.vgrid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,auto);grid-auto-flow:column;column-gap:8px;align-items:start}.vgrid .grid2{grid-template-columns:1fr}.vgrid .vd{align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -1227,11 +1231,11 @@ function drawVer(){const p=S.porSvi.find(x=>x.id===D.ver);if(!p){closeSheet();re
   const ist=(V.istorija||[]).slice().reverse();
   $("#sheet").innerHTML=`<div class="sh-head"><div class="wrap"><button class="back" data-act="close">‹ Nazad</button><h2>${esc(verKl(p))}</h2></div></div>
   <div class="wrap vsh"><div class="sec"><p style="margin:0">${esc(verLin(p))} · ${esc(mLabel(p.mesec))}${p.datum?" · poručeno "+esc(datC(p.datum)):""}</p><p style="margin:0">Poručeno: <b>${esc(stavkeTxt(p.stavke)||summary(p)||"—")}</b></p>${p.napomena?`<p class="note" style="margin:0">${esc(p.napomena)}</p>`:""}</div>
-  ${VER_K.map(([k,t],i)=>{const done=!!V[k],akt=D.ispr===k||(!D.ispr&&i===n),zak=i>n;
+  <div class="vgrid">${VER_K.map(([k,t],i)=>{const done=!!V[k],akt=D.ispr===k||(!D.ispr&&i===n),zak=i>n;
     if(done&&D.ispr!==k)return`<div class="vd" style="border-left:5px solid ${verKBoja(k,V[k])}"><div><b class="t">${i+1}. ${t} ✓</b>${prikaz(k)} ${ko(V[k])}</div>${!D.ispr?`<button class="sm" data-act="vispr" data-vk="${k}">Ispravka</button>`:""}</div>`;
     return`<div class="sec" style="${zak?"opacity:.55":""};border-left:6px solid ${done&&D.ispr!==k?verKBoja(k,V[k]):akt?verKBoja(k,{vrednost:pred}):"var(--line)"}"><h3>${i+1}. ${t} <small>${done&&D.ispr!==k?"završeno":akt?(D.ispr===k?"ispravka":"sledeći korak"):"čeka korak "+i}</small></h3>
     ${done&&D.ispr!==k?`<div>${prikaz(k)}</div>${ko(V[k])}${!D.ispr?`<button class="sm" data-act="vispr" data-vk="${k}">Ispravka</button>`:""}`:akt?forma(k)+`<button class="btn pri" data-act="vsave" data-vk="${k}">${D.ispr===k?"Sačuvaj ispravku":"Potvrdi korak "+(i+1)}</button>${D.ispr===k?`<button class="btn" data-act="visprx">Odustani</button>`:""}`:""}</div>`}).join("")}
-  ${verDodatno(p)}
+  ${verDodatno(p)}</div>
   ${ist.length?`<div class="sec"><h3>Ispravke <small>${ist.length}</small></h3>${ist.map(h=>`<div class="mrow"><span class="m">${esc(fmtDate(h.vreme))}</span><span>${esc(VER_K.find(x=>x[0]===h.korak)?.[1]||h.korak)}: ${esc(h.razlog)} <small>${esc(h.ko||"")}</small></span></div>`).join("")}</div>`:""}
   </div>`}
 async function verSave(k){const p=S.porSvi.find(x=>x.id===D.ver);if(!p)return;if(!S.me){toast("Prvo izaberi svoje ime u Podešavanjima");return}
