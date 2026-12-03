@@ -540,6 +540,13 @@ $("#uvoz").addEventListener("change",async e=>{const fl=e.target.files[0];e.targ
  if(!d||d.tip!=="greenlab-poslovna"||(!dop&&typeof d.html!=="string")){toast("Ovo nije fajl poslovne baze.");return}
  if(!confirm(dop?"Dopuniti podatke ("+Object.keys(d.godine||{}).join(", ")+") stanjem do "+(d.stanje||"?")+"? Ostali podaci ostaju.":"Zameniti izveštaj podacima do "+(d.stanje||"?")+"?"))return;
  if(d.godine){let G=d.godine;if(dop){let st=null;try{const g=await db.doc("poslovna/godine").get();st=g.exists?JSON.parse(g.data().json):{}}catch(x){alert("Postojeći podaci nisu pročitani, dopuna je prekinuta: "+(x.code||x.message));return}
+  const nN=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9ČĆŽŠĐ]/g,"");let bezR=[];
+  for(const y in d.godine){const N=d.godine[y],OY=Object.keys(st).sort().reverse();
+   if(N.artikli&&d.popuniPoNazivu){const M={};OY.forEach(o=>(st[o].artikli||[]).forEach(r=>{const k=nN(r[2]);if(!M[k])M[k]=r}));
+    N.artikli.forEach(r=>{const o=M[nN(r[2])];if(o){r[0]=o[0];r[1]=o[1];if(!r[3])r[3]=o[3]}else bezR.push(r[2])})}
+   if(N.kupci&&d.popuniPoNazivu){const M={};OY.forEach(o=>(st[o].kupci||[]).forEach(r=>{const k=nN(r[0]);if(!M[k])M[k]=r}));
+    N.kupci.forEach(r=>{const o=M[nN(r[0])];if(o){if(!r[2]&&o[2])r[2]=o[2];if(!r[3]&&o[3])r[3]=o[3]}})}}
+  if(bezR.length&&!confirm("Ovi artikli nisu nađeni u ranijim podacima, pa su grupa i rasa predlog iz uvoza ("+bezR.length+"):\n"+bezR.slice(0,40).join(", ")+(bezR.length>40?" …":"")+"\n\nNastaviti dopunu?"))return;
   G=st;for(const y in d.godine)G[y]=Object.assign({},G[y]||{},d.godine[y])}
   try{await db.doc("poslovna/godine").set({json:JSON.stringify(G),stanje:d.stanje||"",uvezeno:Date.now()});GOD=G;GY=null}catch(x){alert("Podaci po godinama NISU sačuvani: "+(x.code||x.message)+"\nJavite ovu poruku.");return}}
  if(dop&&typeof d.html!=="string"){toast("Podaci su dopunjeni.");setTimeout(()=>location.reload(),900);return}
