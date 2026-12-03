@@ -521,6 +521,13 @@ main{padding-bottom:60px!important}
 .cen-h,.cen-f{max-width:none!important}
 .cen-g{columns:260px;column-gap:8px}.cen-k{max-width:none!important;break-inside:avoid;margin:0 0 8px;display:block}.cen-k.cen-big{break-inside:auto}
 .cen-k table{font-size:.7rem!important;width:100%}.cen-k th{font-size:.62rem!important;padding:4px 6px!important;background:var(--bg)!important;color:var(--ink)!important;text-transform:uppercase;letter-spacing:.06em}.cen-k th small{color:var(--muted);font-weight:400}.cen-k td{padding:2px 6px!important}.cen-k td i{font-size:.6rem!important}
+/* zapažanja – kompaktno, dva dela */
+.blf{padding:8px 12px!important;gap:6px!important}.blf label.f{font-size:.68rem;gap:1px}.blf select,.blf input{min-height:30px!important;height:30px;font-size:.82rem!important;padding:2px 8px!important}
+.bl-3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}.bl-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.blf textarea{min-height:90px!important;font-size:.82rem!important;padding:6px 8px!important}.bl-pl textarea{border-color:#86efac!important;background:#f7fef9!important}.bl-pl{color:#15803d!important;font-weight:600}
+.blf .btn.pri{min-height:34px!important;justify-self:start;padding:0 18px}.blf .note{font-size:.68rem}
+.bl-pp{border-left:3px solid #16a34a;background:#f0fdf4;padding:4px 8px;border-radius:4px;font-size:.88em}.bl-pp b{font-size:.72rem;color:#15803d;text-transform:uppercase;letter-spacing:.05em}
+@media (max-width:560px){.bl-3,.bl-2{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1412,8 +1419,8 @@ async function vnSave(){vnSync();const k=S.klijentiSvi.find(x=>x.id===S.vnKl);if
   if(await write(db.doc("porudzbine/"+id),{van:true,vrsta:int?"interna":"slanje",...(int?{od:S.vnOd,kome:S.vnKome}:{}),linijaId:"",klijentId:k.id,klijent:k.naziv,mesec:mes,datum:dat,stavke:st,napomena:S.vnNap||"",ishod:"naruceno",uneo:S.me,vreme:new Date().toISOString()})){
     S.vnKl="";S.vnDat="";S.vnNap="";S.vnOd=null;S.vnKome="";toast("Porudžbina sačuvana. Sledeći korak: prijem."+(mes!==S.mesec?" (vodi se u mesecu "+mLabel(mes)+")":""));setTimeout(()=>verOpen(id),400)}}
 /* ---------- beleške (zapažanja sa posete; samo dopisivanje) ---------- */
-async function blUpisi(k,kom,datum,tekst){const v=new Date();const id="b"+v.getTime().toString(36)+Math.random().toString(36).slice(2,5);
-  return write(db.doc("beleske/"+id),{klijentId:k.id,klijent:k.naziv||"",linijaId:k.linijaId||"",kom,datum,tekst,vreme:v.toISOString(),uneoMejl:String(firebase.auth().currentUser?.email||"")})}
+async function blUpisi(k,kom,datum,tekst,plan){const v=new Date();const id="b"+v.getTime().toString(36)+Math.random().toString(36).slice(2,5);
+  return write(db.doc("beleske/"+id),{klijentId:k.id,klijent:k.naziv||"",linijaId:k.linijaId||"",kom,datum,tekst,plan:plan||"",vreme:v.toISOString(),uneoMejl:String(firebase.auth().currentUser?.email||"")})}
 function blKlijentOpt(sel){const L=S.linije,K=S.klijentiSvi.slice().sort((a,b)=>String(a.naziv).localeCompare(String(b.naziv),"sr"));
   const o=k=>`<option value="${esc(k.id)}"${k.id===sel?" selected":""}>${esc(k.naziv)}${k.mesto?" ("+esc(k.mesto)+")":""}</option>`;
   return L.map(l=>{const ks=K.filter(k=>k.linijaId===l.id);return ks.length?`<optgroup label="Linija ${esc(l.naziv)}">${ks.map(o).join("")}</optgroup>`:""}).join("")+(()=>{const ost=K.filter(k=>!L.some(l=>l.id===k.linijaId));return ost.length?`<optgroup label="Bez linije">${ost.map(o).join("")}</optgroup>`:""})()}
@@ -1422,16 +1429,17 @@ function renderBeleske(){
   const sve=(S.beleske||[]).map(b=>({...b,stara:false})).concat(S.klijentiSvi.flatMap(k=>(k.zapazanja||[]).map(z=>({...z,klijentId:k.id,klijent:k.naziv,kom:z.uneo||"",stara:true}))));
   const lista=sve.filter(b=>(!kl||b.klijentId===kl)&&(!km||b.kom===km)).sort(blRed);
   const komovi=[...new Set(S.kom.concat(sve.map(b=>b.kom).filter(Boolean)))];
-  let html=tip("beleske")+`<div class="sec"><h3>Novo zapažanje sa posete</h3>
-  <label class="f">Klijent<select id="blKl"><option value="">Izaberi klijenta…</option>${blKlijentOpt(kl)}</select></label>
-  <div class="grid2"><label class="f">Komercijalista koji je posetio klijenta<select id="blKom"><option value="">Izaberi…</option>${S.kom.map(k=>`<option${k===(S.blKomNov??S.me)?" selected":""}>${esc(k)}</option>`).join("")}</select></label>
+  let html=tip("beleske")+`<div class="sec blf"><h3>Novo zapažanje sa posete</h3>
+  <div class="bl-3"><label class="f">Klijent<select id="blKl"><option value="">Izaberi klijenta…</option>${blKlijentOpt(kl)}</select></label>
+  <label class="f">Komercijalista<select id="blKom"><option value="">Izaberi…</option>${S.kom.map(k=>`<option${k===(S.blKomNov??S.me)?" selected":""}>${esc(k)}</option>`).join("")}</select></label>
   <label class="f">Datum posete<input type="date" id="blDat" value="${esc(S.blDat||danas())}" max="${danas()}"></label></div>
-  <label class="f">Zapažanja komercijaliste<textarea id="blTxt" rows="4" class="big" style="padding:8px 12px" placeholder="Šta ste videli i dogovorili na poseti">${esc(S.blTxt||"")}</textarea></label>
+  <div class="bl-2"><label class="f">Zapažanja komercijaliste<textarea id="blTxt" rows="4" placeholder="Šta ste videli i dogovorili na poseti">${esc(S.blTxt||"")}</textarea></label>
+  <label class="f bl-pl">Predlog plana parenja<textarea id="blPlan" rows="4" placeholder="Preporuke za korišćenje semena: bik → grupa grla (junice, krave, problematična grla), konvencionalno ili seksirano…">${esc(S.blPlan||"")}</textarea></label></div>
   <p class="note" style="margin:0">Posle čuvanja zapažanje ne može da se menja ni briše. Proverite tekst pre čuvanja.</p>
-  <button class="btn pri" data-act="bladd">Sačuvaj zapažanje</button></div>`;
+  <button class="btn pri" data-act="bladd">Sačuvaj</button></div>`;
   html+=`<div class="sec"><h3>${kl?"Zapažanja: "+esc(kNaz(kl)||""):"Sva zapažanja"} <small>${lista.length} · najnovija poseta prva</small></h3>
   <label class="f">Komercijalista<select id="blFKom"><option value="">Svi komercijalisti</option>${komovi.map(k=>`<option${k===km?" selected":""}>${esc(k)}</option>`).join("")}</select></label>
-  ${lista.map(b=>`<div class="item" style="display:grid;gap:4px;border-left:3px solid var(--accent);padding-left:10px"><div><b>${esc(datC(b.datum)||"")}</b> · ${esc(b.kom||"nije upisano")}${kl?"":` · <b>${esc(b.klijent||kNaz(b.klijentId)||"")}</b>`}</div><div style="white-space:pre-wrap">${esc(b.tekst)}</div>${b.vreme?`<small class="note">upisano ${esc(fmtDate(b.vreme))}${b.stara?" (ranije zapažanje iz kartice klijenta)":""}</small>`:""}</div>`).join("")||`<div class="empty">${kl?"Za ovog klijenta još nema zapažanja.":"Još nema zapažanja."}</div>`}</div>`;
+  ${lista.map(b=>`<div class="item" style="display:grid;gap:4px;border-left:3px solid var(--accent);padding-left:10px"><div><b>${esc(datC(b.datum)||"")}</b> · ${esc(b.kom||"nije upisano")}${kl?"":` · <b>${esc(b.klijent||kNaz(b.klijentId)||"")}</b>`}</div>${b.tekst?`<div style="white-space:pre-wrap">${esc(b.tekst)}</div>`:""}${b.plan?`<div class="bl-pp"><b>Predlog plana parenja</b><div style="white-space:pre-wrap">${esc(b.plan)}</div></div>`:""}${b.vreme?`<small class="note">upisano ${esc(fmtDate(b.vreme))}${b.stara?" (ranije zapažanje iz kartice klijenta)":""}</small>`:""}</div>`).join("")||`<div class="empty">${kl?"Za ovog klijenta još nema zapažanja.":"Još nema zapažanja."}</div>`}</div>`;
   $("#main").innerHTML=html;
 }
 /* jednokratno (Vladimir, 02.12.2026): komercijalisti su Vladimir, Nemanja, Aleksandar, Office */
@@ -2327,10 +2335,10 @@ document.addEventListener("click",async e=>{
     case"visprx":D.ispr=null;D.vIsp=null;drawVer();break;
     case"vextra":{const b=String($("#vExtraB")?.value||"").trim().toUpperCase().replace(/\s+/g," "),q=num($("#vExtraK")?.value);if(!b||!(q>0)){toast("Upiši artikal i količinu");break}const s=D.vIsp.find(x=>x.bik===b);if(s)s.kol=num(s.kol)+q;else D.vIsp.push({bik:b,kol:q,por:0});drawVer();break}
     case"zpadd":{const v=String($("#zpNovo")?.value||"").trim();if(!v){toast("Upiši ime i prezime");break}const L=(S.zaposleni&&S.zaposleni.length?S.zaposleni:S.kom).slice();if(L.includes(v)){toast("Već je na spisku");break}L.push(v);if(await write(db.doc("podesavanja/zaposleni"),{lista:L},"merge"))toast("Dodato: "+v);break}
-    case"bladd":{const kid=$("#blKl")?.value||"",kom=$("#blKom")?.value||"",dat=$("#blDat")?.value||"",tx=($("#blTxt")?.value||"").trim();const k=S.klijentiSvi.find(x=>x.id===kid);
-      if(!k){toast("Izaberi klijenta");break}if(!kom){toast("Izaberi komercijalistu koji je posetio klijenta");break}if(!dat){toast("Upiši datum posete");break}if(dat>danas()){toast("Datum posete ne može biti u budućnosti");break}if(!tx){toast("Upiši zapažanje");break}
+    case"bladd":{const kid=$("#blKl")?.value||"",kom=$("#blKom")?.value||"",dat=$("#blDat")?.value||"",tx=($("#blTxt")?.value||"").trim(),pl=($("#blPlan")?.value||"").trim();const k=S.klijentiSvi.find(x=>x.id===kid);
+      if(!k){toast("Izaberi klijenta");break}if(!kom){toast("Izaberi komercijalistu koji je posetio klijenta");break}if(!dat){toast("Upiši datum posete");break}if(dat>danas()){toast("Datum posete ne može biti u budućnosti");break}if(!tx&&!pl){toast("Upiši zapažanje ili predlog plana parenja");break}
       if(!confirm("Sačuvati zapažanje za "+k.naziv+" ("+datC(dat)+", "+kom+")?\nPosle čuvanja ne može da se menja ni briše."))break;
-      if(await blUpisi(k,kom,dat,tx)){S.blTxt="";S.blDat="";S.blK=kid;toast("Zapažanje sačuvano");render()}break}
+      if(await blUpisi(k,kom,dat,tx,pl)){S.blTxt="";S.blPlan="";S.blDat="";S.blK=kid;toast("Zapažanje sačuvano");render()}break}
     case"kmsave":await kmSacuvaj(false);break;
     case"kmdel":await kmSacuvaj(true);break;
     case"newkl":openKlijentForm(null);D.izKl=true;D.k.linijaId=(S.klf&&S.klf!=="__bez")?S.klf:"";D.k.izvor="rucno";drawForm();$("#sheet").classList.add("open");$("#sheet").scrollTop=0;break;
@@ -2345,7 +2353,7 @@ document.addEventListener("click",async e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="newBik"){e.preventDefault();syncInputs();addBik(e.target.value)}
   if(e.key==="Enter"&&e.target.matches?.(".card")){openKlijent(e.target.dataset.k)}
   if(e.key==="Escape"&&$("#sheet").classList.contains("open"))closeSheet()});
-document.addEventListener("input",e=>{if(e.target.id==="vNapl"&&D?.ver){const p=S.porSvi.find(x=>x.id===D.ver);if(p){const v=r2(dugSvi(p.klijentId,p.id)+verIznos(p).ukupno-num(e.target.value));const o=$("#vDugPosle");if(o){o.value=din(v);o.style.color=v>0?"#dc2626":"#16a34a"}}return}if(e.target.id==="blTxt"){S.blTxt=e.target.value;return}if(e.target.id==="klq"){S.klq=e.target.value;const pos=e.target.selectionStart;render();const n=$("#klq");n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}return}if(e.target.id==="cnq"){S.cnq=e.target.value;const pos=e.target.selectionStart;render();const n=$("#cnq");n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}return}if(e.target.id==="cq"){S.cq=e.target.value;const pos=e.target.selectionStart;render();const n=$("#cq");n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}return}
+document.addEventListener("input",e=>{if(e.target.id==="vNapl"&&D?.ver){const p=S.porSvi.find(x=>x.id===D.ver);if(p){const v=r2(dugSvi(p.klijentId,p.id)+verIznos(p).ukupno-num(e.target.value));const o=$("#vDugPosle");if(o){o.value=din(v);o.style.color=v>0?"#dc2626":"#16a34a"}}return}if(e.target.id==="blPlan"){S.blPlan=e.target.value}if(e.target.id==="blTxt"){S.blTxt=e.target.value;return}if(e.target.id==="klq"){S.klq=e.target.value;const pos=e.target.selectionStart;render();const n=$("#klq");n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}return}if(e.target.id==="cnq"){S.cnq=e.target.value;const pos=e.target.selectionStart;render();const n=$("#cnq");n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}return}if(e.target.id==="cq"){S.cq=e.target.value;const pos=e.target.selectionStart;render();const n=$("#cq");n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}return}
   if(D&&D.isp&&e.target.matches("[data-q],[data-c],[data-r],#naplaceno,#n2kol,#n2cena")){syncInputs();updTot()}});
 document.addEventListener("change",e=>{if(e.target.dataset?.otpadd){otpUpload(e.target.files,true);return}if(e.target.id==="kuvozF"){kuvozCitaj(e.target.files?.[0]);e.target.value="";return}if(e.target.id==="fpSel"||e.target.id==="fpSel2"){const v=e.target.value;if(v.startsWith("o:"))verOpen(v.slice(2));else fakPregled(v);return}if(e.target.id==="uvozFajl"){doUvoz(e.target.files?.[0]);return}if(e.target.id==="dnDan"){dnevnikSub(e.target.value);render();return}if(e.target.dataset&&e.target.dataset.pk){pakSave();return}
   if(e.target.id==="selLinija"){S.linijaId=e.target.value;ls.set("gl_linija",S.linijaId);S.q="";subLine();render()}
