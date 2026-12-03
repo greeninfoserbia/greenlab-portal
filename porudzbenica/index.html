@@ -117,6 +117,9 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
 .sec{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;display:grid;gap:10px}
 .sec h3{font-size:1.15rem;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .sec h3 small{font-family:var(--body);font-weight:400;font-size:.85rem;color:var(--muted)}
+.vd{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.92rem;line-height:1.35}
+.vd>div{min-width:0}.vd b.t{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-right:6px}.vd small.note{font-size:.78rem}.vd .sm{min-height:32px;padding:0 10px;flex:none}
+.vsh .sec{padding:10px 12px;margin:8px 0;gap:6px}.vsh .grid2{gap:8px}
 .kontakt{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px}
 .kontakt:first-of-type{border-top:0;padding-top:0}
 .kontakt span small{display:block;color:var(--ink,#1a1a1a);font-weight:700;font-size:1rem;font-variant-numeric:tabular-nums}
@@ -1051,7 +1054,7 @@ function verDodatno(p){if(!verDost(p))return"";const V=p.ver||{},O=V.otpremnica,
    <label class="f">Iznos fakture sa PDV-om (din)<input id="fakIz" inputmode="decimal" value="${esc(din(verIznos(p).ukupno))}"></label>
    <button class="btn pri" data-act="vfak">Potvrdi fakturisanje</button>`
    :`<p class="note" style="margin:0">Fakturisanje je moguće tek kada se pošalje slika potpisane otpremnice (korak 5).</p>`;
-  const blok=(i,t,b,done,akt,body)=>`<div class="sec" style="${!done&&!akt?"opacity:.55;":""}border-left:6px solid ${done?b:akt?b:"var(--line)"}"><h3>${i}. ${t} <small>${done?"završeno":akt?"sledeći korak":"čeka korak "+(i-1)}</small></h3>${body}</div>`;
+  const blok=(i,t,b,done,akt,body)=>done&&!(i===5&&O?.problem)?`<div class="vd" style="border-left:5px solid ${b};display:block"><b class="t">${i}. ${t} ✓</b>${body}</div>`:`<div class="sec" style="${!done&&!akt?"opacity:.55;":""}border-left:6px solid ${done?b:akt?b:"var(--line)"}"><h3>${i}. ${t} <small>${done?"završeno":akt?"sledeći korak":"čeka korak "+(i-1)}</small></h3>${body}</div>`;
   return blok(5,"Potpisana otpremnica",O&&O.problem?"#dc2626":"#0d9488",!!O&&!O.problem,!O||!!O.problem,s5)+blok(6,"Fakturisanje","#7c3aed",!!F,!!O&&!F,s6)}
 async function otpUpload(files,dodaj){const p=S.porSvi.find(x=>x.id===D.ver);if(!p)return;if(!S.me){toast("Prvo izaberi svoje ime u Podešavanjima");return}
   if(!files||!files.length){toast("Izaberi ili slikaj otpremnicu");return}
@@ -1167,8 +1170,9 @@ function drawVer(){const p=S.porSvi.find(x=>x.id===D.ver);if(!p){closeSheet();re
   const prikaz=k=>{const o=V[k];if(k==="prijem")return esc(VER_PRIJEM[o.nacin]||"")+(o.broj?" · br. <b>"+esc(o.broj)+"</b>":"")+(o.datum?" · "+esc(datC(o.datum))+(o.vremePrijema?" u "+esc(o.vremePrijema):""):"")+((p.dopune||[]).length?"<br><small class=note>Dopune: "+p.dopune.map(d=>esc(datC(d.datum||String(d.vreme).slice(0,10)))+" – "+esc(stavkeTxt(d.stavke))+" ("+esc(VER_PRIJEM[d.nacin]||"")+", "+esc(d.ko||"")+")").join("; ")+"</small>":"");if(k==="priprema")return esc(o.ko||"");if(k==="dostava")return esc(VER_DOSTAVA[o.nacin]||"")+(o.opis?" · "+esc(o.opis):"")+(o.placanje==="faktura"?"<br>Faktura · otpremnica br. <b>"+esc(o.otpremnica||"")+"</b>"+(o.porBroj?" · porudžbenica br. "+esc(o.porBroj):""):o.placanje==="gotovina"?`<br>Keš · iznos ${esc(din(o.iznos))} · preuzeto <b>${esc(din(o.naplaceno))}</b> · <span style="color:${num(o.dugPosle)>0?"#dc2626":"#16a34a"};font-weight:700">dug posle dostave ${esc(din(o.dugPosle))}</span>${o.komentar?" · "+esc(o.komentar):""}`:"");return`<b>${esc(VER_STATUS[o.vrednost]||"")}</b>${o.predlog&&o.predlog!==o.vrednost?` <small class="note">(predlog programa: ${esc(VER_STATUS[o.predlog])})</small>`:""}`};
   const ist=(V.istorija||[]).slice().reverse();
   $("#sheet").innerHTML=`<div class="sh-head"><div class="wrap"><button class="back" data-act="close">‹ Nazad</button><h2>${esc(verKl(p))}</h2></div></div>
-  <div class="wrap"><div class="sec"><p style="margin:0">${esc(verLin(p))} · ${esc(mLabel(p.mesec))}${p.datum?" · poručeno "+esc(datC(p.datum)):""}</p><p style="margin:0">Poručeno: <b>${esc(stavkeTxt(p.stavke)||summary(p)||"—")}</b></p>${p.napomena?`<p class="note" style="margin:0">${esc(p.napomena)}</p>`:""}</div>
+  <div class="wrap vsh"><div class="sec"><p style="margin:0">${esc(verLin(p))} · ${esc(mLabel(p.mesec))}${p.datum?" · poručeno "+esc(datC(p.datum)):""}</p><p style="margin:0">Poručeno: <b>${esc(stavkeTxt(p.stavke)||summary(p)||"—")}</b></p>${p.napomena?`<p class="note" style="margin:0">${esc(p.napomena)}</p>`:""}</div>
   ${VER_K.map(([k,t],i)=>{const done=!!V[k],akt=D.ispr===k||(!D.ispr&&i===n),zak=i>n;
+    if(done&&D.ispr!==k)return`<div class="vd" style="border-left:5px solid ${verKBoja(k,V[k])}"><div><b class="t">${i+1}. ${t} ✓</b>${prikaz(k)} ${ko(V[k])}</div>${!D.ispr?`<button class="sm" data-act="vispr" data-vk="${k}">Ispravka</button>`:""}</div>`;
     return`<div class="sec" style="${zak?"opacity:.55":""};border-left:6px solid ${done&&D.ispr!==k?verKBoja(k,V[k]):akt?verKBoja(k,{vrednost:pred}):"var(--line)"}"><h3>${i+1}. ${t} <small>${done&&D.ispr!==k?"završeno":akt?(D.ispr===k?"ispravka":"sledeći korak"):"čeka korak "+i}</small></h3>
     ${done&&D.ispr!==k?`<div>${prikaz(k)}</div>${ko(V[k])}${!D.ispr?`<button class="sm" data-act="vispr" data-vk="${k}">Ispravka</button>`:""}`:akt?forma(k)+`<button class="btn pri" data-act="vsave" data-vk="${k}">${D.ispr===k?"Sačuvaj ispravku":"Potvrdi korak "+(i+1)}</button>${D.ispr===k?`<button class="btn" data-act="visprx">Odustani</button>`:""}`:""}</div>`}).join("")}
   ${verDodatno(p)}
