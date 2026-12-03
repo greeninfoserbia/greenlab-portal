@@ -425,6 +425,9 @@ button.st-t{font:inherit;text-align:left;cursor:pointer;color:inherit;width:100%
 .ctl{gap:4px;justify-content:flex-end}.ctl select.big{flex:none;width:auto;min-height:28px;height:28px;padding:0 22px 0 6px;font-size:.8rem;border:0;background-color:transparent;color:var(--muted);box-shadow:none}
 .month{flex:none;min-width:0;border:0;gap:0}.month button{width:24px;min-height:28px;font-size:.95rem;background:transparent;color:var(--muted)}.month span{flex:none;font-family:var(--body);font-size:.8rem;font-weight:400;color:var(--muted);padding:0 2px}
 .top .wrap{padding-top:8px;padding-bottom:6px;row-gap:4px}
+/* diskretne pločice statusa – 3.12.2026 */
+.st-tiles{gap:6px!important;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))!important}.st-tiles .st-t{display:flex!important;justify-content:space-between;align-items:center;gap:6px;padding:4px 8px!important;min-height:0;border-top:0!important;border-left:3px solid var(--c);border-radius:6px;box-shadow:none}
+.st-tiles .st-t span{font-size:.68rem!important;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin:0;text-align:left;line-height:1.2}.st-tiles .st-t b{font-size:.95rem!important;font-weight:600}.st-tiles .st-t small{display:none!important}
 </style>
 </head>
 <body>
@@ -915,9 +918,9 @@ function renderStatistika(poc){
   const kom=x=>x.toLocaleString("sr-RS");
   const nep=dos.filter(p=>verN(p)===4&&p.ver.status.vrednost==="nepotpuno"),dosC=dos.filter(p=>!nep.includes(p));
   S.stListe={por:["Poručeno",M],pri:["Pripremljeno",pri],dos:["Dostavljeno",dosC],nep:["Dostavljeno nepotpuno",nep],ceka:["Na čekanju",M.filter(p=>!stDost(p)&&!nije.includes(p))],nije:["Nije dostavljeno",nije],int:["Interna dostava",MI],nfak:["Dostavljeno, a nije fakturisano",M.filter(p=>verDost(p)&&!verFakturisano(p))]};
-  const tl=(n,t,b,s,k)=>`<button type="button" class="tile st-t" style="--c:${b}" data-act="sttab" data-st="${k}" title="Klik: tabela – ${esc(t)}"><b>${kom(n)}</b><span>${t}</span>${s?`<small>${s}</small>`:""}</button>`;
+  const tl=(n,t,b,s,k)=>`<button type="button" class="tile st-t" style="--c:${b}" data-act="sttab" data-st="${k}" title="Klik: tabela – ${esc(t)}"><span>${t}</span><b>${kom(n)}</b></button>`;
   let html=`<div class="cen-h"><div><h2>${poc?"Tekući mesec":"Statistika"} · ${esc(mLabel(MES))}</h2><small>linije, vanredna linija i slanje; interna dostava je posebno i ne ulazi u promet${poc?"":" · mesec se bira gore"}</small></div><button class="btn" data-act="porsve">Poručena roba po datumima</button></div>
-  <div class="tiles st-tiles">${tl(M.length,"poručeno",ST_B.por,kom(sum(M,p=>p.stavke))+" kom.","por")}${tl(pri.length,"pripremljeno",ST_B.pri,kom(sum(pri,p=>p.stavke))+" kom.","pri")}${tl(dosC.length,"dostavljeno",ST_B.dos,kom(sum(dosC,ispSt))+" kom.","dos")}${tl(nep.length,"dostavljeno nepotpuno",ST_B.nije,kom(sum(nep,ispSt))+" kom.","nep")}${tl(ceka,"na čekanju","#9ca3af",nije.length?nije.length+" nije dostavljeno":"","ceka")}${tl(MI.length,"interna dostava",ST_B.int,kom(sum(MI,p=>p.stavke))+" kom. · van prometa","int")}${tl(M.filter(p=>verDost(p)&&!verFakturisano(p)).length,"dostavljeno, nije fakturisano","#7c3aed",M.filter(p=>verDost(p)&&!p.ver?.otpremnica).length+" bez potpisane otpremnice","nfak").replace('data-act="sttab"','data-act="fpview"')}</div>`;
+  <div class="tiles st-tiles">${tl(M.length,"poručeno",ST_B.por,kom(sum(M,p=>p.stavke))+" kom.","por")}${tl(pri.length,"pripremljeno",ST_B.pri,kom(sum(pri,p=>p.stavke))+" kom.","pri")}${tl(dosC.length,"dostavljeno",ST_B.dos,kom(sum(dosC,ispSt))+" kom.","dos")}${tl(nep.length,"dostavljeno nepotpuno",ST_B.nije,kom(sum(nep,ispSt))+" kom.","nep")}${tl(ceka,"na čekanju","#9ca3af",nije.length?nije.length+" nije dostavljeno":"","ceka")}${tl(MI.length,"interna dostava",ST_B.int,kom(sum(MI,p=>p.stavke))+" kom. · van prometa","int")}${tl(M.filter(p=>verDost(p)&&!verFakturisano(p)).length,"nije fakturisano","#7c3aed",M.filter(p=>verDost(p)&&!p.ver?.otpremnica).length+" bez potpisane otpremnice","nfak").replace('data-act="sttab"','data-act="fpview"')}</div>`;
   /* „Tok porudžbina“ uklonjen 3.12.2026 – isti brojevi su već u pločicama gore */
   /* po artiklima */
   const A={};const dod=(L,f,k)=>L.forEach(p=>(f(p)||[]).forEach(s=>{const q=num(s.kol);if(!q||!s.bik)return;const a=A[s.bik]=A[s.bik]||{por:0,pri:0,dos:0};a[k]+=q}));
