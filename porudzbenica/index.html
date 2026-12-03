@@ -478,6 +478,7 @@ nav.tabs button.nv{display:none!important}
 /* linija i mesec: uokvireno, sitnije */
 .ctl{gap:6px!important}.ctl select.big{border:1px solid #94a3b8!important;border-radius:6px;background-color:var(--surface)!important;color:var(--ink)!important;height:26px!important;min-height:26px!important;font-size:.74rem!important;padding:0 20px 0 6px!important}
 .month{border:1px solid #94a3b8!important;border-radius:6px!important;background:var(--surface)}.month button{width:20px!important;min-height:24px!important;font-size:.8rem!important;color:var(--ink)!important}.month span{font-size:.74rem!important;color:var(--ink)!important;padding:0 4px!important}
+.btn.sitno{min-height:26px!important;height:26px;padding:0 10px!important;font-size:.74rem!important;font-weight:500;border:1px solid #94a3b8!important;border-radius:6px!important;background:var(--surface)!important;color:var(--ink)!important;box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -979,7 +980,7 @@ function renderStatistika(poc){
   const nep=dos.filter(p=>verN(p)===4&&p.ver.status.vrednost==="nepotpuno"),dosC=dos.filter(p=>!nep.includes(p));
   S.stListe={por:["Poručeno",M],pri:["Pripremljeno",pri],dos:["Dostavljeno",dosC],nep:["Dostavljeno nepotpuno",nep],ceka:["Na čekanju",M.filter(p=>!stDost(p)&&!nije.includes(p))],nije:["Nije dostavljeno",nije],int:["Interna dostava",MI],nfak:["Dostavljeno, a nije fakturisano",M.filter(p=>verDost(p)&&!verFakturisano(p))]};
   const tl=(n,t,b,s,k)=>`<button type="button" class="tile st-t" style="--c:${b}" data-act="sttab" data-st="${k}" title="Klik: tabela – ${esc(t)}"><span>${t}</span><b>${kom(n)}</b></button>`;
-  let html=`<div class="cen-h"><div><h2>${poc?"Tekući mesec":"Statistika"} · ${esc(mLabel(MES))}</h2><small>linije, vanredna linija i slanje; interna dostava je posebno i ne ulazi u promet${poc?"":" · mesec se bira gore"}</small></div><button class="btn" data-act="porsve">Poručena roba po datumima</button></div>
+  let html=`<div class="cen-h"><div><h2>${poc?"Tekući mesec":"Statistika"} · ${esc(mLabel(MES))}</h2><small>linije, vanredna linija i slanje; interna dostava je posebno i ne ulazi u promet${poc?"":" · mesec se bira gore"}</small></div><button class="btn sitno" data-act="porsve">Poručena roba po datumima</button></div>
   <div class="tiles st-tiles">${tl(M.length,"poručeno",ST_B.por,kom(sum(M,p=>p.stavke))+" kom.","por")}${tl(pri.length,"pripremljeno",ST_B.pri,kom(sum(pri,p=>p.stavke))+" kom.","pri")}${tl(dosC.length,"dostavljeno",ST_B.dos,kom(sum(dosC,ispSt))+" kom.","dos")}${tl(nep.length,"dostavljeno nepotpuno",ST_B.nije,kom(sum(nep,ispSt))+" kom.","nep")}${tl(ceka,"na čekanju","#9ca3af",nije.length?nije.length+" nije dostavljeno":"","ceka")}${tl(MI.length,"interna dostava",ST_B.int,kom(sum(MI,p=>p.stavke))+" kom. · van prometa","int")}${tl(M.filter(p=>verDost(p)&&!verFakturisano(p)).length,"nije fakturisano","#7c3aed",M.filter(p=>verDost(p)&&!p.ver?.otpremnica).length+" bez potpisane otpremnice","nfak").replace('data-act="sttab"','data-act="fpview"')}</div>`;
   /* „Tok porudžbina“ uklonjen 3.12.2026 – isti brojevi su već u pločicama gore */
   /* po artiklima */
