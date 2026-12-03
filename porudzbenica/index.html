@@ -929,7 +929,7 @@ function renderStatistika(poc){
   /* prvi red: po linijama + poslednjih 6 meseci; ispod: po artiklima */
   const Lb={};M.forEach(p=>{const k=p.van?VRSTA_NAZ[vrstaOf(p)]:(S.linije.find(l=>l.id===p.linijaId)?.naziv||"?");const o=Lb[k]=Lb[k]||{n:0,d:0};o.n++;if(stDost(p))o.d++});
   const LR=Object.entries(Lb).sort((a,b)=>b[1].n-a[1].n),lmx=Math.max(1,...LR.map(([,v])=>v.n));
-  html+=`<div class="st-2"><div class="sec"><h3>Po linijama <small>porudžbine / dostavljeno</small></h3>${LR.map(([t,v])=>`<div class="st-r" title="${esc(t)}: ${v.n} porudžbina, ${v.d} dostavljeno"><span>${esc(t)}</span><i><em style="width:${100*v.n/lmx}%;background:${ST_B.por}"></em><em class="st-o" style="width:${100*v.d/lmx}%;background:${ST_B.dos}"></em></i><b>${v.n}</b><small>${v.d} dost.</small></div>`).join("")||'<p class="note" style="margin:0">Nema podataka.</p>'}</div>`;
+  html+=`<div>`; /* Po linijama uklonjeno (Vladimir, 3.12.2026) */
   /* po artiklima – samo zbirno, po grupama (Vladimir, 3.12.2026) */
   const G={};AR.forEach(([n,v])=>{const gp=stGrupa(n);if(!gp)return;const[g,pg]=gp;const o=(G[g]=G[g]||{})[pg]=(G[g]||{})[pg]||{por:0,pri:0,dos:0};o.por+=v.por;o.pri+=v.pri;o.dos+=v.dos});
   /* tri uske kolone (seme | markice | mikročipovi), sve podgrupe uvek vidljive – staje na tablet 7–9" */
