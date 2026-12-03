@@ -483,6 +483,10 @@ nav.tabs button.nv{display:none!important}
 /* kompaktna tabela porudžbina */
 .pt-w{max-width:960px}.pt-w>.sec{padding:6px 10px!important;margin:6px 0!important}
 table.pt{font-size:.78rem;width:100%}table.pt th{font-size:.62rem!important;letter-spacing:.06em;color:var(--muted);padding:3px 6px!important;font-weight:600}table.pt td{padding:4px 6px!important;vertical-align:middle;line-height:1.25}table.pt td b{font-weight:500}table.pt .pill{font-size:.66rem;padding:1px 7px;white-space:nowrap}table.pt tr:hover td{background:var(--bg)}
+/* Utovar kompaktno */
+.ut-k>.sec,.sec.ut-k1{padding:8px 12px!important;margin:6px 0!important;gap:6px!important}.ut-k h3,.ut-k1 h3{font-size:.7rem!important;padding-bottom:3px}.ut-k table,.ut-k1 table{font-size:.8rem}.ut-k td,.ut-k th,.ut-k1 td{padding:3px 6px!important}
+.ut-k .addrow input,.ut-k .addrow .btn{min-height:32px!important;height:32px;font-size:.85rem}.ut-k .btn.pri{min-height:34px;justify-self:start;padding:0 14px}.ut-k .qty input{height:30px}
+.ut-b{display:flex;gap:6px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -1833,26 +1837,25 @@ function renderUtovar(ks){
   const bikovi=[...new Set([...Object.keys(tot),...Object.keys(vis)])].sort((a,b)=>((tot[b]||0)+(vis[b]||0))-((tot[a]||0)+(vis[a]||0)));
   const sumT=Object.values(tot).reduce((a,b)=>a+b,0),sumV=Object.values(vis).reduce((a,b)=>a+b,0);
   const n2=ord.filter(x=>x.p.n2).length;const pozvano=ks.filter(k=>porOf(k.id)?.ishod).length;
-  let html=tip("utovar")+`<div class="tiles"><div class="tile"><b>${ord.length}</b><span>klijenata za dostavu</span></div><div class="tile"><b>${sumT}</b><span>doza poručeno</span></div><div class="tile"><b>${n2}</b><span>dopuna N2</span></div><div class="tile"><b>${ks.length-pozvano}</b><span>još nije pozvano</span></div></div>
+  let html=tip("utovar")+`<div class="ut-k"><div class="tiles st-tiles"><div class="tile st-t" style="--c:#2563eb"><span>klijenata za dostavu</span><b>${ord.length}</b></div><div class="tile st-t" style="--c:#16a34a"><span>doza poručeno</span><b>${sumT}</b></div><div class="tile st-t" style="--c:#7c3aed"><span>dopuna N2</span><b>${n2}</b></div><div class="tile st-t" style="--c:#ea580c"><span>još nije pozvano</span><b>${ks.length-pozvano}</b></div></div>
   <div class="sec"><h3>Za utovar <small>${esc(mLabel(S.mesec))}</small></h3>
   ${bikovi.length?`<div style="overflow-x:auto"><table><thead><tr><th>Bik</th><th class="n">Poručeno</th><th class="n">U višku</th><th class="n">Ukupno</th></tr></thead><tbody>
   ${bikovi.map(b=>`<tr><td>${esc(b)}</td><td class="n">${tot[b]||""}</td><td class="n">${vis[b]||""}</td><td class="n"><b>${(tot[b]||0)+(vis[b]||0)}</b></td></tr>`).join("")}
-  <tr class="tot"><td>Ukupno</td><td class="n">${sumT}</td><td class="n">${sumV}</td><td class="n">${sumT+sumV}</td></tr></tbody></table></div>`:'<p class="note">Još nema poručenih doza za ovaj mesec.</p>'}
+  <tr class="tot"><td>Ukupno</td><td class="n">${sumT}</td><td class="n">${sumV}</td><td class="n">${sumT+sumV}</td></tr></tbody></table></div>`:'<p class="note" style="margin:0">Još nema poručenih doza za ovaj mesec.</p>'}
   </div>
-  <div class="sec"><h3>Paking lista <small>kanister 1–6, jedna fiola = jedan bik; višak obično u kanister 6</small></h3>${pakHtml()}</div>
-  ${bilansHtml()}<div class="sec"><p class="note" style="margin:0">Lager i rezervacije su u kartici <b>Lager</b>.</p></div>
-  <div class="sec"><h3>U višku <small>seme koje se vozi za usputnu prodaju</small></h3>
+  ${bikovi.length?`<div class="sec"><h3>Paking lista <small title="kanister 1–6, jedna fiola = jedan bik; višak obično u kanister 6">kanisteri 1–6</small></h3>${pakHtml()}</div>`:""}
+  ${bilansHtml()}
+  <div class="sec"><h3>U višku <small>seme za usputnu prodaju</small></h3>
     <div id="visList" style="display:grid;gap:8px">${(V.stavke||[]).map((s,i)=>`<div class="qty"><b style="flex:1">${esc(s.bik)}</b><input inputmode="numeric" data-vq="${i}" value="${esc(s.kol)}" aria-label="Doza ${esc(s.bik)}"><button class="x" data-vdel="${i}" aria-label="Ukloni">×</button></div>`).join("")}</div>
     <div class="addrow"><input class="big" id="visBik" list="dlBikovi" placeholder="Bik" aria-label="Bik u višku"><input class="big" id="visKol" inputmode="numeric" placeholder="doza" style="max-width:90px;flex:none" aria-label="Doza u višku"><button class="btn" data-act="visadd">Dodaj</button></div>
     <button class="btn pri" data-act="vissave">Sačuvaj višak</button>
-  </div>`;
+  </div></div>`;
   const L=linija();
   for(const dan of [...(L?.dani||[]),""]){
     const rows=ord.filter(x=>(x.k.dan||"")===dan||(dan===""&&!(L?.dani||[]).includes(x.k.dan)));if(!rows.length)continue;
-    html+=`<div class="sec"><h3>${esc(dan||"Bez dana")} <small>${rows.length} klijenata</small></h3><div style="overflow-x:auto"><table><tbody>${rows.map(({k,p})=>`<tr><td class="num">${esc(k.red||"")}</td><td><b>${esc(k.naziv)}</b><br><span class="note">${esc(k.mesto||"")}${(k.kontakti||[])[0]?.tel?" · "+esc(k.kontakti[0].tel):""}</span></td><td>${esc(summary(p))}${p.napomena?`<br><span class="note">${esc(p.napomena)}</span>`:""}</td></tr>`).join("")}</tbody></table></div></div>`;
+    html+=`<div class="sec ut-k1"><h3>${esc(dan||"Bez dana")} <small>${rows.length} klijenata</small></h3><div style="overflow-x:auto"><table><tbody>${rows.map(({k,p})=>`<tr><td class="num">${esc(k.red||"")}</td><td><b>${esc(k.naziv)}</b><br><span class="note">${esc(k.mesto||"")}${(k.kontakti||[])[0]?.tel?" · "+esc(k.kontakti[0].tel):""}</span></td><td>${esc(summary(p))}${p.napomena?`<br><span class="note">${esc(p.napomena)}</span>`:""}</td></tr>`).join("")}</tbody></table></div></div>`;
   }
-  html+=`<div class="sec"><h3>Izvoz</h3><div class="toggle">${downloads?'<button class="btn" data-act="csv">Preuzmi za Excel</button>':""}<button class="btn" data-act="copy">Kopiraj spisak za Viber</button></div><p class="note">Tabela ima sve klijente linije sa porudžbinom i ishodom poziva.</p></div>
-  <div class="sec"><h3>Papirna porudžbenica <small>za teren bez interneta</small></h3>${downloads?`<div class="toggle"><button class="btn" data-act="papir" data-mode="prazno">Prazan obrazac za olovku</button><button class="btn" data-act="papir" data-mode="popunjeno">Popunjena porudžbenica</button></div>`:'<p class="note">Preuzimanje nije dostupno u ovom prikazu.</p>'}<p class="note">Preuzmite dok imate internet. Fajl se otvara i bez interneta; dugme „Štampaj / Sačuvaj kao PDF“ u njemu pravi PDF ili papir. Sve što se upiše olovkom, posle se unese u aplikaciju.</p></div>`;
+  html+=`<div class="sec ut-k1"><h3>Izvoz i štampa</h3><div class="ut-b"><button class="btn sitno" data-act="copy" title="Spisak za vozača ili magacin">Kopiraj za Viber</button>${downloads?`<button class="btn sitno" data-act="csv" title="Svi klijenti linije sa porudžbinom i ishodom poziva">Excel</button><button class="btn sitno" data-act="papir" data-mode="prazno" title="Za teren bez interneta – popunjava se olovkom, posle se unese u aplikaciju">Prazna porudžbenica</button><button class="btn sitno" data-act="papir" data-mode="popunjeno" title="Popunjena porudžbenica za štampu ili PDF">Popunjena porudžbenica</button>`:""}</div></div>`;
   $("#main").innerHTML=html;
 }
 function visakSync(){const V=S.visak[S.mesec]||{stavke:[]};const st=(V.stavke||[]).map(s=>({...s}));document.querySelectorAll("[data-vq]").forEach(i=>st[+i.dataset.vq].kol=parseInt(i.value,10)||0);return st}
