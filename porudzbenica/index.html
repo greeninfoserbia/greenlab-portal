@@ -623,7 +623,7 @@ function linija(){return S.linije.find(l=>l.id===S.linijaId)}
 /* Gornji meni: Dostava (naše linije) · Slanje (kurirska služba) · Interna dostava (komercijalista odnese robu drugom komercijalisti, koji je dostavlja klijentu) – 3.12.2026.
    Interna dostava ne ulazi u promet artikala ni u lager (roba se računa kad je dostavi drugi komercijalista). */
 /* Komercijalista (nije administrator) vidi samo kartice za svakodnevni rad – 3.12.2026 */
-const SAMO_ADMIN=["statistika","lager","pregled","komercijalisti","podesavanja"];
+const SAMO_ADMIN=["statistika","komercijalisti","podesavanja"];
 const tabOk=t=>S.admin||!SAMO_ADMIN.includes(t)||(t==="podesavanja"&&!S.me);
 /* Ime komercijaliste se uzima iz mejla prijave (spisak Komercijalisti → Mejl za prijavu) */
 function meIzPrijave(){try{const em=String(firebase.auth().currentUser?.email||"").toLowerCase();if(!em)return;const z=(S.komList||[]).find(x=>kmMejl(x)===em||String(x.mejl1||"").toLowerCase()===em);if(!z)return;
