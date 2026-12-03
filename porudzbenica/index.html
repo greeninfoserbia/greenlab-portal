@@ -486,6 +486,7 @@ nav.tabs button.nv{display:none!important}
   <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="slogan" data-slogan></p></div><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span></div>
   <div class="ctl">
     <select class="big" id="selLinija" aria-label="Linija dostave"></select>
+    <button class="btn sitno" data-act="porsve" id="porsveB" title="Poručena roba po datumima u izabranom mesecu">Po datumima</button>
     <div class="month"><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div>
   </div>
 </div></header>
@@ -934,7 +935,7 @@ function render(){
   const ks=klijentiLinije();const pozvano=ks.filter(k=>porOf(k.id)?.ishod).length;
   if(!tabOk(S.tab))S.tab="pocetna";
   try{nazadBar()}catch(e){}
-  {const LIN=["pozivi","utovar","ruta","pregled","podesavanja"],MES=["pocetna","statistika","porudzbine",...LIN],sl=$("#selLinija"),mo=document.querySelector(".ctl .month"),ct=document.querySelector(".top .ctl");if(sl)sl.style.display=LIN.includes(S.tab)?"":"none";if(mo)mo.style.display=MES.includes(S.tab)?"":"none";if(ct)ct.style.display=MES.includes(S.tab)?"":"none"}
+  {const LIN=["pozivi","utovar","ruta","pregled","podesavanja"],MES=["pocetna","statistika","porudzbine",...LIN],sl=$("#selLinija"),mo=document.querySelector(".ctl .month"),ct=document.querySelector(".top .ctl");if(sl)sl.style.display=LIN.includes(S.tab)?"":"none";if(mo)mo.style.display=MES.includes(S.tab)?"":"none";if(ct)ct.style.display=MES.includes(S.tab)?"":"none";const pb=$("#porsveB");if(pb)pb.style.display=["pocetna","statistika","porudzbine"].includes(S.tab)?"":"none"}
   try{const n=fpListe().za.filter(p=>!p.ver.otpremnica.problem).length,bg=$("#fpBadge");if(bg){bg.textContent=n;bg.hidden=!n}}catch(e){}
   const nbSet=(id,n,t)=>{const b=$("#"+id);if(b){b.textContent=n>999?"999+":n;b.hidden=!n;b.title=t}};
   try{const n=verLista().filter(p=>p.mesec===S.mesec&&verN(p)<4).length;nbSet("nbPor",n,n+" porudžbina u mesecu nema završena sva 4 koraka")}catch(e){}
@@ -980,7 +981,7 @@ function renderStatistika(poc){
   const nep=dos.filter(p=>verN(p)===4&&p.ver.status.vrednost==="nepotpuno"),dosC=dos.filter(p=>!nep.includes(p));
   S.stListe={por:["Poručeno",M],pri:["Pripremljeno",pri],dos:["Dostavljeno",dosC],nep:["Dostavljeno nepotpuno",nep],ceka:["Na čekanju",M.filter(p=>!stDost(p)&&!nije.includes(p))],nije:["Nije dostavljeno",nije],int:["Interna dostava",MI],nfak:["Dostavljeno, a nije fakturisano",M.filter(p=>verDost(p)&&!verFakturisano(p))]};
   const tl=(n,t,b,s,k)=>`<button type="button" class="tile st-t" style="--c:${b}" data-act="sttab" data-st="${k}" title="Klik: tabela – ${esc(t)}"><span>${t}</span><b>${kom(n)}</b></button>`;
-  let html=`<div class="cen-h"><div><h2>${poc?"Tekući mesec":"Statistika"} · ${esc(mLabel(MES))}</h2><small>linije, vanredna linija i slanje; interna dostava je posebno i ne ulazi u promet${poc?"":" · mesec se bira gore"}</small></div><button class="btn sitno" data-act="porsve">Poručena roba po datumima</button></div>
+  let html=`<div class="cen-h"><div><h2>${poc?"Tekući mesec":"Statistika"} · ${esc(mLabel(MES))}</h2><small>linije, vanredna linija i slanje; interna dostava je posebno i ne ulazi u promet${poc?"":" · mesec se bira gore"}</small></div></div>
   <div class="tiles st-tiles">${tl(M.length,"poručeno",ST_B.por,kom(sum(M,p=>p.stavke))+" kom.","por")}${tl(pri.length,"pripremljeno",ST_B.pri,kom(sum(pri,p=>p.stavke))+" kom.","pri")}${tl(dosC.length,"dostavljeno",ST_B.dos,kom(sum(dosC,ispSt))+" kom.","dos")}${tl(nep.length,"dostavljeno nepotpuno",ST_B.nije,kom(sum(nep,ispSt))+" kom.","nep")}${tl(ceka,"na čekanju","#9ca3af",nije.length?nije.length+" nije dostavljeno":"","ceka")}${tl(MI.length,"interna dostava",ST_B.int,kom(sum(MI,p=>p.stavke))+" kom. · van prometa","int")}${tl(M.filter(p=>verDost(p)&&!verFakturisano(p)).length,"nije fakturisano","#7c3aed",M.filter(p=>verDost(p)&&!p.ver?.otpremnica).length+" bez potpisane otpremnice","nfak").replace('data-act="sttab"','data-act="fpview"')}</div>`;
   /* „Tok porudžbina“ uklonjen 3.12.2026 – isti brojevi su već u pločicama gore */
   /* po artiklima */
