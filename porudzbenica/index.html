@@ -532,6 +532,9 @@ main{padding-bottom:60px!important}
 .cen-g{columns:175px!important;column-gap:5px!important}.cen-k td:first-child{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cen-k td{padding:1px 4px!important}
 .cen-g{columns:4!important;column-gap:6px!important}.cen-k td:first-child{max-width:none}
 @media (max-width:900px){.cen-g{columns:3!important}}@media (max-width:640px){.cen-g{columns:2!important}}@media (max-width:420px){.cen-g{columns:1!important}}
+.cen-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:start;width:100%;max-width:none}.cen-c{display:grid;gap:6px;min-width:0}.cen-c .cen-k{margin:0!important;max-width:none!important;width:100%}
+@media (max-width:900px){.cen-g4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:520px){.cen-g4{grid-template-columns:1fr}}
+.cen-k th{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1549,8 +1552,10 @@ function renderCenovnik(){
   let html=`<div class="cen-h"><div><h2>Cenovnik</h2><small>${C.datum?"važi od "+esc(datC(C.datum)):"datum nije upisan"} · ${akt.length} art. · cene bez PDV-a</small></div>
   <input id="cnq" type="search" placeholder="Traži…" value="${esc(S.cnq||"")}" aria-label="Traži artikal ili HB broj"></div>
   <div class="filters cen-f">${["",...sveK].map(k=>`<button class="chip" data-act="cnk" data-k="${esc(k)}" aria-pressed="${kf===k}">${esc(CGN[k]||k||"Sve")}</button>`).join("")}</div>`;
-  html+=red.length?`<div class="cen-g">${red.map(k=>`<div class="cen cen-k${k==="Zamrznuto seme"?" cen-big":""}"><table><thead><tr><th>${esc(CGN[k]||k)} <small>${g[k].length}</small></th><th class="n">Cena</th><th class="n">sa PDV</th></tr></thead><tbody>`+g[k].sort((a,b)=>a.naziv.localeCompare(b.naziv)).map(a=>{const p=a.pdv??pdvZa(a.kategorija),c=a.cena;const nova=a.datumCene&&C.datum&&a.datumCene>C.datum;
-    return`<tr><td>${esc(a.naziv)}${a.hb?`<i>${esc(a.hb)}</i>`:""}${nova?`<em>nova od ${esc(datC(a.datumCene))}</em>`:""}</td><td class="n">${fmtC(c)}</td><td class="n m">${c===""||c==null?"—":fmtC(c*(1+p/100))}</td></tr>`}).join("")+`</tbody></table></div>`).join("")}</div>`:`<div class="empty">${akt.length?"Nema artikala za ovu pretragu.":"Cenovnik je prazan. Uvezite ga u Podešavanja → Rezervna kopija → Uvezi."}</div>`;
+  const cenKart=k=>`<div class="cen cen-k${k==="Zamrznuto seme"?" cen-big":""}"><table><thead><tr><th>${esc(CGN[k]||k)} <small>${g[k].length}</small></th><th class="n">Cena</th><th class="n">sa PDV</th></tr></thead><tbody>`+g[k].sort((a,b)=>a.naziv.localeCompare(b.naziv)).map(a=>{const p=a.pdv??pdvZa(a.kategorija),c=a.cena;const nova=a.datumCene&&C.datum&&a.datumCene>C.datum;
+    return`<tr><td>${esc(a.naziv)}${a.hb?`<i>${esc(a.hb)}</i>`:""}${nova?`<em>nova od ${esc(datC(a.datumCene))}</em>`:""}</td><td class="n">${fmtC(c)}</td><td class="n m">${c===""||c==null?"—":fmtC(c*(1+p/100))}</td></tr>`}).join("")+`</tbody></table></div>`;
+  const kol=[[],[],[],[]],vis=[0,0,0,0];red.forEach(k=>{const i=k==="Zamrznuto seme"?0:k==="Identifikacija"?1:(vis[2]<=vis[3]?2:3);kol[i].push(k);vis[i]+=g[k].length+3});
+  html+=red.length?`<div class="cen-g4">${kol.filter(c=>c.length).map(c=>`<div class="cen-c">${c.map(cenKart).join("")}</div>`).join("")}</div>`:`<div class="empty">${akt.length?"Nema artikala za ovu pretragu.":"Cenovnik je prazan. Uvezite ga u Podešavanja → Rezervna kopija → Uvezi."}</div>`;
   html+=`<p class="note" style="margin:8px 2px">PDV: seme 10%, ostalo 20%.</p>`;
   if(S.admin)html+=`<div class="sec"><details><summary class="note" style="cursor:pointer">Za administratora</summary><div style="display:grid;gap:10px;margin-top:10px">
   <div class="grid2"><label class="f">Datum postavljanja<input type="date" id="cenDatum" value="${esc(C.datum||"")}"></label><label class="f">Naziv cenovnika<input id="cenNaziv" value="${esc(C.naziv||"")}" placeholder="npr. Cenovnik artikala oktobar 2026"></label></div>
