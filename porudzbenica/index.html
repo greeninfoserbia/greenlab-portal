@@ -358,7 +358,7 @@ body:has(.sheet.open) #portalLink{display:none}
 @media (max-width:480px){nav.tabs button{font-size:.62rem}}
 /* Početna/Statistika – kompaktno, da stane na jedan ekran (3.12.2026) */
 @media (min-width:900px){.wrap{max-width:1040px}}
-.st-tiles{gap:8px}.st-tiles .st-t{padding:7px 10px}.st-tiles .st-t b{font-size:1.25rem}.st-tiles .st-t span{font-size:.66rem}.st-t small{font-size:.66rem;margin-top:0}
+.st-tiles{gap:8px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}.st-tiles .st-t{padding:7px 10px}.st-tiles .st-t b{font-size:1.25rem}.st-tiles .st-t span{font-size:.66rem}.st-t small{font-size:.66rem;margin-top:0}
 .st-2>.sec{margin:6px 0;padding:10px 12px;gap:6px}
 .st-r{grid-template-columns:6.5em 1fr 2em 3.4em;gap:6px;font-size:.78rem;padding:1px 0}
 .st-r i{height:8px}
@@ -865,9 +865,9 @@ function renderStatistika(poc){
   const sum=(L,f)=>L.reduce((a,p)=>a+(f(p)||[]).reduce((b,s)=>b+num(s.kol),0),0);
   const ispSt=p=>p.isporuka?.stavke||((verN(p)===4&&["celost","dodatno"].includes(p.ver.status.vrednost))?p.stavke:[]);
   const kom=x=>x.toLocaleString("sr-RS");
-  const tl=(n,t,b,s)=>`<div class="tile st-t" style="--c:${b}"><b>${kom(n)}</b><span>${t}</span>${s?`<small>${s}</small>`:""}</div>`;
+  const nep=dos.filter(p=>verN(p)===4&&p.ver.status.vrednost==="nepotpuno"),dosC=dos.filter(p=>!nep.includes(p));const tl=(n,t,b,s)=>`<div class="tile st-t" style="--c:${b}"><b>${kom(n)}</b><span>${t}</span>${s?`<small>${s}</small>`:""}</div>`;
   let html=`<div class="cen-h"><div><h2>${poc?"Tekući mesec":"Statistika"} · ${esc(mLabel(MES))}</h2><small>sve linije i porudžbine van linija${poc?"":" · mesec se bira gore"}</small></div></div>
-  <div class="tiles st-tiles">${tl(M.length,"poručeno",ST_B.por,kom(sum(M,p=>p.stavke))+" kom.")}${tl(pri.length,"pripremljeno",ST_B.pri,kom(sum(pri,p=>p.stavke))+" kom.")}${tl(dos.length,"dostavljeno",ST_B.dos,kom(sum(dos,ispSt))+" kom.")}${tl(ceka,"na čekanju","#9ca3af",nije.length?nije.length+" nije dostavljeno":"")}</div>`;
+  <div class="tiles st-tiles">${tl(M.length,"poručeno",ST_B.por,kom(sum(M,p=>p.stavke))+" kom.")}${tl(pri.length,"pripremljeno",ST_B.pri,kom(sum(pri,p=>p.stavke))+" kom.")}${tl(dosC.length,"dostavljeno",ST_B.dos,kom(sum(dosC,ispSt))+" kom.")}${tl(nep.length,"dostavljeno nepotpuno",ST_B.nije,kom(sum(nep,ispSt))+" kom.")}${tl(ceka,"na čekanju","#9ca3af",nije.length?nije.length+" nije dostavljeno":"")}</div>`;
   /* „Tok porudžbina“ uklonjen 3.12.2026 – isti brojevi su već u pločicama gore */
   /* po artiklima */
   const A={};const dod=(L,f,k)=>L.forEach(p=>(f(p)||[]).forEach(s=>{const q=num(s.kol);if(!q||!s.bik)return;const a=A[s.bik]=A[s.bik]||{por:0,pri:0,dos:0};a[k]+=q}));
