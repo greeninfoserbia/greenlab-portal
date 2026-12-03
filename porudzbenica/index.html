@@ -618,7 +618,9 @@ function planTekst(L){const d=(L?.dani||[]).map(x=>[x,planDatum(L,x)]).filter(x=
 function linija(){return S.linije.find(l=>l.id===S.linijaId)}
 /* Gornji meni: Dostava (naše linije) · Slanje (kurirska služba) · Interna dostava (komercijalista odnese robu drugom komercijalisti, koji je dostavlja klijentu) – 3.12.2026.
    Interna dostava ne ulazi u promet artikala ni u lager (roba se računa kad je dostavi drugi komercijalista). */
-const posebna=id=>id==="__slanje"||id==="__interna";
+const posebna=id=>id==="__slanje"||id==="__interna"||id==="__vanredna";
+const vrstaOf=p=>p.vrsta||(p.van?"slanje":"");
+const VRSTA_NAZ={slanje:"Slanje",interna:"Interna dostava",vanredna:"Vanredna linija"};
 const jeInt=p=>p.vrsta==="interna";
 const intOpis=p=>"Interna: "+(p.od||"?")+" → "+(p.kome||"?");
 function klijentiLinije(){return S.klijenti.filter(k=>k.aktivan!==false).sort((a,b)=>{const L=linija();const di=(L?.dani||[]);const da=di.indexOf(a.dan),dbb=di.indexOf(b.dan);if(da!==dbb)return(da<0?99:da)-(dbb<0?99:dbb);return(a.red||0)-(b.red||0)})}
@@ -833,11 +835,11 @@ async function write(ref,data,how="set"){
 /* ---------- prikaz ---------- */
 function render(){
   const L=linija();
-  $("#selLinija").innerHTML=`<optgroup label="Dostava">${S.linije.map(l=>`<option value="${esc(l.id)}"${l.id===S.linijaId?" selected":""}>Linija ${esc(l.naziv)}</option>`).join("")||"<option disabled>Nema linija</option>"}</optgroup><optgroup label="Slanje"><option value="__slanje"${S.linijaId==="__slanje"?" selected":""}>Slanje (kurirska služba)</option></optgroup><optgroup label="Interna dostava"><option value="__interna"${S.linijaId==="__interna"?" selected":""}>Interna dostava</option></optgroup>`;
+  $("#selLinija").innerHTML=`<optgroup label="Dostava">${S.linije.map(l=>`<option value="${esc(l.id)}"${l.id===S.linijaId?" selected":""}>Linija ${esc(l.naziv)}</option>`).join("")||"<option disabled>Nema linija</option>"}</optgroup><optgroup label="Vanredna linija"><option value="__vanredna"${S.linijaId==="__vanredna"?" selected":""}>Vanredna linija</option></optgroup><optgroup label="Slanje"><option value="__slanje"${S.linijaId==="__slanje"?" selected":""}>Slanje (kurirska služba)</option></optgroup><optgroup label="Interna dostava"><option value="__interna"${S.linijaId==="__interna"?" selected":""}>Interna dostava</option></optgroup>`;
   $("#mLabel").textContent=mLabel(S.mesec);
   $("#who").textContent=S.me?"Unosi: "+S.me:"";renderAlarm();
   const ks=klijentiLinije();const pozvano=ks.filter(k=>porOf(k.id)?.ishod).length;
-  if(posebna(S.linijaId)){const n=posebnaLista().length;$("#progTxt").textContent=(S.linijaId==="__interna"?"Internih dostava":"Slanja")+" u mesecu: "+n;$("#progBar").style.width="0"}else
+  if(posebna(S.linijaId)){const n=posebnaLista().length;$("#progTxt").textContent=VRSTA_NAZ[S.linijaId.slice(2)]+" · u mesecu: "+n;$("#progBar").style.width="0"}else
   {$("#progTxt").textContent=`Pozvano ${pozvano} od ${ks.length}`;$("#progBar").style.width=ks.length?(100*pozvano/ks.length)+"%":"0"}
   document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));
   if(!S.ready.linije)return;
@@ -877,7 +879,7 @@ function renderStatistika(poc){
   const nep=dos.filter(p=>verN(p)===4&&p.ver.status.vrednost==="nepotpuno"),dosC=dos.filter(p=>!nep.includes(p));
   S.stListe={por:["Poručeno",M],pri:["Pripremljeno",pri],dos:["Dostavljeno",dosC],nep:["Dostavljeno nepotpuno",nep],ceka:["Na čekanju",M.filter(p=>!stDost(p)&&!nije.includes(p))],nije:["Nije dostavljeno",nije],int:["Interna dostava",MI]};
   const tl=(n,t,b,s,k)=>`<button type="button" class="tile st-t" style="--c:${b}" data-act="sttab" data-st="${k}" title="Klik: tabela – ${esc(t)}"><b>${kom(n)}</b><span>${t}</span>${s?`<small>${s}</small>`:""}</button>`;
-  let html=`<div class="cen-h"><div><h2>${poc?"Tekući mesec":"Statistika"} · ${esc(mLabel(MES))}</h2><small>linije i slanje; interna dostava je posebno i ne ulazi u promet${poc?"":" · mesec se bira gore"}</small></div><button class="btn" data-act="porsve">Poručena roba po datumima</button></div>
+  let html=`<div class="cen-h"><div><h2>${poc?"Tekući mesec":"Statistika"} · ${esc(mLabel(MES))}</h2><small>linije, vanredna linija i slanje; interna dostava je posebno i ne ulazi u promet${poc?"":" · mesec se bira gore"}</small></div><button class="btn" data-act="porsve">Poručena roba po datumima</button></div>
   <div class="tiles st-tiles">${tl(M.length,"poručeno",ST_B.por,kom(sum(M,p=>p.stavke))+" kom.","por")}${tl(pri.length,"pripremljeno",ST_B.pri,kom(sum(pri,p=>p.stavke))+" kom.","pri")}${tl(dosC.length,"dostavljeno",ST_B.dos,kom(sum(dosC,ispSt))+" kom.","dos")}${tl(nep.length,"dostavljeno nepotpuno",ST_B.nije,kom(sum(nep,ispSt))+" kom.","nep")}${tl(ceka,"na čekanju","#9ca3af",nije.length?nije.length+" nije dostavljeno":"","ceka")}${tl(MI.length,"interna dostava",ST_B.int,kom(sum(MI,p=>p.stavke))+" kom. · van prometa","int")}</div>`;
   /* „Tok porudžbina“ uklonjen 3.12.2026 – isti brojevi su već u pločicama gore */
   /* po artiklima */
@@ -885,7 +887,7 @@ function renderStatistika(poc){
   dod(M,p=>p.stavke,"por");dod(pri,p=>p.stavke,"pri");dod(dos,ispSt,"dos");
   const AR=Object.entries(A).sort((a,b)=>b[1].por-a[1].por||a[0].localeCompare(b[0]));const amx=Math.max(1,...AR.map(([,v])=>Math.max(v.por,v.dos)));
   /* prvi red: po linijama + poslednjih 6 meseci; ispod: po artiklima */
-  const Lb={};M.forEach(p=>{const k=p.van?"Slanje":(S.linije.find(l=>l.id===p.linijaId)?.naziv||"?");const o=Lb[k]=Lb[k]||{n:0,d:0};o.n++;if(stDost(p))o.d++});
+  const Lb={};M.forEach(p=>{const k=p.van?VRSTA_NAZ[vrstaOf(p)]:(S.linije.find(l=>l.id===p.linijaId)?.naziv||"?");const o=Lb[k]=Lb[k]||{n:0,d:0};o.n++;if(stDost(p))o.d++});
   const LR=Object.entries(Lb).sort((a,b)=>b[1].n-a[1].n),lmx=Math.max(1,...LR.map(([,v])=>v.n));
   html+=`<div class="st-2"><div class="sec"><h3>Po linijama <small>porudžbine / dostavljeno</small></h3>${LR.map(([t,v])=>`<div class="st-r" title="${esc(t)}: ${v.n} porudžbina, ${v.d} dostavljeno"><span>${esc(t)}</span><i><em style="width:${100*v.n/lmx}%;background:${ST_B.por}"></em><em class="st-o" style="width:${100*v.d/lmx}%;background:${ST_B.dos}"></em></i><b>${v.n}</b><small>${v.d} dost.</small></div>`).join("")||'<p class="note" style="margin:0">Nema podataka.</p>'}</div>`;
   /* po artiklima – samo zbirno, po grupama (Vladimir, 3.12.2026) */
@@ -917,7 +919,7 @@ function prijemForma(ostani){const P=S.prD;if(!P)return;D={prijem:true};const Z=
   <div class="wrap"><div class="sec"><div class="grid2"><label class="f">Datum porudžbine<input type="date" id="prDat" value="${esc(P.datum)}" max="${danas()}"></label><label class="f">Vreme prijema<input type="time" id="prVr" value="${esc(P.vreme)}"></label></div>
   <div class="grid2"><label class="f">Broj porudžbine<input id="prBr" value="${esc(P.broj)}" readonly tabindex="-1" style="background:var(--bg);font-weight:700"></label><label class="f">Kako je primljena${sel("prPr",VER_PRIJEM,P.prijem)}</label></div></div>
   <div class="sec"><label class="f">Klijent<select id="prKl" class="big"><option value="">Izaberi klijenta…</option><option value="__novi">+ Novi klijent (nije na spisku)</option>${blKlijentOpt(P.kl)}</select></label>
-  <label class="f">Način dostave${sel("prNac",{dostava:"Dostava (linija klijenta)",slanje:"Slanje (kurirska služba)",interna:"Interna dostava"},P.nacin)}</label>
+  <label class="f">Način dostave${sel("prNac",{dostava:"Dostava (linija klijenta)",vanredna:"Vanredna linija",slanje:"Slanje (kurirska služba)",interna:"Interna dostava"},P.nacin)}</label>
   ${P.nacin==="dostava"&&k?(kl?`<p class="note" style="margin:0">Ide na liniju <b>${esc(kl.naziv)}</b> za ${esc(mLabel(P.datum.slice(0,7)))}.</p>`:`<p class="note" style="margin:0;color:#dc2626">Klijent nema liniju dostave. Izaberi Slanje ili mu upiši liniju u kartici Klijenti.</p>`):""}
   ${P.nacin==="interna"?`<p class="note" style="margin:0">Jedan komercijalista odnese robu drugom, a on je dostavlja klijentu. Ne ulazi u promet artikala ni u lager.</p><div class="grid2"><label class="f">Od koga (nosi robu)${zs("prOd",P.od)}</label><label class="f">Kome (dostavlja klijentu)${zs("prKome",P.kome)}</label></div>`:""}</div>
   <div class="sec"><h3>Šta je poručeno</h3>${P.st.map((x,i)=>{const A=x.kat?prArt(x.kat):[];return`<div class="pr-st"><label class="f">Kategorija<select data-pr="${i}" data-pf="kat"><option value="">Izaberi…</option>${PR_GRUPE.map(g=>`<option${x.kat===g?" selected":""}>${g}</option>`).join("")}</select></label>
@@ -944,7 +946,7 @@ async function prSave(){prSync();const P=S.prD;if(!P)return;if(!S.me){toast("Prv
     doc={linijaId:k.linijaId,mesec:mes,klijentId:k.id,klijent:k.naziv,ishod:"naruceno",stavke:st,n2:false,n2Kol:"",adresaId:k.adrese?.[0]?.id||"a1",ostalo:"",napomena:P.nap,komercijalista:S.me,izmenjeno:v};how="merge"}
   else{id="van_"+mes+"_"+k.id+"_"+Date.now().toString(36);doc={van:true,vrsta:P.nacin,...(P.nacin==="interna"?{od:P.od,kome:P.kome}:{}),linijaId:"",klijentId:k.id,klijent:k.naziv,mesec:mes,stavke:st,napomena:P.nap,ishod:"naruceno",uneo:S.me,vreme:v}}
   Object.assign(doc,{datum:dat,broj,ver:{prijem}});
-  const nac={dostava:"Dostava – linija "+(S.linije.find(l=>l.id===k.linijaId)?.naziv||""),slanje:"Slanje (kurir)",interna:"Interna dostava: "+P.od+" → "+P.kome}[P.nacin];
+  const nac={dostava:"Dostava – linija "+(S.linije.find(l=>l.id===k.linijaId)?.naziv||""),vanredna:"Vanredna linija",slanje:"Slanje (kurir)",interna:"Interna dostava: "+P.od+" → "+P.kome}[P.nacin];
   if(!confirm("Potvrditi prijem porudžbine br. "+broj+"?\n"+k.naziv+" · "+datC(dat)+(P.vreme?" u "+P.vreme:"")+"\n"+nac+"\n"+st.map(x=>x.bik+" × "+x.kol).join("\n")))return;
   if(await write(db.doc("porudzbine/"+id),doc,how)){S.prD=null;toast("Prijem potvrđen · br. "+broj+(mes!==S.mesec?" (vodi se u mesecu "+mLabel(mes)+")":""));setTimeout(()=>verOpen(id),400)}}
 document.addEventListener("change",e=>{const t=e.target;if(!D?.prijem||!S.prD)return;
@@ -954,14 +956,14 @@ document.addEventListener("change",e=>{const t=e.target;if(!D?.prijem||!S.prD)re
 function stSve(){const L=verLista().slice().sort((a,b)=>porDat(b).localeCompare(porDat(a)));D=null;
   $("#sheet").innerHTML=`<div class="sh-head"><div class="wrap"><button class="back" data-act="close">‹ Nazad</button><h2>Poručena roba po datumima <small style="font-size:.9rem;color:var(--muted)">${L.length}</small></h2></div></div><div class="wrap"><div class="sec"><p class="note" style="margin:0">Sve porudžbine (linije, slanje i interna dostava), najnovije prvo.</p>${porTabela(L)}</div></div>`;
   $("#sheet").classList.add("open");$("#sheet").scrollTop=0}
-function posebnaLista(){const int=S.linijaId==="__interna";return verLista().filter(p=>p.van&&p.mesec===S.mesec&&(int?jeInt(p):!jeInt(p)))}
+function posebnaLista(){const v=S.linijaId.slice(2);return verLista().filter(p=>p.van&&p.mesec===S.mesec&&vrstaOf(p)===v)}
 function porTabela(L){if(!L.length)return'<div class="empty">Nema zapisa.</div>';
   const st=p=>verN(p)===4?(VER_STATUS[p.ver.status.vrednost]||"Završeno"):VER_FAZA[verN(p)];
   return`<div style="overflow-x:auto"><table class="pt"><thead><tr><th>Datum / br.</th><th>Klijent</th><th>Način</th><th>Artikli</th><th class="n">Kom.</th><th>Faza / status</th></tr></thead><tbody>${L.slice().sort((a,b)=>porDat(b).localeCompare(porDat(a))||String(b.broj||"").localeCompare(String(a.broj||""))).map(p=>`<tr data-ver="${esc(p.id)}" role="button" tabindex="0" style="cursor:pointer"><td>${esc(porDat(p).length===10?datC(porDat(p)):mLabel(p.mesec))}${p.broj?`<br><small class="note">${esc(p.broj)}</small>`:""}</td><td><b>${esc(verKl(p))}</b></td><td>${esc(verLin(p))}</td><td>${esc(stavkeTxt(p.stavke))}</td><td class="n">${(p.stavke||[]).reduce((a,x)=>a+num(x.kol),0)}</td><td><span class="pill" style="background:${verBoja(p)};color:${verN(p)===2?"#3b2f00":"#fff"}">${esc(st(p))}</span></td></tr>`).join("")}</tbody></table></div><p class="note">Klik na red otvara porudžbinu.</p>`}
-function renderPosebna(){const int=S.linijaId==="__interna",L=posebnaLista();
-  $("#main").innerHTML=`<div class="sec"><h3>${int?"Interna dostava":"Slanje kurirskom službom"} · ${esc(mLabel(S.mesec))} <small>${L.length}</small></h3>
-  <p class="note" style="margin:0">${int?"Roba koju jedan komercijalista odnese drugom, a on je dostavlja klijentu. Ne ulazi u promet artikala ni u lager.":"Porudžbine koje šaljemo kurirskom službom. Koraci (prijem → priprema → dostava → status) se vode u kartici Porudžbine."} Pozivi, Ruta, Pregled i Utovar važe samo za linije dostave.</p>
-  <button class="btn pri" data-act="vannew" data-vrsta="${int?"interna":"slanje"}">+ Prijem porudžbine</button></div>
+function renderPosebna(){const vr=S.linijaId.slice(2),int=vr==="interna",L=posebnaLista();
+  $("#main").innerHTML=`<div class="sec"><h3>${{interna:"Interna dostava",slanje:"Slanje kurirskom službom",vanredna:"Vanredna linija"}[vr]} · ${esc(mLabel(S.mesec))} <small>${L.length}</small></h3>
+  <p class="note" style="margin:0">${int?"Roba koju jedan komercijalista odnese drugom, a on je dostavlja klijentu. Ne ulazi u promet artikala ni u lager.":vr==="vanredna"?"Porudžbine koje dostavljamo vanrednom linijom (van redovnog rasporeda).":"Porudžbine koje šaljemo kurirskom službom. Koraci (prijem → priprema → dostava → status) se vode u kartici Porudžbine."} Pozivi, Ruta, Pregled i Utovar važe samo za linije dostave.</p>
+  <button class="btn pri" data-act="vannew" data-vrsta="${vr}">+ Prijem porudžbine</button></div>
   <div class="sec">${porTabela(L)}</div>`}
 function stTabela(k){const x=S.stListe?.[k];if(!x)return;const[t,L]=x;D=null;
   $("#sheet").innerHTML=`<div class="sh-head"><div class="wrap"><button class="back" data-act="close">‹ Nazad</button><h2>${esc(t)} <small style="font-size:.9rem;color:var(--muted)">${L.length}</small></h2></div></div><div class="wrap"><div class="sec">${porTabela(L)}</div></div>`;
@@ -993,7 +995,7 @@ function dugSvi(kid,osim){let d=0;(S.porSvi||[]).forEach(p=>{if(p.klijentId!==ki
   (S.uplateSve||[]).filter(u=>u.klijentId===kid).forEach(u=>d-=num(u.iznos));return r2(d)}
 function verLista(){return S.porSvi.filter(p=>p.van||p.ishod==="naruceno"||p.ishod==="n2"||p.isporuka)}
 const verKl=p=>S.klijentiSvi.find(k=>k.id===p.klijentId)?.naziv||p.klijent||"";
-const verLin=p=>p.van?(jeInt(p)?intOpis(p):"Slanje"):"Linija "+(S.linije.find(l=>l.id===p.linijaId)?.naziv||"");
+const verLin=p=>p.van?(jeInt(p)?intOpis(p):VRSTA_NAZ[vrstaOf(p)]):"Linija "+(S.linije.find(l=>l.id===p.linijaId)?.naziv||"");
 const stavkeTxt=st=>(st||[]).filter(s=>num(s.kol)>0).map(s=>s.bik+" "+s.kol).join(", ");
 function renderPorudzbine(){
   const fz=S.vF??"",fl=S.vL||"";
@@ -1002,7 +1004,7 @@ function renderPorudzbine(){
   let html=tip("porudzbine")+`
   <div class="sec"><h3>Porudžbine za ${esc(mLabel(S.mesec))} <small>${sve.length}</small></h3><p class="note" style="margin:0">Svaka porudžbina prolazi 4 koraka, redom: prijem → priprema → dostava → status. Mesec se bira gore.</p>
   <div class="grid2"><label class="f">Faza<select id="vF"><option value="">Sve faze</option>${VER_FAZA.map((t,i)=>`<option value="${i}"${fz!==""&&+fz===i?" selected":""}>${t}</option>`).join("")}</select></label>
-  <label class="f">Linija<select id="vL"><option value="">Sve</option>${S.linije.map(l=>`<option value="${esc(l.id)}"${fl===l.id?" selected":""}>${esc(l.naziv)}</option>`).join("")}<option value="__van"${fl==="__van"?" selected":""}>Van linije (slanje, interna dostava)</option></select></label></div>
+  <label class="f">Linija<select id="vL"><option value="">Sve</option>${S.linije.map(l=>`<option value="${esc(l.id)}"${fl===l.id?" selected":""}>${esc(l.naziv)}</option>`).join("")}<option value="__van"${fl==="__van"?" selected":""}>Van linije (vanredna, slanje, interna)</option></select></label></div>
   <button class="btn pri" data-act="vannew">+ Prijem porudžbine</button></div>
   <p class="note" style="margin:0">${[["Čeka prijem",VER_BOJA[0]],["Primljeno",VER_BOJA[1]],["Pripremljeno",VER_BOJA[2]],["U dostavi",VER_BOJA[3]],["Dostavljeno","#16a34a"],["Nepotpuno / nije dostavljeno","#dc2626"]].map(([t,b])=>`<span style="white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${b};margin-right:4px"></i>${t}</span>`).join(" &nbsp; ")}</p>
   <div class="sec">${lista.map(p=>{const n=verN(p),b=verBoja(p);return`<div class="klrow" data-ver="${esc(p.id)}" role="button" tabindex="0" style="border-left:5px solid ${b};padding-left:10px"><span><b>${esc(verKl(p))}</b><br><small>${esc(verLin(p))} · ${esc(stavkeTxt(p.stavke)||summary(p)||"")}</small></span><span style="display:grid;justify-items:end;gap:4px"><span style="display:flex;gap:3px">${VER_K.map((x,i)=>`<i title="${x[1]}" style="width:14px;height:8px;border-radius:3px;background:${i<n?verKBoja(x[0],p.ver?.[x[0]]):"var(--line)"}"></i>`).join("")}</span><span class="pill" style="background:${b};color:${n===2?"#3b2f00":"#fff"}">${esc(verTekst(p))}</span></span></div>`}).join("")||`<div class="empty">Nema porudžbina za izabrane uslove.</div>`}</div>`;
