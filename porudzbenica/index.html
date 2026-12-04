@@ -985,6 +985,8 @@ table.pt{font-size:.78rem;width:100%}table.pt th{font-size:.62rem!important;lett
 .ut-k .addrow input,.ut-k .addrow .btn{min-height:32px!important;height:32px;font-size:.85rem}.ut-k .btn.pri{min-height:34px;justify-self:start;padding:0 14px}.ut-k .qty input{height:30px}
 
 .ut-b{display:flex;gap:6px;flex-wrap:wrap}
+.lin-layout{display:grid;grid-template-columns:minmax(220px,32%) 1fr;gap:10px;margin:6px 0}.lin-left,.lin-right{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--surface)}.lin-left h3,.lin-right h3{font-size:.72rem;margin:0 0 6px}.lin-left{max-height:480px;overflow-y:auto}.lin-kl{width:100%;display:grid;grid-template-columns:28px 1fr;gap:6px;align-items:center;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:6px 4px;cursor:pointer}.lin-kl.on{background:#eff6ff;border-radius:7px}.lin-kl span{min-width:0}.lin-kl b{display:block;font-size:.78rem}.lin-kl small{display:block;color:var(--muted);font-size:.66rem}.lin-red{text-align:center;font-weight:700;color:var(--accent)}.lin-info{display:grid;grid-template-columns:repeat(2,1fr);gap:5px 10px;font-size:.76rem}.lin-info span{display:grid}.lin-info b{font-size:.62rem;text-transform:uppercase;color:var(--muted)}.lin-status{margin:8px 0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;display:grid}.lin-status small{color:var(--muted)}.lin-actions{display:flex;gap:6px}
+@media (max-width:700px){.lin-layout{grid-template-columns:1fr}.lin-left{max-height:260px}.lin-info{grid-template-columns:1fr}}
 
 .fk-row .fk-b{margin-left:auto}
 
@@ -1506,7 +1508,7 @@ const now=new Date();
 
 const S={nivoi:[],pragSim:500,gotRabat:9,linije:[],klijenti:[],por:{},visak:{},paking:{},pakSvi:[],porSvi:[],zalihe:{},klijentiSvi:[],artikli:[],art:[],bikovi:{},uplate:[],dostave:{},kom:["Vladimir","Nemanja","Aleksandar","Office"],
 
-  linijaId:null,mesec:now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0"),tab:"pocetna",filter:"svi",q:"",me:"",canWrite:true,ready:{}};
+  linijaId:null,linijaKlId:"",mesec:now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0"),tab:"pocetna",filter:"svi",q:"",me:"",canWrite:true,ready:{}};
 
 let db=null,user=null,downloads=null,unsubLine=[],D_KM=null;
 
@@ -4728,11 +4730,12 @@ document.addEventListener("click",e=>{if(S.vise&&!e.target.closest("#viseP,#vise
 
 document.addEventListener("click",async e=>{
 
-  const t=e.target.closest("button,[data-k],[data-ek],[data-kl],[data-ver],[data-izlinije],[data-linprijem],a,h3[data-act]");if(!t)return;
+  const t=e.target.closest("button,[data-k],[data-ek],[data-kl],[data-ver],[data-izlinije],[data-linprijem],[data-lksel],a,h3[data-act]");if(!t)return;
 
   if(t.tagName==="A"){return}
 
   if(t.dataset.act==="bikovi"){S.tab="bikovi";render();return}
+  if(t.dataset.lksel){S.linijaKlId=t.dataset.lksel;render();return}
   if(t.dataset.linprijem){const k=S.klijentiSvi.find(x=>x.id===t.dataset.linprijem);if(!k)return;prijemNovi("dostava");S.prD.kl=k.id;S.prD.linijaId=k.linijaId||S.linijaId||"";prijemForma(true);return}
 
   if(t.dataset.obrisip){if(!S.admin)return;if(!confirm("Trajno obrisati ovu porudžbinu?\nOva radnja ne može da se opozove."))return;const p=S.porSvi.find(x=>x.id===t.dataset.obrisip);if(p?.isporuka||verFakturisano(p)){toast("Porudžbina sa isporukom ili fakturom ne može da se obriše");return}if(await write(db.doc("porudzbine/"+t.dataset.obrisip),null,"delete")){toast("Porudžbina obrisana");render()}return}
