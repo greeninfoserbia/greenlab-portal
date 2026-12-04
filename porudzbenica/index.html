@@ -282,7 +282,9 @@ nav.tabs button[aria-current="page"] svg{color:var(--red)}
 .cen-f .chip{min-height:28px;padding:3px 10px;font-size:.72rem}
 .cen table{font-size:.8rem;line-height:1.3}
 .cen th{padding:5px 10px;font-size:.62rem;background:var(--surface);border-bottom:1px solid var(--line)}
-.cen td{padding:3px 10px;border-bottom:1px solid var(--line);vertical-align:baseline}
+.cen td{padding:2px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.cen table input,.cen table select{min-height:28px!important;height:28px!important;padding:2px 7px!important;font-size:.78rem!important}
+.cen table tr:not(.ck){height:34px}
 .cen tr:last-child td{border-bottom:0}
 .cen td.n{white-space:nowrap;font-variant-numeric:tabular-nums}.cen td.m{color:var(--muted)}
 .cen td i{font-style:normal;color:var(--muted);font-size:.72rem;margin-left:6px}
@@ -2288,9 +2290,9 @@ function dnevnikHtml(){const d=dnDan||danas();dnevnikSub(d);
   <p class="note" style="margin:0">Svaki upis u aplikaciji se beleži sa vremenom i imenom komercijaliste izabranim na telefonu. Upisi se ne mogu menjati iz aplikacije.</p></div>`}
 function renderPodesavanja(ks){
   const L=linija();
-  let html=tip("podesavanja")+`<div class="sec"><h3>Ko unosi porudžbine</h3>${S.meAuto&&!S.admin?`<p style="margin:0">Unosi: <b>${esc(S.me)}</b> <small class="note">(po mejlu prijave)</small></p>`:""}<label class="f"${S.meAuto&&!S.admin?" hidden":""}>Komercijalista na ovom telefonu<select id="selMe"><option value="">Izaberi…</option>${S.kom.map(k=>`<option${k===S.me?" selected":""}>${esc(k)}</option>`).join("")}</select></label><p class="note">Pamti se na ovom uređaju i upisuje uz svaku porudžbinu.</p></div>
+  let html=tip("podesavanja")+`<div class="sec"><h3>Ko je prijavljen na ovom telefonu</h3>${S.meAuto&&!S.admin?`<p style="margin:0"><b>${esc(S.me)}</b> <small class="note">(po mejlu prijave)</small></p>`:""}<label class="f"${S.meAuto&&!S.admin?" hidden":""}>Prijavljeni komercijalista<select id="selMe"><option value="">Izaberi…</option>${S.kom.map(k=>`<option${k===S.me?" selected":""}>${esc(k)}</option>`).join("")}</select></label>${S.me&&S.admin?`<p class="note" style="margin:0">Trenutno: <b>${esc(S.me)}</b></p>`:""}<p class="note" style="margin:0">Ime se pamti na ovom uređaju i upisuje uz svaku porudžbinu.</p></div>
   <div class="sec"><h3>Klijenti <small>linija ${esc(L?.naziv||"")}: ${ks.length}</small></h3><div class="toggle"><button class="btn pri" data-act="newk"${S.linijaId?"":" disabled"}>+ Novi klijent</button><button class="btn" data-act="obrazac">Kopiraj obrazac za novog klijenta</button></div>
-  <div style="overflow-x:auto"><table><tbody>${ks.map(k=>`<tr data-ek="${esc(k.id)}" style="cursor:pointer"><td class="num">${esc(k.red||"")}</td><td><b>${esc(k.naziv)}</b><br><span class="note">${esc(k.mesto||"")} · ${esc(k.dan||"")}${adrese(k).length>1?" · "+adrese(k).length+" adrese":""}</span></td><td class="n note">${(k.kontakti||[]).length} kont.</td></tr>`).join("")}</tbody></table></div></div>
+  <div style="overflow-x:auto"><table><tbody>${ks.map(k=>`<tr><td class="num" data-ek="${esc(k.id)}" style="cursor:pointer">${esc(k.red||"")}</td><td data-ek="${esc(k.id)}" style="cursor:pointer"><b>${esc(k.naziv)}</b><br><span class="note">${esc(k.mesto||"")} · ${esc(k.dan||"")}${adrese(k).length>1?" · "+adrese(k).length+" adrese":""}</span></td><td class="n"><button class="btn sitno dang" data-izlinije="${esc(k.id)}" title="Izbaci klijenta iz ove linije">Izbaci iz linije</button></td></tr>`).join("")}</tbody></table></div></div>
   <div class="sec"><h3>Datumi dostava <small>${esc(mLabel(S.mesec))}; mesec menjaš strelicama gore</small></h3>
   ${S.linije.map(l=>`<div class="item"><b>Linija ${esc(l.naziv)}</b>
     <div class="grid2"><label class="f">Stalni raspored<select data-rl="${esc(l.id)}" data-rf="n"><option value="">Bez stalnog rasporeda</option>${[1,2,3,4].map(n=>`<option value="${n}"${+l.raspored?.n===n?" selected":""}>${n}. nedelja u mesecu</option>`).join("")}</select></label>
@@ -2330,8 +2332,9 @@ function renderPodesavanja(ks){
 /* ---------- događaji ---------- */
 document.addEventListener("click",e=>{if(S.vise&&!e.target.closest("#viseP,#viseB")){S.vise=false;const v=$("#viseP");if(v)v.hidden=true}},true);
 document.addEventListener("click",async e=>{
-  const t=e.target.closest("button,[data-k],[data-ek],[data-kl],[data-ver],a,h3[data-act]");if(!t)return;
+  const t=e.target.closest("button,[data-k],[data-ek],[data-kl],[data-ver],[data-izlinije],a,h3[data-act]");if(!t)return;
   if(t.tagName==="A"){return}
+  if(t.dataset.izlinije){const k=S.klijentiSvi.find(x=>x.id===t.dataset.izlinije);if(!k)return;if(!confirm("Izbaciti klijenta „"+k.naziv+"“ iz linije "+(S.linije.find(l=>l.id===k.linijaId)?.naziv||"")+"?\nKlijent ostaje u zajedničkom spisku."))return;if(await write(db.doc("klijenti/"+k.id),{linijaId:"",dan:""},"update")){toast("Klijent izbačen iz linije");render()}return}
   if(t.dataset.ver){verOpen(t.dataset.ver);return}
   if(t.dataset.zpdel!==undefined){const L=(S.zaposleni||[]).slice();const z=L[+t.dataset.zpdel];if(!z||!confirm("Ukloniti „"+z+"“ sa spiska za pripremu?"))return;L.splice(+t.dataset.zpdel,1);if(await write(db.doc("podesavanja/zaposleni"),{lista:L},"merge"))toast("Uklonjeno: "+z);return}
   if(t.dataset.km){kmForma(t.dataset.km);return}
