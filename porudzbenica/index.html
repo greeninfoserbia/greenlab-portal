@@ -1326,6 +1326,7 @@ function rlArtOpt(sel){const RD=["Ušne markice","Selekcijske markice","Elektron
   return RD.filter(g=>G[g]).map(g=>`<optgroup label="${g.toUpperCase()}">${G[g].sort((a,b)=>a.naziv.localeCompare(b.naziv)).map(a=>`<option${a.naziv===sel?" selected":""}>${esc(a.naziv)}</option>`).join("")}</optgroup>`).join("")}
 function rlCitaj(){const F=S.rlF;if(!F||!$("#rlDat"))return;F.datum=$("#rlDat").value||danas();F.st=[...document.querySelectorAll("[data-rlr]")].map(r=>({a:r.querySelector("select").value,k:r.querySelector("td.n input").value}))}
 function renderRadniList(){if(!rlSub){rlSub=db.collection("radnilist").onSnapshot(q=>{S.rl=q.docs.map(d=>({id:d.id,src:"radnilist",...d.data()}));if(S.tab==="radnilist"&&!document.activeElement?.matches?.("input,select"))render()},e=>{console.warn("radnilist",e);S.rlNema=true})}
+  const kom=x=>x.toLocaleString("sr-RS");
   const RLS=rlSve();
   const F=S.rlF=S.rlF||{datum:danas(),st:[{a:"",k:""}]};
   const L=RLS.filter(x=>String(x.datum||"").startsWith(S.mesec)).sort((a,b)=>String(b.datum).localeCompare(String(a.datum))||String(b.vreme).localeCompare(String(a.vreme)));
