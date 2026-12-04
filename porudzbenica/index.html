@@ -504,6 +504,11 @@ table.pt{font-size:.78rem;width:100%}table.pt th{font-size:.62rem!important;lett
 .kf .specUslov legend{font-size:.68rem;font-weight:700;padding:0 5px}
 .kf .specUslov label{font-size:.68rem!important}
 .sh-head .kfRemove{margin-left:auto;border:1px solid color-mix(in srgb,#c8102e 30%,var(--line));background:transparent;color:#c8102e;border-radius:7px;min-height:30px;padding:0 10px;font-size:.72rem;font-weight:600;letter-spacing:.01em}
+.quickNewBtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:9px;min-height:34px;padding:0 12px;font-size:.78rem;font-weight:700;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+.quickNewPanel{max-width:760px;margin:10px auto}
+.quickNewPanel .sec{grid-template-columns:repeat(2,minmax(0,1fr))}
+.quickNewPanel .sec>label.full{grid-column:1/-1}
+@media (max-width:640px){.quickNewPanel .sec{grid-template-columns:1fr}.quickNewPanel .sec>label.full{grid-column:1}}
 @media (max-width:700px){.srow{grid-template-columns:repeat(2,minmax(120px,1fr)) auto!important}}
 /* izmena klijenta – širina i jednosatni pregled na tablet i desktopu */
 @media (min-width:560px){
@@ -625,6 +630,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
   <div class="ctl">
     <button class="btn sitno hb-n" data-act="vannew" title="Prijem nove porudžbine">+ Unos porudžbine</button>
     <button class="btn sitno" data-act="porsve" id="porsveB" title="Sve porudžbine po datumima">Pregled porudžbina</button>
+    <button class="btn sitno" data-act="quicknew" title="Brzo dodavanje novog klijenta">+ Novi klijent</button>
     <div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div>
   </div>
 </div></header>
@@ -1975,6 +1981,30 @@ function openKlijentForm(id){
   D={forma:true,k:{...k,kontakti:(k.kontakti||[]).map(c=>({...c})),adrese:adrese(k).map(a=>({...a}))},id};
   drawForm();$("#sheet").classList.add("open");$("#sheet").scrollTop=0;
 }
+function quickNewKlijent(){
+  D={quickClient:true};
+  $("#sheet").innerHTML=`<div class="sh-head"><div class="wrap"><button class="back" data-act="close">‹ Nazad</button><h2>Novi klijent</h2></div></div>
+  <div class="wrap quickNewPanel"><div class="sec">
+    <label class="f full">Naziv firme / gazdinstva<input id="qnNaziv" class="big" placeholder="Naziv klijenta"></label>
+    <label class="f">Grad / mesto<input id="qnMesto"></label>
+    <label class="f">Adresa<input id="qnAdresa" placeholder="Ulica i broj"></label>
+    <label class="f">PIB<input id="qnPib" inputmode="numeric"></label>
+    <label class="f">Matični broj<input id="qnMb" inputmode="numeric"></label>
+    <label class="f">Telefon<input id="qnTel" inputmode="tel"></label>
+    <label class="f">Mejl<input id="qnMejl" inputmode="email"></label>
+  </div></div>
+  <div class="foot"><div class="wrap"><button class="btn pri" data-act="quicksave">Potvrdi i sačuvaj</button></div></div>`;
+  $("#sheet").classList.add("open");$("#sheet").scrollTop=0;setTimeout(()=>$("#qnNaziv")?.focus(),30);
+}
+async function quickSaveKlijent(){
+  const naziv=$("#qnNaziv")?.value.trim()||"",mesto=$("#qnMesto")?.value.trim()||"",adresa=$("#qnAdresa")?.value.trim()||"",pib=$("#qnPib")?.value.trim()||"",mb=$("#qnMb")?.value.trim()||"",tel=$("#qnTel")?.value.trim()||"",mejl=$("#qnMejl")?.value.trim()||"";
+  if(!naziv){toast("Upiši naziv klijenta");$("#qnNaziv")?.focus();return}
+  if(mejl&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mejl)){toast("Mejl nije ispravan");$("#qnMejl")?.focus();return}
+  const id="k-"+Date.now().toString(36);
+  const data={linijaId:"",naziv,mesto,adresa,pib,mb,mejl,placanje:"",nivo:"",rabat:"",adrese:adresa?[{id:"a1",naziv:"Glavna",adresa:adresa,lok:null}]:[{id:"a1",naziv:"Glavna",adresa:"",lok:null}],dan:"",red:0,kontakti:tel?[{ime:"",tel:tel}]:[],napomena:"",aktivan:true,izvor:"rucno",sifra:"",tip:"",uPdv:"",bpg:"",radSaNama:"radi",nijeKlijent:false,uvezeno:new Date().toISOString()};
+  if(!await write(db.doc("klijenti/"+id),data)){return}
+  closeSheet();toast("Klijent sačuvan bez linije: "+naziv);S.tab="klijenti";render();
+}
 function drawForm(){
   const k=D.k,L=S.linije.find(l=>l.id===k.linijaId)||linija();
   $("#sheet").innerHTML=`<div class="sh-head"><div class="wrap"><button class="back" data-act="${D.id&&!D.izKl?"backk":"close"}">‹ Nazad</button><h2>${D.id?"Izmena klijenta":"Novi klijent"}</h2>${D.id?'<button class="kfRemove" data-act="ukloni" title="Ukloni klijenta sa linije">Ukloni klijenta</button>':""}</div></div>
@@ -2464,6 +2494,8 @@ document.addEventListener("click",async e=>{
     case"stadorowdel":{syncForm();if(D.k.stadoHistorija&&D.k.stadoHistorija.length>1){D.k.stadoHistorija.splice(+t.dataset.i,1);drawForm()}break}
     case"savek":await saveKlijent();break;
     case"ukloni":if(confirm("Ukloniti klijenta sa linije? Klijent ostaje u spisku.")){if(await write(db.doc("klijenti/"+D.id),{aktivan:false},"update")){closeSheet();toast("Klijent uklonjen sa linije")}}break;
+    case"quicknew":quickNewKlijent();break;
+    case"quicksave":await quickSaveKlijent();break;
     case"newk":openKlijentForm(null);break;
     case"kmnew":kmForma(null);break;
     case"vannew":D=null;prijemNovi(t.dataset.vrsta||"");break;
