@@ -1284,7 +1284,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->04.12.2026 22:40<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->04.12.2026 22:45<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1462,7 +1462,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->04.12.2026 22:40<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->04.12.2026 22:45<!--/GLVER--></div>
 
  </form>
 
@@ -4313,7 +4313,7 @@ async function pakPripPotvrdi(){const ko=$("#pakPripKo")?.value;if(!ko){toast("I
   S.pakPrip=false;toast(n+" porudžbina prebačeno u Pripremljeno");render()}
 function pakBilans(){const R=pakRows();const B={};R.forEach(r=>{const b=B[r.bik]=B[r.bik]||{bik:r.bik,spak:0,prod:0};b.spak+=r.ukupno});
 
-  Object.values(S.por).filter(p=>p.mesec===S.mesec&&!p.van).forEach(p=>{const I=p.isporuka;(I?I.stavke||[]:(p.stavke||[]).filter(x=>x.izViska)).forEach(s=>{const n=parseInt(s.kol,10)||0;if(!n||/AZOT|INSEMIN/.test(String(s.bik).toUpperCase()))return;const b=B[s.bik]=B[s.bik]||{bik:s.bik,spak:0,prod:0};b.prod+=n})});
+  Object.values(S.por).filter(p=>p.mesec===S.mesec&&!p.van).forEach(p=>{const I=p.isporuka,sv=p.ver?.status?.vrednost;(I?I.stavke||[]:(sv==="celost"||sv==="dodatno")?(p.stavke||[]):(p.stavke||[]).filter(x=>x.izViska)).forEach(s=>{const n=parseInt(s.kol,10)||0;if(!n||!jeSeme(s.bik)||/AZOT|INSEMIN/.test(String(s.bik).toUpperCase()))return;const b=B[s.bik]=B[s.bik]||{bik:s.bik,spak:0,prod:0};b.prod+=n})});
 
   const L=Object.values(B).map(b=>({...b,ost:b.spak-b.prod})).sort((a,b)=>a.bik.localeCompare(b.bik));const T=L.reduce((a,b)=>({spak:a.spak+b.spak,prod:a.prod+b.prod,ost:a.ost+b.ost}),{spak:0,prod:0,ost:0});return{L,T}}
 
