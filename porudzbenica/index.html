@@ -1286,7 +1286,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->04.12.2026 23:35<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->04.12.2026 23:37<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1940,7 +1940,7 @@ function renderRuta(){
 
   if(bez.length)html+=`<div class="sec"><h3>Bez tačke na mapi <small>${bez.some(x=>x.A?.adresa||x.k.mesto)?`<button class="sm" data-act="lokbulk">Odredi tačke iz adresa za sve</button>`:""}</small></h3><div class="list r-list">${bez.map((x,i)=>stopHtml(x,order.length+i+1)).join("")}</div><p class="note">Lokacija se određuje na dva načina: „Isporučeno“ na licu mesta pamti mesto parkiranja, a „Odredi lokaciju“ otvara adresu klijenta u Google Maps. Klijent sa lokacijom ulazi u najkraću rutu.</p></div>`;
 
-  if(order.length){const parts=[];for(let i=0;i<order.length;i+=4)parts.push(order.slice(i,i+4));
+  const rOL=order.filter(x=>x.L);if(rOL.length){const parts=[];for(let i=0;i<rOL.length;i+=4)parts.push(rOL.slice(i,i+4));
 
     html+=`<div class="sec"><h3>Cela ruta u Google Maps</h3><div class="toggle">${parts.map((p,i)=>`<a class="btn" target="_blank" rel="noopener" href="${esc(chunkHref(i===0?start:parts[i-1][parts[i-1].length-1].L,p.map(x=>x.L)))}">Stanice ${i*4+1}–${i*4+p.length}</a>`).join("")}</div><p class="note">Google Maps na telefonu prima do 4 stanice u jednom linku, pa je ruta podeljena na delove.</p></div>`}
 
