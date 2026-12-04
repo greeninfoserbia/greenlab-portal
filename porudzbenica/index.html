@@ -503,6 +503,7 @@ table.pt{font-size:.78rem;width:100%}table.pt th{font-size:.62rem!important;lett
 .kf .specUslov{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));gap:4px 8px!important;padding:5px 8px!important;border:1px solid #e0c48a;border-radius:7px;background:#fffbf0}
 .kf .specUslov legend{font-size:.68rem;font-weight:700;padding:0 5px}
 .kf .specUslov label{font-size:.68rem!important}
+.sh-head .kfRemove{margin-left:auto;border:1px solid color-mix(in srgb,#c8102e 30%,var(--line));background:transparent;color:#c8102e;border-radius:7px;min-height:30px;padding:0 10px;font-size:.72rem;font-weight:600;letter-spacing:.01em}
 @media (max-width:700px){.srow{grid-template-columns:repeat(2,minmax(120px,1fr)) auto!important}}
 /* izmena klijenta – širina i jednosatni pregled na tablet i desktopu */
 @media (min-width:560px){
@@ -1976,7 +1977,7 @@ function openKlijentForm(id){
 }
 function drawForm(){
   const k=D.k,L=S.linije.find(l=>l.id===k.linijaId)||linija();
-  $("#sheet").innerHTML=`<div class="sh-head"><div class="wrap"><button class="back" data-act="${D.id&&!D.izKl?"backk":"close"}">‹ Nazad</button><h2>${D.id?"Izmena klijenta":"Novi klijent"}</h2></div></div>
+  $("#sheet").innerHTML=`<div class="sh-head"><div class="wrap"><button class="back" data-act="${D.id&&!D.izKl?"backk":"close"}">‹ Nazad</button><h2>${D.id?"Izmena klijenta":"Novi klijent"}</h2>${D.id?'<button class="kfRemove" data-act="ukloni" title="Ukloni klijenta sa linije">Ukloni klijenta</button>':""}</div></div>
   <div class="wrap kf"><div class="sec">
     ${D.id?"":`<details><summary class="note" style="cursor:pointer">Nalepi poruku od klijenta (mejl, Viber, WhatsApp)</summary><div style="display:grid;gap:8px;margin-top:8px"><textarea id="fPaste" rows="4" class="big" style="padding:8px 12px" placeholder="Nalepi ceo tekst poruke; aplikacija će sama popuniti polja ispod"></textarea><button class="btn" data-act="parse">Popuni polja iz poruke</button></div></details>`}
     <label class="f">Naziv firme / gazdinstva<input id="fNaziv" value="${esc(k.naziv)}"></label>
@@ -2027,7 +2028,6 @@ function drawForm(){
   <label class="f">Uobičajeni rabat klijenta (%), za robu van nivoa<input id="fRab" inputmode="decimal" value="${esc(k.rabat??"")}" placeholder="0"></label>
   <label class="f">Zašto / od koga uzima (nije obavezno)<input id="fNKNap" value="${esc(k.nijeKlijentNap||"")}" placeholder="npr. uzima od konkurencije, ima svog bika"></label>
   <label class="f">Napomena o klijentu<textarea id="fNap" rows="2">${esc(k.napomena||"")}</textarea></label></div>
-  ${D.id?'<div class="sec"><button class="btn dang" data-act="ukloni">Ukloni klijenta sa linije</button></div>':""}
   </div>
   <div class="foot"><div class="wrap"><button class="btn pri" data-act="savek">Sačuvaj klijenta</button></div></div>`;
 }
@@ -2463,7 +2463,7 @@ document.addEventListener("click",async e=>{
     case"stadorow":{syncForm();D.k.stadoHistorija=D.k.stadoHistorija||[];D.k.stadoHistorija.push({datum:danas(),krave:"",naMuzi:"",junice:"",telad:"",mleko:"",drzanje:"",robot:false,robotBroj:"",robotOpis:"",uneo:S.me||""});drawForm();break}
     case"stadorowdel":{syncForm();if(D.k.stadoHistorija&&D.k.stadoHistorija.length>1){D.k.stadoHistorija.splice(+t.dataset.i,1);drawForm()}break}
     case"savek":await saveKlijent();break;
-    case"ukloni":if(await write(db.doc("klijenti/"+D.id),{aktivan:false},"update")){closeSheet();toast("Klijent uklonjen sa linije")}break;
+    case"ukloni":if(confirm("Ukloniti klijenta sa linije? Klijent ostaje u spisku.")){if(await write(db.doc("klijenti/"+D.id),{aktivan:false},"update")){closeSheet();toast("Klijent uklonjen sa linije")}}break;
     case"newk":openKlijentForm(null);break;
     case"kmnew":kmForma(null);break;
     case"vannew":D=null;prijemNovi(t.dataset.vrsta||"");break;
