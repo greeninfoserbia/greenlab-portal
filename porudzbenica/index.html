@@ -1285,7 +1285,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->04.12.2026 23:07<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->04.12.2026 23:09<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1463,7 +1463,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->04.12.2026 23:07<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->04.12.2026 23:09<!--/GLVER--></div>
 
  </form>
 
@@ -2377,7 +2377,7 @@ const porDat=p=>String(p.datum||p.ver?.prijem?.datum||String(p.izmenjeno||p.vrem
 
 function prijemNovi(nacin){const d=new Date();S.prD={nacin:nacin||"",linijaId:"",prijem:"klijent",datum:danas(),vreme:String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"),kl:"",od:S.me||"",kome:"",grupe:[{kat:"",st:[{bik:"",kol:""}]}],nap:""};S.prD.broj=prBroj(S.prD.datum);prijemForma()}
 
-function prijemForma(ostani,fokus){const P=S.prD;if(!P)return;if(P.nacin==="dostava"&&!P.linijaId){const kk=S.klijentiSvi.find(x=>x.id===P.kl),pl=[kk?.linijaId,S.linijaId].find(x=>x&&S.linije.some(l=>l.id===x));if(pl)P.linijaId=pl}D={prijem:true};if(!P.grupe||!P.grupe.length)P.grupe=[{kat:"",st:[{bik:"",kol:""}]}];const Z=verZaposleni()||[],sc=$("#sheet").scrollTop;
+function prijemForma(ostani,fokus){const P=S.prD;if(!P)return;D={prijem:true};if(!P.grupe||!P.grupe.length)P.grupe=[{kat:"",st:[{bik:"",kol:""}]}];const Z=verZaposleni()||[],sc=$("#sheet").scrollTop;
 
   const k=S.klijentiSvi.find(x=>x.id===P.kl),kl=k&&S.linije.find(l=>l.id===(P.nacin==="dostava"&&P.linijaId?P.linijaId:k.linijaId)),mes=P.datum.slice(0,7);
 
@@ -2389,7 +2389,7 @@ function prijemForma(ostani,fokus){const P=S.prD;if(!P)return;if(P.nacin==="dost
 
   let info="";
 
-  if(P.nacin==="dostava"&&k)info=kl?`${kl.id!==k.linijaId?`<b class="lin-usp">Usputna dostava</b> klijent nije na ovoj liniji – samo ova porudžbina ide linijom ${esc(kl.naziv)}, klijent ostaje gde je bio. `:""}Linija <b>${esc(kl.naziv)}</b> · ${esc(mLabel(mes))}${ex&&(ex.stavke||[]).length?` · već poručeno${ex.broj?" (br. "+esc(ex.broj)+")":""}: ${esc(stavkeTxt(ex.stavke))} – <b>dodaje se u istu porudžbinu</b>`:""}`:`<span class="pf-err">Izaberi desno u polju „Ide linijom dostave“ kojom linijom roba ide.</span>`;
+  if(P.nacin==="dostava"&&k)info=kl?`${kl.id!==k.linijaId?`<b class="lin-usp">Usputno</b> samo ova porudžbina ide kombijem linije <b>${esc(kl.naziv)}</b> · ${esc(mLabel(mes))}`:`Linija <b>${esc(kl.naziv)}</b> · ${esc(mLabel(mes))}`}${ex&&(ex.stavke||[]).length?` · već poručeno${ex.broj?" (br. "+esc(ex.broj)+")":""}: ${esc(stavkeTxt(ex.stavke))} – <b>dodaje se u istu porudžbinu</b>`:""}`:`<span class="pf-err">U polju „Kako ide roba“ izaberi liniju.</span>`;
 
   if(P.nacin==="interna")info="Interna dostava: ne ulazi u promet artikala ni u lager.";
 
@@ -2407,7 +2407,7 @@ function prijemForma(ostani,fokus){const P=S.prD;if(!P)return;if(P.nacin==="dost
 
    <div class="pf-g pf-4"><label>Datum<input type="date" id="prDat" value="${esc(P.datum)}" max="${danas()}"></label><label>Vreme<input type="time" id="prVr" value="${esc(P.vreme)}"></label><label>Primljeno${sel("prPr",VER_PRIJEM,P.prijem)}</label></div>
 
-   <div class="pf-g pf-kl"><label class="pf-w">Klijent<select id="prKl"><option value="">Izaberi klijenta…</option><option value="__novi">+ Novi klijent</option>${blKlijentOpt(P.kl)}</select></label><label>Način dostave<select id="prNac"><option value="">Izaberi način dostave…</option><option value="dostava"${P.nacin==="dostava"?" selected":""}>Dostava linijom</option><option value="slanje"${P.nacin==="slanje"?" selected":""}>Kurirska služba</option><option value="vanredna"${P.nacin==="vanredna"?" selected":""}>Vanredna dostava</option><option value="interna"${P.nacin==="interna"?" selected":""}>Interna dostava</option></select></label>${P.nacin==="dostava"?`<label>Ide linijom dostave<select id="prLin" class="${P.linijaId?"":"pk-fali"}"><option value="">Izaberi liniju…</option>${S.linije.map(l=>`<option value="${esc(l.id)}"${P.linijaId===l.id?" selected":""}>${esc(l.naziv)}</option>`).join("")}</select></label>`:""}
+   <div class="pf-g pf-kl"><label class="pf-w">Klijent<select id="prKl"><option value="">Izaberi klijenta…</option><option value="__novi">+ Novi klijent</option>${blKlijentOpt(P.kl)}</select></label><label>Kako ide roba<select id="prNac" class="${P.nacin?"":"pk-fali"}"><option value="">Izaberi…</option><optgroup label="Linijom dostave (kombi)">${S.linije.map(l=>`<option value="L:${esc(l.id)}"${P.nacin==="dostava"&&P.linijaId===l.id?" selected":""}>Linija ${esc(l.naziv)}${k&&k.linijaId!==l.id?" – usputno":""}</option>`).join("")}</optgroup><optgroup label="Drugo"><option value="vanredna"${P.nacin==="vanredna"?" selected":""}>Vanredna dostava</option><option value="slanje"${P.nacin==="slanje"?" selected":""}>Kurirska služba (AKS)</option><option value="interna"${P.nacin==="interna"?" selected":""}>Interna dostava</option></optgroup></select></label>
 
    ${k&&adrese(k).length>1?`<label>Adresa<select id="prAdr">${adrese(k).map(a=>`<option value="${esc(a.id)}"${(P.adr||adrese(k)[0].id)===a.id?" selected":""}>${esc(a.naziv||"")}${a.adresa?" – "+esc(a.adresa):""}</option>`).join("")}</select></label>`:""}
 
@@ -2431,7 +2431,7 @@ function prSync(){const P=S.prD;if(!P||!$("#prDat"))return;
 
   document.querySelectorAll("#sheet [data-gi][data-pf]").forEach(i=>{const x=P.grupe?.[+i.dataset.gi]?.st[+i.dataset.ri];if(x)x[i.dataset.pf]=i.value.trim()});
 
-  P.datum=$("#prDat").value||danas();P.vreme=$("#prVr").value;P.prijem=$("#prPr").value;const kv=$("#prKl").value;if(kv!=="__novi")P.kl=kv;if($("#prLin"))P.linijaId=$("#prLin").value;P.nacin=$("#prNac").value;P.nap=$("#prNap").value.trim();if($("#prAdr"))P.adr=$("#prAdr").value;P.n2=!!$("#prN2")?.checked;P.ins=!!$("#prIns")?.checked;if($("#prInsKol"))P.insKol=$("#prInsKol").value.trim();if($("#prOst"))P.ost=$("#prOst").value.trim();if($("#prN2kg"))P.n2kg=$("#prN2kg").value.trim();if($("#prOd"))P.od=$("#prOd").value;if($("#prKome"))P.kome=$("#prKome").value}
+  P.datum=$("#prDat").value||danas();P.vreme=$("#prVr").value;P.prijem=$("#prPr").value;const kv=$("#prKl").value;if(kv!=="__novi")P.kl=kv;{const nv=$("#prNac").value;if(nv.startsWith("L:")){P.nacin="dostava";P.linijaId=nv.slice(2)}else{P.nacin=nv;if(nv!=="dostava")P.linijaId=""}}P.nap=$("#prNap").value.trim();if($("#prAdr"))P.adr=$("#prAdr").value;P.n2=!!$("#prN2")?.checked;P.ins=!!$("#prIns")?.checked;if($("#prInsKol"))P.insKol=$("#prInsKol").value.trim();if($("#prOst"))P.ost=$("#prOst").value.trim();if($("#prN2kg"))P.n2kg=$("#prN2kg").value.trim();if($("#prOd"))P.od=$("#prOd").value;if($("#prKome"))P.kome=$("#prKome").value}
 
 /* bočna traka: ranije porudžbine klijenta u tekućoj godini – 3.12.2026 */
 
@@ -2521,7 +2521,7 @@ document.addEventListener("change",e=>{const t=e.target;if(!D?.prijem||!S.prD)re
 
   if(t.id==="prNac")S.prD.nacinAuto=false;
 
-  if(t.id==="prKl"){const P=S.prD,k=S.klijentiSvi.find(x=>x.id===t.value),ima=k&&S.linije.some(l=>l.id===k.linijaId);P.linijaId=k?.linijaId||"";if(ima&&(!P.nacin||P.nacinAuto)){P.nacin="dostava";P.nacinAuto=true;const n=$("#prNac");if(n)n.value="dostava"}else if(!ima&&P.nacinAuto){P.nacin="";P.nacinAuto=false;const n=$("#prNac");if(n)n.value=""}}
+  if(t.id==="prKl"){const P=S.prD,k=S.klijentiSvi.find(x=>x.id===t.value),ima=k&&S.linije.some(l=>l.id===k.linijaId);P.linijaId=k?.linijaId||"";if(ima&&(!P.nacin||P.nacinAuto)){P.nacin="dostava";P.nacinAuto=true;const n=$("#prNac");if(n)n.value="L:"+k.linijaId}else if(!ima&&P.nacinAuto){P.nacin="";P.nacinAuto=false;const n=$("#prNac");if(n)n.value=""}}
 
   if(t.id==="prKl")S.prD.adr="";
 
