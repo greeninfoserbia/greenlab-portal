@@ -1272,7 +1272,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->04.12.2026 21:34<!--/GLVER--></div><p class="slogan" data-slogan></p></div><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->04.12.2026 21:37<!--/GLVER--></div><p class="slogan" data-slogan></p></div><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span></div>
 
   <div class="ctl">
 
@@ -1452,7 +1452,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->04.12.2026 21:34<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->04.12.2026 21:37<!--/GLVER--></div>
 
  </form>
 
@@ -2388,7 +2388,7 @@ function prijemForma(ostani,fokus){const P=S.prD;if(!P)return;D={prijem:true};if
 
    <div class="pf-g pf-4"><label>Datum<input type="date" id="prDat" value="${esc(P.datum)}" max="${danas()}"></label><label>Vreme<input type="time" id="prVr" value="${esc(P.vreme)}"></label><label>Primljeno${sel("prPr",VER_PRIJEM,P.prijem)}</label></div>
 
-   <div class="pf-g pf-kl"><label class="pf-w">Klijent<select id="prKl"><option value="">Izaberi klijenta…</option><option value="__novi">+ Novi klijent</option>${blKlijentOpt(P.kl)}</select></label><label>Linija dostave<select id="prLin"><option value="">Bez linije</option>${S.linije.map(l=>`<option value="${esc(l.id)}"${P.linijaId===l.id?" selected":""}>${esc(l.naziv)}</option>`).join("")}</select></label><label>Način dostave<select id="prNac"><option value="">Izaberi način dostave…</option><option value="dostava"${P.nacin==="dostava"?" selected":""}>Dostava linijom</option><option value="slanje"${P.nacin==="slanje"?" selected":""}>Kurirska služba</option><option value="vanredna"${P.nacin==="vanredna"?" selected":""}>Vanredna dostava</option><option value="interna"${P.nacin==="interna"?" selected":""}>Interna dostava</option></select></label>
+   <div class="pf-g pf-kl"><label class="pf-w">Klijent<select id="prKl"><option value="">Izaberi klijenta…</option><option value="__novi">+ Novi klijent</option>${blKlijentOpt(P.kl)}</select></label><label>Način dostave<select id="prNac"><option value="">Izaberi način dostave…</option><option value="dostava"${P.nacin==="dostava"?" selected":""}>Dostava linijom</option><option value="slanje"${P.nacin==="slanje"?" selected":""}>Kurirska služba</option><option value="vanredna"${P.nacin==="vanredna"?" selected":""}>Vanredna dostava</option><option value="interna"${P.nacin==="interna"?" selected":""}>Interna dostava</option></select></label>${P.nacin==="dostava"?`<label>Ide linijom dostave<select id="prLin" class="${P.linijaId?"":"pk-fali"}"><option value="">Izaberi liniju…</option>${S.linije.map(l=>`<option value="${esc(l.id)}"${P.linijaId===l.id?" selected":""}>${esc(l.naziv)}</option>`).join("")}</select></label>`:""}
 
    ${k&&adrese(k).length>1?`<label>Adresa<select id="prAdr">${adrese(k).map(a=>`<option value="${esc(a.id)}"${(P.adr||adrese(k)[0].id)===a.id?" selected":""}>${esc(a.naziv||"")}${a.adresa?" – "+esc(a.adresa):""}</option>`).join("")}</select></label>`:""}
 
