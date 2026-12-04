@@ -579,7 +579,8 @@ main{padding-bottom:60px!important}
 .km-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}.km-c{margin:0!important;padding:8px 10px!important;gap:4px!important;font-size:.8rem}.km-c h3{font-size:.68rem!important;padding-bottom:2px!important}.km-c .note{font-size:.68rem!important}.km-c .toggle{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .km-t{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow-x:auto;margin:6px 0}.km-t table{width:100%;font-size:.74rem;border-collapse:collapse}.km-t th{font-size:.6rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:5px 6px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--bg)}.km-t td{padding:3px 6px;border-bottom:1px solid var(--line);white-space:nowrap}.km-t tr:last-child td{border-bottom:0}.km-t b{font-weight:600}.km-a{display:flex;gap:4px}.km-a .btn.sitno{height:22px!important;min-height:22px!important;font-size:.66rem!important;padding:0 7px!important}
 .km-t th{font-size:.58rem!important;padding:4px 7px!important}.km-t td{font-size:.76rem!important;padding:4px 7px!important;line-height:1.15}.km-t tr{height:38px}.km-t td:nth-child(4){max-width:230px;white-space:normal}.km-t td:nth-child(6){white-space:normal}.km-t .km-p{display:inline-block}.km-t .km-k{gap:3px}
-.km-acts{display:grid!important;gap:3px;white-space:normal!important}.km-act{display:flex;gap:5px;align-items:center;font-size:.68rem;line-height:1.1}.km-act input{width:15px;height:15px;margin:0}.km-act.on{color:#15803d;font-weight:700}
+.km-acts{display:flex!important;gap:7px!important;align-items:center;white-space:nowrap!important}.km-act{display:inline-flex!important;gap:4px;align-items:center;font-size:.68rem;line-height:1}.km-act input{width:15px;height:15px;margin:0}.km-act.on{color:#15803d;font-weight:700}
+.bik-table{width:100%;border-collapse:collapse;font-size:.78rem}.bik-table th{font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:3px 6px;border-bottom:1px solid var(--line)}.bik-table td{height:34px;padding:2px 6px;border-bottom:1px solid var(--line);vertical-align:middle}.bik-table td:nth-child(2),.bik-table td:nth-child(3){width:150px}.bik-table input{width:120px;min-height:28px!important;height:28px!important;padding:2px 7px!important;font-size:.78rem!important}
 .km-p{font-size:.64rem;padding:1px 6px;border-radius:8px;background:#fef2f2;color:#b91c1c}.km-p.da{background:#f0fdf4;color:#15803d}
 .km-k{display:flex;gap:4px;align-items:center}.km-kb{border:1px solid var(--line);background:var(--surface);border-radius:10px;font-size:.64rem;padding:1px 7px;cursor:pointer;color:var(--ink);white-space:nowrap}.km-kb.plus{color:var(--muted)}.km-kl{padding:8px 12px!important;gap:4px!important;font-size:.8rem}
 .cen-k tr.cen-pod td{font-weight:800!important;font-size:.66rem;background:#f1f5f9;color:var(--ink);padding:3px 5px!important;border-top:1px solid #cbd5e1}
@@ -638,6 +639,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
     <button class="btn sitno hb-n" data-act="vannew" title="Prijem nove porudžbine">+ Unos porudžbine</button>
     <button class="btn sitno" data-act="porsve" id="porsveB" title="Sve porudžbine po datumima">Pregled porudžbina</button>
     <button class="btn sitno" data-act="quicknew" title="Brzo dodavanje novog klijenta">+ Novi klijent</button>
+    <button class="btn sitno" data-act="bikovi" id="bikoviB" title="HB i ID brojevi bikova">HB / ID bikovi</button>
     <div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div>
   </div>
 </div></header>
@@ -749,7 +751,7 @@ const ISHOD={naruceno:"Naručio",n2:"Samo N2",ne:"Ne treba",nejavlja:"Ne javlja 
 const QTY=[10,20,25,36,72];
 const PHONE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
 const now=new Date();
-const S={nivoi:[],pragSim:500,gotRabat:9,linije:[],klijenti:[],por:{},visak:{},paking:{},pakSvi:[],porSvi:[],zalihe:{},klijentiSvi:[],artikli:[],art:[],uplate:[],dostave:{},kom:["Vladimir","Nemanja","Aleksandar","Office"],
+const S={nivoi:[],pragSim:500,gotRabat:9,linije:[],klijenti:[],por:{},visak:{},paking:{},pakSvi:[],porSvi:[],zalihe:{},klijentiSvi:[],artikli:[],art:[],bikovi:{},uplate:[],dostave:{},kom:["Vladimir","Nemanja","Aleksandar","Office"],
   linijaId:null,mesec:now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0"),tab:"pocetna",filter:"svi",q:"",me:"",canWrite:true,ready:{}};
 let db=null,user=null,downloads=null,unsubLine=[],D_KM=null;
 const $=s=>document.querySelector(s);
@@ -859,7 +861,7 @@ function linija(){return S.linije.find(l=>l.id===S.linijaId)}
 /* Gornji meni: Dostava (naše linije) · Slanje (kurirska služba) · Interna dostava (komercijalista odnese robu drugom komercijalisti, koji je dostavlja klijentu) – 3.12.2026.
    Interna dostava ne ulazi u promet artikala ni u lager (roba se računa kad je dostavi drugi komercijalista). */
 /* Komercijalista (nije administrator) vidi samo kartice za svakodnevni rad – 3.12.2026 */
-const SAMO_ADMIN=["statistika","komercijalisti","podesavanja"];
+const SAMO_ADMIN=["statistika","komercijalisti","podesavanja","bikovi"];
 const tabOk=t=>S.admin||!SAMO_ADMIN.includes(t)||(t==="podesavanja"&&!S.me);
 /* Ime komercijaliste se uzima iz mejla prijave (spisak Komercijalisti → Mejl za prijavu) */
 function meIzPrijave(){try{const em=String(firebase.auth().currentUser?.email||"").toLowerCase();if(!em)return;const z=(S.komList||[]).find(x=>kmMejl(x)===em||String(x.mejl1||"").toLowerCase()===em);if(!z)return;
@@ -1042,7 +1044,8 @@ async function init(){
   db.collection("linije").onSnapshot(s=>{clearTimeout(timer);S.ready.linije=true;S.linije=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.red||0)-(b.red||0));
     if(!S._tura&&!ls.get("gl_tura")){S._tura=1;setTimeout(tura,400)}
     if(!posebna(S.linijaId)&&(!S.linijaId||!S.linije.find(l=>l.id===S.linijaId))){const saved=ls.get("gl_linija");S.linijaId=posebna(saved)?saved:(S.linije.find(l=>l.id===saved)||S.linije[0]||{}).id||null;subLine()}render()},err);
-  db.collection("artikli").onSnapshot(s=>{S.art=s.docs.map(d=>({id:d.id,...d.data()})).filter(a=>a.naziv);S.artikli=S.art.filter(a=>a.aktivan!==false).map(a=>a.naziv).sort();if(S.tab==="cenovnik"&&!document.activeElement?.matches?.("input"))render();if(S.tab==="podesavanja"&&!document.activeElement?.dataset?.ac)render();$("#dlBikovi").innerHTML=S.artikli.map(a=>`<option value="${esc(a)}">`).join("")},err);
+  db.collection("artikli").onSnapshot(s=>{S.art=s.docs.map(d=>({id:d.id,...d.data()})).filter(a=>a.naziv);S.artikli=S.art.filter(a=>a.aktivan!==false).map(a=>a.naziv).sort();if(S.tab==="cenovnik"&&!document.activeElement?.matches?.("input"))render();if(S.tab==="podesavanja"&&!document.activeElement?.dataset?.ac)render();if(S.tab==="bikovi"&&!document.activeElement?.matches?.("input,select"))render();$("#dlBikovi").innerHTML=S.artikli.map(a=>`<option value="${esc(a)}">`).join("");},err);
+  db.collection("bikovi").onSnapshot(s=>{S.bikovi={};s.docs.forEach(d=>S.bikovi[d.id]={id:d.id,...d.data()});if(S.tab==="bikovi"&&!document.activeElement?.matches?.("input,select"))render()},err);
   db.collection("klijenti").onSnapshot(s=>{S.klijentiSvi=s.docs.map(d=>({id:d.id,...d.data()})).filter(k=>k.aktivan!==false);if(S.tab==="lager"||S.tab==="pregled"||((S.tab==="klijenti"||S.tab==="beleske")&&!document.activeElement?.matches?.("input,textarea")))render()},err);
   db.collection("zalihe").onSnapshot(s=>{S.zalihe={};s.docs.forEach(d=>{const x=d.data();if(x.bik)S.zalihe[x.bik]={id:d.id,...x}});render()},err);
   db.collection("porudzbine").onSnapshot(s=>{S.porSvi=s.docs.map(d=>({id:d.id,...d.data()}));if((S.tab==="utovar"||S.tab==="statistika"||S.tab==="pocetna"||posebna(S.linijaId))&&!$("#sheet").classList.contains("open"))render();if(S.tab==="porudzbine"){if(D?.ver&&$("#sheet").classList.contains("open")){if(!D.ispr&&!document.activeElement?.matches?.("input,select"))drawVer()}else if(!$("#sheet").classList.contains("open"))render()}},err);
@@ -1085,6 +1088,7 @@ function render(){
   $("#selLinija").innerHTML=`<optgroup label="Dostava">${S.linije.map(l=>`<option value="${esc(l.id)}"${l.id===S.linijaId?" selected":""}>Linija ${esc(l.naziv)}</option>`).join("")||"<option disabled>Nema linija</option>"}</optgroup><optgroup label="Vanredna linija"><option value="__vanredna"${S.linijaId==="__vanredna"?" selected":""}>Vanredna linija</option></optgroup><optgroup label="Slanje"><option value="__slanje"${S.linijaId==="__slanje"?" selected":""}>Slanje (kurirska služba)</option></optgroup><optgroup label="Interna dostava"><option value="__interna"${S.linijaId==="__interna"?" selected":""}>Interna dostava</option></optgroup>`;
   $("#mLabel").textContent=mLabel(S.mesec);
   $("#who").textContent=S.me?"Unosi: "+S.me:"";renderAlarm();
+  const bb=$("#bikoviB");if(bb)bb.style.display=S.admin?"":"none";
   const ks=klijentiLinije();const pozvano=ks.filter(k=>porOf(k.id)?.ishod).length;
   if(!tabOk(S.tab))S.tab="pocetna";
   try{nazadBar()}catch(e){}
@@ -1099,7 +1103,7 @@ function render(){
   document.querySelectorAll("nav.tabs button").forEach(b=>{if(!b.dataset.tab)return;b.hidden=!tabOk(b.dataset.tab);b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false")});
   if(!S.ready.linije)return;
   if(posebna(S.linijaId)&&["pozivi","ruta","pregled","utovar"].includes(S.tab)){renderPosebna();return}
-  if(S.tab==="radnilist")renderRadniList();else if(S.tab==="pocetna")renderStatistika(true);else if(S.tab==="statistika")renderStatistika(false);else if(S.tab==="lager")renderLager();else if(S.tab==="pozivi")renderPozivi(ks);else if(S.tab==="ruta")renderRuta();else if(S.tab==="pregled"){renderPregled(ks);renderTok()}else if(S.tab==="utovar")renderUtovar(ks);else if(S.tab==="cenovnik")renderCenovnik();else if(S.tab==="klijenti")renderKlijenti();else if(S.tab==="komercijalisti")renderKomercijalisti();else if(S.tab==="beleske")renderBeleske();else if(S.tab==="porudzbine")renderPorudzbine();else renderPodesavanja(ks);
+  if(S.tab==="radnilist")renderRadniList();else if(S.tab==="pocetna")renderStatistika(true);else if(S.tab==="statistika")renderStatistika(false);else if(S.tab==="lager")renderLager();else if(S.tab==="pozivi")renderPozivi(ks);else if(S.tab==="ruta")renderRuta();else if(S.tab==="pregled"){renderPregled(ks);renderTok()}else if(S.tab==="utovar")renderUtovar(ks);else if(S.tab==="cenovnik")renderCenovnik();else if(S.tab==="bikovi")renderBikovi();else if(S.tab==="klijenti")renderKlijenti();else if(S.tab==="komercijalisti")renderKomercijalisti();else if(S.tab==="beleske")renderBeleske();else if(S.tab==="porudzbine")renderPorudzbine();else renderPodesavanja(ks);
 }
 /* ---------- statistika (početna kartica): poručeno, pripremljeno, dostavljeno ---------- */
 const ST_B={por:"#2563eb",pri:"#eab308",dos:"#16a34a",nije:"#dc2626",int:"#7c3aed"};
@@ -1376,7 +1380,7 @@ function renderTok(){const m=S.mesec,L=verLista().filter(p=>p.mesec===m),st=p=>p
   ${tokKom(L)}
   <details class="sec tok-old"><summary class="note" style="cursor:pointer">Detaljan pregled linije i potvrda isporuka (stari prikaz)</summary>${old}</details>`}
 /* ---------- Nazad: vraća na prethodnu karticu umesto izlaska iz aplikacije – 3.12.2026 ---------- */
-const TAB_NAZ={radnilist:"Radni list",pocetna:"Početna",pozivi:"Pozivi",porudzbine:"Porudžbine",utovar:"Utovar",ruta:"Ruta",pregled:"Pregled",klijenti:"Klijenti",beleske:"Beleške",cenovnik:"Cenovnik",lager:"Lager",statistika:"Statistika",komercijalisti:"Komercijalisti",podesavanja:"Podešavanja"};
+const TAB_NAZ={radnilist:"Radni list",pocetna:"Početna",pozivi:"Pozivi",porudzbine:"Porudžbine",utovar:"Utovar",ruta:"Ruta",pregled:"Pregled",klijenti:"Klijenti",beleske:"Beleške",cenovnik:"Cenovnik",bikovi:"HB / ID bikovi",lager:"Lager",statistika:"Statistika",komercijalisti:"Komercijalisti",podesavanja:"Podešavanja"};
 function glNazad(){const sh=$("#sheet");if(sh?.classList.contains("open")){closeSheet();return true}if(S.tab==="podesavanja"&&S.podOtv!=null){S.podOtv=null;podHarm();window.scrollTo(0,0);return true}$("#fkDlg")?.remove();if(S.hist?.length){S.tab=S.hist.pop();S.vise=false;render();window.scrollTo(0,0);return true}if(S.tab!=="pocetna"){S.tab="pocetna";render();return true}return false}
 function nazadBar(){const b=$("#nazadBar");if(!b)return;if(S.tab==="podesavanja"&&S.podOtv!=null){b.hidden=false;b.innerHTML=`<button class="nz" data-act="nazad">‹ Nazad<small> · Podešavanja</small></button>`;return}const pr=S.hist?.length?S.hist[S.hist.length-1]:(S.tab!=="pocetna"?"pocetna":"");b.hidden=!pr;b.innerHTML=pr?`<button class="nz" data-act="nazad">‹ Nazad<small> · ${esc(TAB_NAZ[pr]||"")}</small></button>`:""}
 try{history.pushState({gl:1},"")}catch(e){}
@@ -2214,7 +2218,7 @@ function kontaktiCsv(){const cq=v=>{v=String(v??"");return /[",\n]/.test(v)?'"'+
     rows.push(r.map(cq).join(","))});
   return{csv:"﻿"+rows.join("\r\n"),n:K.length}}
 async function doKontakti(){const {csv,n}=kontaktiCsv();try{await downloads.save({filename:"Greenlab_kontakti_Google.csv",data:csv});toast(n+" klijenata spremno za uvoz u Google kontakte")}catch(e){if(e?.code!=="declined")toast("Preuzimanje nije uspelo")}}
-const KOLEKCIJE=["linije","podesavanja","artikli","klijenti","porudzbine","dostave","uplate","visak","paking","zalihe","dnevnik"];
+const KOLEKCIJE=["linije","podesavanja","artikli","bikovi","klijenti","porudzbine","dostave","uplate","visak","paking","zalihe","dnevnik"];
 function jednomKolekcija(c){return new Promise(res=>{let un=null,gotovo=false;const t=setTimeout(()=>{if(!gotovo){gotovo=true;try{un&&un()}catch(e){};res({})}},15000);
   un=db.collection(c).onSnapshot(s=>{if(gotovo)return;gotovo=true;clearTimeout(t);const o={};s.docs.forEach(d=>o[d.id]=d.data());setTimeout(()=>{try{un&&un()}catch(e){}},0);res(o)},()=>{if(!gotovo){gotovo=true;clearTimeout(t);res({})}})})}
 async function doBackup(){toast("Pripremam rezervnu kopiju…");const out={verzija:1,izvezeno:new Date().toISOString(),kolekcije:{}};let n=0;for(const c of KOLEKCIJE){const o=await jednomKolekcija(c);out.kolekcije[c]=o;n+=Object.keys(o).length}
@@ -2280,6 +2284,21 @@ function renderPregled(ks){
   html+=stadoUkupnoHtml();$("#main").innerHTML=html;
 }
 
+/* ---------- HB i ID brojevi bikova ---------- */
+function renderBikovi(){
+  if(!S.admin){$("#main").innerHTML='<div class="empty">Ovaj prozor je dostupan samo administratoru.</div>';return}
+  const q=(S.bikq||"").trim().toLowerCase();
+  const lista=S.art.filter(a=>a.aktivan!==false&&/^Seme/.test(a.kategorija||"Seme")&&(!q||String(a.naziv||"").toLowerCase().includes(q)||String(S.bikovi[a.id]?.hb||"").includes(q)||String(S.bikovi[a.id]?.id||"").includes(q))).sort((a,b)=>String(a.naziv||"").localeCompare(String(b.naziv||""),"sr"));
+  let html=tip("bikovi")+`<div class="sec"><h3>HB i ID brojevi bikova <small>${lista.length}</small></h3>
+  <input class="big" id="bikq" type="search" placeholder="Traži bika, HB ili ID broj" value="${esc(S.bikq||"")}" aria-label="Traži bika">
+  <label class="sm btn" style="cursor:pointer;justify-self:start">Uvezi podatke iz JSON<input type="file" id="bikImportF" accept=".json,application/json" hidden></label>
+  </div>
+  <div class="sec"><div style="overflow-x:auto"><table class="bik-table"><thead><tr><th>Naziv bika</th><th>HB broj</th><th>ID broj</th></tr></thead><tbody>`;
+  html+=lista.map(a=>{const b=S.bikovi[a.id]||{};return`<tr><td><b>${esc(a.naziv)}</b></td><td><input data-bik="${esc(a.id)}" data-bf="hb" inputmode="numeric" value="${esc(b.hb||"")}" placeholder="HB"></td><td><input data-bik="${esc(a.id)}" data-bf="id" inputmode="text" value="${esc(b.id||"")}" placeholder="ID"></td></tr>`}).join("")||'<tr><td colspan="3"><div class="empty">Nema bika za ovu pretragu.</div></td></tr>';
+  html+=`</tbody></table></div><p class="note" style="margin:0">HB i ID broj čuvaju se odmah kada se izmeni polje.</p></div>`;
+  $("#main").innerHTML=html;
+}
+
 /* ---------- podešavanja ---------- */
 const DN_OPIS={porudzbine:"Porudžbina / isporuka",klijenti:"Klijent",zalihe:"Lager / rezervacija",paking:"Paking lista / povrat u depo",dostave:"Dostava (početak/kraj)",uplate:"Naplata duga",visak:"Višak",linije:"Raspored linije",podesavanja:"Podešavanja",artikli:"Cenovnik"};
 let dnUnsub=null,dnDan=null;S.dnevnik=[];
@@ -2334,6 +2353,7 @@ document.addEventListener("click",e=>{if(S.vise&&!e.target.closest("#viseP,#vise
 document.addEventListener("click",async e=>{
   const t=e.target.closest("button,[data-k],[data-ek],[data-kl],[data-ver],[data-izlinije],a,h3[data-act]");if(!t)return;
   if(t.tagName==="A"){return}
+  if(t.dataset.act==="bikovi"){S.tab="bikovi";render();return}
   if(t.dataset.izlinije){const k=S.klijentiSvi.find(x=>x.id===t.dataset.izlinije);if(!k)return;if(!confirm("Izbaciti klijenta „"+k.naziv+"“ iz linije "+(S.linije.find(l=>l.id===k.linijaId)?.naziv||"")+"?\nKlijent ostaje u zajedničkom spisku."))return;if(await write(db.doc("klijenti/"+k.id),{linijaId:"",dan:""},"update")){toast("Klijent izbačen iz linije");render()}return}
   if(t.dataset.ver){verOpen(t.dataset.ver);return}
   if(t.dataset.zpdel!==undefined){const L=(S.zaposleni||[]).slice();const z=L[+t.dataset.zpdel];if(!z||!confirm("Ukloniti „"+z+"“ sa spiska za pripremu?"))return;L.splice(+t.dataset.zpdel,1);if(await write(db.doc("podesavanja/zaposleni"),{lista:L},"merge"))toast("Uklonjeno: "+z);return}
@@ -2552,7 +2572,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="newBi
   if(e.key==="Escape"&&$("#sheet").classList.contains("open"))closeSheet()});
 document.addEventListener("input",e=>{if(e.target.id==="vNapl"&&D?.ver){const p=S.porSvi.find(x=>x.id===D.ver);if(p){const v=r2(dugSvi(p.klijentId,p.id)+verIznos(p).ukupno-num(e.target.value));const o=$("#vDugPosle");if(o){o.value=din(v);o.style.color=v>0?"#dc2626":"#16a34a"}}return}if(e.target.id==="blPlan"){S.blPlan=e.target.value}if(e.target.id==="blTxt"){S.blTxt=e.target.value;return}if(e.target.id==="klq"){S.klq=e.target.value;const pos=e.target.selectionStart;render();const n=$("#klq");n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}return}if(e.target.id==="cnq"){S.cnq=e.target.value;const pos=e.target.selectionStart;render();const n=$("#cnq");n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}return}if(e.target.id==="cq"){S.cq=e.target.value;const pos=e.target.selectionStart;render();const n=$("#cq");n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}return}
   if(D&&D.isp&&e.target.matches("[data-q],[data-c],[data-r],#naplaceno,#n2kol,#n2cena")){syncInputs();updTot()}});
-document.addEventListener("change",e=>{if(e.target.dataset?.otpadd){otpUpload(e.target.files,true);return}if(e.target.id==="kuvozF"){kuvozCitaj(e.target.files?.[0]);e.target.value="";return}if(e.target.id==="fpSel"||e.target.id==="fpSel2"){const v=e.target.value;if(v.startsWith("o:"))verOpen(v.slice(2));else fakPregled(v);return}if(e.target.id==="uvozFajl"){doUvoz(e.target.files?.[0]);return}if(e.target.id==="dnDan"){dnevnikSub(e.target.value);render();return}if(e.target.dataset&&e.target.dataset.pk){pakSave();return}
+document.addEventListener("change",e=>{if(e.target.dataset?.otpadd){otpUpload(e.target.files,true);return}if(e.target.id==="kuvozF"){kuvozCitaj(e.target.files?.[0]);e.target.value="";return}if(e.target.id==="bikq"){S.bikq=e.target.value;render();return}if(e.target.dataset?.bik&&e.target.dataset?.bf&&S.admin){const id=e.target.dataset.bik,field=e.target.dataset.bf;const old=S.bikovi[id]||{naziv:S.art.find(a=>a.id===id)?.naziv||""};const data={...old,[field]:e.target.value.trim()};write(db.doc("bikovi/"+id),data,"merge").then(ok=>ok&&toast("Broj bika sačuvan"));S.bikovi[id]=data;return}if(e.target.id==="bikImportF"){const f=e.target.files?.[0];if(f)f.text().then(async text=>{let J;try{J=JSON.parse(text)}catch(x){toast("Fajl nije ispravan");return}const rows=J.bikovi||J;let n=0;for(const r of rows){const a=S.art.find(x=>String(x.naziv||"").toUpperCase().replace(/\s+/g," ").trim()===String(r.naziv||"").toUpperCase().replace(/\s+/g," ").trim());if(!a)continue;const ok=await write(db.doc("bikovi/"+a.id),{naziv:a.naziv,hb:String(r.hb||""),id:String(r.id||"")},"merge");if(ok)n++}toast("Uvezeno HB podataka: "+n);e.target.value=""}).catch(()=>toast("Fajl nije moguće učitati"));return}if(e.target.id==="fpSel"||e.target.id==="fpSel2"){const v=e.target.value;if(v.startsWith("o:"))verOpen(v.slice(2));else fakPregled(v);return}if(e.target.id==="uvozFajl"){doUvoz(e.target.files?.[0]);return}if(e.target.id==="dnDan"){dnevnikSub(e.target.value);render();return}if(e.target.dataset&&e.target.dataset.pk){pakSave();return}
   if(e.target.dataset?.kmprava&&S.admin){const id=e.target.dataset.kmprava,polje=e.target.dataset.kpolje;const L=(S.komList||[]).map(p=>p.id===id?{...p,aktivnosti:{...(p.aktivnosti||{}),[polje]:e.target.checked}}:p);write(db.doc("podesavanja/komercijalisti"),{lista:L},"merge").then(ok=>ok&&toast("Aktivnost sačuvana"));S.komList=L;return}
   if(e.target.id==="selLinija"){S.linijaId=e.target.value;ls.set("gl_linija",S.linijaId);S.q="";subLine();render()}
   if(e.target.id==="selMe"){S.me=e.target.value;ls.set("gl_kom",S.me);render()}
