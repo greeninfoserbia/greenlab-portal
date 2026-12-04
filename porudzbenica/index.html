@@ -495,6 +495,33 @@ table.pt{font-size:.78rem;width:100%}table.pt th{font-size:.62rem!important;lett
 .kf fieldset,.kf .item{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))!important;gap:4px 8px!important;padding:6px 8px!important;margin:0!important}
 .kf .btn,.kf .sm{min-height:28px!important;height:28px;font-size:.74rem!important;padding:0 10px!important}.kf .note,.kf .sec>p{font-size:.66rem!important;margin:0!important}
 .kf details>summary{font-size:.72rem}
+.srow{display:grid;grid-template-columns:repeat(8,minmax(90px,1fr)) auto!important;gap:5px 8px!important;align-items:end;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.srow label.f{font-size:.62rem!important}
+.srow label.srobot{display:flex;align-items:center;gap:6px;font-size:.72rem;min-height:28px}
+.srow label.srobot input{width:18px;height:18px}
+.srow .sm{min-height:28px;height:28px;padding:0 8px!important}
+.kf .specUslov{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));gap:4px 8px!important;padding:5px 8px!important;border:1px solid #e0c48a;border-radius:7px;background:#fffbf0}
+.kf .specUslov legend{font-size:.68rem;font-weight:700;padding:0 5px}
+.kf .specUslov label{font-size:.68rem!important}
+@media (max-width:700px){.srow{grid-template-columns:repeat(2,minmax(120px,1fr)) auto!important}}
+/* izmena klijenta – širina i jednosatni pregled na tablet i desktopu */
+@media (min-width:560px){
+  .kf{max-width:1120px;margin:0 auto}
+  .kf>.sec:first-child{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .kf>.sec:first-child label.f:has(#fNaziv){grid-column:span 2}
+  .kf>.sec:first-child .grid2{display:contents}
+  .kf>.sec:first-child>p{grid-column:1/-1}
+  .kf>.sec:first-child .note{display:none}
+  .kf>.sec:nth-child(2),.kf>.sec:nth-child(3),.kf>.sec:nth-child(4){align-items:start}
+  .kf>.sec:nth-child(2){grid-template-columns:minmax(220px,2fr) repeat(2,minmax(130px,1fr))}
+  .kf>.sec:nth-child(2)>.item{grid-column:1/-1;grid-template-columns:repeat(4,minmax(130px,1fr))}
+  .kf>.sec:nth-child(2)>.item>label.f:has([data-af="koord"]){display:none}
+  .kf>.sec:nth-child(2)>.btn{grid-column:1/-1}
+  .kf>.sec:nth-child(3){grid-template-columns:repeat(3,minmax(220px,1fr))}
+  .kf>.sec:nth-child(3)>fieldset{grid-template-columns:repeat(6,minmax(90px,1fr))}
+  .kf>.sec:nth-child(3)>label.f:has(#fMail){grid-column:1/-1}
+  .kf>.sec:nth-child(4){grid-template-columns:repeat(4,minmax(100px,1fr))}
+}
 /* prijem porudžbine – kompaktno */
 .prf{gap:6px}.prf label.f{font-size:.62rem!important;gap:1px!important}.prf input:not([type=checkbox]),.prf select{min-height:30px!important;height:30px!important;padding:2px 8px!important;font-size:.82rem!important;border-radius:6px!important}
 .prf .pf-g{gap:6px 8px!important;margin-bottom:4px}.prf .pf-kats{gap:8px!important}.prf .pf-kat{padding:6px!important;gap:4px!important;border-radius:8px!important}.prf .pf-kat select:first-child,.prf .pf-kh select{font-size:.8rem!important}
@@ -761,6 +788,7 @@ const stadoTxt=k=>{const x=k?.stado||{};const a=[];if(x.krave)a.push(x.krave+" k
 const stadoGrid=k=>{const x=k?.stado||{};const pr=x.mleko&&(x.naMuzi||x.krave)?(Math.round(10*x.mleko/(x.naMuzi||x.krave))/10).toLocaleString("sr-RS")+" l":"";
   const f=[["Krave",x.krave],["Na muži",x.naMuzi],["Junice",x.junice],["Telad",x.telad],["Mleko dnevno",x.mleko?x.mleko+" l":""],["Prosek po kravi",pr],["Sistem držanja",x.drzanje],["Robot za mužu",x.robot?("DA"+(x.robotBroj?" · "+x.robotBroj+" kom":"")+(x.robotOpis?" · "+x.robotOpis:"")):(x.datum?"NE":"")]];
   return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px">${f.map(([l,v])=>`<div style="border:1px solid var(--line);border-radius:8px;padding:6px 10px"><div class="note" style="margin:0;font-size:.78rem">${l}</div><div style="font-weight:800;font-size:1.05rem">${v!==undefined&&v!==""&&v!==null?esc(v):"–"}</div></div>`).join("")}</div>`};
+const stadoIstorija=k=>{const rs=(k?.stadoHistorija&&k.stadoHistorija.length?k.stadoHistorija:(k?.stado&&k.stado.datum?[k.stado]:[])).slice().sort((a,b)=>String(a.datum||"").localeCompare(String(b.datum||"")));if(!rs.length)return"";return `<details class="note" style="margin:4px 0 0"><summary style="cursor:pointer">Istorija evidencije · ${rs.length} ${rs.length===1?"unos":"unosa"}</summary><div style="overflow-x:auto;margin-top:6px"><table style="width:100%;font-size:.78rem;border-collapse:collapse"><thead><tr><th>Datum</th><th>Krave</th><th>Na muži</th><th>Junice</th><th>Telad</th><th>Mleko</th></tr></thead><tbody>${rs.map(r=>`<tr><td>${esc(fmtD(r.datum))}</td><td>${esc(r.krave||"–")}</td><td>${esc(r.naMuzi||"–")}</td><td>${esc(r.junice||"–")}</td><td>${esc(r.telad||"–")}</td><td>${esc(r.mleko||"–")}</td></tr>`).join("")}</tbody></table></div></details>`};
 const nkHtml=k=>k?.nijeKlijent?`<div role="note" style="color:#c8102e;font-weight:800;font-size:1.05rem;letter-spacing:.3px;margin:2px 0">NIJE KLIJENT GREENLAB-a</div>`:"";
 const podsHtml=(k,stil)=>k?.podsetnik?.tekst?`<div class="banner" style="margin:0;${stil||""}"><b>Podsetnik klijenta:</b> ${esc(k.podsetnik.tekst)}${k.podsetnik.datum?` <small>(${esc(fmtD(k.podsetnik.datum))}${k.podsetnik.uneo?", "+esc(k.podsetnik.uneo):""})</small>`:""}</div>`:"";
 const dostId=dan=>S.linijaId+"_"+S.mesec+"_"+slug(dan||"dan");
@@ -1787,7 +1815,7 @@ function drawSheet(){
     ${k.nijeKlijent?`<div class="banner" style="margin:0;background:#fde8e8;color:#c8102e;font-weight:800;font-size:1.1rem;text-align:center">NIJE KLIJENT GREENLAB-a${k.nijeKlijentNap?`<div style="font-weight:500;font-size:.9rem">${esc(k.nijeKlijentNap)}</div>`:""}</div>`:""}
     <div class="sec"><h3>Kontakti <small>${esc(k.mesto||"")}${nivoOf(k)?` · <span class="pill p-naruceno">${esc(nivoOf(k).naziv)}</span>`:""}</small></h3>
       ${(k.kontakti||[]).map(c=>`<div class="kontakt"><span>${esc(c.ime||"")}<small>${esc(c.tel||"bez telefona")}</small></span>${c.tel?`<a class="call" href="${esc(telHref(c.tel))}">${PHONE}Pozovi</a>`:""}</div>`).join("")||'<p class="note">Nema upisanih kontakata.</p>'}
-      <h3 style="margin:6px 0 0">Stado <small>${k.stado?.datum?"ažurirano "+esc(fmtD(k.stado.datum))+(k.stado.uneo?" · "+esc(k.stado.uneo):""):"nije upisano: Izmeni podatke o klijentu"}</small></h3>${stadoGrid(k)}
+      <h3 style="margin:6px 0 0">Evidencija grla na farmi <small>${k.stado?.datum?"ažurirano "+esc(fmtD(k.stado.datum))+(k.stado.uneo?" · "+esc(k.stado.uneo):""):"nije upisano: Izmeni podatke o klijentu"}</small></h3>${stadoGrid(k)}${stadoIstorija(k)}
       ${k.napomena?`<p class="note">${esc(k.napomena)}</p>`:""}
     </div>
     <div class="sec"><h3>Rezervacije semena <small>doze koje se drže samo za ovog klijenta</small></h3>
@@ -1961,6 +1989,11 @@ function drawForm(){
     <div class="grid2"><label class="f">Redosled na liniji<input id="fRed" inputmode="numeric" value="${esc(k.red||"")}"></label><span></span></div>
     <div class="grid2"><label class="f">Linija<select id="fLinija"><option value=""${!k.linijaId?" selected":""}>Bez linije (kurir, lično)</option>${S.linije.map(l=>`<option value="${esc(l.id)}"${l.id===k.linijaId?" selected":""}>${esc(l.naziv)}</option>`).join("")}</select></label>
     <label class="f">Dan<select id="fDan">${(L?.dani||[]).map(d=>`<option${d===k.dan?" selected":""}>${esc(d)}</option>`).join("")}</select></label></div>
+    <label class="f">Odnos sa firmom<select id="fRadStatus"><option value="radi"${(k.radSaNama||"radi")!=="sporadicno"&&(k.radSaNama||"radi")!=="ne"?" selected":""}>Radi sa nama</option><option value="sporadicno"${k.radSaNama==="sporadicno"?" selected":""}>Sporadično radi</option><option value="ne"${k.radSaNama==="ne"||k.nijeKlijent?" selected":""}>Ne radi sa nama</option></select></label>
+    <fieldset class="specUslov"><legend>★ Specijalni uslovi</legend>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fUN2"${k.uslovi?.bezN2?" checked":""} style="width:18px;height:18px">Bez naplate azota</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fUIns"${k.uslovi?.bezInsem?" checked":""} style="width:18px;height:18px">Bez naplate insemineta</label>
+      <label class="f">Drugi uslov<input id="fUTxt" value="${esc(k.uslovi?.tekst||"")}" placeholder="slobodan tekst"></label></fieldset>
   </div>
   <div class="sec"><h3>Adrese dostave <small>klijent može imati više mesta isporuke</small></h3>
     ${k.adrese.map((a,i)=>`<div class="item"><div class="grid2"><label class="f">Naziv mesta<input data-ai="${i}" data-af="naziv" value="${esc(a.naziv)}" placeholder="npr. Farma, Ambulanta"></label><label class="f">Ulica i broj<input data-ai="${i}" data-af="adresa" value="${esc(a.adresa||"")}"></label></div>
@@ -1975,29 +2008,32 @@ function drawForm(){
       <button class="sm" data-act="delkont" data-i="${i}">Ukloni ovaj kontakt</button></fieldset>`).join("")}
     ${k.kontakti.length<3?'<button class="btn" data-act="addkont">+ Dodaj kontakt osobu</button>':""}
     <label class="f">Mejl firme za fakture<input id="fMail" inputmode="email" value="${esc(k.mejl||"")}"></label></div>
-  <div class="sec"><h3>Stado <small>${k.stado?.datum?"ažurirano "+esc(fmtD(k.stado.datum))+(k.stado.uneo?" · "+esc(k.stado.uneo):""):"broj grla"}</small></h3>
-    <div class="grid2"><label class="f">Krave ukupno<input id="fKrave" inputmode="numeric" value="${esc(k.stado?.krave??"")}"></label><label class="f">Krave na muži<input id="fMuza" inputmode="numeric" value="${esc(k.stado?.naMuzi??"")}"></label></div>
-    <div class="grid2"><label class="f">Junice<input id="fJunice" inputmode="numeric" value="${esc(k.stado?.junice??"")}"></label><label class="f">Telad<input id="fTelad" inputmode="numeric" value="${esc(k.stado?.telad??"")}"></label></div>
-    <label class="f">Proizvodnja mleka (litara dnevno)<input id="fMleko" inputmode="numeric" value="${esc(k.stado?.mleko??"")}"></label>
-    <label class="f">Sistem držanja<select id="fDrz"><option value="">Nije upisano</option>${["vezani","slobodni","kombinovani"].map(o=>`<option${k.stado?.drzanje===o?" selected":""}>${o}</option>`).join("")}</select></label>
-    <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="fRobot"${k.stado?.robot?" checked":""} style="width:22px;height:22px">Ima robota za mužu</label>
-    <div class="grid2"><label class="f">Broj robota<input id="fRobotBr" inputmode="numeric" value="${esc(k.stado?.robotBroj??"")}"></label><label class="f">Proizvođač (nije obavezno)<input id="fRobotTxt" value="${esc(k.stado?.robotOpis||"")}" placeholder="npr. Lely, DeLaval"></label></div></div>
+  <div class="sec"><h3>Evidencija grla na farmi <small>novi unos = novi red, najstariji prema najnovijem</small></h3>
+    ${(()=>{const rs=(k.stadoHistorija&&k.stadoHistorija.length?k.stadoHistorija:(k.stado&&k.stado.datum?[k.stado]:[{datum:danas(),krave:"",naMuzi:"",junice:"",telad:"",mleko:"",drzanje:"",robot:false,robotBroj:"",robotOpis:""}]));return rs.slice().sort((a,b)=>String(a.datum||"").localeCompare(String(b.datum||""))).map((r,i)=>`
+      <div class="srow" data-stado-row="${i}">
+        <label class="f">Datum<input type="date" data-si="${i}" data-sf="datum" value="${esc(r.datum||danas())}"></label>
+        <label class="f">Krave<input inputmode="numeric" data-si="${i}" data-sf="krave" value="${esc(r.krave??"")}"></label>
+        <label class="f">Na muži<input inputmode="numeric" data-si="${i}" data-sf="naMuzi" value="${esc(r.naMuzi??"")}"></label>
+        <label class="f">Junice<input inputmode="numeric" data-si="${i}" data-sf="junice" value="${esc(r.junice??"")}"></label>
+        <label class="f">Telad<input inputmode="numeric" data-si="${i}" data-sf="telad" value="${esc(r.telad??"")}"></label>
+        <label class="f">Mleko l/dan<input inputmode="numeric" data-si="${i}" data-sf="mleko" value="${esc(r.mleko??"")}"></label>
+        <label class="f">Držanje<select data-si="${i}" data-sf="drzanje"><option value="">—</option>${["vezani","slobodni","kombinovani"].map(o=>`<option${r.drzanje===o?" selected":""}>${o}</option>`).join("")}</select></label>
+        <label class="srobot"><input type="checkbox" data-si="${i}" data-sf="robot"${r.robot?" checked":""}>Robot za mužu</label>
+        ${rs.length>1?`<button class="sm" data-act="stadorowdel" data-i="${i}" title="Ukloni ovaj unos">×</button>`:""}
+      </div>`).join("")})()}
+    <button class="btn" data-act="stadorow">+ Novi unos po datumu</button></div>
   <div class="sec"><label class="f">Uobičajeno plaćanje<select id="fPl"><option value="">Nije određeno</option><option value="virman"${k.placanje==="virman"?" selected":""}>Faktura</option><option value="gotovina"${k.placanje==="gotovina"?" selected":""}>Keš</option></select></label>
   <label class="f">Nivo lojalnosti<select id="fNivo"><option value="">Bez nivoa</option>${S.nivoi.map(n=>`<option value="${esc(n.id)}"${k.nivo===n.id?" selected":""}>${esc(n.naziv)} (${esc(n.konv)}% / ${esc(n.seks)}%)</option>`).join("")}</select></label>
   <label class="f">Uobičajeni rabat klijenta (%), za robu van nivoa<input id="fRab" inputmode="decimal" value="${esc(k.rabat??"")}" placeholder="0"></label>
-  <label style="display:flex;gap:10px;align-items:center;min-height:44px;color:#c8102e;font-weight:700"><input type="checkbox" id="fNK"${k.nijeKlijent?" checked":""} style="width:22px;height:22px">Nije klijent Greenlab-a (ne uzima seme od nas)</label>
   <label class="f">Zašto / od koga uzima (nije obavezno)<input id="fNKNap" value="${esc(k.nijeKlijentNap||"")}" placeholder="npr. uzima od konkurencije, ima svog bika"></label>
-  <fieldset style="border:1px solid #e0c48a;border-radius:10px;padding:10px 12px;display:grid;gap:8px;background:#fffbf0"><legend style="font-weight:700;padding:0 6px">★ Specijalni uslovi</legend><p class="note" style="margin:0">Za dugogodišnje klijente ili posebne dogovore. Važe stalno, dok se ne promene; vide se pri pozivu i primenjuju pri isporuci.</p>
-  <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="fUN2"${k.uslovi?.bezN2?" checked":""} style="width:22px;height:22px">Nema naplate azota</label>
-  <label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="fUIns"${k.uslovi?.bezInsem?" checked":""} style="width:22px;height:22px">Nema naplate insemineta</label>
-  <label class="f">Drugi uslovi (slobodan tekst)<input id="fUTxt" value="${esc(k.uslovi?.tekst||"")}" placeholder="npr. dostava uvek utorkom, plaćanje posle mleka"></label></fieldset>
   <label class="f">Napomena o klijentu<textarea id="fNap" rows="2">${esc(k.napomena||"")}</textarea></label></div>
   ${D.id?'<div class="sec"><button class="btn dang" data-act="ukloni">Ukloni klijenta sa linije</button></div>':""}
   </div>
   <div class="foot"><div class="wrap"><button class="btn pri" data-act="savek">Sačuvaj klijenta</button></div></div>`;
 }
-function syncForm(){const k=D.k;const g=id=>$(id)?.value??"";k.naziv=g("#fNaziv").trim();k.mesto=g("#fMesto").trim();k.linijaId=$("#fLinija")?g("#fLinija"):k.linijaId;if($("#fSif"))k.sifra=g("#fSif").trim();k.dan=g("#fDan");k.placanje=g("#fPl");k.pib=g("#fPib").trim();k.mb=g("#fMb").trim();k.mejl=g("#fMail").trim();k.nivo=g("#fNivo");k.rabat=g("#fRab").trim()===""?"":num(g("#fRab"));k.red=parseInt(g("#fRed"),10)||0;k.napomena=g("#fNap").trim();{const gi=id=>{const v=parseInt(g(id),10);return isNaN(v)?"":v};const ns={krave:gi("#fKrave"),naMuzi:gi("#fMuza"),junice:gi("#fJunice"),telad:gi("#fTelad"),mleko:gi("#fMleko"),robotBroj:gi("#fRobotBr"),robot:!!$("#fRobot")?.checked||gi("#fRobotBr")>0,robotOpis:g("#fRobotTxt").trim(),drzanje:g("#fDrz")};const st=k.stado||{};const prom=["krave","naMuzi","junice","telad","mleko","robot","robotBroj","robotOpis","drzanje"].some(f=>String(ns[f])!==String(st[f]??(f==="robot"?false:"")));k.stado=prom?{...ns,datum:danas(),uneo:S.me||""}:st}
-  k.nijeKlijent=!!$("#fNK")?.checked;k.nijeKlijentNap=g("#fNKNap").trim();
+function syncForm(){const k=D.k;const g=id=>$(id)?.value??"";k.naziv=g("#fNaziv").trim();k.mesto=g("#fMesto").trim();k.linijaId=$("#fLinija")?g("#fLinija"):k.linijaId;if($("#fSif"))k.sifra=g("#fSif").trim();k.dan=g("#fDan");k.placanje=g("#fPl");k.pib=g("#fPib").trim();k.mb=g("#fMb").trim();k.mejl=g("#fMail").trim();k.nivo=g("#fNivo");k.rabat=g("#fRab").trim()===""?"":num(g("#fRab"));k.red=parseInt(g("#fRed"),10)||0;k.napomena=g("#fNap").trim();
+  {const rows={};document.querySelectorAll("[data-si]").forEach(el=>{const i=+el.dataset.si,sf=el.dataset.sf;if(!rows[i])rows[i]={datum:danas(),uneo:S.me||""};rows[i][sf]=el.type==="checkbox"?el.checked:(["krave","naMuzi","junice","telad","mleko","robotBroj"].includes(sf)?(parseInt(el.value,10)||""):el.value.trim())});const ev=Object.values(rows).filter(r=>r.datum&&(r.krave!==""||r.naMuzi!==""||r.junice!==""||r.telad!==""||r.mleko!==""||r.drzanje||r.robot)).sort((a,b)=>String(a.datum||"").localeCompare(String(b.datum||"")));k.stadoHistorija=ev;k.stado=ev.length?ev[ev.length-1]:null}
+  k.radSaNama=$("#fRadStatus")?.value||"radi";k.nijeKlijent=k.radSaNama==="ne";k.nijeKlijentNap=g("#fNKNap").trim();
   k.uslovi={bezN2:!!$("#fUN2")?.checked,bezInsem:!!$("#fUIns")?.checked,tekst:g("#fUTxt").trim()};
   if($("#fTip"))k.tip=g("#fTip");if($("#fUPdv"))k.uPdv=g("#fUPdv");if($("#fBpg"))k.bpg=g("#fBpg").trim();if($("#fAdr"))k.adresa=g("#fAdr").trim();
   document.querySelectorAll("[data-ci]").forEach(i=>{const c=k.kontakti[+i.dataset.ci];if(c)c[i.dataset.cf]=i.value.trim()});
@@ -2006,7 +2042,7 @@ function syncForm(){const k=D.k;const g=id=>$(id)?.value??"";k.naziv=g("#fNaziv"
 async function saveKlijent(){syncForm();const k=D.k;if(!k.naziv){toast("Upiši naziv klijenta");return}
   const bad=[...document.querySelectorAll('[data-af="koord"]')].find(i=>i.value.trim()&&!parseLok(i.value));if(bad){toast("Koordinate nisu ispravne. Primer: 45.38, 20.39");return}
   const data={linijaId:k.linijaId,naziv:k.naziv,mesto:k.mesto,pib:k.pib||"",mb:k.mb||"",mejl:k.mejl||"",placanje:k.placanje||"",nivo:k.nivo||"",rabat:k.rabat??"",adrese:k.adrese.map((a,i)=>({id:a.id||"a"+(i+1),naziv:a.naziv||"Adresa "+(i+1),adresa:a.adresa||"",lok:a.lok||null})),dan:k.dan,red:k.red,kontakti:k.kontakti.filter(c=>c.ime||c.tel||c.tel2||c.mejl1||c.mejl2||c.pozicija),napomena:k.napomena,aktivan:true,izvor:k.izvor||"rucno",sifra:k.sifra||"",adresa:k.adresa||"",tip:k.tip||"",uPdv:k.uPdv||"",bpg:k.bpg||""};
-  if(k.ranije)data.ranije=k.ranije;if(k.zapazanja)data.zapazanja=k.zapazanja;data.nijeKlijent=!!k.nijeKlijent;data.nijeKlijentNap=k.nijeKlijent?(k.nijeKlijentNap||""):"";if(k.stado&&(k.stado.krave!==""||k.stado.naMuzi!==""||k.stado.junice!==""||k.stado.telad!==""||k.stado.mleko!==""||k.stado.robot||k.stado.drzanje))data.stado=k.stado;if(k.podsetnik)data.podsetnik=k.podsetnik;{const u=k.uslovi||{};data.uslovi=(u.bezN2||u.bezInsem||u.tekst)?{bezN2:!!u.bezN2,bezInsem:!!u.bezInsem,tekst:u.tekst||""}:null}
+  if(k.ranije)data.ranije=k.ranije;if(k.zapazanja)data.zapazanja=k.zapazanja;data.radSaNama=k.radSaNama||"radi";data.nijeKlijent=k.radSaNama==="ne";data.nijeKlijentNap=data.nijeKlijent?(k.nijeKlijentNap||""):"";  if(k.stadoHistorija&&k.stadoHistorija.length)data.stadoHistorija=k.stadoHistorija;if(k.stado&&(k.stado.krave!==""||k.stado.naMuzi!==""||k.stado.junice!==""||k.stado.telad!==""||k.stado.mleko!==""||k.stado.robot||k.stado.drzanje))data.stado=k.stado;if(k.podsetnik)data.podsetnik=k.podsetnik;{const u=k.uslovi||{};data.uslovi=(u.bezN2||u.bezInsem||u.tekst)?{bezN2:!!u.bezN2,bezInsem:!!u.bezInsem,tekst:u.tekst||""}:null}
   const id=D.id||("k-"+Date.now().toString(36));
   if(await write(db.doc("klijenti/"+id),data)){toast("Klijent sačuvan");if(D.id&&!D.izKl&&data.linijaId===S.linijaId){D={};openKlijent(id)}else{if(S.prD&&!D.id)S.prD.kl=id;closeSheet()}}}
 
@@ -2424,6 +2460,8 @@ document.addEventListener("click",async e=>{
     case"backk":openKlijent(D.id);break;
     case"addkont":syncForm();if(D.k.kontakti.length<3)D.k.kontakti.push({prezime:"",imeL:"",ime:"",pozicija:"",tel:"",tel2:"",mejl1:"",mejl2:""});drawForm();break;
     case"delkont":{syncForm();D.k.kontakti.splice(+t.dataset.i,1);drawForm();break}
+    case"stadorow":{syncForm();D.k.stadoHistorija=D.k.stadoHistorija||[];D.k.stadoHistorija.push({datum:danas(),krave:"",naMuzi:"",junice:"",telad:"",mleko:"",drzanje:"",robot:false,robotBroj:"",robotOpis:"",uneo:S.me||""});drawForm();break}
+    case"stadorowdel":{syncForm();if(D.k.stadoHistorija&&D.k.stadoHistorija.length>1){D.k.stadoHistorija.splice(+t.dataset.i,1);drawForm()}break}
     case"savek":await saveKlijent();break;
     case"ukloni":if(await write(db.doc("klijenti/"+D.id),{aktivan:false},"update")){closeSheet();toast("Klijent uklonjen sa linije")}break;
     case"newk":openKlijentForm(null);break;
