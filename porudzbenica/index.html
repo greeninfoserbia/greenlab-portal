@@ -3199,16 +3199,17 @@ function blKlijentOpt(sel){const L=S.linije,K=S.klijentiSvi.slice().sort((a,b)=>
 function renderBeleske(){
 
   const kl=S.blK||"",km=S.blKom||"";const kNaz=id=>S.klijentiSvi.find(k=>k.id===id)?.naziv;
+  const odabranaLinija=linija();
 
   const sve=(S.beleske||[]).filter(b=>b.tip!=="radnilist").map(b=>({...b,stara:false})).concat(S.klijentiSvi.flatMap(k=>(k.zapazanja||[]).map(z=>({...z,klijentId:k.id,klijent:k.naziv,kom:z.uneo||"",stara:true}))));
 
-  const lista=sve.filter(b=>(!kl||b.klijentId===kl)&&(!km||b.kom===km)).sort(blRed);
+  const lista=sve.filter(b=>(!odabranaLinija||b.linijaId===odabranaLinija.id||S.klijentiSvi.find(k=>k.id===b.klijentId)?.linijaId===odabranaLinija.id)&&(!kl||b.klijentId===kl)&&(!km||b.kom===km)).sort(blRed);
 
   const komovi=[...new Set(S.kom.concat(sve.map(b=>b.kom).filter(Boolean)))];
 
-  let html=tip("beleske")+`<div class="sec blf"><h3>Novo zapažanje sa posete</h3>
+  let html=tip("beleske")+`<div class="sec blf"><h3>Novo zapažanje sa posete</h3><p class="note" style="margin:0">Linija: <b>${esc(odabranaLinija?.naziv||"Izaberi liniju u gornjem meniju")}</b></p>
 
-  <div class="bl-3"><label class="f">Klijent<select id="blKl"><option value="">Izaberi klijenta…</option>${blKlijentOpt(kl)}</select></label>
+  <div class="bl-3"><label class="f">Klijent<select id="blKl"><option value="">Izaberi klijenta…</option>${S.klijentiSvi.filter(k=>!odabranaLinija||k.linijaId===odabranaLinija.id).sort((a,b)=>String(a.naziv).localeCompare(String(b.naziv),"sr")).map(k=>`<option value="${esc(k.id)}"${k.id===kl?" selected":""}>${esc(k.naziv)}${k.mesto?" ("+esc(k.mesto)+")":""}</option>`).join("")}</select></label>
 
   <label class="f">Komercijalista<select id="blKom"><option value="">Izaberi…</option>${S.kom.map(k=>`<option${k===(S.blKomNov??S.me)?" selected":""}>${esc(k)}</option>`).join("")}</select></label>
 
