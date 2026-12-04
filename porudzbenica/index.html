@@ -1272,7 +1272,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->04.12.2026 21:38<!--/GLVER--></div><p class="slogan" data-slogan></p></div><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->04.12.2026 21:41<!--/GLVER--></div><p class="slogan" data-slogan></p></div><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span></div>
 
   <div class="ctl">
 
@@ -1452,7 +1452,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->04.12.2026 21:38<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->04.12.2026 21:41<!--/GLVER--></div>
 
  </form>
 
@@ -1749,7 +1749,7 @@ const jeInt=p=>p.vrsta==="interna";
 const intOpis=p=>"Interna: "+(p.od||"?")+" → "+(p.kome||"?");
 
 function klijentiSaPor(){const ks=klijentiLinije(),ids=new Set(ks.map(k=>k.id));const ex=Object.values(S.por).filter(p=>p.mesec===S.mesec&&p.klijentId&&!p.van&&!ids.has(p.klijentId)).map(p=>({...(S.klijentiSvi.find(k=>k.id===p.klijentId)||{id:p.klijentId,naziv:p.klijent||""}),usputni:true}));return ks.concat(ex)}
-function klijentiLinije(){return S.klijenti.filter(k=>k.aktivan!==false).sort((a,b)=>{const L=linija();const di=(L?.dani||[]);const da=di.indexOf(a.dan),dbb=di.indexOf(b.dan);if(da!==dbb)return(da<0?99:da)-(dbb<0?99:dbb);return(a.red||0)-(b.red||0)})}
+function klijentiLinije(){return S.klijenti.filter(k=>k.aktivan!==false).sort((a,b)=>{const L=linija();const di=(L?.dani||[]);const da=di.indexOf(a.dan),dbb=di.indexOf(b.dan);if(da!==dbb)return(da<0?99:da)-(dbb<0?99:dbb);return(a.red||9999)-(b.red||9999)||String(a.naziv).localeCompare(String(b.naziv),"sr")})}
 
 
 
@@ -4162,7 +4162,7 @@ function renderUtovar(ks){
 
   const n2=ord.filter(x=>x.p.n2).length;const pozvano=ks.filter(k=>porOf(k.id)?.ishod).length;
 
-  const listaLinije=ks.slice().sort((a,b)=>{const di=(linija()?.dani||[]);const ai=di.indexOf(a.dan),bi=di.indexOf(b.dan);if(ai!==bi)return(ai<0?99:ai)-(bi<0?99:bi);return(a.red||0)-(b.red||0)||String(a.naziv).localeCompare(String(b.naziv),"sr")});
+  const listaLinije=ks.slice().sort((a,b)=>{const di=(linija()?.dani||[]);const ai=di.indexOf(a.dan),bi=di.indexOf(b.dan);if(ai!==bi)return(ai<0?99:ai)-(bi<0?99:bi);return(a.red||9999)-(b.red||9999)||String(a.naziv).localeCompare(String(b.naziv),"sr")});
   if(!listaLinije.find(k=>k.id===S.linijaKlId))S.linijaKlId=listaLinije[0]?.id||"";
   const izabrani=listaLinije.find(k=>k.id===S.linijaKlId)||listaLinije[0];
   let html=tip("utovar")+`<div class="ut-k"><div class="cen-h"><div><h2>Paking lista</h2><small>${nazivLinije?"Linija "+esc(nazivLinije)+" · ":""}${esc(mLabel(S.mesec))}</small></div></div>
