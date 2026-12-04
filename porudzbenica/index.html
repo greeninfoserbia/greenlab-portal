@@ -772,7 +772,7 @@ table.pz td{vertical-align:middle}table.pz tr.pz-g td{background:var(--bg);font-
 
 .pf-add{align-self:start;border-style:dashed;background:transparent;padding:6px}.pf-add select{border:none;background:transparent;color:#555;font-weight:600}
 
-.pf-end{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}.pf-end .pf-nap{flex:1 1 280px}.pf-end .pf-kg{flex:0 0 120px}
+.pf-end{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:8px}.pf-end .pf-ck{flex:0 0 190px}.pf-end .pf-nap{flex:1 1 280px}.pf-end .pf-kg{flex:0 0 120px}
 
 .prf .pf-ck{flex-direction:row;align-items:center;gap:8px;height:40px;text-transform:none;letter-spacing:0;font-size:.92rem;color:#111;font-weight:400}.prf .pf-ck input{width:20px;height:20px;min-height:0;accent-color:#c8102e}
 
@@ -2400,7 +2400,7 @@ function prijemForma(ostani,fokus){const P=S.prD;if(!P)return;D={prijem:true};if
 
    <div class="pf-kats">${kor}${P.grupe.every(g=>g.kat)&&ost.length?`<div class="pf-kat pf-add"><select id="prNovaKat" aria-label="Druga kategorija"><option value="">+ Druga kategorija…</option>${ost.map(x=>`<option>${x}</option>`).join("")}</select></div>`:""}</div>
 
-   <div class="pf-end"><label class="pf-ck"><input type="checkbox" id="prN2"${P.n2?" checked":""}> Tečni azot (N2)</label>${P.n2?`<label class="pf-kg">N2 kg<input id="prN2kg" inputmode="numeric" value="${esc(P.n2kg||"")}" placeholder="ako se zna"></label>`:""}<label class="pf-nap">Napomena<input id="prNap" value="${esc(P.nap)}"></label></div>
+   <div class="pf-end"><label class="pf-ck"><input type="checkbox" id="prN2"${P.n2?" checked":""}> Tečni azot (N2)</label>${P.n2?`<label class="pf-kg">N2 kg<input id="prN2kg" inputmode="numeric" value="${esc(P.n2kg||"")}" placeholder="ako se zna"></label>`:""}</div><div class="pf-end"><label class="pf-ck"><input type="checkbox" id="prIns"${P.ins?" checked":""}> Inseminete/Navlake</label>${P.ins?`<label class="pf-kg">Količina<input id="prInsKol" inputmode="numeric" value="${esc(P.insKol||"")}" placeholder="kom."></label>`:""}</div><div class="pf-end"><label class="pf-nap">Ostalo<input id="prOst" value="${esc(P.ost||"")}" placeholder="šta još klijent traži, a nema u spisku"></label></div><div class="pf-end"><label class="pf-nap">Napomena<input id="prNap" value="${esc(P.nap)}"></label></div>
 
   </div><aside class="prf-side">${prIstorija(k)}</aside></div>
 
@@ -2412,7 +2412,7 @@ function prSync(){const P=S.prD;if(!P||!$("#prDat"))return;
 
   document.querySelectorAll("#sheet [data-gi][data-pf]").forEach(i=>{const x=P.grupe?.[+i.dataset.gi]?.st[+i.dataset.ri];if(x)x[i.dataset.pf]=i.value.trim()});
 
-  P.datum=$("#prDat").value||danas();P.vreme=$("#prVr").value;P.prijem=$("#prPr").value;const kv=$("#prKl").value;if(kv!=="__novi")P.kl=kv;if($("#prLin"))P.linijaId=$("#prLin").value;P.nacin=$("#prNac").value;P.nap=$("#prNap").value.trim();if($("#prAdr"))P.adr=$("#prAdr").value;P.n2=!!$("#prN2")?.checked;if($("#prN2kg"))P.n2kg=$("#prN2kg").value.trim();if($("#prOd"))P.od=$("#prOd").value;if($("#prKome"))P.kome=$("#prKome").value}
+  P.datum=$("#prDat").value||danas();P.vreme=$("#prVr").value;P.prijem=$("#prPr").value;const kv=$("#prKl").value;if(kv!=="__novi")P.kl=kv;if($("#prLin"))P.linijaId=$("#prLin").value;P.nacin=$("#prNac").value;P.nap=$("#prNap").value.trim();if($("#prAdr"))P.adr=$("#prAdr").value;P.n2=!!$("#prN2")?.checked;P.ins=!!$("#prIns")?.checked;if($("#prInsKol"))P.insKol=$("#prInsKol").value.trim();if($("#prOst"))P.ost=$("#prOst").value.trim();if($("#prN2kg"))P.n2kg=$("#prN2kg").value.trim();if($("#prOd"))P.od=$("#prOd").value;if($("#prKome"))P.kome=$("#prKome").value}
 
 /* bočna traka: ranije porudžbine klijenta u tekućoj godini – 3.12.2026 */
 
@@ -2448,7 +2448,7 @@ async function prSave(){prSync();const P=S.prD;if(!P)return;if(!S.me){toast("Prv
 
   if(P.nacin==="dostava"&&!S.linije.some(l=>l.id===linijaId)){toast("Izaberi liniju dostave za ovu porudžbinu.");return}
 
-  const st=prStavke(P).filter(x=>x.bik&&num(x.kol)>0).map(x=>({bik:x.bik,kol:num(x.kol)}));if(!st.length&&!P.n2){toast("Izaberi bar jedan artikal i upiši količinu (ili N2)");return}
+  const st=prStavke(P).filter(x=>x.bik&&num(x.kol)>0).map(x=>({bik:x.bik,kol:num(x.kol)}));if(P.ins){if(!(num(P.insKol)>0)){toast("Upiši količinu za Inseminete/Navlake (ili skini kvačicu)");return}const ib=artByName("INSEMINETE")?.naziv||"INSEMINETE",ie=st.find(x=>x.bik===ib);if(ie)ie.kol+=num(P.insKol);else st.push({bik:ib,kol:num(P.insKol)})}P.ost=(P.ost||"").trim();if(!st.length&&!P.n2&&!P.ost){toast("Izaberi bar jedan artikal i upiši količinu (ili N2, ili upiši Ostalo)");return}
 
   const adr=(adrese(k).find(a=>a.id===P.adr)||adrese(k)[0]).id,n2kg=P.n2&&P.n2kg!==""&&P.n2kg!=null?num(P.n2kg):"";
 
@@ -2468,25 +2468,25 @@ async function prSave(){prSync();const P=S.prD;if(!P)return;if(!S.me){toast("Prv
 
       if(!confirm("Klijent "+k.naziv+" već ima porudžbinu za "+mLabel(mes)+(ex.broj?" (br. "+ex.broj+")":"")+":"+NL+(stavkeTxt(ex.stavke)||"–")+NL+NL+"Dodati u nju:"+NL+st.map(x=>x.bik+" × "+x.kol).join(NL)+(verN(ex)>=2?NL+NL+"PAŽNJA: porudžbina je već pripremljena – dopunu treba spakovati.":"")))return;
 
-      const up={stavke:nst,ishod:nst.length?"naruceno":"n2",...(P.n2?{n2:true,n2Kol:n2kg!==""?n2kg:(ex.n2Kol??"")}:{}),izmenjeno:v,komercijalista:S.me,dopune:(ex.dopune||[]).concat([{vreme:v,ko:S.me,nacin:P.prijem,datum:dat,vremePrijema:P.vreme||"",stavke:st,napomena:P.nap}])};
+      const up={stavke:nst,ishod:nst.length||P.ost||ex.ostalo?"naruceno":"n2",...(P.n2?{n2:true,n2Kol:n2kg!==""?n2kg:(ex.n2Kol??"")}:{}),izmenjeno:v,komercijalista:S.me,dopune:(ex.dopune||[]).concat([{vreme:v,ko:S.me,nacin:P.prijem,datum:dat,vremePrijema:P.vreme||"",stavke:st,napomena:P.nap}])};
 
-      if(P.nap)up.napomena=[ex.napomena,P.nap].filter(Boolean).join(" · ");
+      if(P.nap)up.napomena=[ex.napomena,P.nap].filter(Boolean).join(" · ");if(P.ost)up.ostalo=[ex.ostalo,P.ost].filter(Boolean).join(" · ");
 
       if(!ex.ver?.prijem){up.datum=ex.datum||dat;up.broj=ex.broj||broj;up.ver={prijem:{...prijem,broj:up.broj}}}
 
       if(await write(db.doc("porudzbine/"+id),up,"merge")){S.prD=null;toast("Dodato u porudžbinu"+(ex.broj||up.broj?" br. "+(ex.broj||up.broj):""));setTimeout(()=>verOpen(id),400)}return}
 
-    doc={linijaId:linijaId,mesec:mes,klijentId:k.id,klijent:k.naziv,ishod:st.length?"naruceno":"n2",stavke:st,n2:!!P.n2,n2Kol:n2kg,adresaId:adr,ostalo:"",napomena:P.nap,komercijalista:S.me,izmenjeno:v};how="merge"
+    doc={linijaId:linijaId,mesec:mes,klijentId:k.id,klijent:k.naziv,ishod:st.length||P.ost?"naruceno":"n2",stavke:st,n2:!!P.n2,n2Kol:n2kg,adresaId:adr,ostalo:P.ost||"",napomena:P.nap,komercijalista:S.me,izmenjeno:v};how="merge"
 
     if(k.linijaId!==linijaId)await write(db.doc("klijenti/"+k.id),{linijaId:linijaId,dan:k.dan||S.linije.find(l=>l.id===linijaId)?.dani?.[0]||""},"update")}
 
-  else{id="van_"+mes+"_"+k.id+"_"+Date.now().toString(36);doc={van:true,vrsta:P.nacin,...(P.nacin==="interna"?{od:P.od,kome:P.kome}:{}),linijaId:"",klijentId:k.id,klijent:k.naziv,mesec:mes,stavke:st,n2:!!P.n2,n2Kol:n2kg,adresaId:adr,napomena:P.nap,ishod:st.length?"naruceno":"n2",uneo:S.me,vreme:v}}
+  else{id="van_"+mes+"_"+k.id+"_"+Date.now().toString(36);doc={van:true,vrsta:P.nacin,...(P.nacin==="interna"?{od:P.od,kome:P.kome}:{}),linijaId:"",klijentId:k.id,klijent:k.naziv,mesec:mes,stavke:st,n2:!!P.n2,n2Kol:n2kg,adresaId:adr,ostalo:P.ost||"",napomena:P.nap,ishod:st.length||P.ost?"naruceno":"n2",uneo:S.me,vreme:v}}
 
   Object.assign(doc,{datum:dat,broj,ver:{prijem}});
 
   const nac={dostava:"Dostava – linija "+(S.linije.find(l=>l.id===linijaId)?.naziv||""),vanredna:"Vanredna linija",slanje:"Slanje (kurir)",interna:"Interna dostava: "+P.od+" → "+P.kome}[P.nacin];
 
-  if(!confirm("Potvrditi prijem porudžbine br. "+broj+"?\n"+k.naziv+" · "+datC(dat)+(P.vreme?" u "+P.vreme:"")+"\n"+nac+"\n"+st.map(x=>x.bik+" × "+x.kol).join("\n")+(P.n2?"\nTečni azot (N2)"+(n2kg!==""?" "+n2kg+" kg":""):"")))return;
+  if(!confirm("Potvrditi prijem porudžbine br. "+broj+"?\n"+k.naziv+" · "+datC(dat)+(P.vreme?" u "+P.vreme:"")+"\n"+nac+"\n"+st.map(x=>x.bik+" × "+x.kol).join("\n")+(P.n2?"\nTečni azot (N2)"+(n2kg!==""?" "+n2kg+" kg":""):"")+(P.ost?"\nOstalo: "+P.ost:"")))return;
 
   if(await write(db.doc("porudzbine/"+id),doc,how)){S.prD=null;toast("Prijem potvrđen · br. "+broj+(mes!==S.mesec?" (vodi se u mesecu "+mLabel(mes)+")":""));setTimeout(()=>verOpen(id),400)}}
 
@@ -2506,7 +2506,7 @@ document.addEventListener("change",e=>{const t=e.target;if(!D?.prijem||!S.prD)re
 
   if(t.id==="prKl")S.prD.adr="";
 
-  if(["prNac","prLin","prKl","prDat","prN2"].includes(t.id)){prSync();if(t.id==="prDat")S.prD.broj=prBroj(S.prD.datum);prijemForma(true)}});
+  if(["prNac","prLin","prKl","prDat","prN2","prIns"].includes(t.id)){prSync();if(t.id==="prDat")S.prD.broj=prBroj(S.prD.datum);prijemForma(true)}});
 
 function stSve(){const L=verLista().slice().sort((a,b)=>porDat(b).localeCompare(porDat(a)));D=null;
 
