@@ -1272,7 +1272,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->04.12.2026 21:37<!--/GLVER--></div><p class="slogan" data-slogan></p></div><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->04.12.2026 21:38<!--/GLVER--></div><p class="slogan" data-slogan></p></div><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span></div>
 
   <div class="ctl">
 
@@ -1452,7 +1452,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->04.12.2026 21:37<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->04.12.2026 21:38<!--/GLVER--></div>
 
  </form>
 
@@ -1748,6 +1748,7 @@ const jeInt=p=>p.vrsta==="interna";
 
 const intOpis=p=>"Interna: "+(p.od||"?")+" → "+(p.kome||"?");
 
+function klijentiSaPor(){const ks=klijentiLinije(),ids=new Set(ks.map(k=>k.id));const ex=Object.values(S.por).filter(p=>p.mesec===S.mesec&&p.klijentId&&!p.van&&!ids.has(p.klijentId)).map(p=>({...(S.klijentiSvi.find(k=>k.id===p.klijentId)||{id:p.klijentId,naziv:p.klijent||""}),usputni:true}));return ks.concat(ex)}
 function klijentiLinije(){return S.klijenti.filter(k=>k.aktivan!==false).sort((a,b)=>{const L=linija();const di=(L?.dani||[]);const da=di.indexOf(a.dan),dbb=di.indexOf(b.dan);if(da!==dbb)return(da<0?99:da)-(dbb<0?99:dbb);return(a.red||0)-(b.red||0)})}
 
 
@@ -2478,7 +2479,7 @@ async function prSave(){prSync();const P=S.prD;if(!P)return;if(!S.me){toast("Prv
 
     doc={linijaId:linijaId,mesec:mes,klijentId:k.id,klijent:k.naziv,ishod:st.length||P.ost?"naruceno":"n2",stavke:st,n2:!!P.n2,n2Kol:n2kg,adresaId:adr,ostalo:P.ost||"",napomena:P.nap,komercijalista:S.me,izmenjeno:v};how="merge"
 
-    if(k.linijaId!==linijaId)await write(db.doc("klijenti/"+k.id),{linijaId:linijaId,dan:k.dan||S.linije.find(l=>l.id===linijaId)?.dani?.[0]||""},"update")}
+    }
 
   else{id="van_"+mes+"_"+k.id+"_"+Date.now().toString(36);doc={van:true,vrsta:P.nacin,...(P.nacin==="interna"?{od:P.od,kome:P.kome}:{}),linijaId:"",klijentId:k.id,klijent:k.naziv,mesec:mes,stavke:st,n2:!!P.n2,n2Kol:n2kg,adresaId:adr,ostalo:P.ost||"",napomena:P.nap,ishod:st.length||P.ost?"naruceno":"n2",uneo:S.me,vreme:v}}
 
@@ -4147,7 +4148,7 @@ async function saveKlijent(){syncForm();const k=D.k;if(!k.naziv){toast("Upiši n
 
 function renderUtovar(ks){
 
-  const ord=ks.map(k=>({k,p:porOf(k.id)})).filter(x=>x.p&&(x.p.ishod==="naruceno"||x.p.ishod==="n2"));
+  const ord=klijentiSaPor().map(k=>({k,p:porOf(k.id)})).filter(x=>x.p&&(x.p.ishod==="naruceno"||x.p.ishod==="n2"));
 
   const nazivLinije=linija()?.naziv||VRSTA_NAZ[vrstaOf({vrsta:S.linijaId.slice(2)})]||"";
 
@@ -4245,7 +4246,7 @@ const bojaHex=b=>(BOJE.find(x=>x[0]===b)||[])[1]||"#cccccc";
 
 function pakPrethodno(bik){const ms=Object.keys(S.paking).filter(m=>m<S.mesec).sort().reverse();for(const m of ms){const r=(S.paking[m].stavke||[]).find(x=>x.bik===bik&&!x.visak);if(r)return r}return null}
 
-function pakRows(){const ks=klijentiLinije();const L=linija();const dani=L?.dani||[];const P={};
+function pakRows(){const ks=klijentiSaPor();const L=linija();const dani=L?.dani||[];const P={};
 
   ks.map(k=>({k,p:porOf(k.id)})).filter(x=>x.p&&(x.p.ishod==="naruceno"||x.p.ishod==="n2")).sort((a,b)=>(dani.indexOf(a.k.dan)-dani.indexOf(b.k.dan))||((a.k.red||999)-(b.k.red||999))).forEach(({k,p})=>(p.stavke||[]).forEach(s=>{if(!(s.kol>0)||!jeSeme(s.bik)||s.izViska)return;(P[s.bik]=P[s.bik]||{bik:s.bik,delovi:[]}).delovi.push({kol:s.kol,ko:k.naziv,dan:k.dan||""})}));
 
@@ -4256,7 +4257,7 @@ function pakRows(){const ks=klijentiLinije();const L=linija();const dani=L?.dani
 
   return Object.values(P).map(r=>{const z=sav.find(x=>x.bik===r.bik&&!!x.visak===!!r.visak);const pr=z||r.visak?null:pakPrethodno(r.bik);return{...r,kanister:z?.kanister||pr?.kanister||(r.visak?"6":""),boja:z?.boja||pr?.boja||"",predlog:!z&&!!pr,ukupno:r.delovi.reduce((a,d)=>a+d.kol,0)}}).sort((a,b)=>((+a.kanister||9)-(+b.kanister||9))||a.bik.localeCompare(b.bik))}
 
-function pakOstalo(){const O={},n2=[];klijentiLinije().forEach(k=>{const p=porOf(k.id);if(!p||!(p.ishod==="naruceno"||p.ishod==="n2"))return;(p.stavke||[]).forEach(s=>{if(!(num(s.kol)>0)||jeSeme(s.bik))return;const o=O[s.bik]=O[s.bik]||{bik:s.bik,uk:0,delovi:[]};o.uk+=num(s.kol);o.delovi.push({kol:s.kol,ko:k.naziv})});if(p.n2)n2.push({kol:p.n2Kol||"",ko:k.naziv})});return{L:Object.values(O).sort((a,b)=>a.bik.localeCompare(b.bik,"sr")),n2}}
+function pakOstalo(){const O={},n2=[];klijentiSaPor().forEach(k=>{const p=porOf(k.id);if(!p||!(p.ishod==="naruceno"||p.ishod==="n2"))return;(p.stavke||[]).forEach(s=>{if(!(num(s.kol)>0)||jeSeme(s.bik))return;const o=O[s.bik]=O[s.bik]||{bik:s.bik,uk:0,delovi:[]};o.uk+=num(s.kol);o.delovi.push({kol:s.kol,ko:k.naziv})});if(p.n2)n2.push({kol:p.n2Kol||"",ko:k.naziv})});return{L:Object.values(O).sort((a,b)=>a.bik.localeCompare(b.bik,"sr")),n2}}
 function pakOstaloHtml(){const {L,n2}=pakOstalo();if(!L.length&&!n2.length)return"";return`<div class="pk-os"><div class="pk-ot">Ostala roba u kombiju <small>sve osim semena</small></div>${L.map(o=>`<div class="pk-or"><b>${o.uk}</b><span>${esc(o.bik)}</span><small>${o.delovi.map(d=>`<b>${esc(d.kol)}</b> ${esc(d.ko)}`).join(" · ")}</small></div>`).join("")}${n2.length?`<div class="pk-or"><b>N2</b><span>tečni azot · ${n2.length} klij.</span><small>${n2.map(d=>(d.kol?`<b>${esc(d.kol)} kg</b> `:"")+esc(d.ko)).join(" · ")}</small></div>`:""}</div>`}
 function pakHtml(){const R=pakRows();if(!R.length)return'<p class="note">Nema semena za kanistere.</p>'+pakOstaloHtml();
 
