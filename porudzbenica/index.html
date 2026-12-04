@@ -1281,7 +1281,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->04.12.2026 22:32<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->04.12.2026 22:36<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1459,7 +1459,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->04.12.2026 22:32<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->04.12.2026 22:36<!--/GLVER--></div>
 
  </form>
 
@@ -2557,7 +2557,7 @@ function stTabela(k){const x=S.stListe?.[k];if(!x)return;const[t,L]=x;D=null;
 
 const VER_K=[["prijem","Prijem porudžbine"],["priprema","Priprema porudžbine"],["dostava","Dostava porudžbine"],["status","Status porudžbine"]];
 
-const VER_PRIJEM={klijent:"Klijent pozvao",komercijalista:"Komercijalista pozvao",mejl:"Porudžbenica na mejlu"};
+const VER_PRIJEM={klijent:"Klijent pozvao",komercijalista:"Komercijalista pozvao",mejl:"Porudžbenica na mejlu",visak:"Uzeto iz viška","višak":"Uzeto iz viška"};
 
 const VER_DOSTAVA={kurir:"Kurirska služba",linija:"Linija dostave",vanredna:"Vanredna dostava",drugo:"Drugo"};
 
@@ -4290,8 +4290,8 @@ const vis=sumBik(S.visak[S.mesec]?.stavke,b);let pr=0;Object.values(S.por).forEa
 const k=S.klijentiSvi.find(x=>x.id===kid);if(!k)return false;const id=porId(kid),ex=S.por[id];if(ex?.ver?.faktura||ex?.ver?.otpremnica?.potpisana){toast("Porudžbina klijenta "+k.naziv+" je već sa potpisanom otpremnicom ili fakturisana. Prodaju upiši kroz Prijem kao Vanrednu.");return false}
 if(!confirm("Prodato iz viška: "+b+" × "+q+" doza – "+k.naziv+". Upisati?"))return false;
 const v=new Date().toISOString(),dat=danas(),sx={bik:b,kol:q,izViska:true};let doc;
-if(ex){const zb=(L,o)=>{L=(L||[]).map(x=>({...x}));const e=L.find(x=>x.bik===b&&(o?x.izViska:true));if(e)e.kol=num(e.kol)+q;else L.push(o?sx:{bik:b,kol:q,por:0,izViska:true});return L};doc={stavke:zb(ex.stavke,1),ishod:"naruceno",izmenjeno:v};if(ex.isporuka)doc.isporuka={...ex.isporuka,stavke:zb(ex.isporuka.stavke,0)}}
-else{const broj=prBroj(dat);doc={linijaId:S.linijaId,mesec:S.mesec,klijentId:k.id,klijent:k.naziv,ishod:"naruceno",stavke:[sx],n2:false,n2Kol:"",adresaId:adrese(k)[0].id,ostalo:"",napomena:"Prodato iz viška",komercijalista:S.me||"",izmenjeno:v,datum:dat,broj,ver:{prijem:{nacin:"višak",ko:S.me||"",vreme:v,datum:dat,vremePrijema:"",broj}}}}
+if(ex){const zb=(L,o)=>{L=(L||[]).map(x=>({...x}));const e=L.find(x=>x.bik===b&&(o?x.izViska:true));if(e)e.kol=num(e.kol)+q;else L.push(o?sx:{bik:b,kol:q,por:0,izViska:true});return L};doc={stavke:zb(ex.stavke,1),ishod:"naruceno",izmenjeno:v,dopune:(ex.dopune||[]).concat([{vreme:v,ko:S.me||"",nacin:"visak",datum:dat,vremePrijema:"",stavke:[{bik:b,kol:q}],napomena:"uzeto iz viška"}])};if(!ex.ver?.prijem){const br=ex.broj||prBroj(dat);doc.broj=br;doc.datum=ex.datum||dat;doc.ver={prijem:{nacin:"visak",ko:S.me||"",vreme:v,datum:dat,vremePrijema:"",broj:br}}}if(ex.isporuka)doc.isporuka={...ex.isporuka,stavke:zb(ex.isporuka.stavke,0)}}
+else{const broj=prBroj(dat);doc={linijaId:S.linijaId,mesec:S.mesec,klijentId:k.id,klijent:k.naziv,ishod:"naruceno",stavke:[sx],n2:false,n2Kol:"",adresaId:adrese(k)[0].id,ostalo:"",napomena:"Prodato iz viška",komercijalista:S.me||"",izmenjeno:v,datum:dat,broj,ver:{prijem:{nacin:"visak",ko:S.me||"",vreme:v,datum:dat,vremePrijema:"",broj}}}}
 if(!await write(db.doc("porudzbine/"+id),doc,"merge"))return false;toast("Upisano kod klijenta "+k.naziv+": "+b+" × "+q);return true}
 function visakOstalo(b){const vis=sumBik(S.visak[S.mesec]?.stavke,b);let pr=0;Object.values(S.por).forEach(p=>{if(p.mesec===S.mesec)(p.stavke||[]).forEach(x=>{if(x.izViska&&x.bik===b)pr+=num(x.kol)})});return vis-pr}
 function linVisHtml(k){const V=(S.visak[S.mesec]?.stavke||[]).filter(s=>num(s.kol)>0);const B=[...new Set(V.map(s=>s.bik))].map(b=>({b,o:visakOstalo(b)})).filter(x=>x.o>0);if(!S.linVis)return`<button type="button" class="btn sitno lv-otv" data-act="linvisotv">+ Uzeto iz viška</button>`;return`<div class="lv"><div class="lin-bt">Uzeto iz viška</div>${B.length?`<div class="lv-r"><select id="lvB" aria-label="Bik iz viška"><option value="">Bik iz viška…</option>${B.map(x=>`<option value="${esc(x.b)}">${esc(x.b)} (ostalo ${x.o})</option>`).join("")}</select><input id="lvQ" inputmode="numeric" placeholder="doza" aria-label="Broj doza"><button type="button" class="btn sitno pri" data-act="linvis" data-kid="${esc(k.id)}">Upiši</button><button type="button" class="btn sitno" data-act="linvisotv">Zatvori</button></div><p class="note" style="margin:4px 0 0;font-size:.72rem">Upisuje se u porudžbinu klijenta i skida iz viška.</p>`:`<p class="lin-nic">U višku za ovaj mesec nema semena. Višak se upisuje u Paking listi, uz kanister.</p><button type="button" class="btn sitno" data-act="linvisotv">Zatvori</button>`}</div>`}
