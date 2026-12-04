@@ -200,7 +200,7 @@ nav.tabs .ts{display:none}
 
 .stop .no{font-family:var(--display);font-size:1.6rem;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
 
-.stop.done{opacity:.55}.stop.done .no{color:var(--muted)}
+.stop.done{opacity:.55}.stop.r-bez{border:2px solid #dc2626;background:#fef2f2}.stop.r-bez b{color:#b91c1c}.stop.r-bez .no{color:#dc2626}.stop.done .no{color:var(--muted)}
 
 .stop .acts{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 
@@ -1286,7 +1286,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->04.12.2026 23:37<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->04.12.2026 23:38<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1880,7 +1880,7 @@ function ruta(dan){
     const pre=km(a,P(i))+(d?km(P(j),d):0),post=km(a,P(j))+(d?km(P(i),d):0);if(post+1e-9<pre){order.splice(i,j-i+1,...order.slice(i,j+1).reverse());better=true}}}}
 
   const M=S.paking[S.mesec]?.ruta?.[dan];let rucno=false;
-  if(Array.isArray(M)&&M.length){const all=[...order,...bez];const ix=x=>{const i=M.indexOf(x.k.id);return i<0?1e6+all.indexOf(x):i};all.sort((a,b)=>ix(a)-ix(b));order=all;bez.length=0;rucno=true}
+  if(Array.isArray(M)&&M.length){const all=[...order];const ix=x=>{const i=M.indexOf(x.k.id);return i<0?1e6+all.indexOf(x):i};all.sort((a,b)=>ix(a)-ix(b));order=all;rucno=true}
   let prev=start,ukupno=0;order.forEach(x=>{x.km=prev&&x.L?km(prev,x.L):null;if(x.km)ukupno+=x.km;if(x.L)prev=x.L});
 
   return{order,bez,start,ukupno,rucno};
@@ -1928,17 +1928,17 @@ function renderRuta(){
 
   else if(!nxt)html+=`<div class="empty" style="margin-bottom:12px">Sve stanice za ${esc(S.rutaDan.toLowerCase())} su isporučene.</div>`;
 
-  const stopHtml=(x,i)=>{const k=x.k,done=x.p.isporuceno;const vise=adrese(k).length>1;return `<div class="stop${done?" done":""}"><span class="no">${i}</span><div>${x.eta?`<span class="r-eta" title="Orijentaciono vreme dolaska">≈ ${x.eta}</span>`:""}<b>${esc(k.naziv)}</b> <span class="km">${x.km!=null?"· "+x.km.toFixed(1)+" km":""}</span><br><span class="note r-adr">${esc([x.A?.adresa||(adrese(k).length<2?k.adresa:""),k.mesto].filter(Boolean).join(", ")||"bez adrese")}${vise?" · "+esc(x.A?.naziv||""):""}</span>${x.L?"":(x.A?.adresa||k.mesto)?' <span class="r-nl r-nl-a">nema tačke – vodi po adresi</span>':' <span class="r-nl">nema adrese ni lokacije</span>'}</div>
+  const stopHtml=(x,i)=>{const k=x.k,done=x.p.isporuceno;const vise=adrese(k).length>1;return `<div class="stop${done?" done":""}${x.L?"":" r-bez"}"><span class="no">${i}</span><div>${x.eta?`<span class="r-eta" title="Orijentaciono vreme dolaska">≈ ${x.eta}</span>`:""}<b>${esc(k.naziv)}</b> <span class="km">${x.km!=null?"· "+x.km.toFixed(1)+" km":""}</span><br><span class="note r-adr">${esc([x.A?.adresa||(adrese(k).length<2?k.adresa:""),k.mesto].filter(Boolean).join(", ")||"bez adrese")}${vise?" · "+esc(x.A?.naziv||""):""}</span>${x.L?"":(x.A?.adresa||k.mesto)?' <span class="r-nl r-nl-a">nema tačke – vodi po adresi</span>':' <span class="r-nl">nema adrese ni lokacije</span>'}</div>
 
     <div class="acts">${x.L?`<a class="sm" href="${esc(navHref(x.L))}" target="_blank" rel="noopener">Vodi</a>`:`${vodiHref(k,x.A)?`<a class="sm" href="${esc(vodiHref(k,x.A))}" target="_blank" rel="noopener" title="Vodi me po adresi">Vodi</a>`:""}${(x.A?.adresa||k.mesto)?`<button class="sm" data-act="lokgeo" data-id="${esc(k.id)}" data-aid="${esc(x.A?.id||"")}" title="Odredi tačku na mapi iz adrese">Iz adrese</button>`:`<button class="sm" data-ek="${esc(k.id)}" title="Upiši adresu u kartici klijenta">Upiši adresu</button>`}<button class="sm" data-act="ovdesam" data-id="${esc(k.id)}" data-aid="${esc(x.A?.id||"")}" title="Sačuvaj lokaciju telefona – samo kad ste na mestu istovara">Ovde sam</button>`}
 
-    ${dostava(S.rutaDan)?.status==="zavrsena"?"":done?`<button class="sm" data-vrati="${esc(k.id)}" title="Vrati na neisporučeno">Vrati</button>`:`<button class="sm pri" data-isp="${esc(k.id)}">Isporučeno</button>`}<button class="sm" data-k="${esc(k.id)}">Detalji</button>${!done&&aktivna(S.rutaDan)&&x!==nxt?`<button class="sm" data-act="rsada" data-id="${esc(k.id)}" title="Idem sada prvo kod ovog klijenta" style="color:#16a34a;font-weight:700">▶ Sada</button>`:""}${dostava(S.rutaDan)?.status==="zavrsena"?"":`<button class="sm r-mv" data-rmv="-1" data-id="${esc(k.id)}" title="Pomeri gore" aria-label="Pomeri gore">↑</button><button class="sm r-mv" data-rmv="1" data-id="${esc(k.id)}" title="Pomeri dole" aria-label="Pomeri dole">↓</button>`}</div></div>`};
+    ${dostava(S.rutaDan)?.status==="zavrsena"?"":done?`<button class="sm" data-vrati="${esc(k.id)}" title="Vrati na neisporučeno">Vrati</button>`:`<button class="sm pri" data-isp="${esc(k.id)}">Isporučeno</button>`}<button class="sm" data-k="${esc(k.id)}">Detalji</button>${!done&&x.L&&aktivna(S.rutaDan)&&x!==nxt?`<button class="sm" data-act="rsada" data-id="${esc(k.id)}" title="Idem sada prvo kod ovog klijenta" style="color:#16a34a;font-weight:700">▶ Sada</button>`:""}${dostava(S.rutaDan)?.status==="zavrsena"||!x.L?"":`<button class="sm r-mv" data-rmv="-1" data-id="${esc(k.id)}" title="Pomeri gore" aria-label="Pomeri gore">↑</button><button class="sm r-mv" data-rmv="1" data-id="${esc(k.id)}" title="Pomeri dole" aria-label="Pomeri dole">↓</button>`}</div></div>`};
 
   html+=`<p class="note r-pol">${dP?`Polazak ${esc(pol)} (početak dostave)`:`Planirani polazak <input type="time" id="rPol" value="${esc(pol)}">`} · vreme dolaska je orijentaciono: put ≈ 1,3 × vazdušna linija, 55 km/h, 15 min kod klijenta</p>`;
 
   html+=`<div class="sec"><h3>Redosled <small>${rucno?`ručno složen · <button class="sm" data-act="rutaauto">Vrati najkraći put</button>`:"najkraći put po sačuvanim lokacijama · strelicama ↑↓ složi ručno"}</small></h3><div class="list r-list">${order.map((x,i)=>stopHtml(x,i+1)).join("")||'<p class="note">Nijedan klijent sa porudžbinom još nema sačuvanu lokaciju.</p>'}</div></div>`;
 
-  if(bez.length)html+=`<div class="sec"><h3>Bez tačke na mapi <small>${bez.some(x=>x.A?.adresa||x.k.mesto)?`<button class="sm" data-act="lokbulk">Odredi tačke iz adresa za sve</button>`:""}</small></h3><div class="list r-list">${bez.map((x,i)=>stopHtml(x,order.length+i+1)).join("")}</div><p class="note">Lokacija se određuje na dva načina: „Isporučeno“ na licu mesta pamti mesto parkiranja, a „Odredi lokaciju“ otvara adresu klijenta u Google Maps. Klijent sa lokacijom ulazi u najkraću rutu.</p></div>`;
+  if(bez.length)html+=`<div class="sec"><h3 style="color:#b91c1c">Bez tačke na mapi – ne ulaze u redosled <small>${bez.some(x=>x.A?.adresa||x.k.mesto)?`<button class="sm" data-act="lokbulk">Odredi tačke iz adresa za sve</button>`:""}</small></h3><div class="list r-list">${bez.map((x,i)=>stopHtml(x,order.length+i+1)).join("")}</div><p class="note">Lokacija se određuje na dva načina: „Isporučeno“ na licu mesta pamti mesto parkiranja, a „Odredi lokaciju“ otvara adresu klijenta u Google Maps. Klijent sa lokacijom ulazi u najkraću rutu.</p></div>`;
 
   const rOL=order.filter(x=>x.L);if(rOL.length){const parts=[];for(let i=0;i<rOL.length;i+=4)parts.push(rOL.slice(i,i+4));
 
@@ -4764,7 +4764,7 @@ document.addEventListener("click",async e=>{
   if(t.tagName==="A"){return}
 
   if(t.dataset.act==="bikovi"){S.tab="bikovi";render();return}
-  if(t.dataset.lksel){S.linijaKlId=t.dataset.lksel;render();return}if(t.dataset.rmv){const r=ruta(S.rutaDan),ids=[...r.order,...r.bez].map(x=>x.k.id),i=ids.indexOf(t.dataset.id),j=i+(+t.dataset.rmv);if(i<0||j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];write(db.doc("paking/"+S.linijaId+"_"+S.mesec),{linijaId:S.linijaId,mesec:S.mesec,ruta:{[S.rutaDan]:ids}},"merge");return}if(t.dataset.pkx){const el=t.closest("[data-pkrow]");if(el&&el.dataset.visak){if(confirm("Ukloniti „"+el.dataset.bik+"“ iz viška?"))visakSave(visakSync().filter(x=>x.bik!==el.dataset.bik));return}if(el){el.querySelectorAll("select").forEach(x=>x.value="");pakSave()}return}
+  if(t.dataset.lksel){S.linijaKlId=t.dataset.lksel;render();return}if(t.dataset.rmv){const r=ruta(S.rutaDan),ids=r.order.map(x=>x.k.id),i=ids.indexOf(t.dataset.id),j=i+(+t.dataset.rmv);if(i<0||j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];write(db.doc("paking/"+S.linijaId+"_"+S.mesec),{linijaId:S.linijaId,mesec:S.mesec,ruta:{[S.rutaDan]:ids}},"merge");return}if(t.dataset.pkx){const el=t.closest("[data-pkrow]");if(el&&el.dataset.visak){if(confirm("Ukloniti „"+el.dataset.bik+"“ iz viška?"))visakSave(visakSync().filter(x=>x.bik!==el.dataset.bik));return}if(el){el.querySelectorAll("select").forEach(x=>x.value="");pakSave()}return}
   if(t.dataset.linprijem){const k=S.klijentiSvi.find(x=>x.id===t.dataset.linprijem);if(!k)return;prijemNovi("dostava");S.prD.kl=k.id;S.prD.linijaId=k.linijaId||S.linijaId||"";prijemForma(true);return}
 
   if(t.dataset.obrisip){if(!S.admin)return;if(!confirm("Trajno obrisati ovu porudžbinu?\nOva radnja ne može da se opozove."))return;const p=S.porSvi.find(x=>x.id===t.dataset.obrisip);if(p?.isporuka||verFakturisano(p)){toast("Porudžbina sa isporukom ili fakturom ne može da se obriše");return}if(await write(db.doc("porudzbine/"+t.dataset.obrisip),null,"delete")){toast("Porudžbina obrisana");render()}return}
