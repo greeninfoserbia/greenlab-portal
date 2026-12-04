@@ -1285,7 +1285,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->04.12.2026 23:01<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->04.12.2026 23:07<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1463,7 +1463,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->04.12.2026 23:01<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->04.12.2026 23:07<!--/GLVER--></div>
 
  </form>
 
@@ -2377,7 +2377,7 @@ const porDat=p=>String(p.datum||p.ver?.prijem?.datum||String(p.izmenjeno||p.vrem
 
 function prijemNovi(nacin){const d=new Date();S.prD={nacin:nacin||"",linijaId:"",prijem:"klijent",datum:danas(),vreme:String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"),kl:"",od:S.me||"",kome:"",grupe:[{kat:"",st:[{bik:"",kol:""}]}],nap:""};S.prD.broj=prBroj(S.prD.datum);prijemForma()}
 
-function prijemForma(ostani,fokus){const P=S.prD;if(!P)return;D={prijem:true};if(!P.grupe||!P.grupe.length)P.grupe=[{kat:"",st:[{bik:"",kol:""}]}];const Z=verZaposleni()||[],sc=$("#sheet").scrollTop;
+function prijemForma(ostani,fokus){const P=S.prD;if(!P)return;if(P.nacin==="dostava"&&!P.linijaId){const kk=S.klijentiSvi.find(x=>x.id===P.kl),pl=[kk?.linijaId,S.linijaId].find(x=>x&&S.linije.some(l=>l.id===x));if(pl)P.linijaId=pl}D={prijem:true};if(!P.grupe||!P.grupe.length)P.grupe=[{kat:"",st:[{bik:"",kol:""}]}];const Z=verZaposleni()||[],sc=$("#sheet").scrollTop;
 
   const k=S.klijentiSvi.find(x=>x.id===P.kl),kl=k&&S.linije.find(l=>l.id===(P.nacin==="dostava"&&P.linijaId?P.linijaId:k.linijaId)),mes=P.datum.slice(0,7);
 
@@ -2389,7 +2389,7 @@ function prijemForma(ostani,fokus){const P=S.prD;if(!P)return;D={prijem:true};if
 
   let info="";
 
-  if(P.nacin==="dostava"&&k)info=kl?`${kl.id!==k.linijaId?`<b class="lin-usp">Usputna dostava</b> klijent nije na ovoj liniji – samo ova porudžbina ide linijom ${esc(kl.naziv)}, klijent ostaje gde je bio. `:""}Linija <b>${esc(kl.naziv)}</b> · ${esc(mLabel(mes))}${ex&&(ex.stavke||[]).length?` · već poručeno${ex.broj?" (br. "+esc(ex.broj)+")":""}: ${esc(stavkeTxt(ex.stavke))} – <b>dodaje se u istu porudžbinu</b>`:""}`:`<span class="pf-err">Izaberi kojom linijom ide (polje „Ide linijom dostave“). Ako klijent nije na liniji, biće usputna dostava.</span>`;
+  if(P.nacin==="dostava"&&k)info=kl?`${kl.id!==k.linijaId?`<b class="lin-usp">Usputna dostava</b> klijent nije na ovoj liniji – samo ova porudžbina ide linijom ${esc(kl.naziv)}, klijent ostaje gde je bio. `:""}Linija <b>${esc(kl.naziv)}</b> · ${esc(mLabel(mes))}${ex&&(ex.stavke||[]).length?` · već poručeno${ex.broj?" (br. "+esc(ex.broj)+")":""}: ${esc(stavkeTxt(ex.stavke))} – <b>dodaje se u istu porudžbinu</b>`:""}`:`<span class="pf-err">Izaberi desno u polju „Ide linijom dostave“ kojom linijom roba ide.</span>`;
 
   if(P.nacin==="interna")info="Interna dostava: ne ulazi u promet artikala ni u lager.";
 
