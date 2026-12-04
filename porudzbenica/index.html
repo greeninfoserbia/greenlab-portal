@@ -1267,7 +1267,10 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 .gl-ver{font-size:.62rem;color:#888;white-space:nowrap}.gl-ver-h{font-size:.78rem;color:#c8102e;font-weight:600;margin-top:2px}
 /* Tablet 9" (oko 600-1024px): traka sa dugmetom uvek na dnu, dugmad u zaglavlju se ne lome, sadrzaj ne ide ispod dugmeta Greenlab */
 .sheet.open{display:flex;flex-direction:column}.sheet.open>*{flex:none;width:100%}.sheet.open>.foot{margin-top:auto}#main{padding-bottom:56px}
-@media (max-width:899px){header.top .ctl{flex-wrap:wrap!important;row-gap:6px!important}header.top .ctl .btn{white-space:nowrap}header.top .ctl .month{flex:1 1 300px;justify-content:flex-end}header.top .ctl .month select.big{flex:1 1 auto;max-width:340px}}</style>
+@media (max-width:899px){header.top .ctl{flex-wrap:wrap!important;row-gap:6px!important}header.top .ctl .btn{white-space:nowrap}}
+/* Linija i mesec u gornjem redu zaglavlja, desno ispod Unos (Vladimir 4.12.2026) */
+.hdr-r{display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-width:0}.brand .hdr-r .month{order:0!important;margin:0!important;height:32px!important;flex:none!important;max-width:100%}.brand .hdr-r .month #selLinija{height:30px!important;min-height:30px!important;font-size:.86rem!important;padding:0 22px 0 8px!important;max-width:260px}.brand .hdr-r .month button{height:30px!important;min-height:30px!important;width:26px!important;font-size:.95rem!important}.brand .hdr-r .month span{font-size:.86rem!important;padding:0 6px!important}
+@media (max-width:632px){.brand{flex-wrap:wrap}.hdr-r{width:100%}}.brand h1 small{white-space:nowrap}@media (max-width:700px){.brand{gap:4px}.brand .hdr-r .month #selLinija{max-width:170px}}</style>
 
 </head>
 
@@ -1275,7 +1278,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->04.12.2026 22:14<!--/GLVER--></div><p class="slogan" data-slogan></p></div><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->04.12.2026 22:18<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1286,8 +1289,6 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
     <button class="btn sitno" data-act="quicknew" title="Brzo dodavanje novog klijenta">+ Novi klijent</button>
 
     <button class="btn sitno" data-act="bikovi" id="bikoviB" title="HB i ID brojevi bikova">HB / ID bikovi</button>
-
-    <div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div>
 
   </div>
 
@@ -1455,7 +1456,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->04.12.2026 22:14<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->04.12.2026 22:18<!--/GLVER--></div>
 
  </form>
 
@@ -2199,7 +2200,7 @@ function render(){
 
   try{nazadBar()}catch(e){}
 
-  {const LIN=["pozivi","utovar","ruta","pregled","podesavanja"],MES=["pocetna","statistika","porudzbine","radnilist",...LIN],sl=$("#selLinija"),mo=document.querySelector(".ctl .month"),ct=document.querySelector(".top .ctl");if(sl)sl.style.display=LIN.includes(S.tab)?"":"none";if(mo)mo.style.display=MES.includes(S.tab)?"":"none";if(ct)ct.style.display="";const pb=$("#porsveB");if(pb)pb.style.display=""}
+  {const LIN=["pozivi","utovar","ruta","pregled","podesavanja"],MES=["pocetna","statistika","porudzbine","radnilist",...LIN],sl=$("#selLinija"),mo=document.querySelector(".top .month"),ct=document.querySelector(".top .ctl");if(sl)sl.style.display=LIN.includes(S.tab)?"":"none";if(mo)mo.style.display=MES.includes(S.tab)?"":"none";if(ct)ct.style.display="";const pb=$("#porsveB");if(pb)pb.style.display=""}
 
   try{const n=fpListe().za.filter(p=>!p.ver.otpremnica.problem).length,bg=$("#fpBadge");if(bg){bg.textContent=n;bg.hidden=!n}}catch(e){}
 
