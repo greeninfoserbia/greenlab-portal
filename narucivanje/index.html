@@ -319,8 +319,7 @@ nav.tb button{font-size:.72rem}
 .poc-r #chat h3{margin:0 0 4px}
 #chat .chw{max-height:min(50vh,400px);min-height:200px}
 .poc-r .chf textarea{min-height:40px}
-@media (max-width:899px){.poc2{display:block}.poc-r{display:none}}
-@media (max-width:899px){#chPop [data-cpfull]{display:none}}
+@media (max-width:899px){.poc2{display:flex;flex-direction:column;gap:10px}.poc-r{order:-1;position:static}#chat .chw{max-height:42vh;min-height:140px}}
 </style>
 </head>
 <body>
@@ -433,7 +432,7 @@ function chDan(t){const d=new Date(t||0),p=n=>String(n).padStart(2,"0");return p
 function chNit(L,mojOd){let h="",dan="";L.forEach(m=>{const d=chDan(m.t);if(d!==dan){dan=d;h+='<div class="chd">'+esc(d)+'</div>'}h+='<div class="chm'+(m.od===mojOd?' ja':'')+'">'+esc(m.tekst||"")+'<small>'+esc((m.ko||(m.od==="g"?"Greenlab":"Klijent"))+" · "+chVr(m.t).slice(-5))+'</small></div>'});return h}
 function chNepr(){const c=num(S.chat?.kCitao);return (S.chatL||[]).filter(m=>m.od==="g"&&num(m.t)>c).length}
 function porukeHtml(){const L=S.chatL||[];
-  return '<div class="card" id="chat"><h3>💬 Greenlab</h3><p class="note" style="margin:0 0 6px">Pišite nam – odgovaramo čim vidimo poruku.</p>'
+  return '<div class="card" id="chat"><h3>💬 Poruke sa Greenlab-om</h3><p class="note" style="margin:0 0 6px">Pišite nam – odgovaramo čim vidimo poruku.</p>'
    +(S.chatGr?'<div class="ch-pr" title="'+esc(S.chatGr)+'">Poruke još nisu uključene. Za sva pitanja pozovite Greenlab.</div>':'<div class="chw" id="chw">'+(L.length?chNit(L,"k"):'<div class="ch-pr">'+(S.chatOk?'Još nema poruka. Napišite prvu.':'Učitavanje…')+'</div>')+'</div>')
    +'<div class="chf"><textarea id="chTx" maxlength="2000" placeholder="Napišite poruku…" aria-label="Poruka">'+esc(S.chatTxt||"")+'</textarea><button class="btn pri" data-chs="1">Pošalji</button></div></div>'}
 function chZvuk(){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=chZvuk.c||(chZvuk.c=new A());[0,.22].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.25,c.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d+.18);o.connect(g).connect(c.destination);o.start(c.currentTime+d);o.stop(c.currentTime+d+.2)})}catch(e){}}
