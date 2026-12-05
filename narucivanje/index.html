@@ -150,7 +150,7 @@ function mojeHtml(){const N=S.nar.slice().sort((a,b)=>String(b.vreme).localeComp
   h+=N.map(n=>{const p=n.porId?S.por.find(x=>x.id===n.porId):null;const st=n.status==="odbijeno"?["Odbijeno","st-x",-1]:n.status==="otkazano"?["Otkazano","st-x",-1]:n.status==="poslato"?["Poslato – čeka potvrdu","st-0",0]:porStatus(p);
     const dod=(n.napomena?'<p class="note" style="margin:0">Napomena: '+esc(n.napomena)+'</p>':'')+(n.razlog?'<p class="note" style="margin:0;color:#c8102e">Razlog: '+esc(n.razlog)+'</p>':'')+(p?.broj?'<p class="note" style="margin:0">Broj porudžbine: '+esc(p.broj)+'</p>':'')+'<p class="note" style="margin:2px 0 6px">Iznos: '+esc(din(n.iznos))+'</p>';
     const dg=(n.status==="poslato"?'<button class="btn sm red" data-otk="'+esc(n.id)+'">Otkaži</button> ':'')+'<button class="btn sm" data-ponovo="n:'+esc(n.id)+'">↻ Poruči ponovo</button>';
-    return porKartica("Iz aplikacije",datC(n.vreme),(p?.isporuka?.stavke||p?.stavke||n.stavke||[]),st,dod,dg)}).join("");
+    return porKartica("Iz aplikacije",datC(n.vreme),(n.stavke||[]),st,dod,dg)}).join("");
   if(P.length)h+='<h3>Ranije kupovine</h3>'+P.map(p=>{const st=porStatus(p),sv=p.isporuka?.stavke||p.ver?.dostava?.stavkeKes||p.stavke||[],ima=sv.some(x=>{const a=artByName(x.bik);return a&&zaProdaju(a)});return porKartica(p.broj?"Porudžbina "+p.broj:"Porudžbina",datC(p.datum||p.isporuka?.datum||"")||p.mesec||"",sv,st,"",ima?'<button class="btn sm" data-ponovo="p:'+esc(p.id)+'">↻ Poruči ponovo</button>':'')}).join("");
   if(!N.length&&!P.length)h+='<div class="empty">Još nemate porudžbina.</div>';return h}
 function karticaHtml(){const R=[];
