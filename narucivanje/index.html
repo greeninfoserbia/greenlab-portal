@@ -118,6 +118,7 @@ nav.tb button{min-height:52px;font-size:.72rem}nav.tb button svg{width:20px;heig
 .qty button{width:28px;height:28px}.qty input{width:36px;height:28px}.art .btn.sm{padding:3px 9px;font-size:.76rem}
 .lst .pg{margin:6px 0 0}.lst h3{margin:8px 0 0}
 .lst{grid-template-columns:minmax(0,1fr)}@media (min-width:860px){.lst{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}.art{min-width:0}.art .n b{flex:0 1 auto;min-width:0}.art .n small{flex:0 100000 auto;min-width:0}.art .c{flex:none}
+@media (max-width:600px){.art .n{white-space:normal;display:block}.art .n b{display:inline;font-size:.82rem;line-height:1.2}.art .n small{display:block;margin:0}}
 </style>
 </head>
 <body>
@@ -143,7 +144,7 @@ const din=x=>r2(num(x)).toLocaleString("sr-RS",{minimumFractionDigits:0,maximumF
 const datC=d=>{d=String(d||"").slice(0,10);return d.length===10?d.slice(8,10)+"."+d.slice(5,7)+"."+d.slice(0,4):""};
 const toast=m=>{const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-const S={tab:"pocetna",kid:"",k:null,art:[],por:[],nar:[],upl:[],ps:[],potv:[],q:"",kat:"",korpa:{},nap:"",korpaOtv:false,uc:{}};
+const S={tab:"pocetna",kat:"Markice",kid:"",k:null,art:[],por:[],nar:[],upl:[],ps:[],potv:[],q:"",korpa:{},nap:"",korpaOtv:false,uc:{}};
 const jeSemeA=a=>/^Seme/i.test(a?.kategorija||"");
 const zaProdaju=a=>a&&a.aktivan!==false&&!jeSemeA(a)&&num(a.cena)>0;
 const artByName=n=>S.art.find(a=>String(a.naziv).toUpperCase()===String(n).toUpperCase());
@@ -233,15 +234,15 @@ function render(){if(!S.kid)return;document.querySelectorAll("#nav button").forE
   kbar();if(S.keepScroll){window.scrollTo(0,sc);S.keepScroll=false}}
 function kbar(){const b=$("#kbar"),z=korpaZbir();if(S.tab!=="poruci"||S.korpaOtv||!z.n){b.hidden=true;return}b.hidden=false;b.innerHTML='<button data-act="korpa"><span style="font-weight:400;font-size:.82rem;text-align:left;line-height:1.25">'+z.n+' '+(z.n===1?"artikal":"artikala")+'<br><b style="font-size:.95rem">'+esc(din(z.uk))+'</b></span><span style="white-space:nowrap">Naruči ›</span></button>'}
 function poruciHtml(){const A=S.art.filter(zaProdaju);if(!S.art.length)return'<div class="empty">Učitavanje cenovnika…</div>';
-  const kats=[...new Set(A.map(a=>a.kategorija||"Ostalo"))].sort((a,b)=>a.localeCompare(b,"sr"));const q=S.q.trim().toLowerCase();
+  const kats=[...new Set(A.map(a=>a.kategorija||"Ostalo"))].sort((a,b)=>a.localeCompare(b,"sr"));if(S.kat&&!kats.includes(S.kat))S.kat="";const q=S.q.trim().toLowerCase();
   const L=A.filter(a=>(!S.kat||(a.kategorija||"Ostalo")===S.kat)&&(!q||String(a.naziv).toLowerCase().includes(q))).sort((a,b)=>String(a.kategorija).localeCompare(String(b.kategorija),"sr")||String(a.naziv).localeCompare(String(b.naziv),"sr"));
   const rb=num(S.k?.rabat),ut=uToku();let h=(ut?'<div class="utoku"><span>📦 <b>'+ut+'</b> '+(ut===1?'porudžbina je':'porudžbine su')+' u toku</span><button class="btn sm" data-tab="moje">Status ›</button></div>':'')+'<div class="srch"><input id="q" type="search" placeholder="🔍 Pronađi artikal" value="'+esc(S.q)+'" aria-label="Pronađi artikal"></div>';
   h+='<div class="kats"><button data-kat="" aria-pressed="'+(!S.kat)+'">Sve</button>'+kats.map(k=>'<button data-kat="'+esc(k)+'" aria-pressed="'+(S.kat===k)+'">'+esc(k)+'</button>').join("")+'</div>';
   h+='<p class="note" style="margin:0 0 6px">Cene su po komadu, bez PDV-a'+(rb?' · sa Vašim rabatom <b>'+rb+'%</b>':'')+'.</p>';
   const pk=a=>{const w=String(a.naziv).trim().split(/\s+/);return w.length>2?(a.kategorija||"Ostalo")+"|"+w.slice(0,2).join(" "):""},cnt={};L.forEach(a=>{const k=pk(a);if(k)cnt[k]=(cnt[k]||0)+1});
   let gr="",pg="";h+='<div class="card" style="padding:4px 12px"><div class="lst">'+(L.map(a=>{const kol=num(S.korpa[a.naziv]),rr=rabat(a.naziv),c=cenaOf(a)*(1-rr/100);let g="";
-     if((a.kategorija||"Ostalo")!==gr){gr=a.kategorija||"Ostalo";pg="";if(!S.kat)g+='<h3>'+esc(gr)+'</h3>'}
-     const k=pk(a),pod=k&&cnt[k]>1;let ime=a.naziv;if(pod){const p=k.split("|")[1];if(p!==pg){pg=p;g+='<div class="pg">'+esc(p)+'</div>'}ime=String(a.naziv).trim().split(/\s+/).slice(2).join(" ")}else pg="";
+     if((a.kategorija||"Ostalo")!==gr){gr=a.kategorija||"Ostalo";pg="";}
+     const k="",pod=false;let ime=a.naziv;if(pod){const p=k.split("|")[1];if(p!==pg){pg=p;g+='<div class="pg">'+esc(p)+'</div>'}ime=String(a.naziv).trim().split(/\s+/).slice(2).join(" ")}else pg="";
      return g+'<div class="art"><div class="n"><b>'+esc(ime)+'</b>'+(a.opis?'<small>'+esc(a.opis)+'</small>':'')+(num(a.pdv??10)!==20?'<small>PDV '+esc(a.pdv??10)+'%</small>':'')+'</div>'+(ceneOf(a)?'':'<div class="c">'+(rr?'<small style="text-decoration:line-through;color:#9ca3af">'+esc(din(cenaOf(a)))+'</small>':'')+'<b>'+esc(din(c))+'</b></div>')+''+(ceneOf(a)?'<select data-cizs="'+esc(a.naziv)+'" aria-label="Cena" style="height:28px;border:1px solid var(--line);border-radius:999px;padding:0 6px;font-size:.78rem;background:#fff;flex:none">'+ceneOf(a).map(v=>'<option value="'+v+'"'+(v===cenaOf(a)?' selected':'')+'>'+esc(din(v*(1-rabat(a.naziv)/100)))+'</option>').join("")+'</select>':'')+(jeStampa(a)?'<button class="btn sm'+(kol?' pri':'')+'" data-stm="1">🖨 '+(kol?kol+' brojeva':'Brojevi')+'</button></div>':'<div class="qty'+(kol?" on":"")+'"><button data-m="'+esc(a.naziv)+'" aria-label="Manje">−</button><input inputmode="numeric" data-k="'+esc(a.naziv)+'" value="'+(kol||"")+'" placeholder="0" aria-label="Količina '+esc(a.naziv)+'"><button data-p="'+esc(a.naziv)+'" aria-label="Više">+</button></div></div>')}).join("")||'<div class="empty">Nema artikala za ovu pretragu.</div>')+'</div></div>';
   return h+stampaHtml()+'<p class="note">Zamrznuto seme poručujete kod svog komercijaliste.</p>'}
 function korpaHtml(){const L=korpaLista(),z=korpaZbir();let h='<button class="btn sm" data-act="korpax">‹ Nazad – dodaj još</button><h2 style="margin-top:12px">Vaša narudžba</h2>';
