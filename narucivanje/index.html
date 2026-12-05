@@ -320,6 +320,28 @@ nav.tb button{font-size:.72rem}
 #chat .chw{max-height:min(50vh,400px);min-height:200px}
 .poc-r .chf textarea{min-height:40px}
 @media (max-width:899px){.poc2{display:flex;flex-direction:column;gap:10px}.poc-r{order:-1;position:static}#chat .chw{max-height:42vh;min-height:140px}}
+/* 💬 jedan stalni prozor za poruke desno dole, svetlozelen (5.12.2026) */
+#chPop{background:#f0fdf4;border:1px solid #86efac;box-shadow:0 10px 32px rgba(20,83,45,.18)}
+#chPop .cp-h{background:#dcfce7;border-bottom:2px solid #16a34a;color:#14532d}
+#chPop .cp-h small{color:#3f6f4f}
+#chPop .cp-h button{background:#fff;color:#14532d;border:1px solid #bbf7d0}
+#chPop .chw,#chPop .cp-l{background:#f0fdf4}
+#chPop .chm{background:#fff;border-color:#d1fae5}
+#chPop .chm.ja{background:#bbf7d0;border-color:#86efac}
+#chPop .chd{background:#dcfce7;color:#166534}
+#chPop .chf{background:#f0fdf4;border-top:1px solid #bbf7d0}
+#chPop .chf textarea{border-color:#86efac;background:#fff}
+#chPop .cp-pisi{background:#fff;border-color:#bbf7d0}
+#chPop.vel{width:480px;height:calc(100vh - 150px)}
+#chPop.min{width:auto;height:auto;border-radius:999px;overflow:hidden}
+#chPop .cp-bar{display:flex;align-items:center;gap:8px;border:0;background:#dcfce7;color:#14532d;font:inherit;font-weight:700;font-size:.92rem;padding:10px 18px;cursor:pointer;white-space:nowrap;max-width:calc(100vw - 30px)}
+#chPop .cp-bar span{overflow:hidden;text-overflow:ellipsis}
+#chPop .cp-bar b{background:#c8102e;color:#fff;border-radius:999px;padding:0 7px;font-size:.74rem;line-height:1.5}
+#chPop.min.nov{border-color:#16a34a;animation:chPuls 1.6s ease-in-out infinite}
+#chPop.min.nov .cp-bar{background:#16a34a;color:#fff}
+@media (max-width:600px){#chPop.min{left:auto;right:12px;width:auto;height:auto}#chPop.vel{height:calc(100vh - 120px)}}
+#chFab{display:none!important}
+body:has(.kbar:not([hidden])) #chPop.min{bottom:calc(124px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -447,9 +469,11 @@ function popEl(){let p=document.getElementById("chPop");if(!p){p=document.create
 function popPosle(){const w=document.getElementById("cpw");if(w)w.scrollTop=w.scrollHeight;const t=document.getElementById("cpTx");if(t&&S.popFok){t.focus();t.setSelectionRange(t.value.length,t.value.length)}}
 function popOtvori(){S.popOtv=true;popRender()}
 function popZatvori(){S.popOtv=false;popRender()}
-function popVeliki(){popZatvori();S.tab="pocetna";S.korpaOtv=false;render();setTimeout(()=>document.getElementById("chat")?.scrollIntoView({behavior:"smooth",block:"center"}),50)}
-function popRender(){const p=popEl();if(!S.popOtv||!S.kid||!ja()){p.hidden=true;return}p.hidden=false;const L=S.chatL||[];
-  p.innerHTML='<div class="cp-h"><b>💬 Greenlab<small>poruke</small></b><button data-cpfull title="Otvori na Početnoj" aria-label="Otvori veće">⤢</button><button data-cpx title="Zatvori" aria-label="Zatvori">×</button></div><div class="chw cp-w" id="cpw">'+(L.length?chNit(L,"k"):'<div class="ch-pr">Napišite nam poruku.</div>')+'</div><div class="chf"><textarea id="cpTx" maxlength="2000" placeholder="Napišite poruku…" aria-label="Poruka">'+esc(S.popTxt||"")+'</textarea><button class="btn pri" data-cps="1">Pošalji</button></div>';popPosle()}
+function popVeliki(){S.popVel=!S.popVel;popRender()}
+function popRender(){const p=popEl();if(!S.kid||!ja()){p.hidden=true;return}p.hidden=false;p.classList.toggle("vel",!!(S.popOtv&&S.popVel));
+  if(!S.popOtv){const n=chNepr();p.classList.add("min");p.classList.toggle("nov",!!n);p.innerHTML='<button class="cp-bar" data-cpk="" title="Poruke sa Greenlab-om">💬 <span>'+(n?'Nova poruka od Greenlab-a':'Poruke Greenlab-u')+'</span>'+(n?'<b>'+n+'</b>':'')+'</button>';return}
+  p.classList.remove("min","nov");const L=S.chatL||[];
+  p.innerHTML='<div class="cp-h"><b>💬 Greenlab<small>poruke</small></b><button data-cpfull title="Veći / manji prozor" aria-label="Veći prozor">⤢</button><button data-cpx title="Zatvori" aria-label="Zatvori">×</button></div><div class="chw cp-w" id="cpw">'+(L.length?chNit(L,"k"):'<div class="ch-pr">Napišite nam poruku.</div>')+'</div><div class="chf"><textarea id="cpTx" maxlength="2000" placeholder="Napišite poruku…" aria-label="Poruka">'+esc(S.popTxt||"")+'</textarea><button class="btn pri" data-cps="1">Pošalji</button></div>';popPosle()}
 async function popPosalji(){const t=document.getElementById("cpTx"),tx=String(t?.value||"").trim();if(!tx){t?.focus();return}if(S.pregled){toast("Pregled – ovde klijent šalje poruku.");return}
   const v=Date.now(),ko=[jaIme(),ja()?.prezime].filter(Boolean).join(" ")||S.k?.naziv||"Klijent";
   try{const b=db.batch();b.set(db.collection("chat/"+S.kid+"/poruke").doc(),{od:"k",tekst:tx.slice(0,2000),t:v,ko,klijentId:S.kid,vreme:firebase.firestore.FieldValue.serverTimestamp()});
@@ -462,7 +486,7 @@ const UPUT_KL=[
  ["3. Kako poručiti",`<ol><li>Dole izaberite <b>Poruči</b>.</li><li>Izaberite grupu (Identifikacija, Aplikatori…) ili ukucajte naziv u pretragu.</li><li>Količinu menjate dugmićima <b>+</b> i <b>−</b> ili je upišete.</li><li>Za markice sa brojevima pritisnite <b>🖨 Brojevi</b> i upišite brojeve tačno kako treba da budu odštampani, sa nulama na početku.</li><li>Dole pritisnite <b>Naruči ›</b>, proverite spisak, izaberite da li je hitno, po želji upišite napomenu i pritisnite <b>✓ Potvrdi narudžbu</b>.</li><li>Cene u cenovniku su po komadu, bez PDV-a i bez rabata. Konačan iznos je na fakturi.</li><li>Zamrznuto seme i dalje poručujete kod svog komercijaliste.</li></ol>`],
  ["4. Status porudžbine",`<ol><li>Dole izaberite <b>Status</b>.</li><li>Za svaku porudžbinu se vidi gde je: <b>Primljeno</b> (plavo) → <b>Spakovano</b> (žuto) → <b>Na putu</b> (narandžasto) → <b>Dostavljeno</b> (zeleno).</li></ol>`],
  ["5. Kad roba stigne – broj otpremnice",`<ol><li>Gore se pojavi žuta traka <b>Upišite broj otpremnice</b>.</li><li>Dodirnite je, upišite broj sa otpremnice koju ste dobili uz robu i pritisnite <b>Pošalji</b>.</li><li>Time potvrđujete da je roba stigla, i isporuka se zatvara.</li></ol>`],
- ["6. Poruke Greenlab-u",`<ol><li>Na <b>Početnoj</b> je okvir <b>💬 Poruke sa Greenlab-om</b>. Napišite poruku i pritisnite <b>Pošalji</b>.</li><li>U svakoj kartici dole desno stoji okruglo dugme 💬. Dodir vodi na razgovor.</li><li>Kad vam odgovorimo, telefon se oglasi i dugme 💬 postane crveno.</li></ol>`],
+ ["6. Poruke Greenlab-u",`<ol><li>Dole desno, u svakoj kartici, stoji zelena traka <b>💬 Poruke Greenlab-u</b>. Dodirnite je, napišite poruku i pritisnite <b>Pošalji</b>.</li><li>Dugme <b>⤢</b> pravi prozor većim, a <b>×</b> ga skuplja.</li><li>Kad vam odgovorimo, telefon se oglasi i prozor sa porukom se sam otvori.</li></ol>`],
  ["7. Kupljena roba i uslovi",`<ol><li><b>Kartica</b> pokazuje šta ste kupovali. Dugme <b>+</b> dodaje taj artikal u novu narudžbu.</li><li><b>Uslovi</b> pokazuju vaš rabat i način plaćanja.</li></ol>`]];
 function uputstvaHtml(){return '<h2>Uputstva</h2><div class="card guide-k">'+UPUT_KL.map((x,i)=>'<details'+(i?'':' open')+'><summary>'+x[0]+'</summary>'+x[1]+'</details>').join("")+'<p class="note" style="margin:10px 0 0">Ako nešto nije jasno, pišite nam preko dugmeta 💬 dole desno.</p></div>'}
 function chVidljiv(){const w=document.getElementById("chw");if(!w)return false;const r=w.getBoundingClientRect();return r.bottom>60&&r.top<innerHeight-60}
@@ -539,7 +563,7 @@ function potvZnak(){const n=S.pregled?0:cekaPotvrdu().length;try{if(navigator.se
 function potvBaner(){const n=potvZnak(),m=otpCeka().length;const ob=m?'<button class="potv-bnr" data-tab="moje" style="background:#fffbeb;border-color:#fde68a"><span style="font-size:1.3rem">📄</span><span><b>Upišite broj otpremnice</b><small>'+(m===1?'Jedna isporuka čeka':m+' isporuke čekaju')+' broj otpremnice.</small></span><span class="potv-str">›</span></button>':"";if(!n)return ob;return'<button class="potv-bnr" data-tab="moje"><span class="potv-dot"></span><span><b>Potvrdite preuzimanje pošiljke</b><small>'+(n===1?'Jedna pošiljka':n+' pošiljke')+' čeka vašu potvrdu – porudžbina se tako zatvara. Pošaljite i fotografiju potpisane otpremnice.</small></span><span class="potv-str">›</span></button>'+ob}
 function render(){if(!S.kid)return;document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));{const st=document.querySelector("#nav [data-tab=moje]");if(st){let bd=st.querySelector(".bdg");if(!bd){bd=document.createElement("span");bd.className="bdg";st.appendChild(bd)}const u=uToku();bd.textContent=u||""}}
   if(!ja()&&!S.licaOk){document.body.classList.add("bira");$("#kbar").hidden=true;$("#main").innerHTML='<div class="empty" style="padding:60px 0;text-align:center">Učitavanje…</div>';return}if(!ja()){document.body.classList.add("bira");$("#main").innerHTML=licaHtml();$("#kbar").hidden=true;return}document.body.classList.remove("bira");
-  const sc=window.scrollY;$("#main").innerHTML=(S.pregled?'<div class="card" style="background:#fef9c3;border-color:#fde047;padding:8px 12px;font-size:.9rem">👁 <b>Pregled kao klijent</b> – ovako vidi '+esc(S.k?.naziv||"")+'. Porudžbine se ne šalju. <a href="" onclick="location.reload();return false">Izađi</a></div>':'')+potvBaner()+(S.uc.zabrana?'<div class="card" style="border-color:#fecaca;color:#c8102e">Deo podataka nije dostupan (zabrana pristupa). Javite Greenlab-u.</div>':"")+(S.tab==="poruci"?(S.korpaOtv?korpaHtml():poruciHtml()):S.tab==="pocetna"?('<div class="poc2"><div class="poc-l">'+pocetnaHtml()+'</div><aside class="poc-r">'+porukeHtml()+'</aside></div>'):S.tab==="moje"?mojeHtml():S.tab==="uslovi"?usloviHtml():S.tab==="uputstva"?uputstvaHtml():karticaHtml());chPosle();
+  const sc=window.scrollY;$("#main").innerHTML=(S.pregled?'<div class="card" style="background:#fef9c3;border-color:#fde047;padding:8px 12px;font-size:.9rem">👁 <b>Pregled kao klijent</b> – ovako vidi '+esc(S.k?.naziv||"")+'. Porudžbine se ne šalju. <a href="" onclick="location.reload();return false">Izađi</a></div>':'')+potvBaner()+(S.uc.zabrana?'<div class="card" style="border-color:#fecaca;color:#c8102e">Deo podataka nije dostupan (zabrana pristupa). Javite Greenlab-u.</div>':"")+(S.tab==="poruci"?(S.korpaOtv?korpaHtml():poruciHtml()):S.tab==="pocetna"?pocetnaHtml():S.tab==="moje"?mojeHtml():S.tab==="uslovi"?usloviHtml():S.tab==="uputstva"?uputstvaHtml():karticaHtml());chPosle();
   kbar();if(S.keepScroll){window.scrollTo(0,sc);S.keepScroll=false}}
 function kbar(){const b=$("#kbar"),z=korpaZbir();if(S.tab!=="poruci"||S.korpaOtv||!z.n){b.hidden=true;return}b.hidden=false;b.innerHTML='<button data-act="korpa"><span style="font-weight:400;font-size:.82rem;text-align:left;line-height:1.25">'+z.n+' '+(z.n===1?"artikal":"artikala")+'<br><b style="font-size:.95rem">'+esc(din(z.uk))+'</b></span><span style="white-space:nowrap">Naruči ›</span></button>'}
 function poruciHtml(){const A=S.art.filter(zaProdaju);if(!S.art.length)return'<div class="empty">Učitavanje cenovnika…</div>';
