@@ -1305,7 +1305,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 21:25<!--/GLVER--></div><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 21:45<!--/GLVER--></div><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1487,7 +1487,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->05.12.2026 21:25<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->05.12.2026 21:45<!--/GLVER--></div>
 
  </form>
 
@@ -3532,6 +3532,34 @@ function verIzIsp(isp,staro,klNaziv){const V={...(staro?.ver||{})},v=isp.vreme||
   else{d.otpremnica=isp.otpremnica||"";d.porBroj=isp.porudzbenica||""}
   V.dostava=d;const pr=(staro?.stavke||[]).some(x=>num(x.kol)>0)?verPredlog(staro.stavke,st):"celost";
   V.status={vrednost:V.status?.vrednost&&V.status.vrednost!=="nije"?V.status.vrednost:pr,predlog:pr,ko,vreme:v,...(pr==="nepotpuno"?{razlog:V.status?.razlog||isp.napomena||"upisano u Ruti"}:{})};return V}
+/* ===== Dopuna primljene porudžbine (uz obavezan razlog) ===== */
+function dopHtml(p){const V=p.ver||{};if(!V.prijem||V.status)return"";
+  const posle=(p.dopune||[]).filter(d=>d.razlog&&V.priprema&&String(d.vreme)>String(V.priprema.vreme||""));
+  const upoz=posle.length?'<p style="margin:6px 0 0;color:#c8102e;font-weight:600">⚠ Dopuna je upisana posle pripreme – spakovati: '+esc(posle.map(d=>stavkeTxt(d.stavke)).join(", "))+'</p>':'';
+  if(D.dopId!==p.id)return '<div style="margin:8px 0 0"><button class="btn" data-dop="otvori">➕ Dopuni porudžbinu</button></div>'+upoz;
+  const L=D.dopS;return upoz+'<div class="sec" style="border:2px solid #d97706;background:#fffbeb;margin-top:8px"><h3 style="margin:0">➕ Dopuna porudžbine</h3>'
+   +'<datalist id="dopArt">'+[...new Set([...(p.stavke||[]).map(s=>s.bik),...(S.artikli||[])])].map(a=>'<option value="'+esc(a)+'">').join("")+'</datalist>'
+   +L.map((r,i)=>'<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><input list="dopArt" data-dopr="'+i+'" data-dopf="bik" value="'+esc(r.bik)+'" placeholder="Artikal" style="flex:1;min-width:0" autocomplete="off"><input type="number" min="1" inputmode="numeric" data-dopr="'+i+'" data-dopf="kol" value="'+esc(r.kol)+'" placeholder="kom" style="width:90px">'+(L.length>1?'<button class="btn sitno" data-dop="x" data-i="'+i+'">×</button>':'')+'</div>').join("")
+   +'<button class="btn sitno" data-dop="plus" style="margin-top:6px">+ još jedan artikal</button>'
+   +'<label class="f" style="margin-top:8px">Razlog dopune <b style="color:#c8102e">(obavezno)</b><textarea id="dopRaz" rows="2" placeholder="npr. klijent naknadno tražio još markica telefonom">'+esc(D.dopRaz||"")+'</textarea></label>'
+   +'<div style="display:flex;gap:8px;margin-top:8px"><button class="btn pri" data-dop="sacuvaj">✓ Sačuvaj dopunu</button><button class="btn" data-dop="odustani">Odustani</button></div></div>'}
+async function dopSacuvaj(){const p=S.porSvi.find(x=>x.id===D.dopId);if(!p)return;const raz=String(D.dopRaz||"").trim();
+  const st=(D.dopS||[]).map(r=>({bik:String(r.bik||"").trim(),kol:num(r.kol)})).filter(r=>r.bik||r.kol);
+  if(!st.length){toast("Upišite artikal i količinu");return}if(st.some(r=>!r.bik)){toast("Upišite naziv artikla");return}if(st.some(r=>!(r.kol>0))){toast("Upišite količinu");return}
+  if(raz.length<3){toast("Upišite razlog dopune");$("#dopRaz")?.focus();return}
+  const V=p.ver||{};if(V.priprema&&!confirm("Porudžbina je već pripremljena (spakovana).\nDopuna "+st.map(x=>x.bik+" × "+x.kol).join(", ")+" mora da se dopakuje.\nSačuvati dopunu?"))return;
+  const v=new Date().toISOString(),nst=(p.stavke||[]).map(x=>({...x}));st.forEach(x=>{const e=nst.find(y=>y.bik===x.bik&&!y.izViska);if(e)e.kol=num(e.kol)+x.kol;else nst.push({...x})});
+  const up={stavke:nst,izmenjeno:v,dopune:(p.dopune||[]).concat([{vreme:v,ko:S.me||"",nacin:"dopuna",datum:danas(),stavke:st,razlog:raz}]),napomena:[p.napomena,"Dopuna "+datC(danas())+": "+raz].filter(Boolean).join(" · ")};
+  if(p.ishod==="n2")up.ishod="naruceno";
+  if(!await write(db.doc("porudzbine/"+p.id),up,"merge"))return;
+  D.dopId=null;D.dopS=null;D.dopRaz="";toast("Porudžbina dopunjena: "+st.map(x=>x.bik+" × "+x.kol).join(", "))}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-dop]");if(!t||!D)return;const a=t.dataset.dop;
+  if(a==="otvori"){D.dopId=D.ver;D.dopS=[{bik:"",kol:""}];D.dopRaz="";drawVer();return}
+  if(a==="odustani"){D.dopId=null;drawVer();return}
+  if(a==="plus"){D.dopS.push({bik:"",kol:""});drawVer();return}
+  if(a==="x"){D.dopS.splice(+t.dataset.i,1);drawVer();return}
+  if(a==="sacuvaj"){dopSacuvaj();return}});
+document.addEventListener("input",e=>{const x=e.target;if(!D||!D.dopS)return;if(x.dataset&&x.dataset.dopr!==undefined){const r=D.dopS[+x.dataset.dopr];if(r)r[x.dataset.dopf]=x.value}else if(x.id==="dopRaz")D.dopRaz=x.value});
 function verOpen(id){D={ver:id,ispr:null,vIsp:null};drawVer();$("#sheet").classList.add("open");$("#sheet").scrollTop=0}
 
 const RASP_OB=/^(MARKICA (GOVEDA|OVCE|SVINJE)|MARKICE M10|MIKRO[ČC]IP)/;
@@ -3730,13 +3758,13 @@ function drawVer(){const p=S.porSvi.find(x=>x.id===D.ver);if(!p){closeSheet();re
 
       ${potvBox(p)}<label class="f">Status porudžbine${sel("vStatus",VER_STATUS,D.ispr==="status"?o.vrednost:(potvOf(p.id)?.stanje||pred))}</label>${SALJE(V.dostava?.nacin)||o.kako||potvOf(p.id)?`<label class="f">Kako je potvrđeno${sel("vStKako",POTV_KAKO,o.kako||(potvOf(p.id)?"aplikacija":"telefon"))}</label>`:""}<label class="f">Razlog <small class="note">(obavezno ako nije sve dostavljeno)</small><input id="vStRaz" value="${esc(o.razlog||(D.ispr!=="status"&&potvOf(p.id)?.razlog)||"")}" placeholder="npr. nije bilo doze na lageru, klijent nije bio kod kuće"></label>`};
 
-  const prikaz=k=>{const o=V[k];if(k==="prijem")return esc(VER_PRIJEM[o.nacin]||"")+(o.broj?" · br. <b>"+esc(o.broj)+"</b>":"")+(o.datum?" · "+esc(datC(o.datum))+(o.vremePrijema?" u "+esc(o.vremePrijema):""):"")+((p.dopune||[]).length?"<br><small class=note>Dopune: "+p.dopune.map(d=>esc(datC(d.datum||String(d.vreme).slice(0,10)))+" – "+esc(stavkeTxt(d.stavke))+" ("+esc(VER_PRIJEM[d.nacin]||"")+", "+esc(d.ko||"")+")").join("; ")+"</small>":"");if(k==="priprema")return "pakovao "+esc(o.ko||"")+raspPrikaz(o)+(o.rasponi&&Object.keys(o.rasponi).length?' <button class="btn sitno" data-raspxl="'+esc(p.id)+'">⬇ Excel – svi brojevi</button> <button class="btn sitno" data-raspprint="'+esc(p.id)+'">🖨 Zapisnik</button>':"");if(k==="dostava")return esc(VER_DOSTAVA[o.nacin]||"")+(o.opis?" · "+esc(o.opis):"")+(o.placanje==="faktura"?"<br>Faktura · otpremnica br. <b>"+esc(o.otpremnica||"")+"</b>"+(o.porBroj?" · porudžbenica br. "+esc(o.porBroj):""):o.placanje==="gotovina"?`<br>GreenPetVet · iznos ${esc(din(o.iznos))} · preuzeto <b>${esc(din(o.naplaceno))}</b> · <span style="color:${num(o.dugPosle)>0?"#dc2626":"#16a34a"};font-weight:700">dug posle dostave ${esc(din(o.dugPosle))}</span>${o.komentar?" · "+esc(o.komentar):""}`:"");return`<b>${esc(VER_STATUS[o.vrednost]||"")}</b>${o.razlog?`<br><small>Razlog: ${esc(o.razlog)}</small>`:""}${o.predlog&&o.predlog!==o.vrednost?` <small class="note">(predlog programa: ${esc(VER_STATUS[o.predlog])})</small>`:""}`};
+  const prikaz=k=>{const o=V[k];if(k==="prijem")return esc(VER_PRIJEM[o.nacin]||"")+(o.broj?" · br. <b>"+esc(o.broj)+"</b>":"")+(o.datum?" · "+esc(datC(o.datum))+(o.vremePrijema?" u "+esc(o.vremePrijema):""):"")+((p.dopune||[]).length?"<br><small class=note>Dopune: "+p.dopune.map(d=>esc(datC(d.datum||String(d.vreme).slice(0,10)))+" – "+esc(stavkeTxt(d.stavke))+" ("+esc(d.nacin==="dopuna"?"dopuna":VER_PRIJEM[d.nacin]||"")+", "+esc(d.ko||"")+(d.razlog?" – razlog: "+esc(d.razlog):"")+")").join("; ")+"</small>":"");if(k==="priprema")return "pakovao "+esc(o.ko||"")+raspPrikaz(o)+(o.rasponi&&Object.keys(o.rasponi).length?' <button class="btn sitno" data-raspxl="'+esc(p.id)+'">⬇ Excel – svi brojevi</button> <button class="btn sitno" data-raspprint="'+esc(p.id)+'">🖨 Zapisnik</button>':"");if(k==="dostava")return esc(VER_DOSTAVA[o.nacin]||"")+(o.opis?" · "+esc(o.opis):"")+(o.placanje==="faktura"?"<br>Faktura · otpremnica br. <b>"+esc(o.otpremnica||"")+"</b>"+(o.porBroj?" · porudžbenica br. "+esc(o.porBroj):""):o.placanje==="gotovina"?`<br>GreenPetVet · iznos ${esc(din(o.iznos))} · preuzeto <b>${esc(din(o.naplaceno))}</b> · <span style="color:${num(o.dugPosle)>0?"#dc2626":"#16a34a"};font-weight:700">dug posle dostave ${esc(din(o.dugPosle))}</span>${o.komentar?" · "+esc(o.komentar):""}`:"");return`<b>${esc(VER_STATUS[o.vrednost]||"")}</b>${o.razlog?`<br><small>Razlog: ${esc(o.razlog)}</small>`:""}${o.predlog&&o.predlog!==o.vrednost?` <small class="note">(predlog programa: ${esc(VER_STATUS[o.predlog])})</small>`:""}`};
 
   const ist=(V.istorija||[]).slice().reverse();
 
   $("#sheet").innerHTML=`<div class="sh-head"><div class="wrap"><button class="back" data-act="close">‹ Nazad</button><h2>${esc(verKl(p))}</h2></div></div>
 
-  <div class="wrap vsh"><div class="sec"><p style="margin:0">${esc(verLin(p))} · ${esc(mLabel(p.mesec))}${p.datum?" · poručeno "+esc(datC(p.datum)):""}</p><p style="margin:0">Poručeno: <b>${esc(stavkeTxt(p.stavke)||summary(p)||"—")}</b></p>${p.napomena?`<p class="note" style="margin:0">${esc(p.napomena)}</p>`:""}</div>
+  <div class="wrap vsh"><div class="sec"><p style="margin:0">${esc(verLin(p))} · ${esc(mLabel(p.mesec))}${p.datum?" · poručeno "+esc(datC(p.datum)):""}</p><p style="margin:0">Poručeno: <b>${esc(stavkeTxt(p.stavke)||summary(p)||"—")}</b></p>${p.napomena?`<p class="note" style="margin:0">${esc(p.napomena)}</p>`:""}${dopHtml(p)}</div>
 
   ${mozeBrzo(p)&&!D.ispr?`<div class="dost-brzo"><button class="btn pri" data-act="dostbrzo" data-id="${esc(p.id)}">✓ Dostavljeno – sve po planu</button><small class="note">Jedan dodir: dostava i status „u celosti“. Ako nešto nije po planu, popuni korake ispod.</small></div>`:""}
   <div class="vgrid">${VER_K.map(([k,t],i)=>{const done=!!V[k],akt=D.ispr===k||(!D.ispr&&i===n),zak=i>n;if(k==="dostava"&&p.int2&&!V.predaja&&!done)return`<div class="sec int-pr" style="${n<2?"opacity:.55":""}"><h3>Predaja komercijalisti <small>${n<2?"posle pripreme":"čeka potvrdu"}</small></h3><p style="margin:0">Roba iz magacina ide komercijalisti <b>${esc(p.kome||"")}</b>, on je nosi klijentu.</p>${n>=2?(S.me===p.kome?`<button class="btn pri" data-act="vpredaja">Primio sam robu iz magacina</button>`:`<p class="note" style="margin:0">Potvrđuje samo <b>${esc(p.kome||"")}</b> kad primi robu. Posle toga ide 3. Dostava (vanredna) i obračun.</p>`):""}</div>`;
