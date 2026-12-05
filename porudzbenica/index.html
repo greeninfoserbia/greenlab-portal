@@ -1287,7 +1287,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 11:47<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 11:52<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -2147,7 +2147,7 @@ async function init(){
 
   db.doc("podesavanja/cenovnik").onSnapshot(s=>{S.cen=s.exists?s.data():{};if(S.tab==="cenovnik"&&!document.activeElement?.matches?.("input"))render()},err);
 
-  db.doc("podesavanja/opste").onSnapshot(s=>{if(s.exists){const d=s.data();if(Array.isArray(d.komercijalisti))S.kom=d.komercijalisti;S.komV2=!!d.kom2026;S.opsteUcitano=true;kmSpisak2026();if(Array.isArray(d.nivoi))S.nivoi=d.nivoi;if(d.pragSim!=null)S.pragSim=d.pragSim;if(d.gotRabat!=null)S.gotRabat=d.gotRabat;if(Array.isArray(d.fakturisu))S.fakturisu=d.fakturisu}render()},err);
+  db.doc("podesavanja/opste").onSnapshot(s=>{if(s.exists){const d=s.data();if(Array.isArray(d.komercijalisti)){const vi=new Set();S.kom=d.komercijalisti.filter(k=>{const x=String(k||"").trim().toLocaleUpperCase("sr");if(!x||vi.has(x))return false;vi.add(x);return true})}S.komV2=!!d.kom2026;S.opsteUcitano=true;kmSpisak2026();if(Array.isArray(d.nivoi))S.nivoi=d.nivoi;if(d.pragSim!=null)S.pragSim=d.pragSim;if(d.gotRabat!=null)S.gotRabat=d.gotRabat;if(Array.isArray(d.fakturisu))S.fakturisu=d.fakturisu}render()},err);
 
 }
 
@@ -3168,7 +3168,7 @@ function fpListe(){const L=fkSve().filter(p=>verDost(p)&&!jeKesNovac(p));
 
   const kl=(a,b)=>String(a.ver.otpremnica?.vreme||a.ver.status?.vreme||"").localeCompare(String(b.ver.otpremnica?.vreme||b.ver.status?.vreme||""));
 
-  return{za:L.filter(p=>p.ver.otpremnica&&!p.ver.faktura).sort(kl),fali:L.filter(p=>!p.ver.otpremnica).sort(kl),gotovo:L.filter(p=>p.ver.faktura).sort((a,b)=>String(b.ver.faktura.vreme).localeCompare(String(a.ver.faktura.vreme))).slice(0,30)}}
+  return{za:L.filter(p=>p.ver.otpremnica&&!p.ver.faktura).sort(kl),fali:L.filter(p=>!p.ver.otpremnica&&!p.ver.faktura).sort(kl),gotovo:L.filter(p=>p.ver.faktura).sort((a,b)=>String(b.ver.faktura.vreme).localeCompare(String(a.ver.faktura.vreme))).slice(0,30)}}
 
 function fakPregled(sel){D={fp:true,fpIds:[],fpSel:sel||""};let{za,fali,gotovo}=fpListe();za=[...za.filter(p=>!p.ver.otpremnica.problem),...za.filter(p=>p.ver.otpremnica.problem)];D.fpIds=za.map(p=>p.id);
 
@@ -3352,7 +3352,7 @@ function renderPorudzbine(){
 /* Faza 1: jedan upis dostave. „✓ Dostavljeno“ = koraci 3 i 4 jednim dodirom, sve po planu.
    Upisuje ver.dostava + ver.status (glavni zapis) i isporuka (isti podaci, za stare preglede) – Linija, Ruta i porudžbina pišu isto. */
 function dostKes(p){const kk0=(S.klijentiSvi||[]).find(x=>x.id===p.klijentId)||{};return(p.stavke||[]).filter(x=>num(x.kol)>0).map(x=>{const a=artByName(x.bik);return{bik:x.bik,kol:num(x.kol),cena:x.cena??a?.cena??"",rabat:x.rabat??rabatZaPl(kk0,x.bik,"gotovina"),pdv:x.pdv??a?.pdv??pdvZa(a?.kategorija)}})}
-function dostPlac(p){const V=p.ver?.dostava,k=(S.klijentiSvi||[]).find(x=>x.id===p.klijentId)||{};if(V?.placanje)return V.placanje;if(p.isporuka?.placanje)return p.isporuka.placanje==="virman"?"faktura":"gotovina";if(k.kesKupac||k.placanje==="gotovina")return"gotovina";if(k.placanje==="virman")return"faktura";return""}
+function dostPlac(p){const V=p.ver?.dostava,k=(S.klijentiSvi||[]).find(x=>x.id===p.klijentId)||{};if(V?.placanje)return V.placanje;if(p.isporuka?.placanje)return p.isporuka.placanje==="virman"?"faktura":"gotovina";if(k.kesKupac||k.placanje==="gotovina")return"gotovina";if(k.placanje==="virman")return"faktura";return"faktura"}
 const mozeBrzo=p=>p&&!p.demo&&verN(p)<4&&(p.ishod==="naruceno"||p.ishod==="n2"||p.van)&&!(p.int2&&!p.ver?.predaja)&&(p.stavke||[]).some(x=>num(x.kol)>0);
 async function dostaviBrzo(id,izRute){const p=(S.porSvi||[]).find(x=>x.id===id);if(!p)return;if(!S.me){toast("Prvo izaberi svoje ime u Podešavanjima");return}
   if(verN(p)>=4){toast("Već je upisano kao dostavljeno");return}
@@ -3678,7 +3678,7 @@ async function kmSacuvaj(brisi){const p=S.kmEdit;if(!p)return;
 
   if(!await write(db.doc("podesavanja/komercijalisti"),{lista:L},"merge"))return;
 
-  if(!brisi&&p.ime&&!S.kom.includes(p.ime))await write(db.doc("podesavanja/opste"),{komercijalisti:[...S.kom,p.ime]},"merge");
+  if(!brisi&&p.ime&&!S.kom.some(k=>String(k).toLocaleUpperCase("sr")===String(p.ime).trim().toLocaleUpperCase("sr")))await write(db.doc("podesavanja/opste"),{komercijalisti:[...S.kom,p.ime]},"merge");
 
   S.kmEdit=null;closeSheet();render();toast(brisi?"Uklonjeno sa spiska":"Komercijalista sačuvan")}
 
