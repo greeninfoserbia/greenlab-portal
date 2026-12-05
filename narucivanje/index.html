@@ -60,7 +60,7 @@ textarea{width:100%;min-height:70px;border:1px solid #cbd5e1;border-radius:10px;
 .hit{display:flex;gap:8px;margin:0 0 10px}.hit button{flex:1;height:46px;border:1px solid #cbd5e1;background:#fff;border-radius:10px;font-weight:700}.hit button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}.hit button.h[aria-pressed=true]{background:#c8102e;border-color:#c8102e}
 .brt{width:100%;max-width:440px;border:1px solid var(--line);border-radius:12px;border-collapse:separate;border-spacing:0;overflow:hidden;background:#fff;margin:2px 0 4px}.brt th{font-size:.64rem;background:#fafaf9;padding:5px 8px;border-bottom:1px solid var(--line)}.brt td{padding:0;border-bottom:1px solid var(--line)}.brt tr:last-child td{border-bottom:0}.brt td.i{width:34px;text-align:center;color:var(--mut);font-size:.72rem;background:#fafaf9}.brt input{width:100%;border:0;height:32px;padding:0 8px;font-family:ui-monospace,Consolas,monospace;font-size:.86rem;background:transparent}.brt input:focus{outline:2px solid var(--ink);outline-offset:-2px}.brt .x{border:0;background:none;color:var(--mut);font-size:1.1rem;width:30px;height:32px}
 .stm summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px}.stm summary::-webkit-details-marker{display:none}.stm summary::before{content:"▸";color:var(--r);font-weight:700}.stm[open] summary::before{content:"▾"}.stm{border:1.5px solid var(--ink)}
-.stm2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px}.stm2 h4{margin:0 0 2px;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase}@media (max-width:640px){.stm2{grid-template-columns:1fr}}
+.stm2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:10px}.stm2 h4{margin:0 0 2px;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase}@media (max-width:640px){.stm2{grid-template-columns:1fr}}
 .brs label{display:block;font-size:.8rem;color:var(--mut);margin:4px 0 2px}.brs textarea{min-height:90px;font-family:ui-monospace,Consolas,monospace}.pill.hit1{background:#c8102e;color:#fff}
 .usl dt{color:var(--mut);font-size:.8rem;margin-top:8px}.usl dd{margin:0;font-weight:600}.usl .tx{white-space:pre-wrap;line-height:1.45}
 .por ul{margin:4px 0 6px;padding-left:18px;font-size:.88rem}
@@ -146,9 +146,9 @@ const korpaLista=()=>Object.entries(S.korpa).map(([n,kol])=>({a:artByName(n),kol
 const korpaZbir=()=>korpaLista().reduce((t,x)=>{const r=red(x.a,x.kol);return{n:t.n+1,os:t.os+r.os,pdv:t.pdv+r.pdv,uk:t.uk+r.uk,rab:t.rab+r.rab}},{n:0,os:0,pdv:0,uk:0,rab:0});
 const korpaSnimi=()=>{ls.set("glNarKorpa_"+S.kid,JSON.stringify(S.korpa));ls.set("glNarBr_"+S.kid,JSON.stringify(S.br||{}))};
 // markice koje Greenlab štampa po brojevima (za sada duplikati za goveda i svinje)
-// markice koje Greenlab štampa po brojevima: selekcijske za goveda i duplikati za ovce
+// markice koje Greenlab štampa po brojevima: selekcijske markice za goveda i duplikati za ovce (Vladimir, 5.12.2026)
 // (MARKICA GOVEDA DUPLIKAT je običan artikal – duplikate za goveda klijenti poručuju u bazi Uprave za veterinu)
-const STAMPA=[{k:"goveda",t:"Selekcijske markice za goveda",iz:a=>/^SELEKCIJSKA MARKICA/i.test(a?.naziv||"")&&!/MINISHEEP/i.test(a?.naziv||""),def:/ULTRA GOVEDA/i},{k:"ovce",t:"Duplikati markica za ovce",iz:a=>/OVCE DUPLIKAT/i.test(a?.naziv||""),def:/./}];
+const STAMPA=[{k:"goveda",t:"Selekcijske markice za goveda",iz:a=>/^SELEKCIJSKA MARKICA/i.test(a?.naziv||"")&&/GOVED/i.test(a?.naziv||""),def:/ULTRA GOVEDA/i},{k:"ovce",t:"Duplikati markica za ovce",iz:a=>/OVCE DUPLIKAT/i.test(a?.naziv||""),def:/./}];
 const jeStampa=a=>!!a&&STAMPA.some(x=>x.iz(a));
 function stmIzbor(x){const L=S.art.filter(a=>zaProdaju(a)&&x.iz(a)).sort((a,b)=>String(a.naziv).localeCompare(String(b.naziv),"sr"));if(!L.length)return{L,a:null};
   const iz=S.stmIzb?.[x.k],a=L.find(a=>a.naziv===iz)||L.find(a=>brLista(S.br?.[a.naziv]).length)||L.find(a=>x.def.test(a.naziv))||L[0];return{L,a}}
