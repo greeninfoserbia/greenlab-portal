@@ -1287,7 +1287,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 09:39<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 09:42<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -2215,7 +2215,7 @@ function render(){
 
   const nbSet=(id,n,t)=>{const b=$("#"+id);if(b){b.textContent=n>999?"999+":n;b.hidden=!n;b.title=t}};
 
-  try{const n=verLista().filter(p=>p.mesec===S.mesec&&verN(p)<4).length;nbSet("nbPor",n,n+" porudžbina u mesecu nema završena sva 4 koraka")}catch(e){}
+  try{const n=verLista().filter(p=>p.mesec===S.mesec&&verN(p)<4&&!jeKKp(p)).length;nbSet("nbPor",n,n+" porudžbina u mesecu nema završena sva 4 koraka")}catch(e){}
 
   try{const n=S.klijentiSvi.filter(k=>!klTel(k)||!klMejl(k)).length;nbSet("nbKl",n,n+" klijenata nema telefon ili mejl")}catch(e){}
 
@@ -3083,6 +3083,7 @@ function dugSvi(kid,osim){let d=0;(S.porSvi||[]).forEach(p=>{if(p.klijentId!==ki
 
   (S.uplateSve||[]).filter(u=>u.klijentId===kid).forEach(u=>d-=num(u.iznos));return r2(d)}
 
+const jeKKp=p=>!!(S.klijentiSvi||[]).find(k=>k.id===p.klijentId)?.kesKupac;
 function verLista(){return S.porSvi.filter(p=>p.van||p.ishod==="naruceno"||p.ishod==="n2"||p.isporuka)}
 
 const verKl=p=>S.klijentiSvi.find(k=>k.id===p.klijentId)?.naziv||p.klijent||"";
@@ -3095,9 +3096,9 @@ function renderPorudzbine(){
 
   const fz=S.vF??"",fl=S.vL||"";
 
-  const sve=verLista().filter(p=>p.mesec===S.mesec);
+  const sve=verLista().filter(p=>p.mesec===S.mesec&&(fl==="__kes"?jeKKp(p):!jeKKp(p)));
 
-  const lista=sve.filter(p=>(fz===""||verN(p)===+fz)&&(!fl||(fl==="__van"?p.van:p.linijaId===fl))).sort((a,b)=>verN(a)-verN(b)||verKl(a).localeCompare(verKl(b),"sr"));
+  const lista=sve.filter(p=>(fz===""||verN(p)===+fz)&&(!fl||(fl==="__van"?p.van:fl==="__kes"?true:p.linijaId===fl))).sort((a,b)=>verN(a)-verN(b)||verKl(a).localeCompare(verKl(b),"sr"));
 
   let html=tip("porudzbine")+`
 
@@ -3105,7 +3106,7 @@ function renderPorudzbine(){
 
   <div class="grid2"><label class="f">Faza<select id="vF"><option value="">Sve faze</option>${VER_FAZA.map((t,i)=>`<option value="${i}"${fz!==""&&+fz===i?" selected":""}>${t}</option>`).join("")}</select></label>
 
-  <label class="f">Linija<select id="vL"><option value="">Sve</option>${S.linije.map(l=>`<option value="${esc(l.id)}"${fl===l.id?" selected":""}>${esc(l.naziv)}</option>`).join("")}<option value="__van"${fl==="__van"?" selected":""}>Van linije (vanredna, slanje, interna)</option></select></label></div>
+  <label class="f">Linija<select id="vL"><option value="">Sve</option>${S.linije.map(l=>`<option value="${esc(l.id)}"${fl===l.id?" selected":""}>${esc(l.naziv)}</option>`).join("")}<option value="__van"${fl==="__van"?" selected":""}>Van linije (vanredna, slanje, interna)</option><option value="__kes"${fl==="__kes"?" selected":""}>Keš kupci – pojedinci (posebno)</option></select></label></div>
 
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="vannew">+ Prijem porudžbine</button><button class="btn" data-act="fpview">Za fakturisanje (${fpListe().za.length})</button></div></div>
 
