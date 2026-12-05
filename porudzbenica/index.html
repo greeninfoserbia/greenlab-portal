@@ -1328,7 +1328,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 20:40<!--/GLVER--></div><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 20:42<!--/GLVER--></div><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1510,7 +1510,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->05.12.2026 20:40<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->05.12.2026 20:42<!--/GLVER--></div>
 
  </form>
 
@@ -2676,18 +2676,19 @@ function klLicaUcitaj(id){S.korKl=S.korKl||{};if(S.korKl[id]!==undefined)return;
 const KRA_RED=["Markice","Mikročipovi i čitači","Aplikatori","Ostalo","Kontejneri i oprema za VO","Higijena muže"];
 function kraArt(){return (S.art||[]).filter(a=>a.aktivan!==false&&!jeSeme(a.naziv)&&!/AZOT|INSEMIN/.test(String(a.naziv).toUpperCase()))}
 function kraSpec(k){const R=k.rabatArt||{};return Object.keys(R).filter(N=>R[N]&&R[N].r!==""&&R[N].r!=null).sort()}
+function kraPid(k){return k&&k.__forma?"F":(k?.id||"")}
 function klRabArtTelo(k){const R=k.rabatArt||{},L=kraSpec(k),G={};kraArt().filter(a=>!L.includes(String(a.naziv).toUpperCase())).forEach(a=>{const c=a.kategorija||"Ostalo";(G[c]=G[c]||[]).push(a)});
   const kat=Object.keys(G).sort((x,y)=>((KRA_RED.indexOf(x)+1)||99)-((KRA_RED.indexOf(y)+1)||99)||x.localeCompare(y));
-  return (L.length?L.map(N=>'<div class="kra-r"><span>'+esc(N)+'</span><b>'+(num(R[N].r)?num(R[N].r)+" %":"bez rabata")+'</b><button type="button" class="sm" data-kradel="'+esc(N)+'" data-kid="'+esc(k.id)+'" title="Ukloni – važi generalni rabat">×</button></div>').join(""):'<p class="note" style="margin:2px 0 6px">Nema specijalnih rabata – svi artikli imaju generalni rabat.</p>')
-   +'<div class="kra-novi"><select id="kraSel_'+esc(k.id)+'"><option value="">+ Izaberi artikal…</option>'+kat.map(c=>'<optgroup label="'+esc(c)+'">'+G[c].sort((x,y)=>x.naziv.localeCompare(y.naziv)).map(a=>'<option value="'+esc(String(a.naziv).toUpperCase())+'">'+esc(a.naziv)+'</option>').join("")+'</optgroup>').join("")+'</select><input type="number" min="0" max="100" step="0.5" inputmode="decimal" id="kraPct_'+esc(k.id)+'" placeholder="%"><button type="button" class="sm" data-kraadd="'+esc(k.id)+'">Dodaj</button></div>'}
-function klRabArtHtml(k){return '<div class="kra"><b style="font-size:.88rem">Specijalni rabat za izabrane artikle</b> <small class="note">(važi umesto generalnog; 0 = bez rabata)</small><div id="kra_'+esc(k.id)+'">'+klRabArtTelo(k)+'</div></div>'}
+  return (L.length?L.map(N=>'<div class="kra-r"><span>'+esc(N)+'</span><b>'+(num(R[N].r)?num(R[N].r)+" %":"bez rabata")+'</b><button type="button" class="sm" data-kradel="'+esc(N)+'" data-kid="'+esc(kraPid(k))+'" title="Ukloni – važi generalni rabat">×</button></div>').join(""):'<p class="note" style="margin:2px 0 6px">Nema specijalnih rabata – svi artikli imaju generalni rabat.</p>')
+   +'<div class="kra-novi"><select id="kraSel_'+esc(kraPid(k))+'"><option value="">+ Izaberi artikal…</option>'+kat.map(c=>'<optgroup label="'+esc(c)+'">'+G[c].sort((x,y)=>x.naziv.localeCompare(y.naziv)).map(a=>'<option value="'+esc(String(a.naziv).toUpperCase())+'">'+esc(a.naziv)+'</option>').join("")+'</optgroup>').join("")+'</select><input type="number" min="0" max="100" step="0.5" inputmode="decimal" id="kraPct_'+esc(kraPid(k))+'" placeholder="%"><button type="button" class="sm" data-kraadd="'+esc(kraPid(k))+'">Dodaj</button></div>'}
+function klRabArtHtml(k){return '<div class="kra"><b style="font-size:.88rem">Specijalni rabat za izabrane artikle</b> <small class="note">(važi umesto generalnog; 0 = bez rabata)</small><div id="kra_'+esc(kraPid(k))+'">'+klRabArtTelo(k)+'</div></div>'}
 function kraKl(kid){return (S.klijentiSvi||[]).find(x=>x.id===kid)}
-function kraOsvezi(k){const el=document.getElementById("kra_"+k.id);if(el)el.innerHTML=klRabArtTelo(k)}
-document.addEventListener("click",async e=>{const ad=e.target.closest("[data-kraadd]"),dl=e.target.closest("[data-kradel]");if(!ad&&!dl)return;e.preventDefault();if(!S.admin){toast("Rabat menja administrator");return}
-  const k=kraKl((ad||dl).dataset.kraadd||(ad||dl).dataset.kid);if(!k)return;
-  if(ad){const N=$("#kraSel_"+k.id)?.value,v=String($("#kraPct_"+k.id)?.value||"").trim();if(!N){toast("Izaberi artikal iz menija");return}if(v===""){toast("Upiši rabat u % (0 = bez rabata)");$("#kraPct_"+k.id)?.focus();return}
-    const r=num(v);if(r<0||r>100){toast("Rabat mora biti od 0 do 100 % (upisano "+v+")");$("#kraPct_"+k.id)?.focus();return}if(!(await write(db.doc("klijenti/"+k.id),{rabatArt:{[N]:{da:true,r}}},"merge")))return;k.rabatArt={...(k.rabatArt||{}),[N]:{da:true,r}};toast(N+": specijalni rabat "+(r?r+"%":"– bez rabata"));kraOsvezi(k)}
-  else{const N=dl.dataset.kradel;if(!confirm("Ukloniti specijalni rabat za "+N+"?\nVažiće generalni rabat."))return;if(!(await write(db.doc("klijenti/"+k.id),{rabatArt:{[N]:firebase.firestore.FieldValue.delete()}},"merge")))return;if(k.rabatArt)delete k.rabatArt[N];toast(N+": važi generalni rabat");kraOsvezi(k)}});
+function kraOsvezi(k){const el=document.getElementById("kra_"+kraPid(k));if(el)el.innerHTML=klRabArtTelo(k)}
+document.addEventListener("click",async e=>{const ad=e.target.closest("[data-kraadd]"),dl=e.target.closest("[data-kradel]");if(!ad&&!dl)return;e.preventDefault();const id=(ad||dl).dataset.kraadd||(ad||dl).dataset.kid,F=id==="F";if(!F&&!S.admin){toast("Rabat menja administrator");return}
+  const k=F?D.k:kraKl(id);if(!k)return;
+  if(ad){const N=$("#kraSel_"+kraPid(k))?.value,v=String($("#kraPct_"+kraPid(k))?.value||"").trim();if(!N){toast("Izaberi artikal iz menija");return}if(v===""){toast("Upiši rabat u % (0 = bez rabata)");$("#kraPct_"+kraPid(k))?.focus();return}
+    const r=num(v);if(r<0||r>100){toast("Rabat mora biti od 0 do 100 % (upisano "+v+")");$("#kraPct_"+kraPid(k))?.focus();return}if(F){k.rabatArt={...(k.rabatArt||{}),[N]:{da:true,r}};toast(N+": "+(r?r+"%":"bez rabata")+" – sačuvaće se dugmetom Sačuvaj klijenta");kraOsvezi(k);return}if(!(await write(db.doc("klijenti/"+k.id),{rabatArt:{[N]:{da:true,r}}},"merge")))return;k.rabatArt={...(k.rabatArt||{}),[N]:{da:true,r}};toast(N+": specijalni rabat "+(r?r+"%":"– bez rabata"));kraOsvezi(k)}
+  else{const N=dl.dataset.kradel;if(!confirm("Ukloniti specijalni rabat za "+N+"?\nVažiće generalni rabat."))return;if(F){if(k.rabatArt)delete k.rabatArt[N];toast(N+": važi generalni rabat – sačuvaće se dugmetom Sačuvaj klijenta");kraOsvezi(k);return}if(!(await write(db.doc("klijenti/"+k.id),{rabatArt:{[N]:firebase.firestore.FieldValue.delete()}},"merge")))return;if(k.rabatArt)delete k.rabatArt[N];toast(N+": važi generalni rabat");kraOsvezi(k)}});
 function klUslHtml(k){if(S.admin)return klCeneHtml(k).replace('class="klcene" style="margin-top:8px;','class="klcene" style="margin:0 0 8px;');const R=k.rabatArt||{},L=Object.keys(R).filter(N=>R[N]&&R[N].r!==""&&R[N].r!=null).sort();return '<div class="klcene" style="margin:0 0 8px;padding:10px 12px;border:1px solid #f0d98a;border-radius:12px;background:#fffbeb"><b class="okv-n">★ Specijalni uslovi</b><div>Generalni rabat – za sve artikle: <b>'+(num(k.rabat)?num(k.rabat)+" %":"bez rabata")+'</b></div>'+(L.length?'<div style="margin-top:4px">Specijalni rabat: '+L.map(N=>esc(N)+" – "+(num(R[N].r)?num(R[N].r)+" %":"bez rabata")).join("; ")+'</div>':"")+'<p class="note" style="margin:6px 0 0">Rabat upisuje administrator.</p></div>'}
 function klCeneHtml(k){if(!S.admin)return"";const P=k.posebneCene||{},st='style="max-width:100%"';return '<div class="klcene" style="margin-top:8px;padding:10px 12px;border:1px solid #f0d98a;border-radius:12px;background:#fffbeb"><b class="okv-n">★ Specijalni uslovi</b> <small class="note">(klijent ih vidi u kartici „Uslovi“; čuva se odmah)</small>'
  +'<label class="f" style="margin:6px 0 0">Generalni rabat – za sve artikle (%)<input type="number" min="0" max="100" step="0.5" inputmode="decimal" data-klu="rabat" data-kid="'+esc(k.id)+'" value="'+esc(k.rabat??"")+'" placeholder="0" style="max-width:140px"></label>'+klRabArtHtml(k)
@@ -4851,7 +4852,7 @@ function drawForm(){
 
     <fieldset class="specUslov"><legend>★ Specijalni uslovi</legend>
       <label class="f">Generalni rabat – za sve artikle (%) <small class="note">(seme ide po nivou lojalnosti)</small><input id="fRab" type="number" min="0" max="100" step="0.5" inputmode="decimal" value="${esc(k.rabat??"")}" placeholder="0"></label>
-      <div class="kf-rab">${D.id?klRabArtHtml((S.klijentiSvi||[]).find(x=>x.id===D.id)||k):'<p class="note" style="margin:0">Specijalni rabat po artiklima dodaješ posle prvog čuvanja klijenta.</p>'}</div>
+      <div class="kf-rab">${(k.__forma||(k.rabatArt={...(k.rabatArt||{})}),k.__forma=1,klRabArtHtml(k))}</div>
 
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fUN2"${k.uslovi?.bezN2?" checked":""} style="width:18px;height:18px">Bez naplate azota</label>
 
@@ -4957,7 +4958,7 @@ async function saveKlijent(){syncForm();const k=D.k;if(!k.naziv){toast("Upiši n
 
   const id=D.id||("k-"+Date.now().toString(36));
   if(D.id){let st=null;try{st=(await db.doc("klijenti/"+D.id).get()).data()}catch(e){}st=st||(S.klijentiSvi||[]).find(x=>x.id===D.id)||{};const FORMA=new Set(["id","stado","stadoHistorija","podsetnik","ranije","zapazanja"]);for(const [kk,vv] of Object.entries(st))if(!(kk in data)&&!FORMA.has(kk))data[kk]=vv}
-  if(k.posebneCene)data.posebneCene=k.posebneCene;
+  if(k.posebneCene)data.posebneCene=k.posebneCene;if(k.__forma)data.rabatArt=k.rabatArt||{};
 
   if(await write(db.doc("klijenti/"+id),data)){toast("Klijent sačuvan");if(D.id&&!D.izKl&&data.linijaId===S.linijaId){D={};openKlijent(id)}else{if(S.prD&&!D.id)S.prD.kl=id;closeSheet()}}}
 
