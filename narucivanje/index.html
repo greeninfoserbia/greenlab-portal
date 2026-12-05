@@ -290,7 +290,7 @@ function ja(){return (S.lica||[]).find(x=>x.id===S.ko)||null}
 function jaIme(){const j=ja();return j?String(j.ime||"").trim():""}
 function licaSnimi(L){S.lica=L;ls.set("glLica_"+S.kid,JSON.stringify(L));if(S.pregled||!db)return Promise.resolve(true);
   return db.doc("korisnici/"+S.kid).set({klijentId:S.kid,klijent:S.k?.naziv||"",lica:L,nalog:String(auth.currentUser?.email||"").toLowerCase(),izmena:new Date().toISOString()},{merge:true}).then(()=>true).catch(e=>{console.warn(e);return false})}
-function koIzaberi(id){S.ko=id;try{sessionStorage.setItem("glKo_"+S.kid,id)}catch(e){}S.licaForma=false;zaglavlje();render();window.scrollTo(0,0)}
+function koIzaberi(id){S.ko=id;{const l=(S.lica||[]).find(x=>x.id===id);if(l&&window.GL_POZDRAV)setTimeout(()=>toast(GL_POZDRAV(l.ime)+"! ☀️"),60)}try{sessionStorage.setItem("glKo_"+S.kid,id)}catch(e){}S.licaForma=false;zaglavlje();render();window.scrollTo(0,0)}
 function licaInic(l){return ((l.ime||"?")[0]+(l.prezime||"")[0]||"").toUpperCase()}
 function licaHtml(){const L=S.lica||[],nova=!L.length||S.licaForma,poz=window.GL_POZDRAV?GL_POZDRAV(""):"Dobar dan";
   let h='<div class="lica"><div class="lica-h"><span class="lica-poz">'+esc(poz)+' 👋</span><h2>'+(L.length?'Ko danas poručuje?':'Ko koristi aplikaciju?')+'</h2><p>'+(L.length?'Izaberite sebe – tako Greenlab zna ko je poslao porudžbinu.':'Upišite osobu koja poručuje za <b>'+esc(S.k?.naziv||"vašu firmu")+'</b>. Kasnije možete dodati još osoba.')+'</p></div>';
@@ -302,7 +302,7 @@ async function licaSacuvaj(){const g=id=>String($(id)?.value||"").trim(),l={id:"
   if(!l.ime){toast("Upišite ime");$("#lcIme")?.focus();return}if(!l.prezime){toast("Upišite prezime");$("#lcPrez")?.focus();return}
   if(String(l.tel).replace(/\D/g,"").length<6){toast("Upišite broj telefona");$("#lcTel")?.focus();return}
   if(l.mejl&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(l.mejl)){toast("Mejl adresa nije ispravna");$("#lcMejl")?.focus();return}
-  const L=[...(S.lica||[]),l];await licaSnimi(L);toast("Dobrodošli, "+l.ime+"!");koIzaberi(l.id)}
+  const L=[...(S.lica||[]),l];await licaSnimi(L);koIzaberi(l.id)}
 function render(){if(!S.kid)return;document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));{const st=document.querySelector("#nav [data-tab=moje]");if(st){let bd=st.querySelector(".bdg");if(!bd){bd=document.createElement("span");bd.className="bdg";st.appendChild(bd)}const u=uToku();bd.textContent=u||""}}
   if(!S.pregled&&S.licaOk&&!ja()){document.body.classList.add("bira");$("#main").innerHTML=licaHtml();$("#kbar").hidden=true;return}document.body.classList.remove("bira");
   const sc=window.scrollY;$("#main").innerHTML=(S.pregled?'<div class="card" style="background:#fef9c3;border-color:#fde047;padding:8px 12px;font-size:.9rem">👁 <b>Pregled kao klijent</b> – ovako vidi '+esc(S.k?.naziv||"")+'. Porudžbine se ne šalju. <a href="" onclick="location.reload();return false">Izađi</a></div>':'')+(S.uc.zabrana?'<div class="card" style="border-color:#fecaca;color:#c8102e">Deo podataka nije dostupan (zabrana pristupa). Javite Greenlab-u.</div>':"")+(S.tab==="poruci"?(S.korpaOtv?korpaHtml():poruciHtml()):S.tab==="pocetna"?pocetnaHtml():S.tab==="moje"?mojeHtml():S.tab==="uslovi"?usloviHtml():karticaHtml());
