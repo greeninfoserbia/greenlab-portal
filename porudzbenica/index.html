@@ -1379,6 +1379,11 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 .chk-h{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .poc-r .chw{max-height:50vh}
 @media (min-width:1101px){.poc2{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}.poc-r{order:0;position:sticky;top:8px}.poc-r .chw{max-height:calc(100vh - 330px);min-height:220px}.poc-l>:first-child{margin-top:0}}
+/* 📚 Uputstva (5.12.2026) */
+.up-seg{display:flex;gap:0;margin:0 0 10px;border:1px solid var(--ink,#111);border-radius:10px;overflow:hidden}
+.up-seg button{flex:1;border:0;background:#fff;padding:9px 8px;font:inherit;font-weight:600;font-size:.88rem;cursor:pointer}
+.up-b{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.guide .up-t li{margin:3px 0}
 </style>
 
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14532d"><link rel="apple-touch-icon" href="ikona-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kretanje robe">
@@ -1389,7 +1394,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 21:15<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 21:25<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1573,7 +1578,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->05.12.2026 21:15<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->05.12.2026 21:25<!--/GLVER--></div>
 
  </form>
 
@@ -2124,83 +2129,37 @@ function crtajTuru(){const[t,x]=TURA[turaKorak];$("#tourT").textContent=t;$("#to
 
 function zavrsiTuru(){$("#tourDlg").hidden=true;ls.set("gl_tura","1");if(!S.me){S.tab="podesavanja";render()}}
 
-function otvoriUputstvo(){D={uputstvo:true};$("#sheet").innerHTML=`<div class="sh-head"><div class="wrap"><button class="back" data-act="close">‹ Nazad</button><h2>Uputstvo</h2></div></div>
-
-<div class="wrap guide"><div class="sec">
-
-<details open><summary>Prvi put u aplikaciji</summary><ol>
-
-<li>U kartici <b>Podešavanja</b> izaberi svoje ime. Pamti se na ovom telefonu ili tabletu.</li>
-
-<li>Proveri <b>Datume dostava</b> za tekući mesec. Ako dostava pada na praznik, izaberi jedan od predloženih termina.</li>
-
-<li>Gore izaberi <b>liniju</b> i strelicama <b>mesec</b>.</li></ol></details>
-
-<details><summary>Pozivanje klijenata i porudžbina</summary><ol>
-
-<li>U kartici <b>Pozivi</b> dodirni zeleno dugme sa brojem da pozoveš klijenta.</li>
-
-<li>Dodirni karticu klijenta. Bika dodaj iz padajućeg menija ili iz „Ranije je uzimao“. Ako artikla nema, izaberi „upiši ga ručno“.</li>
-
-<li>Broj doza upiši ili dodirni 10, 20, 25, 36, 72. Označi N2 ako treba dopuna azota.</li>
-
-<li>Ako ne naručuje: <b>Ne treba</b>, <b>Ne javlja se</b> ili <b>Pozvati ponovo</b>.</li>
-
-<li>Pritisni <b>Sačuvaj</b>. Porudžbinu odmah vide i ostali komercijalisti.</li>
-
-<li>Žuta traka „Podsetnik klijenta“ je napomena sa prošle dostave. Kad je rešena, ukloni je.</li></ol></details>
-
-<details><summary>Dan dostave</summary><ol>
-
-<li>U kartici <b>Ruta</b> izaberi dan i pritisni <b>Započni dostavu</b>: komercijalista, datum, vreme i početna kilometraža.</li>
-
-<li>Gore je <b>Sledeća stanica</b>. Dodirni <b>Vodi me</b> za navigaciju.</li>
-
-<li>Kod klijenta pritisni <b>Isporučeno</b>: proveri količine, cenu i rabat, azot (naplaćuje se ili ne), izaberi <b>virman</b> (upiši broj otpremnice) ili <b>gotovinu</b> (upiši preuzet novac).</li>
-
-<li>Ako klijent nema lokaciju, aplikacija je traži posle isporuke: u Google Maps pritisni i drži na mestu gde je vozilo, kopiraj koordinate i nalepi ih.</li>
-
-<li>Na kraju dana pritisni <b>Gotova dostava</b> i upiši vreme i završnu kilometražu. Dan se zaključava.</li>
-
-<li>Kod dvodnevnih linija svaki dan se započinje i zaključuje posebno.</li></ol></details>
-
-<details><summary>Kancelarija: pregled, potvrda i finansije</summary><ol>
-
-<li>Kartica <b>Pregled</b>: za svakog klijenta poručeno, isporučeno i razlika.</li>
-
-<li>Proveri i pritisni <b>Potvrdi isporuku</b> (ili „Potvrdi sve“). Potvrđena isporuka ide u obračun i ne može se brisati; ispravka je moguća samo uz razlog i ostaje zabeležena.</li>
-
-<li>Ispod su dostave u mesecu sa kilometražom i finansije: virman, gotovina, naplaćeno, rabati, dug.</li>
-
-<li>Kartica <b>Utovar</b> → <b>Preuzmi za Excel</b> daje tabelu za knjigovodstvo.</li></ol></details>
-
-<details><summary>Dug i naplata</summary><ul>
-
-<li>Kod gotovine, ono što nije naplaćeno postaje dug. Vidi se crveno na kartici klijenta i u ruti.</li>
-
-<li>Kad klijent plati stari dug, otvori klijenta → <b>Dugovanje</b> → upiši iznos → <b>Upiši naplatu</b>.</li></ul></details>
-
-<details><summary>Klijenti, cenovnik i linije</summary><ul>
-
-<li><b>Novi klijent</b>: Podešavanja → Klijenti → + Novi klijent. Klijent može imati više kontakata i više adresa dostave.</li>
-
-<li><b>Cene</b> menjaš u Podešavanjima → Cenovnik. Čuvaju se čim pređeš na drugo polje.</li>
-
-<li><b>Datumi dostava</b> se računaju po stalnom rasporedu. Praznici se izbegavaju, ponedeljak se ne predlaže (Messer), a najviše dve linije idu u istoj nedelji. Razmak između dostava iste linije je oko 30 dana, nikad manje od 25.</li></ul></details>
-
-<details><summary>Česta pitanja</summary><ul>
-
-<li><b>Ko vidi šta?</b> Svi komercijalisti vide sve. Uz svaku porudžbinu piše ko ju je uneo.</li>
-
-<li><b>Zašto aplikacija ne uzme GPS sama?</b> Radi u zaštićenom okviru claude.ai, koji to ne dozvoljava; zato se koordinate kopiraju iz Google Maps, samo prvi put po klijentu.</li>
-
-<li><b>Pogrešno sam upisao isporuku.</b> Otvori je ponovo i izmeni. Ako je dan zaključen, u Ruti pritisni „Ponovo otvori dan“; ako je potvrđena, u Pregledu „Ispravka“ uz razlog; potvrđeni podaci se ne brišu, a stara verzija ostaje u istoriji.</li>
-
-<li><b>Nema interneta.</b> Sačekaj signal; podaci se čuvaju tek kad stignu u bazu.</li></ul></details>
-
-<div class="toggle" style="margin-top:8px"><button class="btn" data-act="tourstart">Pokreni uvodni obilazak</button><button class="btn" data-act="tipsreset">Ponovo prikaži savete</button></div>
-
+/* ---------- 📚 UPUTSTVA: za nas i za klijente (5.12.2026) ---------- */
+const UPUT_NAS=[
+ ["Prvi put u aplikaciji",`<ol><li>U kartici <b>Podešavanja</b> izaberi svoje ime. Pamti se na ovom telefonu ili tabletu.</li><li>Gore desno izaberi <b>liniju</b> i strelicama <b>mesec</b>.</li><li>Gore desno piše <b>verzija</b>. Ako ne vidiš najnoviju izmenu, na računaru pritisni Ctrl+Shift+R, a na telefonu zatvori i ponovo otvori aplikaciju.</li></ol>`],
+ ["Porudžbina korak po korak",`<ol><li>Svaka porudžbina ide redom: <b>Prijem</b> → <b>Priprema</b> → <b>Dostava</b> → <b>Otpremnica</b> → <b>Faktura</b>.</li><li>Svaki korak se potvrđuje dugmetom. Završen korak dobija zelenu kvačicu.</li><li>Ako je nešto pogrešno upisano, izmena ide samo preko <b>Ispravka</b> uz razlog. Stara verzija ostaje zapisana.</li><li><b>+ Unos porudžbine</b> gore desno je za porudžbinu primljenu telefonom ili uživo.</li></ol>`],
+ ["Porudžbine iz aplikacije za klijente",`<ol><li>Kad klijent sam poruči, na <b>Početnoj</b> se pojavi okvir <b>📱 Porudžbine iz aplikacije</b>. Hitne su prve, sa oznakom 🔴 HITNO.</li><li>Pritisni <b>Prihvati</b> i porudžbina ide na liniju, ili <b>Odbij</b>.</li><li>Klijent posle prati porudžbinu u svojoj kartici „Status“.</li></ol>`],
+ ["Dan dostave – Ruta",`<ol><li>U kartici <b>Linija → Ruta</b> izaberi dan i pritisni <b>Započni dostavu</b>: ko vozi, vreme i početna kilometraža.</li><li>Gore je <b>Sledeća stanica</b>. Dodirni <b>Vodi me</b> za navigaciju.</li><li>Kod klijenta pritisni <b>Isporučeno</b>.</li><li>Na kraju dana pritisni <b>Gotova dostava</b> i upiši završnu kilometražu.</li><li>Poruke klijenata sa te linije stoje u Ruti gore, u okviru <b>💬 Poruke klijenata sa ove linije</b>.</li></ol>`],
+ ["Otpremnica i broj otpremnice",`<ol><li>U koraku <b>Dostava</b>, pre slanja, upiši <b>broj otpremnice</b> i slikaj otpremnicu.</li><li>Kad roba stigne, klijent u svojoj aplikaciji upiše broj sa otpremnice koju je dobio.</li><li>Ako je broj isti kao naš, otpremnica se <b>zatvara sama</b>.</li><li>Ako se brojevi razlikuju, u koraku Otpremnica piše <b>🔎 Uporedi broj otpremnice</b>. Proveri i pritisni <b>Da</b> ili <b>Ne</b>. Dok se to ne reši, faktura ne može.</li><li>Robu fakturišemo mi, pa je broj otpremnice dovoljan. Potpisan papir nije potreban.</li></ol>`],
+ ["Rabat klijenta",`<ol><li><b>Klijenti</b> → otvori klijenta → <b>Izmeni klijenta</b> → okvir <b>★ Specijalni uslovi</b>.</li><li><b>Generalni rabat</b> važi za sve artikle.</li><li>Ispod, iz menija izaberi artikal i upiši <b>specijalni rabat</b> samo za njega. On <b>zamenjuje</b> generalni, ne dodaje se na njega. Primer: generalni 20 %, Mikročip 2.12 → 30 % znači da se na mikročip računa 30 %. Upiši 0 za artikal bez rabata.</li><li>Sve se čuva tek dugmetom <b>Sačuvaj klijenta</b>.</li><li>Rabat menja samo administrator. Klijent ga vidi u kartici „Uslovi“, a cenovnik kod klijenta je bez rabata.</li></ol>`],
+ ["Poruke – razgovor sa klijentima",`<ol><li>Svaki klijent ima svoj razgovor sa Greenlab-om, jedan na jedan. Uz svaku našu poruku piše ko ju je poslao.</li><li>Poruke su: u kartici <b>Poruke</b> (donji meni), na <b>Početnoj</b> u desnoj koloni, u <b>Ruti</b> gore, u dugmetu <b>💬 Poruke</b> pored „Nazad“ i u okruglom dugmetu 💬 dole desno.</li><li>Kad klijent piše, telefon zapišti i zavibrira, a dugme 💬 postane crveno sa imenom klijenta.</li><li>Ko vidi šta: klijente sa <b>linija dostave</b> vode komercijalisti, ostale (pošta, kurir, autobus, vanredna) <b>Office</b>, a administrator vidi sve.</li><li>Ctrl+Enter šalje poruku sa računara.</li></ol>`],
+ ["Aplikacija za klijente – davanje pristupa",`<ol><li><b>Klijenti</b> → okvir <b>📱 Aplikacija za klijente</b> → <b>Kopiraj poruku</b> ili <b>Pošalji…</b> i pošalji klijentu (Viber, SMS, mejl). Pošalji mu i uputstva za klijente, iz drugog dela ovog prozora.</li><li>Aplikacija se ne preuzima iz prodavnice. Radi sa linka, a klijent može da doda ikonu na početni ekran.</li><li>Kad klijent pošalje zahtev, gore se pojavi <b>🙋 Klijenti traže pristup</b>. Poveži ga sa klijentom iz baze i odobri.</li><li>Kako klijent vidi aplikaciju: otvori klijenta → <b>📱 Aplikacija za poručivanje</b> → <b>👁 Pogledaj aplikaciju kao ovaj klijent</b>. U pregledu se ništa ne šalje.</li></ol>`],
+ ["Novac",`<ul><li>U prvoj fazi komercijalisti u kartici Novac vide samo <b>Obračun GreenPetVet</b>. Ostale delove vidi administrator dok se sve ne proba.</li><li>Kod gotovine, ono što nije naplaćeno postaje dug klijenta.</li></ul>`],
+ ["Česta pitanja",`<ul><li><b>Nema interneta.</b> Sačekaj signal. Podaci se čuvaju tek kad stignu u bazu.</li><li><b>Pogrešno sam upisao.</b> Otvori porudžbinu i koristi <b>Ispravka</b> uz razlog.</li><li><b>Ko vidi šta?</b> Svi zaposleni vide porudžbine. Uz svaku piše ko ju je uneo.</li></ul>`]];
+const UPUT_KL=[
+ ["1. Kako otvoriti aplikaciju",`<ol><li>Aplikacija se <b>ne preuzima</b>. Otvorite link: <b>https://greeninfoserbia.github.io/greenlab-portal/narucivanje/</b></li><li>Da biste je imali kao ikonu na telefonu: na <b>Android</b> telefonu, u Chrome-u pritisnite ⋮ (gore desno) → <b>Dodaj na početni ekran</b> (ili „Instaliraj aplikaciju“). Na <b>iPhone</b>-u, u Safari-ju pritisnite dugme za deljenje (kvadrat sa strelicom) → <b>Dodaj na početni ekran</b>.</li><li>Posle toga aplikaciju otvarate dodirom na ikonu Greenlab.</li></ol>`],
+ ["2. Prvi put – nalog",`<ol><li>Pritisnite <b>Nemam nalog – prijavi se</b>.</li><li>Upišite naziv farme ili ime i prezime, mesto, telefon, mejl i lozinku (najmanje 6 znakova), pa pritisnite <b>Pošalji zahtev</b>.</li><li>Greenlab odobrava pristup, obično isti dan.</li><li>Posle odobrenja prijavite se mejlom i lozinkom.</li><li>Prvi put aplikacija pita <b>Ko koristi aplikaciju?</b> Upišite osobe koje poručuju. Posle svako bira svoje ime, pa Greenlab zna ko je poslao porudžbinu.</li></ol>`],
+ ["3. Kako poručiti",`<ol><li>Dole izaberite <b>Poruči</b>.</li><li>Izaberite grupu (Identifikacija, Aplikatori…) ili ukucajte naziv u pretragu.</li><li>Količinu menjate dugmićima <b>+</b> i <b>−</b> ili je upišete.</li><li>Za markice sa brojevima pritisnite <b>🖨 Brojevi</b> i upišite brojeve tačno kako treba da budu odštampani, sa nulama na početku.</li><li>Dole pritisnite <b>Naruči ›</b>, proverite spisak, izaberite da li je hitno, po želji upišite napomenu i pritisnite <b>✓ Potvrdi narudžbu</b>.</li><li>Cene u cenovniku su po komadu, bez PDV-a i bez rabata. Konačan iznos je na fakturi.</li><li>Zamrznuto seme i dalje poručujete kod svog komercijaliste.</li></ol>`],
+ ["4. Status porudžbine",`<ol><li>Dole izaberite <b>Status</b>.</li><li>Za svaku porudžbinu se vidi gde je: <b>Primljeno</b> (plavo) → <b>Spakovano</b> (žuto) → <b>Na putu</b> (narandžasto) → <b>Dostavljeno</b> (zeleno).</li></ol>`],
+ ["5. Kad roba stigne – broj otpremnice",`<ol><li>Gore se pojavi žuta traka <b>Upišite broj otpremnice</b>.</li><li>Dodirnite je, upišite broj sa otpremnice koju ste dobili uz robu i pritisnite <b>Pošalji</b>.</li><li>Time potvrđujete da je roba stigla, i isporuka se zatvara.</li></ol>`],
+ ["6. Poruke Greenlab-u",`<ol><li>Na <b>Početnoj</b> je okvir <b>💬 Poruke sa Greenlab-om</b>. Napišite poruku i pritisnite <b>Pošalji</b>.</li><li>U svakoj kartici dole desno stoji okruglo dugme 💬. Dodir vodi na razgovor.</li><li>Kad vam odgovorimo, telefon se oglasi i dugme 💬 postane crveno.</li></ol>`],
+ ["7. Kupljena roba i uslovi",`<ol><li><b>Kartica</b> pokazuje šta ste kupovali. Dugme <b>+</b> dodaje taj artikal u novu narudžbu.</li><li><b>Uslovi</b> pokazuju vaš rabat i način plaćanja.</li></ol>`]];
+function uputBlok(L,kl){return L.map((x,i)=>'<details'+(i?'':' open')+'><summary>'+x[0]+'</summary><div class="up-t" id="up_'+(kl?"k":"n")+i+'">'+x[1]+'</div>'+(kl?'<div class="up-b"><button class="btn sitno" data-upcopy="'+i+'">📋 Kopiraj za klijenta</button>'+(navigator.share?'<button class="btn sitno" data-upshare="'+i+'">Pošalji…</button>':'')+'</div>':'')+'</details>').join("")}
+function uputTekst(i){const L=i==="sve"?UPUT_KL.map((_,j)=>j):[+i];return "Greenlab – uputstvo za aplikaciju za poručivanje\n\n"+L.map(j=>{const d=document.createElement("div");d.innerHTML=UPUT_KL[j][1];d.querySelectorAll("li").forEach((li,n)=>{li.textContent="• "+li.textContent+"\n"});return UPUT_KL[j][0]+"\n"+d.textContent.trim()}).join("\n\n")+"\n\nLink: "+NAR_URL}
+function otvoriUputstvo(deo){D={uputstvo:true};S.upDeo=deo||S.upDeo||"nas";const kl=S.upDeo==="kl";$("#sheet").innerHTML=`<div class="sh-head"><div class="wrap"><button class="back" data-act="close">‹ Nazad</button><h2>📚 Uputstva</h2></div></div>
+<div class="wrap guide"><div class="seg-l up-seg"><button data-upd="nas" aria-pressed="${!kl}">Za nas – Kretanje robe</button><button data-upd="kl" aria-pressed="${kl}">Za klijente – aplikacija za poručivanje</button></div>
+<div class="sec">${kl?'<p class="note" style="margin:0 0 8px">Ova uputstva šaljete klijentima. Kod svakog je dugme <b>📋 Kopiraj za klijenta</b>; tekst nalepite u Viber, SMS ili mejl.</p><div class="up-b" style="margin-bottom:8px"><button class="btn sitno pri" data-upcopy="sve">📋 Kopiraj celo uputstvo za klijenta</button>'+(navigator.share?'<button class="btn sitno" data-upshare="sve">Pošalji celo…</button>':'')+'</div>'+uputBlok(UPUT_KL,true):uputBlok(UPUT_NAS,false)}
+${kl?'':'<div class="toggle" style="margin-top:8px"><button class="btn" data-act="tourstart">Pokreni uvodni obilazak</button><button class="btn" data-act="tipsreset">Ponovo prikaži savete</button></div>'}
 </div></div>`;$("#sheet").classList.add("open");$("#sheet").scrollTop=0}
+document.addEventListener("click",async e=>{const d=e.target.closest("[data-upd]"),c=e.target.closest("[data-upcopy]"),sh=e.target.closest("[data-upshare]");if(!d&&!c&&!sh)return;e.preventDefault();e.stopPropagation();
+  if(d){otvoriUputstvo(d.dataset.upd);return}const t=uputTekst((c||sh).dataset.upcopy||(c||sh).dataset.upshare);
+  if(sh){try{await navigator.share({title:"Greenlab – uputstvo",text:t})}catch(x){}return}
+  try{await navigator.clipboard.writeText(t);toast("Kopirano – nalepi klijentu u Viber, SMS ili mejl")}catch(x){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("Kopirano")}catch(y){toast("Kopiranje nije uspelo")}ta.remove()}},true);
 
 
 
@@ -2993,7 +2952,7 @@ function renderTok(){const m=S.mesec,L=verLista().filter(p=>p.mesec===m),st=p=>p
 
 /* ---------- Nazad: vraća na prethodnu karticu umesto izlaska iz aplikacije – 3.12.2026 ---------- */
 
-const TAB_NAZ={novac:"Novac",problemi:"Problemi",cash:"GreenPetVet",kartica:"Kartica",radnilist:"Radni list",pocetna:"Početna",pozivi:"Pozivi",porudzbine:"Porudžbine",utovar:"Linija i paking",ruta:"Linija · Ruta",pregled:"Pregled",klijenti:"Klijenti",beleske:"Beleške",cenovnik:"Cenovnik",bikovi:"HB / ID bikovi",lager:"Lager",brojevi:"Brojevi",statistika:"Statistika",komercijalisti:"Komercijalisti",podesavanja:"Podešavanja"};
+const TAB_NAZ={poruke:"Poruke",novac:"Novac",problemi:"Problemi",cash:"GreenPetVet",kartica:"Kartica",radnilist:"Radni list",pocetna:"Početna",pozivi:"Pozivi",porudzbine:"Porudžbine",utovar:"Linija i paking",ruta:"Linija · Ruta",pregled:"Pregled",klijenti:"Klijenti",beleske:"Beleške",cenovnik:"Cenovnik",bikovi:"HB / ID bikovi",lager:"Lager",brojevi:"Brojevi",statistika:"Statistika",komercijalisti:"Komercijalisti",podesavanja:"Podešavanja"};
 
 function glNazad(){const sh=$("#sheet");if(sh?.classList.contains("open")){closeSheet();return true}if(S.tab==="podesavanja"&&S.podOtv!=null){S.podOtv=null;podHarm();window.scrollTo(0,0);return true}$("#fkDlg")?.remove();if(S.hist?.length){S.tab=S.hist.pop();S.vise=false;render();window.scrollTo(0,0);return true}if(S.tab!=="pocetna"){S.tab="pocetna";render();return true}return false}
 
