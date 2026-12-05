@@ -366,6 +366,15 @@ nav.tb button svg{width:20px!important;height:20px!important;stroke-width:1.6}
 nav.tb button[aria-current=page]{color:var(--ink);font-weight:500!important}
 nav.tb button[aria-current=page] svg{color:#c8102e}
 nav.tb .bdg{top:3px;left:calc(50% + 2px);min-width:18px;height:18px;padding:0 4px;border-radius:9px;font-size:.68rem;line-height:18px;text-align:center}
+/* Početna: isti prozor kao u Kretanju robe, sa desne strane (5.12.2026) */
+#main>#chat.ch-emb{display:flex;flex-direction:column;width:380px;max-width:100%;height:calc(100vh - 250px);min-height:380px;margin:0 0 0 auto;padding:0;background:#f0fdf4;border:1px solid #86efac;border-radius:14px;box-shadow:0 10px 32px rgba(20,83,45,.18);overflow:hidden}
+#chat.ch-emb .cp-h{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:2px solid #16a34a;background:#dcfce7;color:#14532d;min-height:44px}
+#chat.ch-emb .cp-h b{flex:1;font-size:.92rem;font-weight:600}
+#chat.ch-emb .cp-h small{display:block;font-size:.7rem;color:#3f6f4f;font-weight:400}
+#main>#chat.ch-emb .chw{flex:1;height:auto;min-height:0;max-height:none;border:0;border-radius:0;margin:0;background:#f0fdf4}
+#chat.ch-emb .ch-pr{margin:auto}
+#chat.ch-emb .chf{margin:0;padding:8px;background:#f0fdf4;border-top:1px solid #bbf7d0}
+@media (max-width:600px){#main>#chat.ch-emb{width:auto;height:calc(100vh - 230px)}}
 </style>
 </head>
 <body>
@@ -478,7 +487,7 @@ function chDan(t){const d=new Date(t||0),p=n=>String(n).padStart(2,"0");return p
 function chNit(L,mojOd){let h="",dan="";L.forEach(m=>{const d=chDan(m.t);if(d!==dan){dan=d;h+='<div class="chd">'+esc(d)+'</div>'}h+='<div class="chm'+(m.od===mojOd?' ja':'')+'">'+esc(m.tekst||"")+'<small>'+esc((m.ko||(m.od==="g"?"Greenlab":"Klijent"))+" · "+chVr(m.t).slice(-5))+'</small></div>'});return h}
 function chNepr(){const c=num(S.chat?.kCitao);return (S.chatL||[]).filter(m=>m.od==="g"&&num(m.t)>c).length}
 function porukeHtml(){const L=S.chatL||[];
-  return '<div class="card" id="chat"><h3>💬 Razgovor sa Greenlab-om</h3><p class="note" style="margin:0 0 6px">Pišite nam – odgovaramo čim vidimo poruku.</p>'
+  return '<div id="chat" class="ch-emb"><div class="cp-h"><b>💬 Poruke sa Greenlab-om<small>pišite nam – odgovaramo čim vidimo poruku</small></b></div>'
    +(S.chatGr?'<div class="ch-pr" title="'+esc(S.chatGr)+'">Poruke još nisu uključene. Za sva pitanja pozovite Greenlab.</div>':'<div class="chw" id="chw">'+(L.length?chNit(L,"k"):'<div class="ch-pr">'+(S.chatOk?'Još nema poruka. Napišite prvu.':'Učitavanje…')+'</div>')+'</div>')
    +'<div class="chf"><textarea id="chTx" maxlength="2000" placeholder="Napišite poruku…" aria-label="Poruka">'+esc(S.chatTxt||"")+'</textarea><button class="btn pri" data-chs="1">Pošalji</button></div></div>'}
 function chZvuk(){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=chZvuk.c||(chZvuk.c=new A());[0,.22].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.25,c.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d+.18);o.connect(g).connect(c.destination);o.start(c.currentTime+d);o.stop(c.currentTime+d+.2)})}catch(e){}}
