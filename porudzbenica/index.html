@@ -1317,6 +1317,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 :is(#main,#sheet) .sec>h3 small{font-size:.72rem!important;font-weight:400!important;letter-spacing:0!important;text-transform:none}
 :is(#main,#sheet) .okv-n{display:block;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding-bottom:4px;margin-bottom:6px;border-bottom:1px solid var(--ink)}
 .km-t{overflow-x:auto}.km-t .pill{white-space:nowrap}:is(#main,#sheet) .km-t td{white-space:normal!important}:is(#main,#sheet) .km-t td:nth-child(3){overflow-wrap:anywhere;min-width:140px}
+.kf .sec .specUslov .kf-rab{grid-column:1/-1}.specUslov .kf-rab .kra{margin-top:0}.specUslov .kf-rab .kra-novi select,.specUslov .kf-rab .kra-novi input{font-size:.86rem!important}
 </style>
 
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14532d"><link rel="apple-touch-icon" href="ikona-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kretanje robe">
@@ -1327,7 +1328,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 20:37<!--/GLVER--></div><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 20:40<!--/GLVER--></div><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1509,7 +1510,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->05.12.2026 20:37<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->05.12.2026 20:40<!--/GLVER--></div>
 
  </form>
 
@@ -4849,6 +4850,8 @@ function drawForm(){
     <label class="f">Odnos sa firmom<select id="fRadStatus"><option value="radi"${(k.radSaNama||"radi")!=="sporadicno"&&(k.radSaNama||"radi")!=="ne"?" selected":""}>Radi sa nama</option><option value="sporadicno"${k.radSaNama==="sporadicno"?" selected":""}>Sporadično radi</option><option value="ne"${k.radSaNama==="ne"||k.nijeKlijent?" selected":""}>Ne radi sa nama</option></select></label>
 
     <fieldset class="specUslov"><legend>★ Specijalni uslovi</legend>
+      <label class="f">Generalni rabat – za sve artikle (%) <small class="note">(seme ide po nivou lojalnosti)</small><input id="fRab" type="number" min="0" max="100" step="0.5" inputmode="decimal" value="${esc(k.rabat??"")}" placeholder="0"></label>
+      <div class="kf-rab">${D.id?klRabArtHtml((S.klijentiSvi||[]).find(x=>x.id===D.id)||k):'<p class="note" style="margin:0">Specijalni rabat po artiklima dodaješ posle prvog čuvanja klijenta.</p>'}</div>
 
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fUN2"${k.uslovi?.bezN2?" checked":""} style="width:18px;height:18px">Bez naplate azota</label>
 
@@ -4916,7 +4919,7 @@ function drawForm(){
 
   <label class="f">Nivo lojalnosti<select id="fNivo"><option value="">Bez nivoa</option>${S.nivoi.map(n=>`<option value="${esc(n.id)}"${k.nivo===n.id?" selected":""}>${esc(n.naziv)} (${esc(n.konv)}% / ${esc(n.seks)}%)</option>`).join("")}</select></label>
 
-  <label class="f">Uobičajeni rabat klijenta (%), za robu van nivoa<input id="fRab" inputmode="decimal" value="${esc(k.rabat??"")}" placeholder="0"></label>
+  
 
   <label class="f">Zašto / od koga uzima (nije obavezno)<input id="fNKNap" value="${esc(k.nijeKlijentNap||"")}" placeholder="npr. uzima od konkurencije, ima svog bika"></label>
 
