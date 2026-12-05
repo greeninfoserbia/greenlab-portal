@@ -1287,7 +1287,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 10:27<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 11:07<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -2609,7 +2609,7 @@ const verFakturisano=p=>!!p.ver?.faktura;
 
 function slikaSmanji(file,max=1600,q=.72){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=()=>rej(new Error("čitanje"));fr.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error("slika"));im.onload=()=>{let w=im.width,h=im.height;const s=Math.min(1,max/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);let d=c.toDataURL("image/jpeg",q);if(d.length>900000)d=c.toDataURL("image/jpeg",.5);res(d)};im.src=fr.result};fr.readAsDataURL(file)})}
 
-function verDodatno(p){if(!verDost(p))return"";const V=p.ver||{},O=V.otpremnica,F=V.faktura,ko=o=>o?`<small class="note">${esc(o.ko||"")} · ${esc(fmtDate(o.vreme))}</small>`:"";
+function verDodatno(p){if(!verDost(p))return"";if(jeKesNovac(p)){const ob=(S.obr||[]).find(o=>o.id===p.obracun);return`<div class="vd" style="border-left:5px solid #b45309;display:block"><b class="t">Keš prodaja · otpremnica nije potrebna</b>${jeKes(p)?(ob?`Obračun za GreenPetVet <b>${esc(ob.broj)}</b>${ob.primljeno?" · novac primljen":" · čeka predaju novca"}${ob.faktura?" · faktura br. "+esc(ob.faktura.broj):""}`:"Ide u obračun za GreenPetVet (kartica Cash) posle linije."):"Ne ide na GreenPetVet."}</div>`}const V=p.ver||{},O=V.otpremnica,F=V.faktura,ko=o=>o?`<small class="note">${esc(o.ko||"")} · ${esc(fmtDate(o.vreme))}</small>`:"";
 
   const s5=O?`${O.problem?`<p style="margin:0 0 6px;padding:6px 8px;border-radius:6px;background:#fee2e2;color:#b91c1c;font-weight:700">✗ Otpremnica nije u redu: ${esc(O.problem.razlog)} <small style="font-weight:400">(${esc(O.problem.ko||"")} · ${esc(fmtDate(O.problem.vreme))})</small><br><button class="sm" data-act="votpresi" style="margin-top:4px">Rešeno – otpremnica je sada u redu</button></p>`:""}<div>Potpisana otpremnica: <b>${O.strana||1} ${(O.strana||1)===1?"slika":"slike"}</b>${O.broj?" · otpremnica br. "+esc(O.broj):""}</div>${ko(O)}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="sm" data-act="votpshow">Prikaži otpremnicu</button>${!F?`<label class="sm btn" style="cursor:pointer">+ Dodaj stranu<input type="file" accept="image/*" capture="environment" data-otpadd="1" hidden></label>`:""}</div><div id="otpSlike"></div>`
 
@@ -3135,7 +3135,7 @@ function kesStampa(){const Z=kesZaFak(),e=esc;if(!Z.length){toast("Nema prodaja 
    +'<h3>Zbirno po artiklu</h3><table><thead><tr><th>Artikal</th><th class="n">Količina</th></tr></thead><tbody>'+kesSpec(Z).map(([a,k])=>'<tr><td>'+e(a)+'</td><td class="n">'+k+'</td></tr>').join("")+'</tbody></table>'
    +'<h3>Po kupcu</h3><table><thead><tr><th>Datum</th><th>Kupac</th><th>Gde</th><th>Artikli</th><th class="n">Iznos</th><th class="n">Preuzeto</th><th>Ko</th></tr></thead><tbody>'+Z.map(p=>'<tr><td>'+e(datC(kesDat(p)))+'</td><td>'+e(verKl(p))+'</td><td>'+e(verLin(p))+'</td><td>'+e(kesSt(p).map(x=>x.bik+" "+x.kol).join(", "))+'</td><td class="n">'+e(din(kesIzn(p)))+'</td><td class="n">'+e(din(kesNapl(p)))+'</td><td>'+e(kesKo(p))+'</td></tr>').join("")+'<tr><td colspan="4"><b>Ukupno</b></td><td class="n"><b>'+e(din(uk))+'</b></td><td class="n"><b>'+e(din(Z.reduce((a,p)=>a+kesNapl(p),0)))+'</b></td><td></td></tr></tbody></table></body></html>';
   try{const w=window.open(URL.createObjectURL(new Blob([html],{type:"text/html"})),"_blank");if(!w)throw 0}catch(x){toast("Dozvoli otvaranje novog prozora za štampu")}}
-function fpListe(){const L=fkSve().filter(p=>verDost(p)&&!jeKes(p));
+function fpListe(){const L=fkSve().filter(p=>verDost(p)&&!jeKesNovac(p));
 
   const kl=(a,b)=>String(a.ver.otpremnica?.vreme||a.ver.status?.vreme||"").localeCompare(String(b.ver.otpremnica?.vreme||b.ver.status?.vreme||""));
 
@@ -3364,7 +3364,7 @@ function drawVer(){const p=S.porSvi.find(x=>x.id===D.ver);if(!p){closeSheet();re
 
       <label class="f">Napomena (npr. kurirska služba i broj pošiljke, ko je odneo)<input id="vDostOpis" value="${esc(o.opis||"")}"></label>
 
-      <label class="f">Faktura ili keš<select id="vPlac" class="big"><option value="">Izaberi…</option><option value="faktura"${pl==="faktura"?" selected":""}>Faktura</option><option value="gotovina"${pl==="gotovina"?" selected":""}>Keš</option></select></label>
+      <label class="f">Faktura ili keš<select id="vPlac" class="big"><option value="">Izaberi…</option>${kk0.kesKupac?"":`<option value="faktura"${pl==="faktura"?" selected":""}>Faktura</option>`}<option value="gotovina"${pl==="gotovina"?" selected":""}>Keš</option></select></label>
 
       <div id="vFak"${pl==="faktura"?"":" hidden"}><div class="grid2"><label class="f">Broj otpremnice (obavezno)<input id="vOtpr" class="big" value="${esc(ot)}" placeholder="npr. 1234"></label><label class="f">Broj porudžbenice kupca (ako postoji)<input id="vPorBr" value="${esc(pb)}"></label></div></div>
 
