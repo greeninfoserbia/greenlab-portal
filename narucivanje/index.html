@@ -230,6 +230,7 @@ h2,.ttl{letter-spacing:.01em}
 .potv-dot{width:12px;height:12px;border-radius:50%;background:#c8102e;flex:none;animation:glBlink 1.1s ease-in-out infinite,glPuls 1.6s infinite}
 .potv-str{margin-left:auto;color:#c8102e;font-size:1.3rem}
 #nav button.blink{position:relative}#nav button.blink::after{content:"";position:absolute;top:6px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:#c8102e;animation:glBlink 1.1s ease-in-out infinite}
+.rspk{margin-top:8px;padding:8px 10px;border:1px solid #eeeef1;border-radius:10px;background:#fafafb;font-size:.78rem}.rspk>b{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:#6b6b70;margin-bottom:4px}.rspk div{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin-top:3px}.rspk span{font-weight:600}.rspk code{font-family:ui-monospace,Consolas,monospace;background:#fff;border:1px solid #e6e7ea;border-radius:6px;padding:1px 6px}.rspk small{color:#8a8a90}
 </style>
 </head>
 <body>
@@ -332,8 +333,8 @@ auth.onAuthStateChanged(async u=>{unsub.forEach(f=>{try{f()}catch(e){}});unsub=[
   pokreni(d.klijentId)});
 function pokreni(kid){
   S.kid=kid;try{S.korpa=JSON.parse(ls.get("glNarKorpa_"+S.kid)||"{}")||{}}catch(e){S.korpa={}}try{S.br=JSON.parse(ls.get("glNarBr_"+S.kid)||"{}")||{}}catch(e){S.br={}}try{S.cenaIzb=JSON.parse(ls.get("glNarCena_"+S.kid)||"{}")||{}}catch(e){S.cenaIzb={}}
-  $("#odj").hidden=false;$("#nav").hidden=false;S.licaOk=false;try{S.lica=JSON.parse(ls.get("glLica_"+kid)||"null")}catch(e){S.lica=null}try{S.ko=sessionStorage.getItem("glKo_"+kid)||""}catch(e){S.ko=""}
-  setTimeout(()=>{if(!S.licaOk){if(!S.lica)S.lica=[];S.licaOk=true;render()}},5000);unsub.push(db.doc("korisnici/"+kid).onSnapshot(x=>{const d=x.exists?x.data():null,Ld=licaIzDoc(d);if(Ld&&(Ld.length||!(S.lica||[]).length))S.lica=Ld;else if(S.lica&&S.lica.length)licaSnimi(S.lica);if(!S.lica)S.lica=[];ls.set("glLica_"+kid,JSON.stringify(S.lica));S.licaOk=true;zaglavlje();render()},e=>{console.warn(e);if(!S.lica)S.lica=[];S.licaOk=true;zaglavlje();render()}));
+  $("#odj").hidden=false;$("#nav").hidden=false;S.licaOk=false;try{S.lica=JSON.parse(ls.get("glLica_"+kid)||"null");if(S.lica)S.lica=licaNorm(S.lica)}catch(e){S.lica=null}try{S.ko=sessionStorage.getItem("glKo_"+kid)||""}catch(e){S.ko=""}
+  setTimeout(()=>{if(!S.licaOk){if(!S.lica)S.lica=[];S.licaOk=true;render()}},5000);unsub.push(db.doc("korisnici/"+kid).onSnapshot(x=>{const d=x.exists?x.data():null,Ld=licaIzDoc(d);if(Ld&&(Ld.length||!(S.lica||[]).length))S.lica=licaNorm(Ld);else if(S.lica&&S.lica.length)licaSnimi(S.lica);if(!S.lica)S.lica=[];ls.set("glLica_"+kid,JSON.stringify(S.lica));S.licaOk=true;zaglavlje();render()},e=>{console.warn(e);if(!S.lica)S.lica=[];S.licaOk=true;zaglavlje();render()}));
   const w=(q,f)=>unsub.push(q.onSnapshot(f,e=>{console.warn(e);if(e?.code==="permission-denied")S.uc.zabrana=true;render()}));
   w(db.doc("klijenti/"+S.kid),s=>{S.k=s.exists?{id:s.id,...s.data()}:null;zaglavlje();render()});
   unsub.push(db.doc("podesavanja/uslovi").onSnapshot(x=>{S.usl=x.exists?x.data():null;if(S.tab==="uslovi")render()},()=>{}));
@@ -346,6 +347,9 @@ function pokreni(kid){
 }
 
 /* ---------- prikaz ---------- */
+function velIme(x){return String(x||"").trim().toLowerCase().replace(/(^|[\s\-'])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase())}
+function raspKl(p){const R=p?.ver?.priprema?.rasponi;if(!R||!Object.keys(R).length)return"";return '<div class="rspk"><b>🏷 Brojevi markica / čipova</b>'+Object.entries(R).map(([b,L])=>'<div><span>'+esc(prik(b))+'</span>'+L.map(r=>'<code>'+esc(r.od)+' – '+esc(r.do)+'</code>'+(r.n?'<small>'+Number(r.n).toLocaleString("sr")+' kom</small>':'')).join("")+'</div>').join("")+'</div>'}
+function licaNorm(L){return (L||[]).map(l=>({...l,ime:velIme(l.ime),prezime:velIme(l.prezime)}))}
 function ja(){return (S.lica||[]).find(x=>x.id===S.ko)||null}
 function jaIme(){const j=ja();return j?String(j.ime||"").trim():""}
 function licaIzDoc(d){if(!d)return null;if(d.osobe&&typeof d.osobe==="object")return Object.values(d.osobe).filter(x=>x&&x.id).sort((a,b)=>String(a.dodato||"").localeCompare(String(b.dodato||"")));return Array.isArray(d.lica)?d.lica:null}
@@ -373,7 +377,7 @@ async function licaSacuvaj(){const R={};document.querySelectorAll("[data-lr]").f
     if(!x.ime){toast("Red "+red+": upišite ime");f("ime")?.focus();return}if(!x.prezime){toast("Red "+red+": upišite prezime");f("prezime")?.focus();return}
     if(String(x.tel||"").replace(/\D/g,"").length<6){toast("Red "+red+": upišite broj telefona");f("tel")?.focus();return}
     if(x.mejl&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.mejl)){toast("Red "+red+": mejl adresa nije ispravna");f("mejl")?.focus();return}
-    nove.push({id:"l"+Date.now().toString(36)+(k++),ime:x.ime,prezime:x.prezime,tel:x.tel,mejl:String(x.mejl||"").toLowerCase(),dodato:new Date(Date.now()+k).toISOString()})}
+    nove.push({id:"l"+Date.now().toString(36)+(k++),ime:velIme(x.ime),prezime:velIme(x.prezime),tel:x.tel,mejl:String(x.mejl||"").toLowerCase(),dodato:new Date(Date.now()+k).toISOString()})}
   if(!nove.length){toast("Upišite bar jednu osobu");$('[data-lr="0"][data-lf="ime"]')?.focus();return}
   const o={};nove.forEach(l=>o[l.id]=l);licaLokalno([...(S.lica||[]),...nove]);await licaUpis(o);S.licaForma=false;S.licaRedova=0;
   if((S.lica||[]).length===1)koIzaberi(S.lica[0].id);else{toast(nove.length===1?"Osoba je upisana":"Upisano osoba: "+nove.length);render();window.scrollTo(0,0)}}
@@ -444,7 +448,7 @@ function mojeHtml(){const N=S.nar.slice().sort((a,b)=>String(b.vreme).localeComp
     const dod=(n.hitno?'<p style="margin:0 0 4px"><span class="pill hit1">🔴 HITNO</span></p>':'')+(n.napomena?'<p class="note" style="margin:0">Napomena: '+esc(n.napomena)+'</p>':'')+(n.razlog?'<p class="note" style="margin:0;color:#c8102e">Razlog: '+esc(n.razlog)+'</p>':'')+(p?.broj?'<p class="note" style="margin:0">Broj porudžbine: '+esc(p.broj)+'</p>':'')+potvHtml(p)+'<p class="note" style="margin:2px 0 6px">Iznos: '+esc(din(n.iznos))+'</p>';
     const dg=(n.status==="poslato"?'<button class="btn sm red" data-otk="'+esc(n.id)+'">Otkaži</button> ':'')+'<button class="btn sm" data-ponovo="n:'+esc(n.id)+'">↻ Poruči ponovo</button>';
     return porKartica("Iz aplikacije",datC(n.vreme),(n.stavke||[]),st,dod,dg)}).join("");
-  if(P.length)h+='<h3>Ranije kupovine</h3>'+P.map(p=>{const st=porStatus(p),sv=p.isporuka?.stavke||p.ver?.dostava?.stavkeKes||p.stavke||[],ima=sv.some(x=>{const a=artByName(x.bik);return a&&zaProdaju(a)});return porKartica(p.broj?"Porudžbina "+p.broj:"Porudžbina",datC(p.datum||p.isporuka?.datum||"")||p.mesec||"",sv,st,potvHtml(p),ima?'<button class="btn sm" data-ponovo="p:'+esc(p.id)+'">↻ Poruči ponovo</button>':'')}).join("");
+  if(P.length)h+='<h3>Ranije kupovine</h3>'+P.map(p=>{const st=porStatus(p),sv=p.isporuka?.stavke||p.ver?.dostava?.stavkeKes||p.stavke||[],ima=sv.some(x=>{const a=artByName(x.bik);return a&&zaProdaju(a)});return porKartica(p.broj?"Porudžbina "+p.broj:"Porudžbina",datC(p.datum||p.isporuka?.datum||"")||p.mesec||"",sv,st,raspKl(p)+potvHtml(p),ima?'<button class="btn sm" data-ponovo="p:'+esc(p.id)+'">↻ Poruči ponovo</button>':'')}).join("");
   if(!N.length&&!P.length)h+='<div class="empty">Još nemate porudžbina.</div>';return h}
 const MES=["Jan","Feb","Mar","Apr","Maj","Jun","Jul","Avg","Sep","Okt","Nov","Dec"],MESD=["januar","februar","mart","april","maj","jun","jul","avgust","septembar","oktobar","novembar","decembar"];
 const porMes=p=>String(p.mesec||p.datum||p.isporuka?.datum||"").slice(0,7);
