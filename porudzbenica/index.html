@@ -1289,7 +1289,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 14:36<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 14:43<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -2617,7 +2617,13 @@ const verDost=p=>verN(p)===4&&["celost","dodatno","nepotpuno"].includes(p.ver?.s
 const verFakturisano=p=>!!p.ver?.faktura;
 
 const KL_CENE=[["SELEKCIJSKA MARKICA ULTRA GOVEDA","Selekcijska markica – štampa (goveda)",250]];
-function klCeneHtml(k){if(!S.admin)return"";const P=k.posebneCene||{};return '<div class="klcene" style="margin-top:8px;padding:8px 10px;border:1px solid #e5e7eb;border-radius:10px;background:#fafafa"><b style="font-size:.86rem">Cene u aplikaciji za klijente</b> <small class="note">(klijent vidi samo svoju cenu)</small>'+KL_CENE.map(([n,t,osn])=>{const v=num(P[n]);return '<label class="f" style="margin:6px 0 0">'+esc(t)+' <small class="note">osnovna '+osn+' din – prazno = osnovna</small><input type="number" min="0" step="1" inputmode="numeric" data-klcena="'+esc(n)+'" data-kid="'+esc(k.id)+'" value="'+(v>0?v:"")+'" placeholder="'+osn+'" style="max-width:140px"></label>'}).join("")+'</div>'}
+function klCeneHtml(k){if(!S.admin)return"";const P=k.posebneCene||{},st='style="max-width:100%"';return '<div class="klcene" style="margin-top:8px;padding:10px 12px;border:1px solid #f0d98a;border-radius:12px;background:#fffbeb"><b style="font-size:.92rem">★ Specijalni uslovi</b> <small class="note">(klijent ih vidi u kartici „Uslovi“; čuva se odmah)</small>'
+ +'<label class="f" style="margin:6px 0 0">Rabat na robu (%)<input type="number" min="0" max="100" step="0.5" inputmode="decimal" data-klu="rabat" data-kid="'+esc(k.id)+'" value="'+esc(k.rabat??"")+'" placeholder="0" style="max-width:140px"></label>'
+ +'<label class="f" style="margin:6px 0 0">Način plaćanja<select data-klu="placanje" data-kid="'+esc(k.id)+'" '+st+'><option value="">Nije određeno</option><option value="virman"'+(k.placanje==="virman"?" selected":"")+'>Faktura (virman)</option><option value="gotovina"'+(k.placanje==="gotovina"?" selected":"")+'>Gotovina</option></select></label>'
+ +'<label class="f" style="margin:6px 0 0">Poseban dogovor <small class="note">(npr. besplatna dostava, rok plaćanja)</small><textarea rows="2" data-klu="tekst" data-kid="'+esc(k.id)+'" '+st+' placeholder="prazno = nema">'+esc(k.uslovi?.tekst||"")+'</textarea></label>'+KL_CENE.map(([n,t,osn])=>{const v=num(P[n]);return '<label class="f" style="margin:6px 0 0">Cena: '+esc(t)+' <small class="note">osnovna '+osn+' din – prazno = osnovna</small><input type="number" min="0" step="1" inputmode="numeric" data-klcena="'+esc(n)+'" data-kid="'+esc(k.id)+'" value="'+(v>0?v:"")+'" placeholder="'+osn+'" style="max-width:140px"></label>'}).join("")+'</div>'}
+document.addEventListener("change",async e=>{const f=e.target.dataset?.klu,kid=e.target.dataset?.kid;if(!f||!kid)return;if(!S.admin){toast("Uslove menja administrator");return}
+  const raw=String(e.target.value||"").trim();let d;if(f==="rabat")d={rabat:raw===""?"":num(raw)};else if(f==="placanje")d={placanje:raw};else d={uslovi:{tekst:raw}};
+  if(await write(db.doc("klijenti/"+kid),d,"merge")){const k=(S.klijentiSvi||[]).find(x=>x.id===kid)||(S.klijenti||[]).find?.(x=>x.id===kid);if(k){if(f==="tekst")k.uslovi={...(k.uslovi||{}),tekst:raw};else Object.assign(k,d)}toast("Sačuvano – klijent vidi u aplikaciji")}});
 document.addEventListener("change",async e=>{const n=e.target.dataset?.klcena,kid=e.target.dataset?.kid;if(!n||!kid)return;if(!S.admin){toast("Cenu menja administrator");return}
   const v=num(e.target.value);const val=v>0?v:firebase.firestore.FieldValue.delete();
   if(await write(db.doc("klijenti/"+kid),{posebneCene:{[n]:val}},"merge"))toast(v>0?"Posebna cena "+v+" din sačuvana – klijent je vidi u aplikaciji":"Vraćena osnovna cena")});
@@ -4516,7 +4522,7 @@ function drawForm(){
 
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="fUIns"${k.uslovi?.bezInsem?" checked":""} style="width:18px;height:18px">Bez naplate insemineta</label>
 
-      <label class="f">Drugi uslov<input id="fUTxt" value="${esc(k.uslovi?.tekst||"")}" placeholder="slobodan tekst"></label></fieldset>
+      <label class="f">Poseban dogovor <small class="note">(klijent ga vidi u aplikaciji, kartica „Uslovi“)</small><input id="fUTxt" value="${esc(k.uslovi?.tekst||"")}" placeholder="slobodan tekst"></label>${KL_CENE.map(([n,t,osn])=>`<label class="f">Cena: ${esc(t)} <small class="note">osnovna ${osn} din – prazno = osnovna</small><input type="number" min="0" step="1" inputmode="numeric" data-fpc="${esc(n)}" value="${num(k.posebneCene?.[n])>0?num(k.posebneCene[n]):""}" placeholder="${osn}" style="max-width:140px"></label>`).join("")}</fieldset>
 
   </div>
 
@@ -4590,7 +4596,7 @@ function drawForm(){
 
 }
 
-function syncForm(){const k=D.k;const g=id=>$(id)?.value??"";k.naziv=g("#fNaziv").trim();k.mesto=g("#fMesto").trim();k.linijaId=$("#fLinija")?g("#fLinija"):k.linijaId;if($("#fSif"))k.sifra=g("#fSif").trim();k.dan=g("#fDan");k.placanje=g("#fPl");k.pib=g("#fPib").trim();k.mb=g("#fMb").trim();k.mejl=g("#fMail").trim();k.nivo=g("#fNivo");k.rabat=g("#fRab").trim()===""?"":num(g("#fRab"));k.red=parseInt(g("#fRed"),10)||0;k.napomena=g("#fNap").trim();
+function syncForm(){const k=D.k;document.querySelectorAll("[data-fpc]").forEach(i=>{const n=i.dataset.fpc,v=num(i.value),P={...(k.posebneCene||{})};if(v>0)P[n]=v;else delete P[n];k.posebneCene=P});const g=id=>$(id)?.value??"";k.naziv=g("#fNaziv").trim();k.mesto=g("#fMesto").trim();k.linijaId=$("#fLinija")?g("#fLinija"):k.linijaId;if($("#fSif"))k.sifra=g("#fSif").trim();k.dan=g("#fDan");k.placanje=g("#fPl");k.pib=g("#fPib").trim();k.mb=g("#fMb").trim();k.mejl=g("#fMail").trim();k.nivo=g("#fNivo");k.rabat=g("#fRab").trim()===""?"":num(g("#fRab"));k.red=parseInt(g("#fRed"),10)||0;k.napomena=g("#fNap").trim();
 
   {const rows={};document.querySelectorAll("[data-si]").forEach(el=>{const i=+el.dataset.si,sf=el.dataset.sf;if(!rows[i])rows[i]={datum:danas(),uneo:S.me||""};rows[i][sf]=el.type==="checkbox"?el.checked:(["krave","naMuzi","junice","telad","mleko","robotBroj"].includes(sf)?(parseInt(el.value,10)||""):el.value.trim())});const ev=Object.values(rows).filter(r=>r.datum&&(r.krave!==""||r.naMuzi!==""||r.junice!==""||r.telad!==""||r.mleko!==""||r.drzanje||r.robot)).sort((a,b)=>String(a.datum||"").localeCompare(String(b.datum||"")));k.stadoHistorija=ev;k.stado=ev.length?ev[ev.length-1]:null}
 
@@ -4615,6 +4621,8 @@ async function saveKlijent(){syncForm();const k=D.k;if(!k.naziv){toast("Upiši n
   if(k.ranije)data.ranije=k.ranije;if(k.zapazanja)data.zapazanja=k.zapazanja;data.radSaNama=k.radSaNama||"radi";data.nijeKlijent=k.radSaNama==="ne";data.nijeKlijentNap=data.nijeKlijent?(k.nijeKlijentNap||""):"";  if(k.stadoHistorija&&k.stadoHistorija.length)data.stadoHistorija=k.stadoHistorija;if(k.stado&&(k.stado.krave!==""||k.stado.naMuzi!==""||k.stado.junice!==""||k.stado.telad!==""||k.stado.mleko!==""||k.stado.robot||k.stado.drzanje))data.stado=k.stado;if(k.podsetnik)data.podsetnik=k.podsetnik;{const u=k.uslovi||{};data.uslovi=(u.bezN2||u.bezInsem||u.tekst)?{bezN2:!!u.bezN2,bezInsem:!!u.bezInsem,tekst:u.tekst||""}:null}
 
   const id=D.id||("k-"+Date.now().toString(36));
+  if(D.id){let st=null;try{st=(await db.doc("klijenti/"+D.id).get()).data()}catch(e){}st=st||(S.klijentiSvi||[]).find(x=>x.id===D.id)||{};const FORMA=new Set(["id","stado","stadoHistorija","podsetnik","ranije","zapazanja"]);for(const [kk,vv] of Object.entries(st))if(!(kk in data)&&!FORMA.has(kk))data[kk]=vv}
+  if(k.posebneCene)data.posebneCene=k.posebneCene;
 
   if(await write(db.doc("klijenti/"+id),data)){toast("Klijent sačuvan");if(D.id&&!D.izKl&&data.linijaId===S.linijaId){D={};openKlijent(id)}else{if(S.prD&&!D.id)S.prD.kl=id;closeSheet()}}}
 
