@@ -9,6 +9,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="../brend.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--g:#111111;--g2:#1d7a3e;--gl:#f1f1f0;--r:#c8102e;--ink:#111111;--mut:#6b6b6b;--line:#e5e5e3;--bg:#f7f7f6;--card:#fff;--serif:"Cormorant Garamond",Georgia,"Times New Roman",serif}
@@ -138,6 +139,37 @@ body:has(.login){background:radial-gradient(1200px 500px at 50% -120px,#fbe9ec 0
 .hkl .ini{width:48px;height:48px;font-size:1.1rem}.hkl img{height:48px;max-width:140px}.hkl b{font-size:1.12rem;font-weight:700}.hkl small{font-size:.76rem;letter-spacing:.14em}.slg{font-size:1.12rem;padding-bottom:8px}
 @media (max-width:520px){.hkl b{font-size:1rem}.hkl .ini{width:42px;height:42px}.slg{font-size:1.02rem}}
 .glz{border-radius:6px}.hgl img.glz{height:40px}.lgl img.glz{height:56px}@media (max-width:520px){.hgl img.glz{display:inline;height:34px}}
+.lica{max-width:560px;margin:18px auto 30px}
+.lica-h{text-align:center;margin-bottom:14px}
+.lica-poz{display:inline-block;font-size:.78rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--r);background:#fff1f2;border-radius:999px;padding:5px 12px}
+.lica-h h2{font-family:var(--serif);font-weight:600;font-size:2rem;margin:10px 0 4px;letter-spacing:.01em}
+.lica-h p{margin:0;color:var(--mut);font-size:.92rem}
+.lica-l{display:flex;flex-direction:column;gap:10px}
+.lica-o{display:flex;gap:8px;align-items:stretch}
+.lica-b{flex:1;display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px;cursor:pointer;box-shadow:0 6px 18px -12px rgba(17,17,17,.35);transition:transform .15s,box-shadow .15s,border-color .15s;font:inherit;color:inherit}
+.lica-b:hover{transform:translateY(-1px);border-color:#f3b4be;box-shadow:0 12px 26px -14px rgba(200,16,46,.45)}
+.lica-av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:700;color:#fff;background:linear-gradient(135deg,#c8102e,#7a0a1d);letter-spacing:.04em}
+.lica-t{flex:1;min-width:0}.lica-t b{display:block;font-size:1.02rem}.lica-t small{display:block;color:var(--mut);font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lica-s{font-size:1.5rem;color:var(--r);line-height:1}
+.lica-x{border:0;background:transparent;color:#b8b8b8;font-size:1.3rem;padding:0 6px;cursor:pointer;border-radius:10px}.lica-x:hover{color:var(--r);background:#fff1f2}
+.lica-nova{display:block;width:100%;margin-top:12px;padding:12px;border:1.5px dashed #e3a3ad;border-radius:18px;background:#fffafa;color:var(--r);font:inherit;font-weight:600;cursor:pointer}
+.lica-f{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:12px;box-shadow:0 14px 34px -22px rgba(17,17,17,.4);position:relative;overflow:hidden}
+.lica-f::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#111 0 60%,#c8102e 60%)}
+.lica-f h3{margin:2px 0 10px;font-family:var(--serif);font-size:1.3rem}
+.lica-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lica-g label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:#444}
+.lica-g input{font:inherit;font-size:1rem;padding:11px 12px;border:1px solid #dfe3ea;border-radius:12px;background:#fbfbfc}
+.lica-g input:focus{outline:none;border-color:#c8102e;box-shadow:0 0 0 3px rgba(200,16,46,.12);background:#fff}
+.lica-a{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.lica-a .btn{border-radius:999px;padding:10px 18px}
+.lica-n{text-align:center;color:var(--mut);font-size:.76rem;margin-top:14px}
+@media (max-width:520px){.lica-g{grid-template-columns:1fr}.lica-h h2{font-size:1.6rem}}
+.slg{white-space:normal;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.slg .poz{font-family:Inter,system-ui,sans-serif;font-style:normal;font-weight:600;font-size:.86rem;color:var(--g);white-space:nowrap}
+.slg .poz button{border:0;background:#fff1f2;color:var(--r);font:inherit;font-size:.72rem;font-weight:600;border-radius:999px;padding:2px 9px;margin-left:6px;cursor:pointer}
+.slg .cit{flex:1 1 300px;min-width:0;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.slg .izv{font-family:Inter,system-ui,sans-serif;font-style:normal;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#9a9a9a;white-space:nowrap}
+.lgp small{display:block;margin-top:6px;font-family:Inter,system-ui,sans-serif;font-style:normal;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:#9a9a9a}
+body.bira #nav,body.bira #kbar{display:none!important}.slg::before{content:none}.slg .cit::before{content:"— ";color:var(--r)}
 </style>
 </head>
 <body>
@@ -240,7 +272,8 @@ auth.onAuthStateChanged(async u=>{unsub.forEach(f=>{try{f()}catch(e){}});unsub=[
   pokreni(d.klijentId)});
 function pokreni(kid){
   S.kid=kid;try{S.korpa=JSON.parse(ls.get("glNarKorpa_"+S.kid)||"{}")||{}}catch(e){S.korpa={}}try{S.br=JSON.parse(ls.get("glNarBr_"+S.kid)||"{}")||{}}catch(e){S.br={}}try{S.cenaIzb=JSON.parse(ls.get("glNarCena_"+S.kid)||"{}")||{}}catch(e){S.cenaIzb={}}
-  $("#odj").hidden=false;$("#nav").hidden=false;
+  $("#odj").hidden=false;$("#nav").hidden=false;S.licaOk=false;try{S.lica=JSON.parse(ls.get("glLica_"+kid)||"null")}catch(e){S.lica=null}try{S.ko=sessionStorage.getItem("glKo_"+kid)||""}catch(e){S.ko=""}
+  if(!S.pregled)unsub.push(db.doc("korisnici/"+kid).onSnapshot(x=>{const d=x.exists?x.data():null;if(d&&Array.isArray(d.lica))S.lica=d.lica;else if(S.lica&&S.lica.length)licaSnimi(S.lica);if(!S.lica)S.lica=[];ls.set("glLica_"+kid,JSON.stringify(S.lica));S.licaOk=true;zaglavlje();render()},e=>{console.warn(e);if(!S.lica)S.lica=[];S.licaOk=true;zaglavlje();render()}));
   const w=(q,f)=>unsub.push(q.onSnapshot(f,e=>{console.warn(e);if(e?.code==="permission-denied")S.uc.zabrana=true;render()}));
   w(db.doc("klijenti/"+S.kid),s=>{S.k=s.exists?{id:s.id,...s.data()}:null;zaglavlje();render()});
   unsub.push(db.doc("podesavanja/uslovi").onSnapshot(x=>{S.usl=x.exists?x.data():null;if(S.tab==="uslovi")render()},()=>{}));
@@ -253,7 +286,25 @@ function pokreni(kid){
 }
 
 /* ---------- prikaz ---------- */
+function ja(){return (S.lica||[]).find(x=>x.id===S.ko)||null}
+function jaIme(){const j=ja();return j?String(j.ime||"").trim():""}
+function licaSnimi(L){S.lica=L;ls.set("glLica_"+S.kid,JSON.stringify(L));if(S.pregled||!db)return Promise.resolve(true);
+  return db.doc("korisnici/"+S.kid).set({klijentId:S.kid,klijent:S.k?.naziv||"",lica:L,nalog:String(auth.currentUser?.email||"").toLowerCase(),izmena:new Date().toISOString()},{merge:true}).then(()=>true).catch(e=>{console.warn(e);return false})}
+function koIzaberi(id){S.ko=id;try{sessionStorage.setItem("glKo_"+S.kid,id)}catch(e){}S.licaForma=false;zaglavlje();render();window.scrollTo(0,0)}
+function licaInic(l){return ((l.ime||"?")[0]+(l.prezime||"")[0]||"").toUpperCase()}
+function licaHtml(){const L=S.lica||[],nova=!L.length||S.licaForma,poz=window.GL_POZDRAV?GL_POZDRAV(""):"Dobar dan";
+  let h='<div class="lica"><div class="lica-h"><span class="lica-poz">'+esc(poz)+' 👋</span><h2>'+(L.length?'Ko danas poručuje?':'Ko koristi aplikaciju?')+'</h2><p>'+(L.length?'Izaberite sebe – tako Greenlab zna ko je poslao porudžbinu.':'Upišite osobu koja poručuje za <b>'+esc(S.k?.naziv||"vašu firmu")+'</b>. Kasnije možete dodati još osoba.')+'</p></div>';
+  if(L.length)h+='<div class="lica-l">'+L.map(l=>'<div class="lica-o"><button class="lica-b" data-ko="'+esc(l.id)+'"><span class="lica-av">'+esc(licaInic(l))+'</span><span class="lica-t"><b>'+esc(l.ime+" "+l.prezime)+'</b><small>'+esc([l.tel,l.mejl].filter(Boolean).join(" · "))+'</small></span><span class="lica-s">›</span></button><button class="lica-x" data-licax="'+esc(l.id)+'" title="Ukloni osobu" aria-label="Ukloni osobu">×</button></div>').join("")+'</div>';
+  if(nova)h+='<div class="lica-f">'+(L.length?'<h3>Nova osoba</h3>':'')+'<div class="lica-g"><label>Ime<input id="lcIme" autocomplete="given-name" placeholder="npr. Marija"></label><label>Prezime<input id="lcPrez" autocomplete="family-name" placeholder="npr. Petrović"></label><label>Broj telefona<input id="lcTel" type="tel" inputmode="tel" autocomplete="tel" placeholder="06x xxx xxxx"></label><label>Mejl adresa<input id="lcMejl" type="email" inputmode="email" autocomplete="email" placeholder="ime@primer.rs" value="'+(L.length?'':esc(String(auth?.currentUser?.email||"")))+'"></label></div><div class="lica-a">'+(L.length?'<button class="btn" data-lica="odustani">Odustani</button>':'')+'<button class="btn pri" data-lica="sacuvaj">Sačuvaj i nastavi ›</button></div></div>';
+  else h+='<button class="lica-nova" data-lica="dodaj">+ Dodaj novu osobu</button>';
+  return h+'<p class="lica-n">Podatke vidi samo Greenlab – služe da znamo ko je poslao porudžbinu i koga da pozovemo.</p></div>'}
+async function licaSacuvaj(){const g=id=>String($(id)?.value||"").trim(),l={id:"l"+Date.now().toString(36),ime:g("#lcIme"),prezime:g("#lcPrez"),tel:g("#lcTel"),mejl:g("#lcMejl").toLowerCase(),dodato:new Date().toISOString()};
+  if(!l.ime){toast("Upišite ime");$("#lcIme")?.focus();return}if(!l.prezime){toast("Upišite prezime");$("#lcPrez")?.focus();return}
+  if(String(l.tel).replace(/\D/g,"").length<6){toast("Upišite broj telefona");$("#lcTel")?.focus();return}
+  if(l.mejl&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(l.mejl)){toast("Mejl adresa nije ispravna");$("#lcMejl")?.focus();return}
+  const L=[...(S.lica||[]),l];await licaSnimi(L);toast("Dobrodošli, "+l.ime+"!");koIzaberi(l.id)}
 function render(){if(!S.kid)return;document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));{const st=document.querySelector("#nav [data-tab=moje]");if(st){let bd=st.querySelector(".bdg");if(!bd){bd=document.createElement("span");bd.className="bdg";st.appendChild(bd)}const u=uToku();bd.textContent=u||""}}
+  if(!S.pregled&&S.licaOk&&!ja()){document.body.classList.add("bira");$("#main").innerHTML=licaHtml();$("#kbar").hidden=true;return}document.body.classList.remove("bira");
   const sc=window.scrollY;$("#main").innerHTML=(S.pregled?'<div class="card" style="background:#fef9c3;border-color:#fde047;padding:8px 12px;font-size:.9rem">👁 <b>Pregled kao klijent</b> – ovako vidi '+esc(S.k?.naziv||"")+'. Porudžbine se ne šalju. <a href="" onclick="location.reload();return false">Izađi</a></div>':'')+(S.uc.zabrana?'<div class="card" style="border-color:#fecaca;color:#c8102e">Deo podataka nije dostupan (zabrana pristupa). Javite Greenlab-u.</div>':"")+(S.tab==="poruci"?(S.korpaOtv?korpaHtml():poruciHtml()):S.tab==="pocetna"?pocetnaHtml():S.tab==="moje"?mojeHtml():S.tab==="uslovi"?usloviHtml():karticaHtml());
   kbar();if(S.keepScroll){window.scrollTo(0,sc);S.keepScroll=false}}
 function kbar(){const b=$("#kbar"),z=korpaZbir();if(S.tab!=="poruci"||S.korpaOtv||!z.n){b.hidden=true;return}b.hidden=false;b.innerHTML='<button data-act="korpa"><span style="font-weight:400;font-size:.82rem;text-align:left;line-height:1.25">'+z.n+' '+(z.n===1?"artikal":"artikala")+'<br><b style="font-size:.95rem">'+esc(din(z.uk))+'</b></span><span style="white-space:nowrap">Naruči ›</span></button>'}
@@ -278,9 +329,9 @@ function korpaHtml(){const L=korpaLista(),z=korpaZbir();let h='<button class="bt
   h+='<button class="btn pri w" data-act="posalji" style="margin-top:12px;height:52px;font-size:1.05rem">✓ Potvrdi narudžbu</button><p class="note">Porudžbina stiže u Greenlab. Kad je komercijalista potvrdi, videćete je u „Status“. Konačan iznos je na fakturi.</p>';return h}
 // status porudžbine
 const PORUKE=["Genetika koja raste sa vašom farmom.","Svaka generacija bolja od prethodne.","Zdravo stado – siguran prihod.","Dobra farma se gradi svaki dan, korak po korak.","Pametna odluka danas – bolje stado sutra.","Vaš uspeh je naša strast.","Zajedno do boljeg stada.","Kvalitet se ne vidi odmah – vidi se u svakoj laktaciji.","Ne prodajemo najjeftinije – prodajemo najisplativije.","Testiramo. Biramo. Unapređujemo.","Svaka markica na svom uvu, svaki broj tačan.","Mirno stado, pun kanister.","Dobro jutro – vaša farma zaslužuje najbolje.","Mali koraci svakog dana, veliki rezultati na kraju godine.","Bolja genetika, manje brige.","Svaki dan je prilika da stado bude bolje."];
-const porukaDana=()=>{const d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return PORUKE[n%PORUKE.length]};
-function loginBrend(){return'<div class="lgb"><div class="lgl"><img src="../img/greenlab-logo.jpg" alt="GreenLab" class="glz"><span class="lgw">Greenlab<i></i></span></div><small class="lgs">Poručivanje robe</small><p class="lgp">'+esc(porukaDana())+'</p></div>'}
-function zaglavlje(){const k=S.k,el=$("#hkl");if(!el)return;$("#slg").textContent=porukaDana();
+const citat=()=>window.GL_CITAT?GL_CITAT():null;const porukaDana=()=>{const c=citat();if(c)return c.t;const d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return PORUKE[n%PORUKE.length]};
+function loginBrend(){return'<div class="lgb"><div class="lgl"><img src="../img/greenlab-logo.jpg" alt="GreenLab" class="glz"><span class="lgw">Greenlab<i></i></span></div><small class="lgs">Poručivanje robe</small><p class="lgp">'+esc(porukaDana())+(citat()?.a?'<small>'+esc(citat().a)+'</small>':'')+'</p></div>'}
+function zaglavlje(){const k=S.k,el=$("#hkl");if(!el)return;{const c=citat(),j=ja(),poz=window.GL_POZDRAV?GL_POZDRAV(j?j.ime:""):"";$("#slg").innerHTML=(poz&&(j||S.pregled)?'<span class="poz">'+esc(poz)+(j&&!S.pregled?'<button data-lica="promeni" title="Promeni osobu koja poručuje">nisam '+esc(j.ime)+'?</button>':'')+'</span>':'')+'<span class="cit">'+esc(porukaDana())+'</span>'+(c?.a?'<span class="izv">'+esc(c.a)+'</span>':'')}
   if(!k){el.innerHTML='<div><b>Poručivanje robe</b><small>Greenlab</small></div>';return}
   const ini=String(k.naziv||"?").replace(/\b(DOO|PG|SZR|VET\.?|AMBULANTA|STANICA)\b/gi,"").trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase()||"?";
   el.innerHTML=(k.logo?'<img src="'+esc(k.logo)+'" alt="'+esc(k.naziv)+'">':'<span class="ini">'+esc(ini)+'</span>')+'<div style="min-width:0"><b>'+esc(k.naziv)+'</b><small>'+esc(k.mesto||"Poručivanje")+'</small></div>'}
@@ -365,6 +416,9 @@ function karticaHtml(){const R=karticaR();let sd=R.length?R[R.length-1].sd:0;
 /* ---------- radnje ---------- */
 function postavi(n,kol){kol=Math.max(0,Math.round(num(kol)));if(kol)S.korpa[n]=kol;else delete S.korpa[n];korpaSnimi()}
 document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.ko){koIzaberi(t.dataset.ko);return}
+  if(t.dataset.licax){const l=(S.lica||[]).find(x=>x.id===t.dataset.licax);if(l&&confirm("Ukloniti osobu "+l.ime+" "+l.prezime+" sa spiska?")){await licaSnimi((S.lica||[]).filter(x=>x.id!==l.id));render()}return}
+  if(t.dataset.lica){const v=t.dataset.lica;if(v==="sacuvaj"){licaSacuvaj();return}if(v==="dodaj"){S.licaForma=true;render();setTimeout(()=>$("#lcIme")?.focus(),30);return}if(v==="odustani"){S.licaForma=false;render();return}if(v==="promeni"){S.ko="";try{sessionStorage.removeItem("glKo_"+S.kid)}catch(x){}zaglavlje();render();window.scrollTo(0,0);return}}
   if(t.dataset.cizb){S.cenaIzb={...(S.cenaIzb||{}),[t.dataset.cizb]:num(t.dataset.v)};ls.set("glNarCena_"+S.kid,JSON.stringify(S.cenaIzb));S.keepScroll=true;render();return}
   if(t.dataset.stm){S.tab="poruci";S.korpaOtv=false;S.stmOtv=true;render();setTimeout(()=>{const d=document.querySelector(".stm");d?.scrollIntoView({block:"start"});d?.querySelector("input[data-brr]")?.focus()},30);return}
   if(t.dataset.brx){const L=brLista(S.br?.[t.dataset.brx]);L.splice(+t.dataset.i,1);S.br[t.dataset.brx]=L.join("\n");brPoravnaj(t.dataset.brx);return}
@@ -386,13 +440,14 @@ document.addEventListener("click",async e=>{const t=e.target.closest("button");i
   if(t.dataset.ponovo){const [v,id]=t.dataset.ponovo.split(":");const src=v==="n"?S.nar.find(x=>x.id===id)?.stavke:(()=>{const p=S.por.find(x=>x.id===id);return p?.isporuka?.stavke||p?.ver?.dostava?.stavkeKes||p?.stavke})();let n=0;(src||[]).forEach(x=>{const a=artByName(x.bik);if(a&&zaProdaju(a)){postavi(a.naziv,num(S.korpa[a.naziv])+num(x.kol));n++}});
     if(!n){toast("Nema artikala koji mogu da se poruče ovde");return}S.tab="poruci";S.korpaOtv=true;render();window.scrollTo(0,0);toast("Dodato u narudžbu: "+n);return}
 });
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.closest?.(".lica-f")){e.preventDefault();licaSacuvaj()}});
 document.addEventListener("input",e=>{if(e.target.id==="q"){S.q=e.target.value;const p=e.target.selectionStart;render();const q=$("#q");if(q){q.focus();try{q.setSelectionRange(p,p)}catch(x){}}}if(e.target.id==="nap")S.nap=e.target.value;});
 document.addEventListener("change",e=>{if(e.target.dataset.ptf){potvSlike(e.target.dataset.ptf,[...e.target.files]);e.target.value="";return}if(e.target.dataset.k){postavi(e.target.dataset.k,e.target.value);S.keepScroll=true;render()}});
 async function posalji(b){Object.keys(S.korpa).forEach(n=>{const a=artByName(n),c=brLista(S.br?.[n]).length;if(jeStampa(a)&&c)S.korpa[n]=c});korpaSnimi();const L=korpaLista(),z=korpaZbir();if(!L.length)return;if(S.pregled){toast("Pregled – porudžbina se ne šalje. Klijent bi ovde pritisnuo Pošalji.");return}S.nap=($("#nap")?.value||"").trim();
   const bez=L.filter(x=>jeStampa(x.a)&&!brLista(S.br?.[x.a.naziv]).length);if(bez.length){toast("Upišite brojeve markica za štampu: "+bez.map(x=>prik(x.a.naziv)).join(", "));return}
   if(!confirm((S.hitno?"🔴 HITNO\n":"")+"Potvrditi narudžbu i poslati je Greenlab-u?\n"+L.map(x=>prik(x.a.naziv)+" × "+x.kol).join("\n")+"\nUkupno: "+din(z.uk)))return;b.disabled=true;
   const doc={klijentId:S.kid,klijent:S.k?.naziv||"",linijaId:S.k?.linijaId||"",mejl:String(auth.currentUser?.email||"").toLowerCase(),uid:auth.currentUser?.uid||"",
-    stavke:L.map(x=>({bik:x.a.naziv,kol:x.kol,cena:cenaOf(x.a),rabat:rabat(x.a.naziv),pdv:num(x.a.pdv??10),kategorija:x.a.kategorija||"",...(jeStampa(x.a)?{brojevi:brLista(S.br?.[x.a.naziv])}:{})})),iznos:r2(z.uk),osnovica:r2(z.os),napomena:S.nap,hitno:!!S.hitno,status:"poslato",vreme:new Date().toISOString()};
+    stavke:L.map(x=>({bik:x.a.naziv,kol:x.kol,cena:cenaOf(x.a),rabat:rabat(x.a.naziv),pdv:num(x.a.pdv??10),kategorija:x.a.kategorija||"",...(jeStampa(x.a)?{brojevi:brLista(S.br?.[x.a.naziv])}:{})})),iznos:r2(z.uk),osnovica:r2(z.os),napomena:S.nap,hitno:!!S.hitno,...(ja()?{poslao:{ime:ja().ime,prezime:ja().prezime,tel:ja().tel||"",mejl:ja().mejl||""}}:{}),status:"poslato",vreme:new Date().toISOString()};
   try{await db.collection("narudzbe").add(doc);S.korpa={};S.br={};S.hitno=false;S.nap="";korpaSnimi();S.korpaOtv=false;S.tab="moje";render();window.scrollTo(0,0);toast("Porudžbina je poslata. Hvala!")}
   catch(x){b.disabled=false;toast("Slanje nije uspelo ("+(x.code||x.message)+"). Pokušajte ponovo ili pozovite komercijalistu.")}}
 if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
