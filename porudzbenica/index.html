@@ -1291,7 +1291,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 15:33<!--/GLVER--></div><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 15:39<!--/GLVER--></div><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1342,6 +1342,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <button data-tab="cenovnik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>Cenovnik</button>
 
+  <button data-tab="brojevi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg>Brojevi</button>
   <button data-tab="lager"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v6"/><path d="M8 8h8l1 12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/></svg>Lager</button>
 
   <button data-tab="statistika"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="tl">Statistika</span><span class="ts">Stat.</span></button>
@@ -1748,7 +1749,7 @@ function linija(){return S.linije.find(l=>l.id===S.linijaId)}
 
 const SAMO_ADMIN=["statistika","komercijalisti","podesavanja","bikovi"];
 
-const jeOffice=()=>/^office$/i.test(String(S.me||"").trim()),OFFICE_TABS=["porudzbine","novac","radnilist","klijenti","cenovnik"],OFFICE_NV=["dug","kk"];
+const jeOffice=()=>/^office$/i.test(String(S.me||"").trim()),OFFICE_TABS=["porudzbine","novac","radnilist","klijenti","cenovnik","brojevi"],OFFICE_NV=["dug","kk"];
 const tabOk=t=>t!=="pozivi"&&(jeOffice()?OFFICE_TABS.includes(t):true)&&(S.admin||!SAMO_ADMIN.includes(t)||(t==="podesavanja"&&!S.me));
 
 /* Ime komercijaliste se uzima iz mejla prijave (spisak Komercijalisti → Mejl za prijavu) */
@@ -2240,7 +2241,7 @@ function render(){
 
   try{const n=S.klijentiSvi.filter(k=>!klTel(k)||!klMejl(k)).length;nbSet("nbKl",n,n+" klijenata nema telefon ili mejl")}catch(e){}
 
-  {const hp=$("#hbPod");if(hp)hp.style.display=tabOk("podesavanja")?"":"none";const hk=$("#hbKom");if(hk)hk.style.display=tabOk("komercijalisti")?"":"none";const NV=[],NZ={pregled:"Pregled",beleske:"Beleške",cenovnik:"Cenovnik",lager:"Lager",statistika:"Statistika",komercijalisti:"Komercijalisti",podesavanja:"Podešavanja"},vp=$("#viseP"),vb=$("#viseB");
+  {const hp=$("#hbPod");if(hp)hp.style.display=tabOk("podesavanja")?"":"none";const hk=$("#hbKom");if(hk)hk.style.display=tabOk("komercijalisti")?"":"none";const NV=[],NZ={pregled:"Pregled",beleske:"Beleške",cenovnik:"Cenovnik",lager:"Lager",brojevi:"Brojevi",statistika:"Statistika",komercijalisti:"Komercijalisti",podesavanja:"Podešavanja"},vp=$("#viseP"),vb=$("#viseB");
 
    if(vp){vp.hidden=!S.vise;if(S.vise)vp.innerHTML=NV.filter(tabOk).map(t=>`<button data-tab="${t}"${S.tab===t?' aria-current="page"':""}>${document.querySelector('nav.tabs button[data-tab="'+t+'"] svg')?.outerHTML||""}<span>${NZ[t]}</span></button>`).join("")}
 
@@ -2252,7 +2253,7 @@ function render(){
 
   if(posebna(S.linijaId)&&["pozivi","ruta","pregled","utovar"].includes(S.tab)){renderPosebna();return}
 
-  if(S.tab==="radnilist")renderRadniList();else if(S.tab==="pocetna"){renderStatistika(true);narUbaci()}else if(S.tab==="statistika")renderStatistika(false);else if(S.tab==="lager")renderLager();else if(S.tab==="pozivi")renderPozivi(ks);else if(S.tab==="ruta"){try{renderRuta()}catch(e){console.error(e);$("#main").innerHTML=segLin()+`<div class="banner" style="background:#fee2e2;color:#991b1b"><b>Ruta ne može da se prikaže.</b> Pošalji ovu poruku: <code style="white-space:pre-wrap;display:block;margin-top:6px;font-size:.75rem">${esc(String(e&&e.stack||e).slice(0,600))}</code></div>`}}else if(S.tab==="pregled"){renderPregled(ks);renderTok()}else if(S.tab==="utovar")renderUtovar(ks);else if(S.tab==="cenovnik")renderCenovnik();else if(S.tab==="bikovi")renderBikovi();else if(S.tab==="klijenti"){renderKlijenti();narUbaci()}else if(S.tab==="komercijalisti")renderKomercijalisti();else if(S.tab==="beleske")renderBeleske();else if(S.tab==="porudzbine")renderPorudzbine();else if(S.tab==="novac")renderNovac();else if(S.tab==="problemi")renderProblemi();else renderPodesavanja(ks);
+  if(S.tab==="radnilist")renderRadniList();else if(S.tab==="pocetna"){renderStatistika(true);narUbaci()}else if(S.tab==="statistika")renderStatistika(false);else if(S.tab==="lager")renderLager();else if(S.tab==="pozivi")renderPozivi(ks);else if(S.tab==="ruta"){try{renderRuta()}catch(e){console.error(e);$("#main").innerHTML=segLin()+`<div class="banner" style="background:#fee2e2;color:#991b1b"><b>Ruta ne može da se prikaže.</b> Pošalji ovu poruku: <code style="white-space:pre-wrap;display:block;margin-top:6px;font-size:.75rem">${esc(String(e&&e.stack||e).slice(0,600))}</code></div>`}}else if(S.tab==="pregled"){renderPregled(ks);renderTok()}else if(S.tab==="utovar")renderUtovar(ks);else if(S.tab==="cenovnik")renderCenovnik();else if(S.tab==="bikovi")renderBikovi();else if(S.tab==="klijenti"){renderKlijenti();narUbaci()}else if(S.tab==="komercijalisti")renderKomercijalisti();else if(S.tab==="beleske")renderBeleske();else if(S.tab==="porudzbine")renderPorudzbine();else if(S.tab==="novac")renderNovac();else if(S.tab==="problemi")renderProblemi();else if(S.tab==="brojevi")renderBrojevi();else renderPodesavanja(ks);
 
 }
 
@@ -2837,7 +2838,7 @@ function renderTok(){const m=S.mesec,L=verLista().filter(p=>p.mesec===m),st=p=>p
 
 /* ---------- Nazad: vraća na prethodnu karticu umesto izlaska iz aplikacije – 3.12.2026 ---------- */
 
-const TAB_NAZ={novac:"Novac",problemi:"Problemi",cash:"GreenPetVet",kartica:"Kartica",radnilist:"Radni list",pocetna:"Početna",pozivi:"Pozivi",porudzbine:"Porudžbine",utovar:"Linija i paking",ruta:"Linija · Ruta",pregled:"Pregled",klijenti:"Klijenti",beleske:"Beleške",cenovnik:"Cenovnik",bikovi:"HB / ID bikovi",lager:"Lager",statistika:"Statistika",komercijalisti:"Komercijalisti",podesavanja:"Podešavanja"};
+const TAB_NAZ={novac:"Novac",problemi:"Problemi",cash:"GreenPetVet",kartica:"Kartica",radnilist:"Radni list",pocetna:"Početna",pozivi:"Pozivi",porudzbine:"Porudžbine",utovar:"Linija i paking",ruta:"Linija · Ruta",pregled:"Pregled",klijenti:"Klijenti",beleske:"Beleške",cenovnik:"Cenovnik",bikovi:"HB / ID bikovi",lager:"Lager",brojevi:"Brojevi",statistika:"Statistika",komercijalisti:"Komercijalisti",podesavanja:"Podešavanja"};
 
 function glNazad(){const sh=$("#sheet");if(sh?.classList.contains("open")){closeSheet();return true}if(S.tab==="podesavanja"&&S.podOtv!=null){S.podOtv=null;podHarm();window.scrollTo(0,0);return true}$("#fkDlg")?.remove();if(S.hist?.length){S.tab=S.hist.pop();S.vise=false;render();window.scrollTo(0,0);return true}if(S.tab!=="pocetna"){S.tab="pocetna";render();return true}return false}
 
@@ -3525,10 +3526,11 @@ function raspMoze(n){const U=String(n||"").toUpperCase();return raspOb(U)||(/MAR
 function raspStavke(p){const m={};(p.isporuka?.stavke||p.stavke||[]).forEach(s=>{if(s&&raspMoze(s.bik))m[s.bik]=(m[s.bik]||0)+num(s.kol)});return Object.entries(m).map(([bik,kol])=>({bik,kol}))}
 function raspBroj(od,dok){const a=String(od||"").replace(/\s+/g,"").match(/^(.*?)(\d+)$/),b=String(dok||"").replace(/\s+/g,"").match(/^(.*?)(\d+)$/);if(!a||!b)return 0;if(a[1].toUpperCase()!==b[1].toUpperCase())return 0;const x=Number(a[2]),y=Number(b[2]);return y>=x?y-x+1:0}
 function raspUk(L){return (L||[]).reduce((a,r)=>a+raspBroj(r.od,r.do),0)}
-function raspInfo(bik,kol){const L=(D.rasp||{})[bik]||[],uk=raspUk(L),pun=L.some(r=>String(r.od||"").trim()&&String(r.do||"").trim());
+function raspInfo(bik,kol){return raspInfo0(bik,kol)+(typeof raspBazaInfo==="function"?raspBazaInfo(bik):"")+(typeof raspPreklopInfo==="function"?raspPreklopInfo(bik):"")}
+function raspInfo0(bik,kol){const L=(D.rasp||{})[bik]||[],uk=raspUk(L),pun=L.some(r=>String(r.od||"").trim()&&String(r.do||"").trim());
   if(!pun)return raspOb(bik)?'<span style="color:#c8102e">obavezno – upiši od i do</span>':'<span class="note">nije obavezno</span>';
   return uk===kol?'<span style="color:#15803d">✓ '+uk.toLocaleString("sr")+' kom – tačno</span>':'<span style="color:#b45309">⚠ u rasponima '+uk.toLocaleString("sr")+' kom, šalje se '+kol.toLocaleString("sr")+'</span>'}
-function raspFormHtml(p,o){const RS=raspStavke(p);if(!RS.length)return"";if(D.raspPid!==p.id){D.raspPid=p.id;D.rasp=JSON.parse(JSON.stringify(o?.rasponi||{}))}
+function raspFormHtml(p,o){const RS=raspStavke(p);if(!RS.length)return"";if(!S.brBaza)brBazaUcitaj().then(()=>setTimeout(raspInfoOsvezi,0));if(D.raspPid!==p.id){D.raspPid=p.id;D.rasp=JSON.parse(JSON.stringify(o?.rasponi||{}))}
   return '<div class="rasp" style="margin-top:10px;border:2px solid #c8102e;border-radius:12px;padding:10px 12px;background:#fff"><b style="font-size:.92rem">🏷 Rasponi brojeva (od – do)</b>'
    +RS.map(s=>{const L=(D.rasp[s.bik]=(D.rasp[s.bik]&&D.rasp[s.bik].length?D.rasp[s.bik]:[{od:"",do:""}]));
      return '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed #eee"><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:baseline"><b style="font-size:.86rem">'+esc(s.bik)+'</b><small class="note">'+s.kol.toLocaleString("sr")+' kom'+(raspOb(s.bik)?' · <b style="color:#c8102e">OBAVEZNO</b>':'')+'</small><small data-rspi="'+esc(s.bik)+'" style="margin-left:auto">'+raspInfo(s.bik,s.kol)+'</small></div>'
@@ -3544,11 +3546,76 @@ function raspExcel(pid){const p=S.porSvi.find(x=>x.id===pid);const R=p?.ver?.pri
   Object.entries(R).forEach(([b,L])=>{let rb=0;L.forEach(r=>raspNiz(r.od,r.do).forEach(n=>{T.push([k.naziv||p.klijent||"",p.broj||"",b,String(++rb),n]);uk++}))});
   if(!uk){toast("Brojevi iz raspona ne mogu da se izračunaju – proveri od i do");return}
   downloads.save({filename:"Brojevi_"+slug(k.naziv||p.klijent||"klijent")+(p.broj?"_"+slug(p.broj):"")+".xlsx",data:xlsxNapravi(T,"Brojevi")});toast("Excel: "+uk.toLocaleString("sr")+" brojeva")}
+/* ===== Baza brojeva (fajlovi iz veterinarske baze) i pretraga „kome je otišao broj“ ===== */
+function brKljuc(x){let s=String(x??"").toUpperCase().replace(/\s+/g,"");if(/^\d+$/.test(s))s=s.replace(/^0+(?=\d)/,"");return s}
+function brJeBroj(v){const s=String(v??"").trim();return /^[A-Z]{2}\s?\d[\d\s]{4,}$/i.test(s)||/^\d{8,17}$/.test(s.replace(/\s+/g,""))}
+async function brUnzip(buf){const u=new Uint8Array(buf),dv=new DataView(buf);let e=-1;for(let i=u.length-22;i>=Math.max(0,u.length-70000);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}if(e<0)throw new Error("nije xlsx");
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const F={};
+  for(let k=0;k<n;k++){const met=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);const ime=new TextDecoder().decode(u.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+    if(!/^xl\/(sharedStrings\.xml|worksheets\/sheet\d+\.xml)$/.test(ime))continue;const ln=dv.getUint16(lo+26,true),lx=dv.getUint16(lo+28,true),st=lo+30+ln+lx,data=u.subarray(st,st+cs);
+    let out;if(met===0)out=data;else if(met===8){const ds=new DecompressionStream("deflate-raw");out=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(ds)).arrayBuffer())}else continue;F[ime]=new TextDecoder().decode(out)}
+  return F}
+function brXmlTekst(x){return String(x).replace(/<[^>]+>/g,"").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&")}
+async function brCitajRedove(file){const ime=file.name.toLowerCase();
+  if(/\.xls$/.test(ime))throw new Error("Stari .xls format – otvorite fajl u Excel-u i sačuvajte ga kao .xlsx");
+  if(/\.(csv|txt)$/.test(ime)){const t=await file.text();return t.split(/\r?\n/).map(r=>r.split(/[;\t,]/).map(c=>c.replace(/^"|"$/g,"").trim()))}
+  const F=await brUnzip(await file.arrayBuffer());const SS=[];if(F["xl/sharedStrings.xml"])(F["xl/sharedStrings.xml"].match(/<si>[\s\S]*?<\/si>/g)||[]).forEach(si=>SS.push(brXmlTekst((si.match(/<t[^>]*>[\s\S]*?<\/t>/g)||[]).join(""))));
+  const R=[];Object.keys(F).filter(k=>/worksheets/.test(k)).sort().forEach(k=>{(F[k].match(/<row[^>]*>[\s\S]*?<\/row>/g)||[]).forEach(row=>{const red=[];(row.match(/<c [^>]*?(\/>|>[\s\S]*?<\/c>)/g)||[]).forEach(c=>{const t=(c.match(/ t="([^"]+)"/)||[])[1],v=(c.match(/<v>([\s\S]*?)<\/v>/)||[])[1],is=(c.match(/<is>([\s\S]*?)<\/is>/)||[])[1];
+      red.push(t==="s"?(SS[+v]??""):t==="inlineStr"?brXmlTekst(is||""):v!=null?brXmlTekst(v):"")});R.push(red)})});return R}
+function brPotpis(x){const m=String(x||"").toUpperCase().replace(/\s+/g,"").match(/^(.*?)(\d+)$/);return m?m[1]+":"+m[2].length:""}
+function brIzRedova(R){const out=[],sing=[],RS=new Set();let rasp=0;
+  R.forEach(red=>{const B=red.map(c=>String(c??"").trim()).filter(brJeBroj);let par=null;
+    for(let i=0;i<B.length&&!par;i++)for(let j=i+1;j<B.length&&!par;j++){if(brPotpis(B[i])!==brPotpis(B[j]))continue;const n=raspNiz(B[i],B[j]);if(n.length>2)par={i,j,n}}
+    if(par){rasp++;RS.add(brPotpis(B[par.i]));par.n.forEach(x=>out.push(x))}else B.forEach(x=>sing.push(x))});
+  sing.forEach(x=>{if(!RS.size||RS.has(brPotpis(x)))out.push(x)});
+  const vid=new Set(),U=[];out.forEach(x=>{const k=brKljuc(x);if(!vid.has(k)){vid.add(k);U.push(x)}});return{brojevi:U,rasp,poj:U.length}}
+S.brBaza=null;
+async function brBazaUcitaj(sila){if(S.brBaza&&!sila)return S.brBaza;if(S._brUc)return S._brUc;
+  S._brUc=(async()=>{const [f,d]=await Promise.all([db.collection("brojeviFajlovi").get(),db.collection("brojeviDelovi").get()]);const set=new Set();d.docs.forEach(x=>(x.data().brojevi||[]).forEach(b=>set.add(brKljuc(b))));
+    S.brBaza={fajlovi:f.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>String(b.vreme).localeCompare(String(a.vreme))),set};S._brUc=null;return S.brBaza})().catch(e=>{S._brUc=null;console.warn(e);S.brBaza={fajlovi:[],set:new Set(),greska:true};return S.brBaza});return S._brUc}
+async function brUvoz(files){const P=[];for(const f of files){try{const R=await brCitajRedove(f);const r=brIzRedova(R);P.push({naziv:f.name,...r})}catch(e){P.push({naziv:f.name,greska:String(e.message||e)})}}S.brPrip=P;if(S.tab==="brojevi")renderBrojevi()}
+async function brSacuvaj(i){const P=S.brPrip?.[i];if(!P||!P.brojevi?.length)return;const id="f"+Date.now().toString(36),v=new Date().toISOString(),D=20000,del=Math.ceil(P.brojevi.length/D);
+  try{for(let k=0;k<del;k++)await db.doc("brojeviDelovi/"+id+"_"+k).set({fajl:id,k,brojevi:P.brojevi.slice(k*D,(k+1)*D)});
+    await db.doc("brojeviFajlovi/"+id).set({naziv:P.naziv,vreme:v,uvezao:S.me||"",n:P.brojevi.length,prvi:P.brojevi[0],poslednji:P.brojevi[P.brojevi.length-1],delova:del,rasp:P.rasp,poj:P.poj})}catch(e){toast("Nije sačuvano: "+(e.message||e));return}
+  S.brPrip.splice(i,1);toast("Uvezeno "+P.brojevi.length.toLocaleString("sr")+" brojeva iz "+P.naziv);await brBazaUcitaj(true);renderBrojevi()}
+async function brObrisi(id){const f=(S.brBaza?.fajlovi||[]).find(x=>x.id===id);if(!f||!S.admin)return;if(!confirm("Obrisati uvezeni fajl „"+f.naziv+"“ ("+num(f.n).toLocaleString("sr")+" brojeva) iz baze brojeva?"))return;
+  try{for(let k=0;k<num(f.delova||1);k++)await db.doc("brojeviDelovi/"+id+"_"+k).delete();await db.doc("brojeviFajlovi/"+id).delete()}catch(e){toast("Nije obrisano");return}toast("Obrisano");await brBazaUcitaj(true);renderBrojevi()}
+function brUOpsegu(k,od,dok){const a=String(od||"").toUpperCase().replace(/\s+/g,"").match(/^(.*?)(\d+)$/),b=String(dok||"").toUpperCase().replace(/\s+/g,"").match(/^(.*?)(\d+)$/),x=String(k).match(/^(.*?)(\d+)$/);if(!a||!b||!x)return false;
+  const pa=a[1],pb=b[1],px=x[1];if(pa!==pb)return false;const n=Number(x[2]);if(px!==pa){if(!(pa===""&&px===""))return false}return n>=Number(a[2])&&n<=Number(b[2])}
+async function brKome(q){const k=brKljuc(q);if(!k)return[];const H=[];
+  (S.porSvi||[]).forEach(p=>{const R=p.ver?.priprema?.rasponi;if(!R)return;Object.entries(R).forEach(([b,L])=>L.forEach(r=>{const kod=brKljuc(r.od),kdo=brKljuc(r.do);if(brUOpsegu(k,kod,kdo))H.push({klijent:p.klijent||(S.klijentiSvi||[]).find(x=>x.id===p.klijentId)?.naziv||"",kid:p.klijentId,artikal:b,od:r.od,do:r.do,datum:p.ver?.priprema?.vreme||p.datum||"",broj:p.broj||"",pid:p.id,izvor:"poslato"})}))});
+  try{if(!S._narSveSve){const s=await db.collection("narudzbe").get();S._narSveSve=s.docs.map(d=>({id:d.id,...d.data()}))}
+    S._narSveSve.forEach(n=>(n.stavke||[]).forEach(x=>(x.brojevi||[]).forEach(b=>{if(brKljuc(b)===k)H.push({klijent:n.klijent||"",kid:n.klijentId,artikal:x.bik,od:b,do:"",datum:n.vreme||"",broj:"",izvor:"štampa (poslao klijent)"})})))}catch(e){}
+  return H}
+function renderBrojevi(){const B=S.brBaza;if(!B){$("#main").innerHTML='<div class="sec"><p class="note">Učitavanje baze brojeva…</p></div>';brBazaUcitaj().then(()=>{if(S.tab==="brojevi")renderBrojevi()});return}
+  let h='<div class="sec"><h3>🔎 Kome je otišao broj?</h3><p class="note" style="margin:2px 0 8px">Za upit veterinarske inspekcije – upišite broj markice ili čipa.</p><div style="display:flex;gap:8px"><input id="brQ" placeholder="npr. RS 0100 0457 ili 941000012345601" value="'+esc(S.brQ||"")+'" style="flex:1;min-width:0;font-family:ui-monospace,Consolas,monospace" autocomplete="off"><button class="btn pri" data-brq="1">Traži</button></div><div id="brRez" style="margin-top:8px">'+(S.brRez||"")+'</div></div>';
+  h+='<div class="sec"><h3>📥 Fajlovi iz veterinarske baze</h3><p class="note" style="margin:2px 0 8px">Ubacite Excel (.xlsx) ili CSV fajl sa brojevima. Aplikacija sama pronađe brojeve i raspone; pre čuvanja vidite šta je pronađeno. U bazi brojeva sada: <b>'+B.set.size.toLocaleString("sr")+'</b> brojeva'+(B.greska?' <b style="color:#c8102e">(baza nije dostupna)</b>':'')+'.</p><label class="btn pri" style="display:inline-block;cursor:pointer">⬆ Ubaci fajlove<input type="file" id="brFajl" accept=".xlsx,.csv,.txt,.xls" multiple hidden></label>';
+  (S.brPrip||[]).forEach((P,i)=>{h+='<div style="margin-top:10px;padding:10px 12px;border:2px solid '+(P.greska?'#fecaca':'#bbf7d0')+';border-radius:12px;background:#fff"><b>'+esc(P.naziv)+'</b><br>'+(P.greska?'<span style="color:#c8102e">'+esc(P.greska)+'</span>':P.brojevi.length?'Pronađeno <b>'+P.brojevi.length.toLocaleString("sr")+'</b> brojeva'+(P.rasp?' (iz '+P.rasp+' raspona)':'')+': <code>'+esc(P.brojevi[0])+'</code> … <code>'+esc(P.brojevi[P.brojevi.length-1])+'</code><br><small class="note">Primer: '+P.brojevi.slice(0,5).map(esc).join(", ")+'</small>':'<span style="color:#b45309">U fajlu nisu pronađeni brojevi markica ili čipova.</span>')+'<div style="margin-top:8px;display:flex;gap:8px">'+(P.brojevi?.length?'<button class="btn sitno pri" data-brsav="'+i+'">✓ Sačuvaj u bazu brojeva</button>':'')+'<button class="btn sitno" data-brodu="'+i+'">Odustani</button></div></div>'});
+  h+=(B.fajlovi.length?'<table class="tbl" style="margin-top:12px;width:100%"><thead><tr><th>Fajl</th><th>Uvezeno</th><th style="text-align:right">Brojeva</th><th>Od – do</th><th></th></tr></thead><tbody>'+B.fajlovi.map(f=>'<tr><td>'+esc(f.naziv)+'</td><td><small>'+esc(datC(String(f.vreme).slice(0,10)))+(f.uvezao?' · '+esc(f.uvezao):'')+'</small></td><td style="text-align:right"><b>'+num(f.n).toLocaleString("sr")+'</b></td><td><small><code>'+esc(f.prvi||"")+'</code> – <code>'+esc(f.poslednji||"")+'</code></small></td><td>'+(S.admin?'<button class="btn sitno" data-brdel="'+esc(f.id)+'" title="Obriši">×</button>':'')+'</td></tr>').join("")+'</tbody></table>':'<p class="note" style="margin-top:10px">Još nema uvezenih fajlova.</p>')+'</div>';
+  $("#main").innerHTML=h}
+async function brTrazi(){const q=($("#brQ")?.value||"").trim();S.brQ=q;if(!q)return;const el=$("#brRez");if(el)el.innerHTML='<p class="note">Tražim…</p>';
+  const H=await brKome(q),B=await brBazaUcitaj(),uBazi=B.set.has(brKljuc(q));
+  S.brRez=(H.length?H.map(x=>'<div style="padding:8px 10px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:10px;margin-top:6px"><b>'+esc(x.klijent)+'</b> <small class="note">'+esc(x.izvor)+'</small><br><small>'+esc(x.artikal)+(x.do?' · raspon <code>'+esc(x.od)+'</code> – <code>'+esc(x.do)+'</code>':' · broj <code>'+esc(x.od)+'</code>')+' · '+esc(datC(String(x.datum).slice(0,10)))+(x.broj?' · porudžbina '+esc(x.broj):'')+'</small>'+(x.pid?' <button class="btn sitno" data-brotv="'+esc(x.pid)+'">Otvori</button>':'')+'</div>').join(""):'<div style="padding:8px 10px;border:1px solid #fecaca;background:#fff1f2;border-radius:10px">Broj <b>'+esc(q)+'</b> nije pronađen ni u jednoj pošiljci.</div>')
+    +'<p class="note" style="margin:6px 0 0">U bazi brojeva iz veterinarske baze: '+(uBazi?'<b style="color:#15803d">✓ postoji</b>':'<b style="color:#b45309">nema ga</b>')+'</p>';
+  if($("#brRez"))$("#brRez").innerHTML=S.brRez}
+function raspBazaInfo(bik){const B=S.brBaza;if(!B||!B.set.size)return"";const L=((D&&D.rasp)||{})[bik]||[];let uk=0,fali=[];L.forEach(r=>{if(!String(r.od||"").trim()||!String(r.do||"").trim())return;raspNiz(r.od,r.do).forEach(n=>{uk++;if(!B.set.has(brKljuc(n))&&fali.length<1e6)fali.push(n)})});if(!uk)return"";
+  return fali.length?'<br><span style="color:#c8102e">⚠ u bazi brojeva nema '+fali.length.toLocaleString("sr")+' od '+uk.toLocaleString("sr")+' (npr. '+fali.slice(0,3).map(esc).join(", ")+')</span>':'<br><span style="color:#15803d">✓ svi brojevi su u bazi brojeva</span>'}
+document.addEventListener("change",e=>{if(e.target.id==="brFajl"){const f=[...e.target.files];e.target.value="";if(f.length)brUvoz(f)}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="brQ"){e.preventDefault();brTrazi()}});
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;if(t.dataset.brq){brTrazi();return}if(t.dataset.brsav!==undefined){brSacuvaj(+t.dataset.brsav);return}if(t.dataset.brodu!==undefined){S.brPrip.splice(+t.dataset.brodu,1);renderBrojevi();return}if(t.dataset.brdel){brObrisi(t.dataset.brdel);return}if(t.dataset.brotv){verOpen(t.dataset.brotv);return}});
+
+function raspDeo(x){const m=String(x||"").toUpperCase().replace(/\s+/g,"").match(/^(.*?)(\d+)$/);return m?{p:m[1],n:Number(m[2])}:null}
+function raspPreklop(od,dok,pid,kid){const a=raspDeo(od),b=raspDeo(dok);if(!a||!b||a.p!==b.p)return[];const H=[];
+  (S.porSvi||[]).forEach(p=>{if(p.id===pid)return;const R=p.ver?.priprema?.rasponi;if(!R)return;Object.entries(R).forEach(([bk,L])=>L.forEach(r=>{const c=raspDeo(r.od),d=raspDeo(r.do);if(!c||!d||c.p!==a.p)return;const lo=Math.max(a.n,c.n),hi=Math.min(b.n,d.n);if(lo<=hi)H.push({p,bik:bk,od:r.od,do:r.do,n:hi-lo+1,drugi:p.klijentId!==kid})}))});return H}
+function raspPreklopInfo(bik){const p=S.porSvi.find(x=>x.id===D?.ver);if(!p)return"";const L=((D&&D.rasp)||{})[bik]||[];const H=[];L.forEach(r=>{if(String(r.od||"").trim()&&String(r.do||"").trim())raspPreklop(r.od,r.do,p.id,p.klijentId).forEach(x=>H.push(x))});if(!H.length)return"";
+  return H.slice(0,3).map(x=>'<br><span style="color:#c8102e;font-weight:600">⚠ '+x.n.toLocaleString("sr")+' brojeva već '+(x.drugi?'dato klijentu ':'dato (isti klijent) ')+esc(x.p.klijent||"")+(x.p.broj?' · '+esc(x.p.broj):'')+' ('+esc(x.od)+' – '+esc(x.do)+')</span>').join("")+(H.length>3?'<br><span style="color:#c8102e">… i još '+(H.length-3)+'</span>':'')}
+function raspInfoOsvezi(){const p=S.porSvi.find(x=>x.id===D?.ver);if(!p)return;raspStavke(p).forEach(s=>{const el=[...document.querySelectorAll("[data-rspi]")].find(x=>x.dataset.rspi===s.bik);if(el)el.innerHTML=raspInfo(s.bik,s.kol)})}
 function raspSacuvaj(p){const RS=raspStavke(p),out={};for(const s of RS){const L=((D.rasp||{})[s.bik]||[]).map(r=>({od:String(r.od||"").trim(),do:String(r.do||"").trim()})).filter(r=>r.od||r.do);
     const fok=(f,i)=>{const el=[...document.querySelectorAll("[data-rsb]")].find(x=>x.dataset.rsb===s.bik&&x.dataset.rsf===f&&+x.dataset.rsi===(i||0));el?.focus()};
     if(raspOb(s.bik)&&!L.length){toast("Obavezno: upiši raspon brojeva (od – do) za "+s.bik);fok("od",0);return null}
-    for(let i=0;i<L.length;i++){const r=L[i];if(!r.od){toast(s.bik+": upiši OD");fok("od",i);return null}if(!r.do){toast(s.bik+": upiši DO");fok("do",i);return null}r.n=raspBroj(r.od,r.do)}
+    for(let i=0;i<L.length;i++){const r=L[i];if(!r.od){toast(s.bik+": upiši OD");fok("od",i);return null}if(!r.do){toast(s.bik+": upiši DO");fok("do",i);return null}r.n=raspBroj(r.od,r.do);const H=raspPreklop(r.od,r.do,p.id,p.klijentId);const Hd=H.filter(x=>x.drugi);if(Hd.length){const x=Hd[0];if(!confirm("⚠ UPOZORENJE: "+s.bik+" "+r.od+" – "+r.do+": "+x.n.toLocaleString("sr")+" brojeva je već dato klijentu "+(x.p.klijent||"")+(x.p.broj?" (porudžbina "+x.p.broj+")":"")+", raspon "+x.od+" – "+x.do+". Ista markica ne bi trebalo da ide dvojici klijenata. Da li ste sigurni da želite da sačuvate?")){fok("od",i);return null}}if(H.length>Hd.length&&!confirm(s.bik+": deo brojeva "+r.od+" – "+r.do+" je već upisan u drugoj porudžbini istog klijenta ("+(H[0].p.broj||"")+"). Sačuvati ipak?"))return null}
     const uk=L.reduce((a,r)=>a+r.n,0);if(L.length&&uk!==s.kol&&!confirm(s.bik+"\nU rasponima je "+uk.toLocaleString("sr")+" kom, a šalje se "+s.kol.toLocaleString("sr")+".\nSačuvati ipak?"))return null;
+    if(L.length&&S.brBaza&&S.brBaza.set.size){let f=0;L.forEach(r=>raspNiz(r.od,r.do).forEach(n=>{if(!S.brBaza.set.has(brKljuc(n)))f++}));if(f&&!confirm(s.bik+": "+f.toLocaleString("sr")+" brojeva iz raspona NEMA u bazi brojeva (fajlovi iz veterinarske baze). Sačuvati ipak?"))return null}
     if(L.length)out[s.bik]=L}
   return out}
 document.addEventListener("input",e=>{const t=e.target,b=t.dataset?.rsb;if(b===undefined||!D)return;D.rasp=D.rasp||{};const L=(D.rasp[b]=D.rasp[b]||[]);const i=+t.dataset.rsi;L[i]=L[i]||{od:"",do:""};L[i][t.dataset.rsf]=t.value;const p=S.porSvi.find(x=>x.id===D.ver),s=p&&raspStavke(p).find(x=>x.bik===b),el=[...document.querySelectorAll("[data-rspi]")].find(x=>x.dataset.rspi===b);if(el&&s)el.innerHTML=raspInfo(b,s.kol)});
