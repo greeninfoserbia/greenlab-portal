@@ -312,6 +312,15 @@ nav.tb button{font-size:.72rem}
 .guide-k summary{font-weight:600;cursor:pointer;font-size:.95rem}
 .guide-k ol,.guide-k ul{margin:6px 0 0;padding-left:20px;font-size:.9rem;line-height:1.45}
 .guide-k li{margin:3px 0}
+/* Početna: poruke u malom prozoru sa strane, kao Messenger (5.12.2026) */
+.poc2{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+.poc-r{position:sticky;top:8px}
+.poc-r #chat{margin:0;padding:10px 12px}
+.poc-r #chat h3{margin:0 0 4px}
+#chat .chw{max-height:min(50vh,400px);min-height:200px}
+.poc-r .chf textarea{min-height:40px}
+@media (max-width:899px){.poc2{display:block}.poc-r{display:none}}
+@media (max-width:899px){#chPop [data-cpfull]{display:none}}
 </style>
 </head>
 <body>
@@ -424,8 +433,8 @@ function chDan(t){const d=new Date(t||0),p=n=>String(n).padStart(2,"0");return p
 function chNit(L,mojOd){let h="",dan="";L.forEach(m=>{const d=chDan(m.t);if(d!==dan){dan=d;h+='<div class="chd">'+esc(d)+'</div>'}h+='<div class="chm'+(m.od===mojOd?' ja':'')+'">'+esc(m.tekst||"")+'<small>'+esc((m.ko||(m.od==="g"?"Greenlab":"Klijent"))+" · "+chVr(m.t).slice(-5))+'</small></div>'});return h}
 function chNepr(){const c=num(S.chat?.kCitao);return (S.chatL||[]).filter(m=>m.od==="g"&&num(m.t)>c).length}
 function porukeHtml(){const L=S.chatL||[];
-  return '<div class="card" id="chat"><h3>💬 Poruke sa Greenlab-om</h3><p class="note" style="margin:0 0 8px">Pišite nam za sve što treba – odgovaramo čim vidimo poruku.</p>'
-   +(S.chatGr?'<div class="ch-pr">Poruke trenutno nisu dostupne ('+esc(S.chatGr)+').</div>':'<div class="chw" id="chw">'+(L.length?chNit(L,"k"):'<div class="ch-pr">'+(S.chatOk?'Još nema poruka. Napišite prvu.':'Učitavanje…')+'</div>')+'</div>')
+  return '<div class="card" id="chat"><h3>💬 Greenlab</h3><p class="note" style="margin:0 0 6px">Pišite nam – odgovaramo čim vidimo poruku.</p>'
+   +(S.chatGr?'<div class="ch-pr" title="'+esc(S.chatGr)+'">Poruke još nisu uključene. Za sva pitanja pozovite Greenlab.</div>':'<div class="chw" id="chw">'+(L.length?chNit(L,"k"):'<div class="ch-pr">'+(S.chatOk?'Još nema poruka. Napišite prvu.':'Učitavanje…')+'</div>')+'</div>')
    +'<div class="chf"><textarea id="chTx" maxlength="2000" placeholder="Napišite poruku…" aria-label="Poruka">'+esc(S.chatTxt||"")+'</textarea><button class="btn pri" data-chs="1">Pošalji</button></div></div>'}
 function chZvuk(){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=chZvuk.c||(chZvuk.c=new A());[0,.22].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.25,c.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d+.18);o.connect(g).connect(c.destination);o.start(c.currentTime+d);o.stop(c.currentTime+d+.2)})}catch(e){}}
 function chFabEl(){let b=document.getElementById("chFab");if(!b){b=document.createElement("button");b.id="chFab";b.hidden=true;b.type="button";document.body.appendChild(b)}return b}
@@ -531,7 +540,7 @@ function potvZnak(){const n=S.pregled?0:cekaPotvrdu().length;try{if(navigator.se
 function potvBaner(){const n=potvZnak(),m=otpCeka().length;const ob=m?'<button class="potv-bnr" data-tab="moje" style="background:#fffbeb;border-color:#fde68a"><span style="font-size:1.3rem">📄</span><span><b>Upišite broj otpremnice</b><small>'+(m===1?'Jedna isporuka čeka':m+' isporuke čekaju')+' broj otpremnice.</small></span><span class="potv-str">›</span></button>':"";if(!n)return ob;return'<button class="potv-bnr" data-tab="moje"><span class="potv-dot"></span><span><b>Potvrdite preuzimanje pošiljke</b><small>'+(n===1?'Jedna pošiljka':n+' pošiljke')+' čeka vašu potvrdu – porudžbina se tako zatvara. Pošaljite i fotografiju potpisane otpremnice.</small></span><span class="potv-str">›</span></button>'+ob}
 function render(){if(!S.kid)return;document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));{const st=document.querySelector("#nav [data-tab=moje]");if(st){let bd=st.querySelector(".bdg");if(!bd){bd=document.createElement("span");bd.className="bdg";st.appendChild(bd)}const u=uToku();bd.textContent=u||""}}
   if(!ja()&&!S.licaOk){document.body.classList.add("bira");$("#kbar").hidden=true;$("#main").innerHTML='<div class="empty" style="padding:60px 0;text-align:center">Učitavanje…</div>';return}if(!ja()){document.body.classList.add("bira");$("#main").innerHTML=licaHtml();$("#kbar").hidden=true;return}document.body.classList.remove("bira");
-  const sc=window.scrollY;$("#main").innerHTML=(S.pregled?'<div class="card" style="background:#fef9c3;border-color:#fde047;padding:8px 12px;font-size:.9rem">👁 <b>Pregled kao klijent</b> – ovako vidi '+esc(S.k?.naziv||"")+'. Porudžbine se ne šalju. <a href="" onclick="location.reload();return false">Izađi</a></div>':'')+potvBaner()+(S.uc.zabrana?'<div class="card" style="border-color:#fecaca;color:#c8102e">Deo podataka nije dostupan (zabrana pristupa). Javite Greenlab-u.</div>':"")+(S.tab==="poruci"?(S.korpaOtv?korpaHtml():poruciHtml()):S.tab==="pocetna"?pocetnaHtml():S.tab==="moje"?mojeHtml():S.tab==="uslovi"?usloviHtml():S.tab==="uputstva"?uputstvaHtml():karticaHtml());chPosle();
+  const sc=window.scrollY;$("#main").innerHTML=(S.pregled?'<div class="card" style="background:#fef9c3;border-color:#fde047;padding:8px 12px;font-size:.9rem">👁 <b>Pregled kao klijent</b> – ovako vidi '+esc(S.k?.naziv||"")+'. Porudžbine se ne šalju. <a href="" onclick="location.reload();return false">Izađi</a></div>':'')+potvBaner()+(S.uc.zabrana?'<div class="card" style="border-color:#fecaca;color:#c8102e">Deo podataka nije dostupan (zabrana pristupa). Javite Greenlab-u.</div>':"")+(S.tab==="poruci"?(S.korpaOtv?korpaHtml():poruciHtml()):S.tab==="pocetna"?('<div class="poc2"><div class="poc-l">'+pocetnaHtml()+'</div><aside class="poc-r">'+porukeHtml()+'</aside></div>'):S.tab==="moje"?mojeHtml():S.tab==="uslovi"?usloviHtml():S.tab==="uputstva"?uputstvaHtml():karticaHtml());chPosle();
   kbar();if(S.keepScroll){window.scrollTo(0,sc);S.keepScroll=false}}
 function kbar(){const b=$("#kbar"),z=korpaZbir();if(S.tab!=="poruci"||S.korpaOtv||!z.n){b.hidden=true;return}b.hidden=false;b.innerHTML='<button data-act="korpa"><span style="font-weight:400;font-size:.82rem;text-align:left;line-height:1.25">'+z.n+' '+(z.n===1?"artikal":"artikala")+'<br><b style="font-size:.95rem">'+esc(din(z.uk))+'</b></span><span style="white-space:nowrap">Naruči ›</span></button>'}
 function poruciHtml(){const A=S.art.filter(zaProdaju);if(!S.art.length)return'<div class="empty">Učitavanje cenovnika…</div>';
@@ -612,7 +621,7 @@ function pocetnaHtml(){const d=new Date(),M=d.getFullYear()+"-"+String(d.getMont
   const cek=S.nar.filter(n=>n.status==="poslato").length,R=karticaR(),dug=R.length?R[R.length-1].sd:0;
   let h='<div class="ptit">Tekući mesec · '+MESD[d.getMonth()]+' '+G+'</div>';
   h+='<div class="kpi"><div style="--c:#2563eb"><span>Poručeno</span><b>'+PM.length+'</b></div><div style="--c:#ca8a04"><span>U pripremi</span><b>'+PM.filter(p=>lv(p)>=1&&lv(p)<=2).length+'</b></div><div style="--c:#ea580c"><span>Na putu</span><b>'+PM.filter(p=>lv(p)===3).length+'</b></div><div style="--c:#16a34a"><span>Dostavljeno</span><b>'+PM.filter(p=>lv(p)>=4).length+'</b></div><div style="--c:#9ca3af"><span>Čeka potvrdu Greenlab-a</span><b>'+cek+'</b></div>'+(FIN_VIDI?'<div style="--c:'+(dug>0?'#c8102e':'#16a34a')+'"><span>'+(dug>0?'Dugujem':'Dug')+'</span><b style="font-size:1rem">'+esc(din(dug))+'</b></div>':'')+'</div>';
-  const ut=uToku();h+='<div class="brzo"><button class="btn pri" data-tab="poruci">🛒 Nova porudžbina</button>'+(ut?'<button class="btn" data-tab="moje">🚚 '+ut+' u toku – status</button>':'')+'</div>';h+=porukeHtml();
+  const ut=uToku();h+='<div class="brzo"><button class="btn pri" data-tab="poruci">🛒 Nova porudžbina</button>'+(ut?'<button class="btn" data-tab="moje">🚚 '+ut+' u toku – status</button>':'')+'</div>';
   // poslednjih 6 meseci
   const ms=[];for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);ms.push({k:x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0"),t:MES[x.getMonth()]})}
   ms.forEach(m=>m.n=P.filter(p=>porMes(p)===m.k).length);const mx=Math.max(1,...ms.map(m=>m.n));
