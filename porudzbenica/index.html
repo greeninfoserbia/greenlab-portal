@@ -1287,7 +1287,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 11:24<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 11:31<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -2215,7 +2215,7 @@ function render(){
 
   const ks=klijentiLinije();const pozvano=ks.filter(k=>porOf(k.id)?.ishod).length;
 
-  if(S.tab==="pozivi")S.tab="utovar";if(S.tab==="cash")S.tab="novac";if(S.tab==="kartica"){S.tab="novac";S.nvSeg="kom"}if(!tabOk(S.tab))S.tab="pocetna";
+  if(S.tab==="pozivi")S.tab="utovar";if(S.tab==="cash"){S.tab="novac";S.nvSeg="obr"}if(S.tab==="kartica"){S.tab="novac";S.nvSeg="kom"}if(!tabOk(S.tab))S.tab="pocetna";
 
   try{nazadBar()}catch(e){}
 
@@ -2339,11 +2339,11 @@ function renderStatistika(poc){
 
   const FL=fpListe(),fkDa=FL.za.filter(p=>!p.ver.otpremnica.problem),fkNe=[...FL.za.filter(p=>p.ver.otpremnica.problem),...FL.fali],fkGot=fkSve().filter(p=>verDost(p)&&p.ver.faktura&&p.mesec===MES);
 
-  const fkBtn=`<div class="fk-b"><button type="button" class="fk-da${S.fk_da?" on":""}" data-act="fktog" data-fk="da">Faktura DA${fkDa.length?`<i class="fk-n">${fkDa.length}</i>`:""} ▾</button><button type="button" class="fk-ne${S.fk_ne?" on":""}" data-act="fktog" data-fk="ne">Faktura NE${fkNe.length?`<i class="fk-n ne">${fkNe.length}</i>`:""} ▾</button><button type="button" class="fk-kes" data-tab="cash">Keš → GreenPetVet${(()=>{const n=kesLista().length;return n?`<i class="fk-n kes">${n}</i>`:""})()} ›</button><button type="button" class="fk-pr" data-act="fkdemo">${S.fkDemo?"Ukloni primer":"Primer"}</button></div>`;
+  const fkBtn=`<div class="fk-b"><button type="button" class="fk-da${S.fk_da?" on":""}" data-act="fktog" data-fk="da">Zatvaranje faktura${fkDa.length?`<i class="fk-n">${fkDa.length}</i>`:""} ▾</button><button type="button" class="fk-ne${S.fk_ne?" on":""}" data-act="fktog" data-fk="ne">Faktura NE${fkNe.length?`<i class="fk-n ne">${fkNe.length}</i>`:""} ▾</button><button type="button" class="fk-kes" data-tab="cash">Zatvaranje GreenPetVet${(()=>{const n=kesLista().length;return n?`<i class="fk-n kes">${n}</i>`:""})()} ›</button></div>`;
 
   const fkKl=p=>esc(verKl(p)).replace(/^PRIMER – /,'<i class="fk-pr2">primer</i> ');
 
-  const fkPD=S.fk_da?`<div class="sec fk-pan fk-pda"><div class="fk-cap">Faktura DA</div>${fkDa.length?`<div class="fk-h">Čeka fakturu <span>${fkDa.length}</span></div>`:""}${fkDa.map(p=>`<button type="button" class="fk-r" data-act="fkpop" data-id="${esc(p.id)}"><span class="fk-t"><b>${fkKl(p)}</b><small>otpremnica ${esc(p.ver.otpremnica.broj||p.ver.dostava?.otpremnica||"—")} · ${esc(fmtDate(p.ver.otpremnica.vreme))} · ${esc(din(verIznos(p).ukupno))}</small></span><em class="fk-go">Fakturiši</em></button>`).join("")}${fkGot.length?`<div class="fk-h">Fakturisano <span>${fkGot.length}</span></div>`:""}${fkGot.map(p=>`<div class="fk-r fk-ok"><span class="fk-t"><b>${fkKl(p)}</b><small>faktura ${esc(p.ver.faktura.broj)} · ${esc(datC(p.ver.faktura.datum))} · ${esc(p.ver.faktura.ko||"")}</small></span><span class="fk-st${p.ver.faktura.bezDok?" adm":""}" title="${p.ver.faktura.bezDok?"Zatvorio administrator bez pune dokumentacije":"Fakturisano i potvrđeno"}">${p.ver.faktura.bezDok?"✓ potvrđeno · admin":"✓ potvrđeno"}</span></div>`).join("")}${fkDa.length||fkGot.length?"":'<p class="note" style="margin:0">Nema dostava za fakturisanje.</p>'}</div>`:"";
+  const fkPD=S.fk_da?`<div class="sec fk-pan fk-pda"><div class="fk-cap">Zatvaranje faktura</div>${fkDa.length?`<div class="fk-h">Čeka fakturu <span>${fkDa.length}</span></div>`:""}${fkDa.map(p=>`<button type="button" class="fk-r" data-act="fkpop" data-id="${esc(p.id)}"><span class="fk-t"><b>${fkKl(p)}</b><small>otpremnica ${esc(p.ver.otpremnica.broj||p.ver.dostava?.otpremnica||"—")} · ${esc(fmtDate(p.ver.otpremnica.vreme))} · ${esc(din(verIznos(p).ukupno))}</small></span><em class="fk-go">Fakturiši</em></button>`).join("")}${fkGot.length?`<div class="fk-h">Fakturisano <span>${fkGot.length}</span></div>`:""}${fkGot.map(p=>`<div class="fk-r fk-ok"><span class="fk-t"><b>${fkKl(p)}</b><small>faktura ${esc(p.ver.faktura.broj)} · ${esc(datC(p.ver.faktura.datum))} · ${esc(p.ver.faktura.ko||"")}</small></span><span class="fk-st${p.ver.faktura.bezDok?" adm":""}" title="${p.ver.faktura.bezDok?"Zatvorio administrator bez pune dokumentacije":"Fakturisano i potvrđeno"}">${p.ver.faktura.bezDok?"✓ potvrđeno · admin":"✓ potvrđeno"}</span></div>`).join("")}${fkDa.length||fkGot.length?"":'<p class="note" style="margin:0">Nema dostava za fakturisanje.</p>'}</div>`:"";
 
   const fkPN=S.fk_ne?`<div class="sec fk-pan fk-pne"><div class="fk-cap">Faktura NE</div>${fkNe.map(p=>`<div class="fk-r fk-x" data-ver="${p.demo?"":esc(p.id)}" role="button" tabindex="0"><span class="fk-t"><b>${fkKl(p)}</b><small>${esc(mLabel(p.mesec))}</small></span><span class="fk-st ne">${esc(p.ver.otpremnica?.problem?.razlog||"fali otpremnica")}</span>${S.admin?`<button type="button" class="fk-adm" data-act="fkpop" data-id="${esc(p.id)}">Zatvori</button>`:""}</div>`).join("")||'<p class="note" style="margin:0">Nema blokiranih dostava.</p>'}</div>`:"";
 
@@ -2627,7 +2627,7 @@ function verDodatno(p){if(!verDost(p))return"";if(jeKesNovac(p)){const ob=(S.obr
 
   const s6=F?`<div>Faktura br. <b>${esc(F.broj)}</b>${F.zbirno?" · <b>zbirno "+esc(F.zbirno)+"</b>":""} · ${esc(datC(F.datum))}${F.iznos?" · "+esc(din(F.iznos)):""}${F.bezDok?" · <small>admin, bez pune dokumentacije</small>":""}</div>${ko(F)}`
 
-   :jeKes(p)?`<p class="note" style="margin:0"><b>Keš prodaja</b> – ne fakturiše se kupcu, nego zbirno ambulanti GreenPetVet (Početna → <b>Keš → GreenPetVet</b>). Plaćeno odmah: ${esc(din(kesNapl(p)))}${kesNapl(p)>0?(p.kesPredato?" · novac predat":" · novac još nije predat"):""}.</p>`
+   :jeKes(p)?`<p class="note" style="margin:0"><b>Keš prodaja</b> – ne fakturiše se kupcu, nego zbirno ambulanti GreenPetVet (Početna → <b>Zatvaranje GreenPetVet</b>). Plaćeno odmah: ${esc(din(kesNapl(p)))}${kesNapl(p)>0?(p.kesPredato?" · novac predat":" · novac još nije predat"):""}.</p>`
    :O&&!O.problem?fBtn("Fakturiši")
 
    :`<p class="note" style="margin:0;color:#b91c1c">${O?"Fakturisanje čeka dok se problem sa otpremnicom ne reši.":"Fakturisanje je moguće tek kada se pošalje slika potpisane otpremnice (korak 5)."}</p>${S.admin?fBtn("Zatvori fakturu (admin)"):""}`;
