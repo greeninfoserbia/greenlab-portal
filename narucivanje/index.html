@@ -134,10 +134,14 @@ body:has(.login){background:radial-gradient(1200px 500px at 50% -120px,#fbe9ec 0
 .login input{border-radius:12px;background:#fbfbfa;transition:border-color .15s,box-shadow .15s}.login input:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 3px rgba(17,17,17,.08);background:#fff}
 .login .btn{border-radius:999px;min-height:46px;font-weight:600}.login .btn.pri{box-shadow:0 6px 16px rgba(17,17,17,.18)}
 .login hr,.login [style*="border-top:1px solid #e5e7eb"]{border-color:#eee!important}
+/* zaglavlje klijenta krupnije (5.12.2026) */
+.hkl .ini{width:48px;height:48px;font-size:1.1rem}.hkl img{height:48px;max-width:140px}.hkl b{font-size:1.12rem;font-weight:700}.hkl small{font-size:.76rem;letter-spacing:.14em}.slg{font-size:1.12rem;padding-bottom:8px}
+@media (max-width:520px){.hkl b{font-size:1rem}.hkl .ini{width:42px;height:42px}.slg{font-size:1.02rem}}
+.glz{border-radius:6px}.hgl img.glz{height:40px}.lgl img.glz{height:56px}@media (max-width:520px){.hgl img.glz{display:inline;height:34px}}
 </style>
 </head>
 <body>
-<header><div class="w"><div class="hkl" id="hkl"><div><b>Poručivanje robe</b><small>Greenlab</small></div></div><div class="hgl"><img src="../img/select-sires.png" alt="Select Sires"><h1>Greenlab<i></i></h1><button class="hb" id="odj" hidden>Odjava</button></div></div><p class="slg" id="slg"></p></header>
+<header><div class="w"><div class="hkl" id="hkl"><div><b>Poručivanje robe</b><small>Greenlab</small></div></div><div class="hgl"><img src="../img/greenlab-logo.jpg" alt="GreenLab" class="glz"><h1>Greenlab<i></i></h1><button class="hb" id="odj" hidden>Odjava</button></div></div><p class="slg" id="slg"></p></header>
 <main id="main"><div class="empty">Učitavanje…</div></main>
 <div class="kbar" id="kbar" hidden></div>
 <nav class="tb" id="nav" hidden>
@@ -275,7 +279,7 @@ function korpaHtml(){const L=korpaLista(),z=korpaZbir();let h='<button class="bt
 // status porudžbine
 const PORUKE=["Genetika koja raste sa vašom farmom.","Svaka generacija bolja od prethodne.","Zdravo stado – siguran prihod.","Dobra farma se gradi svaki dan, korak po korak.","Pametna odluka danas – bolje stado sutra.","Vaš uspeh je naša strast.","Zajedno do boljeg stada.","Kvalitet se ne vidi odmah – vidi se u svakoj laktaciji.","Ne prodajemo najjeftinije – prodajemo najisplativije.","Testiramo. Biramo. Unapređujemo.","Svaka markica na svom uvu, svaki broj tačan.","Mirno stado, pun kanister.","Dobro jutro – vaša farma zaslužuje najbolje.","Mali koraci svakog dana, veliki rezultati na kraju godine.","Bolja genetika, manje brige.","Svaki dan je prilika da stado bude bolje."];
 const porukaDana=()=>{const d=new Date(),n=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);return PORUKE[n%PORUKE.length]};
-function loginBrend(){return'<div class="lgb"><div class="lgl"><img src="../img/select-sires.png" alt="Select Sires"><span class="lgw">Greenlab<i></i></span></div><small class="lgs">Poručivanje robe</small><p class="lgp">'+esc(porukaDana())+'</p></div>'}
+function loginBrend(){return'<div class="lgb"><div class="lgl"><img src="../img/greenlab-logo.jpg" alt="GreenLab" class="glz"><span class="lgw">Greenlab<i></i></span></div><small class="lgs">Poručivanje robe</small><p class="lgp">'+esc(porukaDana())+'</p></div>'}
 function zaglavlje(){const k=S.k,el=$("#hkl");if(!el)return;$("#slg").textContent=porukaDana();
   if(!k){el.innerHTML='<div><b>Poručivanje robe</b><small>Greenlab</small></div>';return}
   const ini=String(k.naziv||"?").replace(/\b(DOO|PG|SZR|VET\.?|AMBULANTA|STANICA)\b/gi,"").trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase()||"?";
