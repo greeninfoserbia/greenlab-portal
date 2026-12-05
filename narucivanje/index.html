@@ -232,6 +232,11 @@ h2,.ttl{letter-spacing:.01em}
 #nav button.blink{position:relative}#nav button.blink::after{content:"";position:absolute;top:6px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:#c8102e;animation:glBlink 1.1s ease-in-out infinite}
 .rspk{margin-top:8px;padding:8px 10px;border:1px solid #eeeef1;border-radius:10px;background:#fafafb;font-size:.78rem}.rspk>b{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:#6b6b70;margin-bottom:4px}.rspk div{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin-top:3px}.rspk span{font-weight:600}.rspk code{font-family:ui-monospace,Consolas,monospace;background:#fff;border:1px solid #e6e7ea;border-radius:6px;padding:1px 6px}.rspk small{color:#8a8a90}
 .otpbr{display:flex;gap:6px;margin-top:6px}.otpbr input{flex:1;min-width:0;font-size:1.05rem;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+/* jedinstven izgled svih prozora (5.12.2026): naslov strane kao Tekući mesec, okviri kao Po artiklima */
+:where(#main)>h2{font-family:inherit;display:inline-block;font-size:1rem;font-weight:600;margin:2px 0 10px;padding-bottom:4px;border-bottom:2px solid var(--r);letter-spacing:.01em}
+.card,.por,.sek{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px;box-shadow:none}
+.card>h3:first-child,.sek h4{margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid var(--ink);font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.por .h b{font-size:.9rem}
 </style>
 </head>
 <body>
