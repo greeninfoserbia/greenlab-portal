@@ -223,6 +223,13 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .pill{font-size:.7rem!important;letter-spacing:.02em}
 h2,.ttl{letter-spacing:.01em}
 .btn{transition:transform .12s,box-shadow .12s}.btn:active{transform:scale(.98)}
+@keyframes glBlink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.8)}}
+@keyframes glPuls{0%{box-shadow:0 0 0 0 rgba(200,16,46,.55)}70%{box-shadow:0 0 0 9px rgba(200,16,46,0)}100%{box-shadow:0 0 0 0 rgba(200,16,46,0)}}
+.potv-bnr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 10px;padding:10px 14px;border:1px solid #f5c2ca;border-radius:14px;background:linear-gradient(90deg,#fff1f2,#fff);color:#111;font:inherit;cursor:pointer;box-shadow:0 8px 22px -18px rgba(200,16,46,.6)}
+.potv-bnr b{display:block;color:#c8102e;font-size:.9rem}.potv-bnr small{display:block;color:#6b6b70;font-size:.74rem;margin-top:1px}
+.potv-dot{width:12px;height:12px;border-radius:50%;background:#c8102e;flex:none;animation:glBlink 1.1s ease-in-out infinite,glPuls 1.6s infinite}
+.potv-str{margin-left:auto;color:#c8102e;font-size:1.3rem}
+#nav button.blink{position:relative}#nav button.blink::after{content:"";position:absolute;top:6px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:#c8102e;animation:glBlink 1.1s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -370,9 +377,13 @@ async function licaSacuvaj(){const R={};document.querySelectorAll("[data-lr]").f
   if(!nove.length){toast("Upišite bar jednu osobu");$('[data-lr="0"][data-lf="ime"]')?.focus();return}
   const o={};nove.forEach(l=>o[l.id]=l);licaLokalno([...(S.lica||[]),...nove]);await licaUpis(o);S.licaForma=false;S.licaRedova=0;
   if((S.lica||[]).length===1)koIzaberi(S.lica[0].id);else{toast(nove.length===1?"Osoba je upisana":"Upisano osoba: "+nove.length);render();window.scrollTo(0,0)}}
+function cekaPotvrdu(){return (S.por||[]).filter(p=>{const D=p?.ver?.dostava;return D&&SALJE(D.nacin)&&!p.ver.status&&!potvOf(p.id)?.stanje})}
+function potvZnak(){const n=S.pregled?0:cekaPotvrdu().length;try{if(navigator.setAppBadge){if(n)navigator.setAppBadge(n).catch(()=>{});else navigator.clearAppBadge().catch(()=>{})}}catch(e){}
+  const t=document.title.replace(/^\(\d+\)\s*/,"");document.title=(n?"("+n+") ":"")+t;const st=document.querySelector("#nav [data-tab=moje]");if(st)st.classList.toggle("blink",!!n);return n}
+function potvBaner(){const n=potvZnak();if(!n)return"";return'<button class="potv-bnr" data-tab="moje"><span class="potv-dot"></span><span><b>Potvrdite preuzimanje pošiljke</b><small>'+(n===1?'Jedna pošiljka':n+' pošiljke')+' čeka vašu potvrdu – porudžbina se tako zatvara. Možete poslati i fotografiju otpremnice.</small></span><span class="potv-str">›</span></button>'}
 function render(){if(!S.kid)return;document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));{const st=document.querySelector("#nav [data-tab=moje]");if(st){let bd=st.querySelector(".bdg");if(!bd){bd=document.createElement("span");bd.className="bdg";st.appendChild(bd)}const u=uToku();bd.textContent=u||""}}
   if(!ja()&&!S.licaOk){document.body.classList.add("bira");$("#kbar").hidden=true;$("#main").innerHTML='<div class="empty" style="padding:60px 0;text-align:center">Učitavanje…</div>';return}if(!ja()){document.body.classList.add("bira");$("#main").innerHTML=licaHtml();$("#kbar").hidden=true;return}document.body.classList.remove("bira");
-  const sc=window.scrollY;$("#main").innerHTML=(S.pregled?'<div class="card" style="background:#fef9c3;border-color:#fde047;padding:8px 12px;font-size:.9rem">👁 <b>Pregled kao klijent</b> – ovako vidi '+esc(S.k?.naziv||"")+'. Porudžbine se ne šalju. <a href="" onclick="location.reload();return false">Izađi</a></div>':'')+(S.uc.zabrana?'<div class="card" style="border-color:#fecaca;color:#c8102e">Deo podataka nije dostupan (zabrana pristupa). Javite Greenlab-u.</div>':"")+(S.tab==="poruci"?(S.korpaOtv?korpaHtml():poruciHtml()):S.tab==="pocetna"?pocetnaHtml():S.tab==="moje"?mojeHtml():S.tab==="uslovi"?usloviHtml():karticaHtml());
+  const sc=window.scrollY;$("#main").innerHTML=(S.pregled?'<div class="card" style="background:#fef9c3;border-color:#fde047;padding:8px 12px;font-size:.9rem">👁 <b>Pregled kao klijent</b> – ovako vidi '+esc(S.k?.naziv||"")+'. Porudžbine se ne šalju. <a href="" onclick="location.reload();return false">Izađi</a></div>':'')+potvBaner()+(S.uc.zabrana?'<div class="card" style="border-color:#fecaca;color:#c8102e">Deo podataka nije dostupan (zabrana pristupa). Javite Greenlab-u.</div>':"")+(S.tab==="poruci"?(S.korpaOtv?korpaHtml():poruciHtml()):S.tab==="pocetna"?pocetnaHtml():S.tab==="moje"?mojeHtml():S.tab==="uslovi"?usloviHtml():karticaHtml());
   kbar();if(S.keepScroll){window.scrollTo(0,sc);S.keepScroll=false}}
 function kbar(){const b=$("#kbar"),z=korpaZbir();if(S.tab!=="poruci"||S.korpaOtv||!z.n){b.hidden=true;return}b.hidden=false;b.innerHTML='<button data-act="korpa"><span style="font-weight:400;font-size:.82rem;text-align:left;line-height:1.25">'+z.n+' '+(z.n===1?"artikal":"artikala")+'<br><b style="font-size:.95rem">'+esc(din(z.uk))+'</b></span><span style="white-space:nowrap">Naruči ›</span></button>'}
 function poruciHtml(){const A=S.art.filter(zaProdaju);if(!S.art.length)return'<div class="empty">Učitavanje cenovnika…</div>';
