@@ -174,9 +174,9 @@ const PDF_NAZ={"TEČNI AZOT N2":"TEČNI AZOT","INSEMINETE (NAVLAKE)":"INSEMINETE
 const prik=n=>PDF_NAZ[String(n||"").trim().toUpperCase()]||n;
 // Identifikacija: ušne markice, mikročipovi i čitači, flomaster, zamenska igla i pločice za košnice
 const katOf=a=>{const k=a?.kategorija||"Ostalo";return k==="Markice"||k==="Mikročipovi i čitači"||/FLOMASTER|ZAMENSKA IGLA|PLOČICA ZA KOŠNICE/i.test(a?.naziv||"")?"Identifikacija":k};
-const CENE_IZBOR={"SELEKCIJSKA MARKICA ULTRA GOVEDA":[110,250]};
+const CENE_IZBOR={},CENA_OSN={"SELEKCIJSKA MARKICA ULTRA GOVEDA":250};
 const ceneOf=a=>{const L=a?.ceneIzbor||CENE_IZBOR[String(a?.naziv||"").toUpperCase()];return Array.isArray(L)&&L.length>1?L.map(num):null};
-const cenaOf=a=>{const L=ceneOf(a),iz=num(S.cenaIzb?.[a?.naziv]);return L&&L.includes(iz)?iz:num(a?.cena)};
+const cenaOf=a=>{const N=String(a?.naziv||"").toUpperCase(),pc=num(S.k?.posebneCene?.[N]);if(pc>0)return pc;return num(CENA_OSN[N])||num(a?.cena)};
 const red=(a,kol)=>{const b=num(kol)*cenaOf(a),rr=b*rabat(a.naziv)/100,os=b-rr;return{bez:b,rab:rr,os,pdv:os*num(a.pdv??10)/100,uk:os+os*num(a.pdv??10)/100}};
 const korpaLista=()=>Object.entries(S.korpa).map(([n,kol])=>({a:artByName(n),kol:num(kol)})).filter(x=>x.a&&zaProdaju(x.a)&&x.kol>0);
 const korpaZbir=()=>korpaLista().reduce((t,x)=>{const r=red(x.a,x.kol);return{n:t.n+1,os:t.os+r.os,pdv:t.pdv+r.pdv,uk:t.uk+r.uk,rab:t.rab+r.rab}},{n:0,os:0,pdv:0,uk:0,rab:0});
