@@ -1287,7 +1287,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 09:24<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 09:35<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -2895,6 +2895,7 @@ const fkFind=id=>fkSve().find(x=>x.id===id);
 const jeKesNovac=p=>{const o=p?.ver?.dostava;if(o?.placanje)return o.placanje==="gotovina";return p?.isporuka?.placanje==="gotovina"};
 const jeKes=p=>jeKesNovac(p)&&p.ver?.dostava?.gpv!==false&&p.isporuka?.gpv!==false;
 function kesNapl(p){const o=p.ver?.dostava;if(o?.placanje==="gotovina"&&o.naplaceno!=null&&o.naplaceno!=="")return num(o.naplaceno);return num(p.isporuka?.naplaceno)}
+const numIz=v=>{let x=String(v??"").replace(/\s/g,"").replace(/din\.?$/i,"");if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(x))x=x.replace(/\./g,"");return num(x)};
 const kesIzn=p=>{const o=p.ver?.dostava;return o?.placanje==="gotovina"&&o.iznos!=null&&o.iznos!==""?num(o.iznos):verIznos(p).ukupno};
 const kesKo=p=>p.isporuka?.dostavio||p.ver?.dostava?.ko||"";
 const kesDat=p=>String(p.isporuka?.datum||p.ver?.status?.vreme||p.ver?.dostava?.vreme||"").slice(0,10);
@@ -3132,7 +3133,7 @@ function drawVer(){const p=S.porSvi.find(x=>x.id===D.ver);if(!p){closeSheet();re
 
       const ot=o.otpremnica??I?.otpremnica??"",pb=o.porBroj??I?.porudzbenica??"";const nap=o.naplaceno??(I?.placanje==="gotovina"?I.naplaceno:"");
 
-      const iz=verIznos(p),rd=dugSvi(p.klijentId,p.id),ruta=!!(I&&I.placanje==="gotovina");
+      const iz=verIznos(p),rd=dugSvi(p.klijentId,p.id),ruta=!!(I&&I.placanje==="gotovina");const izP=o.iznos!=null&&o.iznos!==""?num(o.iznos):iz.ukupno;
 
       return`<label class="f">Način dostave${sel("vDostava",VER_DOSTAVA,o.nacin||(p.int2?"vanredna":p.van?"":"linija"))}</label>
 
@@ -3142,13 +3143,13 @@ function drawVer(){const p=S.porSvi.find(x=>x.id===D.ver);if(!p){closeSheet();re
 
       <div id="vFak"${pl==="faktura"?"":" hidden"}><div class="grid2"><label class="f">Broj otpremnice (obavezno)<input id="vOtpr" class="big" value="${esc(ot)}" placeholder="npr. 1234"></label><label class="f">Broj porudžbenice kupca (ako postoji)<input id="vPorBr" value="${esc(pb)}"></label></div></div>
 
-      <div id="vKes"${pl==="gotovina"?"":" hidden"}><div class="grid2"><label class="f">Iznos ove dostave (din, sa PDV-om)<input id="vIznos" value="${esc(din(iz.ukupno))}" readonly tabindex="-1" style="background:var(--bg);font-weight:700"></label><label class="f">Raniji dug klijenta (din)<input value="${esc(din(rd))}" readonly tabindex="-1" style="background:var(--bg);font-weight:700;${rd>0?"color:#dc2626":""}"></label></div><label class="kes-gpv"><input type="checkbox" id="vGpv"${o.gpv===false?"":" checked"}> <span><b>Ide na GreenPetVet</b> – keš prodaja se zbirno fakturiše ambulanti</span></label>
+      <div id="vKes"${pl==="gotovina"?"":" hidden"}><div class="grid2"><label class="f"><b>Prodato za (din, sa PDV-om)</b><input id="vIznos" class="big" inputmode="decimal" value="${esc(String(r2(izP)).replace(".",","))}" style="font-weight:700;border:2px solid #d97706"><small class="note">Po cenovniku: ${esc(din(iz.ukupno))}. Upiši stvarni iznos ako je cena drugačija.</small></label><label class="f">Raniji dug klijenta (din)<input value="${esc(din(rd))}" readonly tabindex="-1" style="background:var(--bg);font-weight:700;${rd>0?"color:#dc2626":""}"></label></div><label class="kes-gpv"><input type="checkbox" id="vGpv"${o.gpv===false?"":" checked"}> <span><b>Ide na GreenPetVet</b> – keš prodaja se zbirno fakturiše ambulanti</span></label>
 
       ${iz.izvor?`<p class="note" style="margin:0">${esc(iz.izvor)}</p>`:""}
 
       <div class="grid2"><label class="f">Preuzet novac (din)<input id="vNapl" class="big" inputmode="decimal" value="${esc(nap??"")}"${ruta?" readonly":""} placeholder="0"></label>
 
-      <label class="f">Dug posle ove dostave (din)<input id="vDugPosle" value="${esc(din(r2(rd+iz.ukupno-num(nap))))}" readonly tabindex="-1" style="background:var(--bg);font-weight:700;${r2(rd+iz.ukupno-num(nap))>0?"color:#dc2626":"color:#16a34a"}"></label></div>
+      <label class="f">Dug posle ove dostave (din)<input id="vDugPosle" value="${esc(din(r2(rd+izP-num(nap))))}" readonly tabindex="-1" style="background:var(--bg);font-weight:700;${r2(rd+izP-num(nap))>0?"color:#dc2626":"color:#16a34a"}"></label></div>
 
       ${ruta?'<p class="note" style="margin:0">Naplata je već upisana pri isporuci u kartici Ruta; menja se tamo, preko „Ispravka“.</p>':""}
 
@@ -3205,9 +3206,9 @@ async function verSave(k){const p=S.porSvi.find(x=>x.id===D.ver);if(!p)return;if
 
     else{const I=p.isporuka,ruta=!!(I&&I.placanje==="gotovina");const sv=$("#vNapl").value.trim();if(!ruta&&sv===""){toast("Upiši preuzet novac (0 ako ništa nije plaćeno)");$("#vNapl").focus();return}
 
-      const iz=verIznos(p).ukupno,rd=dugSvi(p.klijentId,p.id),na=ruta?num(I.naplaceno):num(sv);
+      const izU=($("#vIznos")?.value||"").trim();if(izU===""||!(numIz(izU)>=0)){toast("Upiši za koliko je roba prodata");$("#vIznos")?.focus();return}const izC=verIznos(p).ukupno,iz=r2(numIz(izU)),rd=dugSvi(p.klijentId,p.id),na=ruta?num(I.naplaceno):num(sv);
 
-      Object.assign(o,{iznos:iz,naplaceno:na,raniDug:rd,dugPosle:r2(rd+iz-na),komentar:$("#vPlKom").value.trim(),gpv:$("#vGpv")?$("#vGpv").checked:true})}}
+      Object.assign(o,{iznos:iz,iznosCenovnik:izC,naplaceno:na,raniDug:rd,dugPosle:r2(rd+iz-na),komentar:$("#vPlKom").value.trim(),gpv:$("#vGpv")?$("#vGpv").checked:true})}}
 
   const upd={};
 
@@ -5268,7 +5269,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="newBi
 
   if(e.key==="Escape"&&$("#sheet").classList.contains("open"))closeSheet()});
 
-document.addEventListener("input",e=>{if(e.target.id==="vNapl"&&D?.ver){const p=S.porSvi.find(x=>x.id===D.ver);if(p){const v=r2(dugSvi(p.klijentId,p.id)+verIznos(p).ukupno-num(e.target.value));const o=$("#vDugPosle");if(o){o.value=din(v);o.style.color=v>0?"#dc2626":"#16a34a"}}return}if(e.target.id==="blPlan"){S.blPlan=e.target.value}if(e.target.id==="blTxt"){S.blTxt=e.target.value;return}if(e.target.id==="klq"){S.klq=e.target.value;const pos=e.target.selectionStart;render();const n=$("#klq");n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}return}if(e.target.id==="cnq"){S.cnq=e.target.value;const pos=e.target.selectionStart;render();const n=$("#cnq");n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}return}if(e.target.id==="cq"){S.cq=e.target.value;const pos=e.target.selectionStart;render();const n=$("#cq");n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}return}
+document.addEventListener("input",e=>{if((e.target.id==="vNapl"||e.target.id==="vIznos")&&D?.ver){const p=S.porSvi.find(x=>x.id===D.ver);if(p){const v=r2(dugSvi(p.klijentId,p.id)+numIz($("#vIznos")?.value)-num($("#vNapl")?.value));const o=$("#vDugPosle");if(o){o.value=din(v);o.style.color=v>0?"#dc2626":"#16a34a"}}return}if(e.target.id==="blPlan"){S.blPlan=e.target.value}if(e.target.id==="blTxt"){S.blTxt=e.target.value;return}if(e.target.id==="klq"){S.klq=e.target.value;const pos=e.target.selectionStart;render();const n=$("#klq");n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}return}if(e.target.id==="cnq"){S.cnq=e.target.value;const pos=e.target.selectionStart;render();const n=$("#cnq");n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}return}if(e.target.id==="cq"){S.cq=e.target.value;const pos=e.target.selectionStart;render();const n=$("#cq");n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}return}
 
   if(D&&D.isp&&e.target.matches("[data-q],[data-c],[data-r],#naplaceno,#n2kol,#n2cena")){syncInputs();updTot()}});
 
