@@ -644,7 +644,7 @@ function pocetnaHtml(){const d=new Date(),M=d.getFullYear()+"-"+String(d.getMont
   const cek=S.nar.filter(n=>n.status==="poslato").length,R=karticaR(),dug=R.length?R[R.length-1].sd:0;
   let h='<div class="ptit">Tekući mesec · '+MESD[d.getMonth()]+' '+G+'</div>';
   h+='<div class="kpi"><div style="--c:#2563eb"><span>Poručeno</span><b>'+PM.length+'</b></div><div style="--c:#ca8a04"><span>U pripremi</span><b>'+PM.filter(p=>lv(p)>=1&&lv(p)<=2).length+'</b></div><div style="--c:#ea580c"><span>Na putu</span><b>'+PM.filter(p=>lv(p)===3).length+'</b></div><div style="--c:#16a34a"><span>Dostavljeno</span><b>'+PM.filter(p=>lv(p)>=4).length+'</b></div><div style="--c:#9ca3af"><span>Čeka potvrdu Greenlab-a</span><b>'+cek+'</b></div>'+(FIN_VIDI?'<div style="--c:'+(dug>0?'#c8102e':'#16a34a')+'"><span>'+(dug>0?'Dugujem':'Dug')+'</span><b style="font-size:1rem">'+esc(din(dug))+'</b></div>':'')+'</div>';
-  const ut=uToku();h+='<div class="brzo"><button class="btn pri" data-tab="poruci">🛒 Nova porudžbina</button>'+(ut?'<button class="btn" data-tab="moje">🚚 '+ut+' u toku – status</button>':'')+'</div>';
+  const ut=uToku();if(ut)h+='<div class="brzo"><button class="btn" data-tab="moje">🚚 '+ut+' u toku – status</button></div>';
   // poslednjih 6 meseci
   const ms=[];for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);ms.push({k:x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0"),t:MES[x.getMonth()]})}
   ms.forEach(m=>m.n=P.filter(p=>porMes(p)===m.k).length);const mx=Math.max(1,...ms.map(m=>m.n));
