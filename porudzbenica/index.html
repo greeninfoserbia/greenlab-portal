@@ -1287,7 +1287,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 11:21<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 11:23<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -3354,7 +3354,7 @@ async function dostaviBrzo(id,izRute){const p=(S.porSvi||[]).find(x=>x.id===id);
   const pl=dostPlac(p);if(!pl){toast("Nije poznato faktura ili keš – izaberi u koraku Dostava");verOpen(id);return}
   const V=p.ver||{},v=new Date().toISOString(),st=(p.stavke||[]).filter(x=>num(x.kol)>0).map(x=>({bik:x.bik,kol:num(x.kol)}));
   let dost={nacin:V.dostava?.nacin||(p.van?(p.vrsta==="slanje"?"kurir":"vanredna"):"linija"),opis:"",placanje:pl,ko:S.me,vreme:v,brzo:true},txt="";
-  if(pl==="faktura"){const ot=prompt("Broj otpremnice (obavezno):",V.dostava?.otpremnica||p.isporuka?.otpremnica||"");if(ot===null)return;if(!ot.trim()){toast("Bez broja otpremnice ne može – otvori porudžbinu");return}dost.otpremnica=ot.trim();dost.porBroj=V.dostava?.porBroj||"";txt="Faktura · otpremnica br. "+dost.otpremnica}
+  if(pl==="faktura"){const ot=prompt("Broj otpremnice (obavezno):",V.dostava?.otpremnica||p.isporuka?.otpremnica||"");if(ot===null)return;if(!ot.trim()){toast("Bez broja otpremnice ne može – otvori porudžbinu");return}dost.otpremnica=ot.trim();dost.porBroj=V.dostava?.porBroj||p.broj||"";txt="Faktura · otpremnica br. "+dost.otpremnica}
   else{const kS=dostKes(p);if(kS.some(x=>String(x.cena).trim()==="")){toast("Neki artikal nema cenu u cenovniku – upiši u koraku Dostava");verOpen(id);return}
     const R=racun(kS),rd=dugSvi(p.klijentId,p.id),G0=V.dostava?.gpvFaktura;
     Object.assign(dost,{iznos:r2(R.ukupno),iznosCenovnik:r2(R.ukupno),stavkeKes:kS,naplaceno:r2(R.ukupno),raniDug:rd,dugPosle:rd,komentar:"",gpv:V.dostava?.gpv!==false});
@@ -3396,7 +3396,7 @@ function drawVer(){const p=S.porSvi.find(x=>x.id===D.ver);if(!p){closeSheet();re
 
     if(k==="dostava"){const I=p.isporuka,kpl=(S.klijentiSvi||[]).find(x=>x.id===p.klijentId)?.placanje,pl=(o.placanje||(I?.placanje==="virman"?"faktura":I?.placanje==="gotovina"?"gotovina":"")||(kpl==="gotovina"?"gotovina":kpl==="virman"?"faktura":""));
 
-      const ot=o.otpremnica??I?.otpremnica??"",pb=o.porBroj??I?.porudzbenica??"";const nap=o.naplaceno??(I?.placanje==="gotovina"?I.naplaceno:"");
+      const ot=o.otpremnica??I?.otpremnica??"",pb=o.porBroj||I?.porudzbenica||p.broj||"";const nap=o.naplaceno??(I?.placanje==="gotovina"?I.naplaceno:"");
 
       const iz=verIznos(p),rd=dugSvi(p.klijentId,p.id),ruta=!!(I&&I.placanje==="gotovina");const kk0=(S.klijentiSvi||[]).find(x=>x.id===p.klijentId)||{};const kS=(o.stavkeKes&&o.stavkeKes.length?o.stavkeKes:(I?.stavke||p.stavke||[]).filter(x=>num(x.kol)>0).map(x=>{const a=artByName(x.bik);return{bik:x.bik,kol:num(x.kol),cena:x.cena??a?.cena??"",rabat:x.rabat??rabatZaPl(kk0,x.bik,"gotovina"),pdv:x.pdv??a?.pdv??pdvZa(a?.kategorija)}}));const izP=racun(kS).ukupno;
 
@@ -3406,7 +3406,7 @@ function drawVer(){const p=S.porSvi.find(x=>x.id===D.ver);if(!p){closeSheet();re
 
       <label class="f">Faktura ili keš<select id="vPlac" class="big"><option value="">Izaberi…</option>${kk0.kesKupac?"":`<option value="faktura"${pl==="faktura"?" selected":""}>Faktura</option>`}<option value="gotovina"${pl==="gotovina"?" selected":""}>Keš</option></select></label>
 
-      <div id="vFak"${pl==="faktura"?"":" hidden"}><div class="grid2"><label class="f">Broj otpremnice (obavezno)<input id="vOtpr" class="big" value="${esc(ot)}" placeholder="npr. 1234"></label><label class="f">Broj porudžbenice kupca (ako postoji)<input id="vPorBr" value="${esc(pb)}"></label></div></div>
+      <div id="vFak"${pl==="faktura"?"":" hidden"}><div class="grid2"><label class="f">Broj otpremnice (obavezno)<input id="vOtpr" class="big" value="${esc(ot)}" placeholder="npr. 1234"></label><label class="f">Broj porudžbine <small class="note">(povučeno iz porudžbine)</small><input id="vPorBr" value="${esc(pb)}"></label></div></div>
 
       <div id="vKes"${pl==="gotovina"?"":" hidden"}>${kesTabela(kS)}<div class="grid2"><input type="hidden" id="vIznos" value="${esc(String(r2(izP)).replace(".",","))}"><label class="f">Raniji dug klijenta (din)<input value="${esc(din(rd))}" readonly tabindex="-1" style="background:var(--bg);font-weight:700;${rd>0?"color:#dc2626":""}"></label></div><label class="kes-gpv"><input type="checkbox" id="vGpv"${o.gpv===false?"":" checked"}> <span><b>Ide na GreenPetVet</b> – keš prodaja se zbirno fakturiše ambulanti</span></label>
 
