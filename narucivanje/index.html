@@ -237,6 +237,7 @@ h2,.ttl{letter-spacing:.01em}
 .card,.por,.sek{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px;box-shadow:none}
 .card>h3:first-child,.sek h4{margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid var(--ink);font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
 .por .h b{font-size:.9rem}
+.usl .rspec{margin:2px 0 0;font-weight:400}.usl .rspec td{padding:5px 4px}.usl dt small{font-size:.75rem}
 </style>
 </head>
 <body>
@@ -270,6 +271,7 @@ const artByName=n=>S.art.find(a=>String(a.naziv).toUpperCase()===String(n).toUpp
 /* Rabat po artiklima: k.rabatNacin "sve" (linearno) ili "izbor" (samo štiklirani); k.rabatArt[NAZIV]={da:bool,r:%|""} – korekcija za pojedini artikal */
 function rabatArtEf(k,n,gen){const e=k?.rabatArt?.[String(n||"").trim().toUpperCase()],uk=e&&typeof e.da==="boolean"?e.da:k?.rabatNacin!=="izbor";if(!uk)return 0;if(e&&e.r!==""&&e.r!=null)return num(e.r);return gen}
 const rabat=n=>{const U=String(n).toUpperCase();if(S.k?.uslovi?.bezInsem&&/INSEMIN/.test(U))return 99.99;if(/AZOT|INSEMIN/.test(U))return 0;return num(rabatArtEf(S.k,n,num(S.k?.rabat)))};
+function rabatSpecHtml(k){const R=k.rabatArt||{},L=Object.keys(R).filter(N=>R[N]&&R[N].r!==""&&R[N].r!=null).sort();if(!L.length)return"";return'<dt>Specijalni rabat za izabrane artikle <small>(važi umesto generalnog)</small></dt><dd><table class="rspec"><tbody>'+L.map(N=>'<tr><td>'+esc(prik(N))+'</td><td class="r">'+(num(R[N].r)?num(R[N].r)+' %':'bez rabata')+'</td></tr>').join("")+'</tbody></table></dd>'}
 function rabatOpis(k){const rb=num(k.rabat),iz=k.rabatNacin==="izbor",R=k.rabatArt||{},L=[],P=[];for(const N in R){const e=R[N],da=typeof e.da==="boolean"?e.da:!iz;if(da&&e.r!==""&&e.r!=null)P.push(prik(N)+" – "+(num(e.r)?num(e.r)+"%":"bez rabata"));else if(iz&&da)L.push(prik(N));else if(!iz&&!da)P.push(prik(N)+" – bez rabata")}
   let h=iz?(rb&&L.length?rb+"% na artikle: "+esc(L.join(", ")):(P.length?"":"bez rabata")):(rb?rb+"% na sve artikle":"bez rabata");if(P.length)h+='<br><small>Posebno: '+esc(P.join("; "))+'</small>';return h}
 // nazivi tačno kao u cenovniku Greenlab (PDF 21.07.2026); u bazi ostaju stari nazivi dok se ne usklade
@@ -458,7 +460,7 @@ function porStatus(p){{const D=p?.ver?.dostava;if(D&&SALJE(D.nacin)&&!p.ver.stat
   if(V.dostava)return["Dostavljeno","st-4",4];if(V.priprema)return["Spakovano – čeka dostavu","st-2",2];if(V.prijem||p)return["Primljeno","st-1",1];return["Poslato","st-0",0]}
 function uToku(){return S.nar.filter(n=>{if(n.status==="poslato")return true;if(n.status!=="primljeno")return false;const p=S.por.find(x=>x.id===n.porId);return porStatus(p)[2]<4}).length}
 function usloviHtml(){const k=S.k||{},rb=num(k.rabat),pl=k.kesKupac||k.placanje==="gotovina"?"Gotovina pri preuzimanju":"Faktura (virman)",tx=String(S.usl?.tekst||"").trim(),pos=String(k.uslovi?.tekst||"").trim();
-  return '<h2>Uslovi poslovanja</h2><div class="card usl"><h3 style="margin-top:0">Vaši uslovi</h3><dl style="margin:0"><dt>Rabat na robu</dt><dd>'+rabatOpis(k)+'</dd><dt>Način plaćanja</dt><dd>'+esc(pl)+'</dd>'+(k.dan?'<dt>Dan dostave</dt><dd>'+esc(k.dan)+'</dd>':'')+(pos?'<dt>Poseban dogovor</dt><dd class="tx">'+esc(pos)+'</dd>':'')+'</dl></div>'
+  return '<h2>Uslovi poslovanja</h2><div class="card usl"><h3 style="margin-top:0">Vaši uslovi</h3><dl style="margin:0"><dt>Generalni rabat – za sve artikle</dt><dd>'+(num(k.rabat)?num(k.rabat)+' %':'bez rabata')+'</dd>'+rabatSpecHtml(k)+'<dt>Način plaćanja</dt><dd>'+esc(pl)+'</dd>'+(k.dan?'<dt>Dan dostave</dt><dd>'+esc(k.dan)+'</dd>':'')+(pos?'<dt>Poseban dogovor</dt><dd class="tx">'+esc(pos)+'</dd>':'')+'</dl></div>'
    +'<div class="card usl"><h3 style="margin-top:0">Opšti uslovi</h3>'+(tx?'<div class="tx">'+esc(tx)+'</div>'+(S.usl.vreme?'<p class="note" style="margin:10px 0 0">Važi od '+esc(datC(String(S.usl.vreme).slice(0,10)))+'</p>':''):'<p class="note" style="margin:0">Opšti uslovi poslovanja biće uskoro objavljeni. Za sva pitanja pozovite svog komercijalistu.</p>')+'</div>'}
 function porKartica(nas,datum,stavke,st,dod,dugme){return'<div class="por"><div class="h"><div><b>'+esc(nas)+'</b><br><small class="note">'+esc(datum)+'</small></div><span class="pill '+st[1]+'">'+esc(st[0])+'</span></div>'+(st[2]>=0?'<div class="koraci">'+[[1,"Primljeno","#2563eb"],[2,"Spakovano","#ca8a04"],[3,"Na putu","#ea580c"],[4,"Dostavljeno","#16a34a"]].map(([i,t,c])=>'<span class="'+(i<=st[2]?"on":"")+'" style="--c:'+c+'"><i></i>'+t+'</span>').join("")+'</div>':'')+'<ul>'+stavke.map(x=>'<li>'+esc(prik(x.bik))+' × '+esc(x.kol)+(x.brojevi?.length?' <small class="note">(🖨 '+x.brojevi.length+' brojeva za štampu)</small>':'')+'</li>').join("")+'</ul>'+(dod||"")+(dugme||"")+'</div>'}
 function mojeHtml(){const N=S.nar.slice().sort((a,b)=>String(b.vreme).localeCompare(String(a.vreme))),vez=new Set(N.map(n=>n.porId).filter(Boolean));
