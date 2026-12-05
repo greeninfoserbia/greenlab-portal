@@ -66,8 +66,8 @@ textarea{width:100%;min-height:70px;border:1px solid #cbd5e1;border-radius:10px;
 <main id="main"><div class="empty">Učitavanje…</div></main>
 <div class="kbar" id="kbar" hidden></div>
 <nav class="tb" id="nav" hidden>
- <button data-tab="poruci"><b>🛒</b>Porudžbe</button>
- <button data-tab="moje"><b>🚚</b>Status pošiljke</button>
+ <button data-tab="poruci"><b>🛒</b>Poruči</button>
+ <button data-tab="moje"><b>🚚</b>Status</button>
  <button data-tab="kartica"><b>📊</b>Analitika</button>
  <button data-tab="uslovi"><b>📄</b>Uslovi</button>
 </nav>
@@ -159,7 +159,7 @@ function korpaHtml(){const L=korpaLista(),z=korpaZbir();let h='<button class="bt
    +'</tbody><tfoot><tr><td colspan="2">Osnovica</td><td class="r">'+esc(din(z.os))+'</td></tr><tr><td colspan="2">PDV</td><td class="r">'+esc(din(z.pdv))+'</td></tr><tr><td colspan="2" style="font-size:1.05rem">UKUPNO</td><td class="r" style="font-size:1.05rem">'+esc(din(z.uk))+'</td></tr></tfoot></table></div>';
   h+='<p class="note" style="margin:0 0 4px">Koliko je hitno?</p><div class="hit"><button data-hit="0" aria-pressed="'+!S.hitno+'">Nije hitno<br><small style="font-weight:400">redovnom linijom</small></button><button class="h" data-hit="1" aria-pressed="'+!!S.hitno+'">🔴 Hitno<br><small style="font-weight:400">što pre</small></button></div>';
   h+='<label class="note" style="display:block;margin:0 0 4px">Napomena (npr. kada vam odgovara dostava)</label><textarea id="nap">'+esc(S.nap)+'</textarea>';
-  h+='<button class="btn pri w" data-act="posalji" style="margin-top:12px;height:52px;font-size:1.05rem">Pošalji porudžbinu</button><p class="note">Porudžbina stiže u Greenlab. Kad je komercijalista potvrdi, videćete je u „Status pošiljke“. Konačan iznos je na fakturi.</p>';return h}
+  h+='<button class="btn pri w" data-act="posalji" style="margin-top:12px;height:52px;font-size:1.05rem">Pošalji porudžbinu</button><p class="note">Porudžbina stiže u Greenlab. Kad je komercijalista potvrdi, videćete je u „Status“. Konačan iznos je na fakturi.</p>';return h}
 // status porudžbine
 function porStatus(p){const V=p?.ver||{};if(V.status||p?.isporuka){const v=V.status?.vrednost;return v==="nije"?["Nije dostavljeno","st-x",4]:v==="nepotpuno"?["Dostavljeno delimično","st-3",4]:["Dostavljeno","st-4",4]}
   if(V.dostava)return["Dostavljeno","st-4",4];if(V.priprema)return["Spakovano – čeka dostavu","st-2",2];if(V.prijem||p)return["Primljeno","st-1",1];return["Poslato","st-0",0]}
