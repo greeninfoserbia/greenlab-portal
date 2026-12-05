@@ -1287,7 +1287,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 10:26<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 10:27<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -3328,6 +3328,14 @@ async function dostaviBrzo(id,izRute){const p=(S.porSvi||[]).find(x=>x.id===id);
   const isp={datum:danas(),dostavio:S.me,stavke:st,placanje:pl==="faktura"?"virman":"gotovina",otpremnica:dost.otpremnica||"",izVer:true,uneo:S.me,vreme:v};if(pl==="gotovina"){isp.iznos=racun(dost.stavkeKes);isp.naplaceno=dost.naplaceno;isp.stavke=dost.stavkeKes}
   const upd={ver,isporuka:isp,isporuceno:true,isporucenoVreme:v,potvrda:{ko:S.me,vreme:v,lok}};
   if(await write(db.doc("porudzbine/"+id),upd,"merge")){toast("✓ Dostavljeno: "+verKl(p));if(D?.ver===id)setTimeout(()=>{if(D?.ver)drawVer()},300)}}
+function verIzIsp(isp,staro,klNaziv){const V={...(staro?.ver||{})},v=isp.vreme||new Date().toISOString(),ko=isp.dostavio||S.me||"",kes=isp.placanje==="gotovina";
+  if(!V.prijem)V.prijem={nacin:"komercijalista",ko:S.me||"",vreme:v,auto:true};if(!V.priprema){const pk=pakDef(verZaposleni());V.priprema={ko:pk||S.me||"",upisao:S.me||"",vreme:v,auto:true}}
+  const st=(isp.stavke||[]).filter(x=>num(x.kol)>0),R=isp.iznos||racun(st),G0=V.dostava?.gpvFaktura;
+  const d={nacin:V.dostava?.nacin||"linija",opis:isp.napomena||"",placanje:kes?"gotovina":"faktura",ko,vreme:v,izRute:true};
+  if(kes){Object.assign(d,{iznos:r2(num(R.ukupno)),iznosCenovnik:r2(num(R.ukupno)),stavkeKes:st,naplaceno:r2(num(isp.naplaceno)),gpv:V.dostava?.gpv!==false});if(d.gpv)d.gpvFaktura={broj:G0?.broj||gpvNoviBroj(),datum:G0?.datum||danas(),kupac:klNaziv||"",stavke:st,...racun(st),naplaceno:r2(num(isp.naplaceno)),korekcije:G0?.korekcije||[],napravio:G0?.napravio||S.me||"",vreme:G0?.vreme||v}}
+  else{d.otpremnica=isp.otpremnica||"";d.porBroj=isp.porudzbenica||""}
+  V.dostava=d;const pr=(staro?.stavke||[]).some(x=>num(x.kol)>0)?verPredlog(staro.stavke,st):"celost";
+  V.status={vrednost:V.status?.vrednost&&V.status.vrednost!=="nije"?V.status.vrednost:pr,predlog:pr,ko,vreme:v,...(pr==="nepotpuno"?{razlog:V.status?.razlog||isp.napomena||"upisano u Ruti"}:{})};return V}
 function verOpen(id){D={ver:id,ispr:null,vIsp:null};drawVer();$("#sheet").classList.add("open");$("#sheet").scrollTop=0}
 
 function drawVer(){const p=S.porSvi.find(x=>x.id===D.ver);if(!p){closeSheet();return}const n=verN(p),V=p.ver||{};
@@ -4251,9 +4259,9 @@ async function saveIsp(){syncInputs();const k=D.k;const p0=()=>porOf(k.id,D.mese
 
   else if(staro?.isporuka?.ispravke)isp.ispravke=staro.isporuka.ispravke;
 
-  const ok=D.postoji?await write(ref,{isporuceno:true,isporucenoVreme:isp.vreme,isporuka:JSON.parse(JSON.stringify(isp)),ispravkaUToku:null},"update")
+  const verN0=verIzIsp(isp,staro,k.naziv);const ok=D.postoji?await write(ref,{isporuceno:true,isporucenoVreme:isp.vreme,isporuka:JSON.parse(JSON.stringify(isp)),ispravkaUToku:null,ver:JSON.parse(JSON.stringify(verN0))},"update")
 
-    :await write(ref,{linijaId:S.linijaId,mesec:D.mesec,klijentId:k.id,klijent:k.naziv,ishod:"naruceno",stavke:[],n2:false,ostalo:"",napomena:"Bez prethodne porudžbine",adresaId:D.adresaId,komercijalista:S.me||"",izmenjeno:isp.vreme,isporuceno:true,isporucenoVreme:isp.vreme,isporuka:isp});
+    :await write(ref,{linijaId:S.linijaId,mesec:D.mesec,klijentId:k.id,klijent:k.naziv,ishod:"naruceno",stavke:[],n2:false,ostalo:"",napomena:"Bez prethodne porudžbine",adresaId:D.adresaId,komercijalista:S.me||"",izmenjeno:isp.vreme,isporuceno:true,isporucenoVreme:isp.vreme,isporuka:isp,ver:JSON.parse(JSON.stringify(verN0))});
 
   if(!ok)return;
 
