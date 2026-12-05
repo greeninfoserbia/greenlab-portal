@@ -285,6 +285,10 @@ tr.kr1 td.r{white-space:nowrap}@media (max-width:520px){.card table:has(tr.kr1) 
 @keyframes chPuls{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 body:has(.kbar:not([hidden])) #chFab{bottom:calc(124px + env(safe-area-inset-bottom))}
 #chat .chw{max-height:min(45vh,380px)}
+/* 💬 uvek dostupno u svakom prozoru (5.12.2026) */
+#chFab{z-index:1000}
+#chFab.mir{background:#fff;color:var(--ink,#111);border:1.5px solid var(--ink,#111);animation:none;padding:9px 13px;box-shadow:0 4px 14px rgba(0,0,0,.14);font-size:1.05rem}
+#chFab.mir span{display:none}
 </style>
 </head>
 <body>
@@ -402,7 +406,7 @@ function porukeHtml(){const L=S.chatL||[];
 function chZvuk(){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=chZvuk.c||(chZvuk.c=new A());[0,.22].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.25,c.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d+.18);o.connect(g).connect(c.destination);o.start(c.currentTime+d);o.stop(c.currentTime+d+.2)})}catch(e){}}
 function chFabEl(){let b=document.getElementById("chFab");if(!b){b=document.createElement("button");b.id="chFab";b.hidden=true;b.type="button";document.body.appendChild(b)}return b}
 function chVidljiv(){const w=document.getElementById("chw");if(!w)return false;const r=w.getBoundingClientRect();return r.bottom>60&&r.top<innerHeight-60}
-function chFab(){const b=chFabEl(),n=chNepr();if(!n||chVidljiv()){b.hidden=true;return}b.hidden=false;b.innerHTML='💬 <span>'+(n===1?'Nova poruka od Greenlab-a':n+' nove poruke od Greenlab-a')+'</span>';b.onclick=()=>{S.tab="pocetna";S.korpaOtv=false;render();setTimeout(()=>{document.getElementById("chat")?.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(chCitaj,600)},50)}}
+function chFab(){const b=chFabEl(),n=chNepr();if(!S.kid||!ja()||chVidljiv()){b.hidden=true;return}b.hidden=false;b.classList.toggle("mir",!n);b.title="Poruke sa Greenlab-om";b.innerHTML='💬 <span>'+(!n?'Poruke':n===1?'Nova poruka od Greenlab-a':n+' nove poruke od Greenlab-a')+'</span>';b.onclick=()=>{S.tab="pocetna";S.korpaOtv=false;render();setTimeout(()=>{document.getElementById("chat")?.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(chCitaj,600)},50)}}
 addEventListener("scroll",()=>{clearTimeout(chFab.t);chFab.t=setTimeout(()=>{chCitaj();chFab()},250)},{passive:true});
 function chPosle(){const w=document.getElementById("chw");if(w)w.scrollTop=w.scrollHeight;const t=document.getElementById("chTx");if(t&&S.chatFok){t.focus();t.setSelectionRange(t.value.length,t.value.length)}chCitaj();chFab()}
 function chCitaj(){if(!chVidljiv())return;
