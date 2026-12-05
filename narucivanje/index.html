@@ -238,6 +238,28 @@ h2,.ttl{letter-spacing:.01em}
 .card>h3:first-child,.sek h4{margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid var(--ink);font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
 .por .h b{font-size:.9rem}
 .usl .rspec{margin:2px 0 0;font-weight:400}.usl .rspec td{padding:5px 4px}.usl dt small{font-size:.75rem}
+/* jedan red i ista slova (5.12.2026) */
+.usl,.usl+.card{max-width:560px}
+.usl dl{display:grid;grid-template-columns:1fr auto;gap:0;align-items:baseline}.usl dt{padding-right:12px!important}
+.usl dt{margin:0!important;padding:7px 0;border-bottom:1px solid var(--line);font-size:.9rem!important;color:var(--mut)}
+.usl dd{margin:0!important;padding:7px 0;border-bottom:1px solid var(--line);text-align:right;font-weight:600}
+.usl dd:has(.rspec){grid-column:1/-1;text-align:left;padding-top:0}
+.usl dt:has(+dd .rspec){grid-column:1/-1;border-bottom:0}
+.usl .rspec td{padding:5px 0}
+.usl .rspec tr:last-child td{border-bottom:0}
+.usl dd.tx{grid-column:1/-1;text-align:left;font-weight:400}
+.usl dt:has(+dd.tx){grid-column:1/-1;border-bottom:0;padding-bottom:0}
+tr.kr1 td{vertical-align:middle;padding-top:4px;padding-bottom:4px}
+tr.kr1 td.r{white-space:nowrap}@media (max-width:520px){.card table:has(tr.kr1) :is(th,td):nth-child(2){display:none}}
+.kr-plus{min-width:32px;padding:2px 8px!important;font-size:1rem!important;line-height:1.2}
+.art .n b{font-weight:500}
+@media (max-width:520px){.art .c small[style*="line-through"]{display:none}.art .n b{font-size:.84rem}}
+/* === LAKŠI IZGLED (5.12.2026) === */
+.btn.pri{background:#fff!important;color:var(--ink)!important;border:1.5px solid var(--ink)!important;box-shadow:none!important;font-weight:600}
+.btn.pri:hover{background:#f3f4f6!important}
+.kbar button{background:#fff!important;color:var(--ink)!important;border:1.5px solid var(--ink)!important;box-shadow:0 4px 14px rgba(0,0,0,.10)!important}
+.kats button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:#fff!important;color:var(--ink)!important;border-color:var(--ink)!important;box-shadow:inset 0 -2px 0 var(--r,#c8102e)}
+.note{font-size:.76rem;color:#6b7280}
 </style>
 </head>
 <body>
@@ -500,7 +522,7 @@ function robnaHtml(){const G=String(new Date().getFullYear()),A={};
     sv.forEach(x=>{const n=String(x.bik||"").trim(),q=num(x.kol);if(!n||!q)return;const a=A[n]=A[n]||{n,uk:0,god:0,put:0,pos:""};a.uk+=q;a.put++;if(d.startsWith(G))a.god+=q;if(d>a.pos)a.pos=d})});
   const L=Object.values(A).sort((a,b)=>b.pos.localeCompare(a.pos)||a.n.localeCompare(b.n,"sr"));
   let h=kartIzbor();if(!L.length)return h+'<div class="empty">Još nema isporučene robe.</div>';
-  h+='<div class="card"><table><thead><tr><th>Artikal</th><th class="r">'+G+'.</th><th class="r">Ukupno</th><th class="r">Poslednji put</th></tr></thead><tbody>'+L.map(a=>{const ar=artByName(a.n);return'<tr><td><b>'+esc(prik(a.n))+'</b><br><small class="note">'+a.put+'× poručeno</small>'+(ar&&zaProdaju(ar)?' <button class="btn sm" data-jos="'+esc(a.n)+'" style="margin-left:4px">+ dodaj</button>':'')+'</td><td class="r">'+(a.god||"")+'</td><td class="r"><b>'+a.uk+'</b></td><td class="r" style="white-space:nowrap">'+esc(datC(a.pos))+'</td></tr>'}).join("")+'</tbody></table><p class="note" style="margin:6px 0 0">Samo isporučena roba, prema otpremnicama Greenlab-a.</p></div>';
+  h+='<div class="card"><table><thead><tr><th>Artikal</th><th class="r">'+G+'.</th><th class="r">Ukupno</th><th class="r">Poslednji put</th><th></th></tr></thead><tbody>'+L.map(a=>{const ar=artByName(a.n);return'<tr class="kr1"><td title="'+a.put+'× poručeno">'+esc(prik(a.n))+'</td><td class="r">'+(a.god||"")+'</td><td class="r">'+a.uk+'</td><td class="r">'+esc(datC(a.pos))+'</td><td class="r">'+(ar&&zaProdaju(ar)?'<button class="btn sm kr-plus" data-jos="'+esc(a.n)+'" title="Dodaj u korpu">+</button>':'')+'</td></tr>'}).join("")+'</tbody></table><p class="note" style="margin:6px 0 0">Samo isporučena roba, prema otpremnicama Greenlab-a.</p></div>';
   return h}
 function karticaR(){const R=[];
   S.ps.forEach(x=>R.push({d:String(x.datum||"").slice(0,10),t:"Početni dug",z:num(x.iznos),u:0}));
