@@ -263,6 +263,10 @@ tr.kr1 td.r{white-space:nowrap}@media (max-width:520px){.card table:has(tr.kr1) 
 /* izreka i izvor zajedno, desno (5.12.2026) */
 .slg .cit{flex:0 1 auto;margin-left:auto;text-align:right}
 .slg .izv{flex:0 0 auto}
+/* Brojevi: naslovi u dve boje (5.12.2026) */
+.stm2 h4{padding:6px 10px;border-radius:6px;margin:0 0 6px}
+.stm2 h4.stm-goveda{background:#dcebdf;color:#14532d;border-left:4px solid #15803d}
+.stm2 h4.stm-ovce{background:#dbe5f3;color:#1e3a8a;border-left:4px solid #1d4ed8}
 </style>
 </head>
 <body>
@@ -321,8 +325,8 @@ function stmIzbor(x){const L=S.art.filter(a=>zaProdaju(a)&&x.iz(a)).sort((a,b)=>
 function stampaHtml(){const K=STAMPA.map(x=>({...x,...stmIzbor(x)})).filter(x=>x.a);if(!K.length)return"";
   const uk=K.reduce((s,x)=>s+brLista(S.br?.[x.a.naziv]).length,0);
   return'<details class="card stm"'+(S.stmOtv?' open':'')+'><summary><b>🖨 Štampa markica</b> <small class="note">upišite ili zalepite brojeve</small>'+(uk?' <span class="pill st-1">'+uk+' brojeva</span>':'')+'</summary><div class="stm2">'
-   +K.map(x=>{const n=brLista(S.br?.[x.a.naziv]).length,rr=rabat(x.a.naziv),c=cenaOf(x.a)*(1-rr/100),CL=ceneOf(x.a);return'<div><h4>'+esc(x.t)+'</h4>'
-     +(x.L.length>1?'<select data-stmi="'+x.k+'" aria-label="Vrsta markice" style="width:100%;max-width:440px;height:34px;border:1px solid var(--line);border-radius:999px;padding:0 10px;margin:2px 0 4px;background:#fff">'+x.L.map(a=>'<option value="'+esc(a.naziv)+'"'+(a.naziv===x.a.naziv?' selected':'')+'>'+esc(prik(a.naziv))+' – '+esc(din(cenaOf(a)*(1-rabat(a.naziv)/100)))+'</option>').join("")+'</select>':'<p class="note" style="margin:0 0 4px">'+esc(prik(x.a.naziv))+' · <b>'+esc(din(c))+' + PDV</b> po komadu</p>')
+   +K.map(x=>{const n=brLista(S.br?.[x.a.naziv]).length,rr=0,c=cenaOf(x.a),CL=ceneOf(x.a);return'<div><h4 class="stm-'+x.k+'">'+esc(x.t)+'</h4>'
+     +(x.L.length>1?'<select data-stmi="'+x.k+'" aria-label="Vrsta markice" style="width:100%;max-width:440px;height:34px;border:1px solid var(--line);border-radius:999px;padding:0 10px;margin:2px 0 4px;background:#fff">'+x.L.map(a=>'<option value="'+esc(a.naziv)+'"'+(a.naziv===x.a.naziv?' selected':'')+'>'+esc(prik(a.naziv))+' – '+esc(din(cenaOf(a)))+'</option>').join("")+'</select>':'<p class="note" style="margin:0 0 4px">'+esc(prik(x.a.naziv))+' · <b>'+esc(din(c))+' + PDV</b> po komadu</p>')
      +(CL?'<div class="cizb" style="display:flex;gap:6px;align-items:center;margin:2px 0 6px;flex-wrap:wrap"><small class="note">Cena:</small>'+CL.map(v=>'<button class="btn sm'+(v===cenaOf(x.a)?' pri':'')+'" data-cizb="'+esc(x.a.naziv)+'" data-v="'+v+'">'+esc(din(v*(1-rr/100)))+'</button>').join("")+'</div>':'')+brTabela(x.a.naziv)+'<div class="brw" data-brw="'+esc(x.a.naziv)+'" style="color:var(--r);font-size:.78rem;font-weight:600;margin:0 0 2px">'+brUpoz(x.a.naziv)+'</div><small class="note">Upisano: <b data-brn="'+esc(x.a.naziv)+'">'+n+'</b>'+(n?' · dodaje se narudžbi: '+esc(din(c*n))+' + PDV':'')+'</small></div>'}).join("")+'</div><p class="note" style="margin:8px 0 0">Upišite brojeve tačno kako treba da budu odštampani, <b>sa nulama na početku</b>. Markice za štampu idu u istu narudžbu sa ostalom robom.</p></details>'}
 // pravilo iste dužine važi samo za srpske markice (RS); AT, DE, RO, NZ, CZ… imaju različit broj cifara
 function brDuzine(L){const d=[...new Set(L.map(b=>String(b).replace(/\s/g,"")).filter(b=>/^RS/i.test(b)).map(b=>b.length))];return d.length>1?d.sort((a,b)=>a-b):null}
