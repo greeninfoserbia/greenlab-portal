@@ -352,6 +352,20 @@ body:has(.kbar:not([hidden])) #chPop.min{bottom:calc(124px + env(safe-area-inset
 #chat .chm.ja{background:#bbf7d0;border-color:#86efac}
 #chat .chd{background:#dcfce7;color:#166534}
 #chat .chf textarea{border-color:#86efac}
+/* === ISTO KAO KRETANJE ROBE: font, veličine, donja traka (5.12.2026) === */
+:root{--glf:Tahoma,Verdana,"Segoe UI",Roboto,"DejaVu Sans",sans-serif}
+body{font-family:var(--glf)!important;font-size:14px!important;font-weight:400;letter-spacing:0}
+button,input,select,textarea{font-family:inherit}
+.slg .poz,.slg .izv,.lgp small{font-family:var(--glf)!important}
+h1,h2,h3,h4,b,strong{letter-spacing:0}
+.card,.sek,.por{border-color:#e8e8e6}
+nav.tb{justify-content:center;border-top:0;box-shadow:0 -1px 0 #e8e8e6}
+nav.tb>button{flex:0 1 84px;max-width:84px;min-width:0}
+nav.tb button{font-weight:400!important;font-size:.72rem!important;color:#6b6b6b;min-height:56px;gap:2px;padding:6px 2px}
+nav.tb button svg{width:20px!important;height:20px!important;stroke-width:1.6}
+nav.tb button[aria-current=page]{color:var(--ink);font-weight:500!important}
+nav.tb button[aria-current=page] svg{color:#c8102e}
+nav.tb .bdg{top:3px;left:calc(50% + 2px);min-width:18px;height:18px;padding:0 4px;border-radius:9px;font-size:.68rem;line-height:18px;text-align:center}
 </style>
 </head>
 <body>
