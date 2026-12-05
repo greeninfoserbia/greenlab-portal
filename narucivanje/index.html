@@ -277,8 +277,14 @@ tr.kr1 td.r{white-space:nowrap}@media (max-width:520px){.card table:has(tr.kr1) 
 .chf textarea{flex:1;min-height:44px;max-height:160px;resize:vertical;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;font:inherit;font-size:.92rem}
 .chf button{flex:none;min-height:44px}
 .ch-pr{text-align:center;color:#6b7280;font-size:.85rem;padding:20px 0}
-nav.tb button{font-size:.74rem}
 .slg .izv{margin-left:auto}
+/* Poruke: na Početnoj + dugme koje se pali u svakoj kartici (5.12.2026) */
+#chFab{position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 28px);border:0;border-radius:999px;padding:11px 16px;background:#c8102e;color:#fff;font:inherit;font-weight:700;font-size:.92rem;box-shadow:0 6px 20px rgba(200,16,46,.35);cursor:pointer;animation:chPuls 1.6s ease-in-out infinite}
+#chFab[hidden]{display:none}
+#chFab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes chPuls{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+body:has(.kbar:not([hidden])) #chFab{bottom:calc(124px + env(safe-area-inset-bottom))}
+#chat .chw{max-height:min(45vh,380px)}
 </style>
 </head>
 <body>
@@ -291,7 +297,6 @@ nav.tb button{font-size:.74rem}
  <button data-tab="moje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="6" width="14" height="11" rx="1"/><path d="M15 9h4l3 3v5h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg>Status</button>
  <button data-tab="kartica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg>Kartica</button>
  <button data-tab="uslovi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>Uslovi</button>
- <button data-tab="poruke"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Poruke</button>
 </nav>
 <script>
 /* Greenlab – aplikacija za klijente: poručivanje svega osim zamrznutog semena (Vladimir, 5.12.2026).
@@ -391,10 +396,16 @@ function chDan(t){const d=new Date(t||0),p=n=>String(n).padStart(2,"0");return p
 function chNit(L,mojOd){let h="",dan="";L.forEach(m=>{const d=chDan(m.t);if(d!==dan){dan=d;h+='<div class="chd">'+esc(d)+'</div>'}h+='<div class="chm'+(m.od===mojOd?' ja':'')+'">'+esc(m.tekst||"")+'<small>'+esc((m.ko||(m.od==="g"?"Greenlab":"Klijent"))+" · "+chVr(m.t).slice(-5))+'</small></div>'});return h}
 function chNepr(){const c=num(S.chat?.kCitao);return (S.chatL||[]).filter(m=>m.od==="g"&&num(m.t)>c).length}
 function porukeHtml(){const L=S.chatL||[];
-  return '<h2>Poruke</h2><div class="card"><p class="note" style="margin:0 0 8px">Razgovor sa Greenlab-om. Pišite nam za sve što treba – odgovaramo čim vidimo poruku.</p>'
+  return '<div class="card" id="chat"><h3>💬 Poruke sa Greenlab-om</h3><p class="note" style="margin:0 0 8px">Pišite nam za sve što treba – odgovaramo čim vidimo poruku.</p>'
    +(S.chatGr?'<div class="ch-pr">Poruke trenutno nisu dostupne ('+esc(S.chatGr)+').</div>':'<div class="chw" id="chw">'+(L.length?chNit(L,"k"):'<div class="ch-pr">'+(S.chatOk?'Još nema poruka. Napišite prvu.':'Učitavanje…')+'</div>')+'</div>')
    +'<div class="chf"><textarea id="chTx" maxlength="2000" placeholder="Napišite poruku…" aria-label="Poruka">'+esc(S.chatTxt||"")+'</textarea><button class="btn pri" data-chs="1">Pošalji</button></div></div>'}
-function chPosle(){const w=document.getElementById("chw");if(w)w.scrollTop=w.scrollHeight;const t=document.getElementById("chTx");if(t&&S.chatFok){t.focus();t.setSelectionRange(t.value.length,t.value.length)}
+function chZvuk(){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=chZvuk.c||(chZvuk.c=new A());[0,.22].forEach(d=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.25,c.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d+.18);o.connect(g).connect(c.destination);o.start(c.currentTime+d);o.stop(c.currentTime+d+.2)})}catch(e){}}
+function chFabEl(){let b=document.getElementById("chFab");if(!b){b=document.createElement("button");b.id="chFab";b.hidden=true;b.type="button";document.body.appendChild(b)}return b}
+function chVidljiv(){const w=document.getElementById("chw");if(!w)return false;const r=w.getBoundingClientRect();return r.bottom>60&&r.top<innerHeight-60}
+function chFab(){const b=chFabEl(),n=chNepr();if(!n||chVidljiv()){b.hidden=true;return}b.hidden=false;b.innerHTML='💬 <span>'+(n===1?'Nova poruka od Greenlab-a':n+' nove poruke od Greenlab-a')+'</span>';b.onclick=()=>{S.tab="pocetna";S.korpaOtv=false;render();setTimeout(()=>{document.getElementById("chat")?.scrollIntoView({behavior:"smooth",block:"center"});setTimeout(chCitaj,600)},50)}}
+addEventListener("scroll",()=>{clearTimeout(chFab.t);chFab.t=setTimeout(()=>{chCitaj();chFab()},250)},{passive:true});
+function chPosle(){const w=document.getElementById("chw");if(w)w.scrollTop=w.scrollHeight;const t=document.getElementById("chTx");if(t&&S.chatFok){t.focus();t.setSelectionRange(t.value.length,t.value.length)}chCitaj();chFab()}
+function chCitaj(){if(!chVidljiv())return;
   if(!S.pregled&&chNepr()&&!S.chatCitam){S.chatCitam=true;const t2=Date.now();db.doc("chat/"+S.kid).set({klijentId:S.kid,kCitao:t2},{merge:true}).catch(e=>console.warn(e)).finally(()=>{S.chatCitam=false})}}
 async function chPosalji(){const t=document.getElementById("chTx"),tx=String(t?.value||"").trim();if(!tx){t?.focus();return}if(S.pregled){toast("Pregled – ovde klijent šalje poruku.");return}
   const v=Date.now(),ko=[jaIme(),ja()?.prezime].filter(Boolean).join(" ")||S.k?.naziv||"Klijent";
@@ -412,7 +423,7 @@ function pokreni(kid){
   setTimeout(()=>{if(!S.licaOk){if(!S.lica)S.lica=[];S.licaOk=true;render()}},5000);unsub.push(db.doc("korisnici/"+kid).onSnapshot(x=>{const d=x.exists?x.data():null,Ld=licaIzDoc(d);if(Ld&&(Ld.length||!(S.lica||[]).length))S.lica=licaNorm(Ld);else if(S.lica&&S.lica.length)licaSnimi(S.lica);if(!S.lica)S.lica=[];ls.set("glLica_"+kid,JSON.stringify(S.lica));S.licaOk=true;zaglavlje();render()},e=>{console.warn(e);if(!S.lica)S.lica=[];S.licaOk=true;zaglavlje();render()}));
   const w=(q,f)=>unsub.push(q.onSnapshot(f,e=>{console.warn(e);if(e?.code==="permission-denied")S.uc.zabrana=true;render()}));
   unsub.push(db.doc("chat/"+S.kid).onSnapshot(x=>{S.chat=x.exists?x.data():{};render()},e=>console.warn(e)));
-  unsub.push(db.collection("chat/"+S.kid+"/poruke").orderBy("t").limitToLast(300).onSnapshot(q=>{S.chatL=q.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>num(a.t)-num(b.t));S.chatOk=true;render()},e=>{console.warn(e);S.chatOk=true;S.chatGr=e?.code||"greška";render()}));
+  unsub.push(db.collection("chat/"+S.kid+"/poruke").orderBy("t").limitToLast(300).onSnapshot(q=>{const pre=S.chatOk?Math.max(0,...(S.chatL||[]).filter(m=>m.od==="g").map(m=>num(m.t))):Infinity;S.chatL=q.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>num(a.t)-num(b.t));S.chatOk=true;if(S.chatL.some(m=>m.od==="g"&&num(m.t)>pre)){chZvuk();toast("💬 Nova poruka od Greenlab-a")}render()},e=>{console.warn(e);S.chatOk=true;S.chatGr=e?.code||"greška";render()}));
   w(db.doc("klijenti/"+S.kid),s=>{S.k=s.exists?{id:s.id,...s.data()}:null;zaglavlje();render()});
   unsub.push(db.doc("podesavanja/uslovi").onSnapshot(x=>{S.usl=x.exists?x.data():null;if(S.tab==="uslovi")render()},()=>{}));
   w(db.collection("artikli"),q=>{S.art=q.docs.map(x=>({id:x.id,...x.data()}));render()});
@@ -462,9 +473,9 @@ function cekaPotvrdu(){return (S.por||[]).filter(p=>{const D=p?.ver?.dostava;ret
 function potvZnak(){const n=S.pregled?0:cekaPotvrdu().length;try{if(navigator.setAppBadge){if(n)navigator.setAppBadge(n).catch(()=>{});else navigator.clearAppBadge().catch(()=>{})}}catch(e){}
   const t=document.title.replace(/^\(\d+\)\s*/,"");document.title=(n?"("+n+") ":"")+t;const st=document.querySelector("#nav [data-tab=moje]");if(st)st.classList.toggle("blink",!!n);return n}
 function potvBaner(){const n=potvZnak(),m=otpCeka().length;const ob=m?'<button class="potv-bnr" data-tab="moje" style="background:#fffbeb;border-color:#fde68a"><span style="font-size:1.3rem">📄</span><span><b>Upišite broj otpremnice</b><small>'+(m===1?'Jedna isporuka čeka':m+' isporuke čekaju')+' broj otpremnice.</small></span><span class="potv-str">›</span></button>':"";if(!n)return ob;return'<button class="potv-bnr" data-tab="moje"><span class="potv-dot"></span><span><b>Potvrdite preuzimanje pošiljke</b><small>'+(n===1?'Jedna pošiljka':n+' pošiljke')+' čeka vašu potvrdu – porudžbina se tako zatvara. Pošaljite i fotografiju potpisane otpremnice.</small></span><span class="potv-str">›</span></button>'+ob}
-function render(){if(!S.kid)return;document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));{const st=document.querySelector("#nav [data-tab=moje]");if(st){let bd=st.querySelector(".bdg");if(!bd){bd=document.createElement("span");bd.className="bdg";st.appendChild(bd)}const u=uToku();bd.textContent=u||""}}{const st=document.querySelector("#nav [data-tab=poruke]");if(st){let bd=st.querySelector(".bdg");if(!bd){bd=document.createElement("span");bd.className="bdg";st.appendChild(bd)}bd.textContent=chNepr()||""}}
+function render(){if(!S.kid)return;document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));{const st=document.querySelector("#nav [data-tab=moje]");if(st){let bd=st.querySelector(".bdg");if(!bd){bd=document.createElement("span");bd.className="bdg";st.appendChild(bd)}const u=uToku();bd.textContent=u||""}}
   if(!ja()&&!S.licaOk){document.body.classList.add("bira");$("#kbar").hidden=true;$("#main").innerHTML='<div class="empty" style="padding:60px 0;text-align:center">Učitavanje…</div>';return}if(!ja()){document.body.classList.add("bira");$("#main").innerHTML=licaHtml();$("#kbar").hidden=true;return}document.body.classList.remove("bira");
-  const sc=window.scrollY;$("#main").innerHTML=(S.pregled?'<div class="card" style="background:#fef9c3;border-color:#fde047;padding:8px 12px;font-size:.9rem">👁 <b>Pregled kao klijent</b> – ovako vidi '+esc(S.k?.naziv||"")+'. Porudžbine se ne šalju. <a href="" onclick="location.reload();return false">Izađi</a></div>':'')+potvBaner()+(S.uc.zabrana?'<div class="card" style="border-color:#fecaca;color:#c8102e">Deo podataka nije dostupan (zabrana pristupa). Javite Greenlab-u.</div>':"")+(S.tab==="poruci"?(S.korpaOtv?korpaHtml():poruciHtml()):S.tab==="pocetna"?pocetnaHtml():S.tab==="moje"?mojeHtml():S.tab==="uslovi"?usloviHtml():S.tab==="poruke"?porukeHtml():karticaHtml());if(S.tab==="poruke")chPosle();
+  const sc=window.scrollY;$("#main").innerHTML=(S.pregled?'<div class="card" style="background:#fef9c3;border-color:#fde047;padding:8px 12px;font-size:.9rem">👁 <b>Pregled kao klijent</b> – ovako vidi '+esc(S.k?.naziv||"")+'. Porudžbine se ne šalju. <a href="" onclick="location.reload();return false">Izađi</a></div>':'')+potvBaner()+(S.uc.zabrana?'<div class="card" style="border-color:#fecaca;color:#c8102e">Deo podataka nije dostupan (zabrana pristupa). Javite Greenlab-u.</div>':"")+(S.tab==="poruci"?(S.korpaOtv?korpaHtml():poruciHtml()):S.tab==="pocetna"?pocetnaHtml():S.tab==="moje"?mojeHtml():S.tab==="uslovi"?usloviHtml():karticaHtml());chPosle();
   kbar();if(S.keepScroll){window.scrollTo(0,sc);S.keepScroll=false}}
 function kbar(){const b=$("#kbar"),z=korpaZbir();if(S.tab!=="poruci"||S.korpaOtv||!z.n){b.hidden=true;return}b.hidden=false;b.innerHTML='<button data-act="korpa"><span style="font-weight:400;font-size:.82rem;text-align:left;line-height:1.25">'+z.n+' '+(z.n===1?"artikal":"artikala")+'<br><b style="font-size:.95rem">'+esc(din(z.uk))+'</b></span><span style="white-space:nowrap">Naruči ›</span></button>'}
 function poruciHtml(){const A=S.art.filter(zaProdaju);if(!S.art.length)return'<div class="empty">Učitavanje cenovnika…</div>';
@@ -545,7 +556,7 @@ function pocetnaHtml(){const d=new Date(),M=d.getFullYear()+"-"+String(d.getMont
   const cek=S.nar.filter(n=>n.status==="poslato").length,R=karticaR(),dug=R.length?R[R.length-1].sd:0;
   let h='<div class="ptit">Tekući mesec · '+MESD[d.getMonth()]+' '+G+'</div>';
   h+='<div class="kpi"><div style="--c:#2563eb"><span>Poručeno</span><b>'+PM.length+'</b></div><div style="--c:#ca8a04"><span>U pripremi</span><b>'+PM.filter(p=>lv(p)>=1&&lv(p)<=2).length+'</b></div><div style="--c:#ea580c"><span>Na putu</span><b>'+PM.filter(p=>lv(p)===3).length+'</b></div><div style="--c:#16a34a"><span>Dostavljeno</span><b>'+PM.filter(p=>lv(p)>=4).length+'</b></div><div style="--c:#9ca3af"><span>Čeka potvrdu Greenlab-a</span><b>'+cek+'</b></div>'+(FIN_VIDI?'<div style="--c:'+(dug>0?'#c8102e':'#16a34a')+'"><span>'+(dug>0?'Dugujem':'Dug')+'</span><b style="font-size:1rem">'+esc(din(dug))+'</b></div>':'')+'</div>';
-  const ut=uToku();h+='<div class="brzo"><button class="btn pri" data-tab="poruci">🛒 Nova porudžbina</button>'+(ut?'<button class="btn" data-tab="moje">🚚 '+ut+' u toku – status</button>':'')+'</div>';
+  const ut=uToku();h+='<div class="brzo"><button class="btn pri" data-tab="poruci">🛒 Nova porudžbina</button>'+(ut?'<button class="btn" data-tab="moje">🚚 '+ut+' u toku – status</button>':'')+'</div>';h+=porukeHtml();
   // poslednjih 6 meseci
   const ms=[];for(let i=5;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);ms.push({k:x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0"),t:MES[x.getMonth()]})}
   ms.forEach(m=>m.n=P.filter(p=>porMes(p)===m.k).length);const mx=Math.max(1,...ms.map(m=>m.n));
