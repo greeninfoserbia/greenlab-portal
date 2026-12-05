@@ -872,7 +872,7 @@ button.st-t{font:inherit;text-align:left;cursor:pointer;color:inherit;width:100%
 
 .fk-row{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}.fk-row>.st-6{flex:1 1 220px;max-width:340px;padding:6px 10px!important;gap:2px!important;margin:6px 0!important}.st-6 h3{font-size:.68rem!important;padding-bottom:2px}.st-6 h3 small,.st-6 .st-leg{display:none}.st-6 .st-col{height:46px!important;gap:4px}.st-6 .st-col>div{font-size:.62rem}
 
-.fk-b{display:flex;gap:8px;align-items:center;margin:6px 0}.fk-b button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;font-size:.85rem;font-weight:600;cursor:pointer;border-left:4px solid #16a34a}.fk-b .fk-ne{border-left-color:#dc2626}.fk-b button.on{background:var(--bg)}.fk-b b{margin-left:4px}
+.fk-b{display:flex;gap:8px;align-items:center;margin:6px 0}.fk-b button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;font-size:.85rem;font-weight:600;cursor:pointer;border-left:4px solid #16a34a}.fk-b .fk-ne{border-left-color:#dc2626}.fk-b .fk-kes{border-left-color:#d97706}.fk-n.kes{background:#d97706}.fk-pkes{border-left:4px solid #d97706}.kes-k{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px;font-size:.8rem}.kes-c{background:#fef3c7;border-radius:6px;padding:2px 8px}.kes-t{width:100%;border-collapse:collapse;font-size:.78rem}.kes-t th,.kes-t td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}.kes-t .n{text-align:right;white-space:nowrap}.kes-t tr.kes-np{background:#fffbeb}.kes-lnk{color:var(--accent);text-decoration:underline;cursor:pointer}.kes-ok{color:#15803d;font-weight:700}.kes-f{margin-top:10px;border-top:2px solid #d97706;padding-top:8px}.kes-h{margin:10px 0 6px;font-size:.85rem}.kes-sp{display:flex;flex-wrap:wrap;gap:6px}.kes-gpv{display:flex;gap:8px;align-items:center;margin:8px 0;padding:8px 10px;background:#fef3c7;border-left:4px solid #d97706;border-radius:8px;font-size:.85rem}.kes-gpv input{width:22px;height:22px}.fk-b button.on{background:var(--bg)}.fk-b b{margin-left:4px}
 
 .fk-pan{padding:6px 10px!important;gap:2px!important;margin:4px 0!important}.fk-r{display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:6px 2px;font-size:.85rem;cursor:pointer;color:var(--ink)}.fk-r small{color:var(--muted);white-space:nowrap}.fk-ok{cursor:default}.fk-ok small{color:#16a34a;font-weight:700}.fk-x small{color:#b91c1c;font-weight:600}
 
@@ -1287,7 +1287,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 08:24<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 09:18<!--/GLVER--></div><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -2325,7 +2325,7 @@ function renderStatistika(poc){
 
   const FL=fpListe(),fkDa=FL.za.filter(p=>!p.ver.otpremnica.problem),fkNe=[...FL.za.filter(p=>p.ver.otpremnica.problem),...FL.fali],fkGot=fkSve().filter(p=>verDost(p)&&p.ver.faktura&&p.mesec===MES);
 
-  const fkBtn=`<div class="fk-b"><button type="button" class="fk-da${S.fk_da?" on":""}" data-act="fktog" data-fk="da">Faktura DA${fkDa.length?`<i class="fk-n">${fkDa.length}</i>`:""} ▾</button><button type="button" class="fk-ne${S.fk_ne?" on":""}" data-act="fktog" data-fk="ne">Faktura NE${fkNe.length?`<i class="fk-n ne">${fkNe.length}</i>`:""} ▾</button><button type="button" class="fk-pr" data-act="fkdemo">${S.fkDemo?"Ukloni primer":"Primer"}</button></div>`;
+  const fkBtn=`<div class="fk-b"><button type="button" class="fk-da${S.fk_da?" on":""}" data-act="fktog" data-fk="da">Faktura DA${fkDa.length?`<i class="fk-n">${fkDa.length}</i>`:""} ▾</button><button type="button" class="fk-ne${S.fk_ne?" on":""}" data-act="fktog" data-fk="ne">Faktura NE${fkNe.length?`<i class="fk-n ne">${fkNe.length}</i>`:""} ▾</button><button type="button" class="fk-kes${S.fk_kes?" on":""}" data-act="fktog" data-fk="kes">Keš → GreenPetVet${(()=>{const n=kesLista().length;return n?`<i class="fk-n kes">${n}</i>`:""})()} ▾</button><button type="button" class="fk-pr" data-act="fkdemo">${S.fkDemo?"Ukloni primer":"Primer"}</button></div>`;
 
   const fkKl=p=>esc(verKl(p)).replace(/^PRIMER – /,'<i class="fk-pr2">primer</i> ');
 
@@ -2333,7 +2333,7 @@ function renderStatistika(poc){
 
   const fkPN=S.fk_ne?`<div class="sec fk-pan fk-pne"><div class="fk-cap">Faktura NE</div>${fkNe.map(p=>`<div class="fk-r fk-x" data-ver="${p.demo?"":esc(p.id)}" role="button" tabindex="0"><span class="fk-t"><b>${fkKl(p)}</b><small>${esc(mLabel(p.mesec))}</small></span><span class="fk-st ne">${esc(p.ver.otpremnica?.problem?.razlog||"fali otpremnica")}</span>${S.admin?`<button type="button" class="fk-adm" data-act="fkpop" data-id="${esc(p.id)}">Zatvori</button>`:""}</div>`).join("")||'<p class="note" style="margin:0">Nema blokiranih dostava.</p>'}</div>`:"";
 
-  const fkPan=S.fk_da||S.fk_ne?`<div class="fk-2"><div>${fkPD}</div><div>${fkPN}</div></div>`:"";
+  const fkPan=(S.fk_da||S.fk_ne?`<div class="fk-2"><div>${fkPD}</div><div>${fkPN}</div></div>`:"")+(S.fk_kes?kesHtml():"");
 
   html+=`<div class="fk-row">`;
 
@@ -2611,8 +2611,9 @@ function verDodatno(p){if(!verDost(p))return"";const V=p.ver||{},O=V.otpremnica,
 
   const fBtn=t=>`<button class="btn pri" data-act="fkpop" data-id="${esc(p.id)}">${t}</button>`;
 
-  const s6=F?`<div>Faktura br. <b>${esc(F.broj)}</b> · ${esc(datC(F.datum))}${F.iznos?" · "+esc(din(F.iznos)):""}${F.bezDok?" · <small>admin, bez pune dokumentacije</small>":""}</div>${ko(F)}`
+  const s6=F?`<div>Faktura br. <b>${esc(F.broj)}</b>${F.zbirno?" · <b>zbirno "+esc(F.zbirno)+"</b>":""} · ${esc(datC(F.datum))}${F.iznos?" · "+esc(din(F.iznos)):""}${F.bezDok?" · <small>admin, bez pune dokumentacije</small>":""}</div>${ko(F)}`
 
+   :jeKes(p)?`<p class="note" style="margin:0"><b>Keš prodaja</b> – ne fakturiše se kupcu, nego zbirno ambulanti GreenPetVet (Početna → <b>Keš → GreenPetVet</b>). Plaćeno odmah: ${esc(din(kesNapl(p)))}${kesNapl(p)>0?(p.kesPredato?" · novac predat":" · novac još nije predat"):""}.</p>`
    :O&&!O.problem?fBtn("Fakturiši")
 
    :`<p class="note" style="margin:0;color:#b91c1c">${O?"Fakturisanje čeka dok se problem sa otpremnicom ne reši.":"Fakturisanje je moguće tek kada se pošalje slika potpisane otpremnice (korak 5)."}</p>${S.admin?fBtn("Zatvori fakturu (admin)"):""}`;
@@ -2889,7 +2890,56 @@ const fkSve=()=>(S.porSvi||[]).concat(S.fkDemo&&FK_DEMO?FK_DEMO:[]);
 
 const fkFind=id=>fkSve().find(x=>x.id===id);
 
-function fpListe(){const L=fkSve().filter(verDost);
+
+/* Keš → GreenPetVet (Vladimir, 5.12.2026): sva keš prodaja se zbirno fakturiše ambulanti GreenPetVet */
+const jeKesNovac=p=>{const o=p?.ver?.dostava;if(o?.placanje)return o.placanje==="gotovina";return p?.isporuka?.placanje==="gotovina"};
+const jeKes=p=>jeKesNovac(p)&&p.ver?.dostava?.gpv!==false&&p.isporuka?.gpv!==false;
+function kesNapl(p){const o=p.ver?.dostava;if(o?.placanje==="gotovina"&&o.naplaceno!=null&&o.naplaceno!=="")return num(o.naplaceno);return num(p.isporuka?.naplaceno)}
+const kesIzn=p=>{const o=p.ver?.dostava;return o?.placanje==="gotovina"&&o.iznos!=null&&o.iznos!==""?num(o.iznos):verIznos(p).ukupno};
+const kesKo=p=>p.isporuka?.dostavio||p.ver?.dostava?.ko||"";
+const kesDat=p=>String(p.isporuka?.datum||p.ver?.status?.vreme||p.ver?.dostava?.vreme||"").slice(0,10);
+const kesSt=p=>(p.isporuka?.stavke||p.stavke||[]).filter(x=>num(x.kol)>0);
+function kesLista(){return(S.porSvi||[]).filter(p=>!p.demo&&verDost(p)&&jeKes(p)&&!p.ver?.faktura).sort((a,b)=>kesDat(a).localeCompare(kesDat(b)))}
+function kesZaFak(){S.kesSel=S.kesSel||{};return kesLista().filter(p=>S.kesSel[p.id]!==false)}
+function kesSpec(L){const A={};L.forEach(p=>kesSt(p).forEach(x=>{A[x.bik]=(A[x.bik]||0)+num(x.kol)}));return Object.entries(A).sort((a,b)=>String(a[0]).localeCompare(String(b[0]),"sr"))}
+function kesNovac(){const R=[];(S.porSvi||[]).filter(p=>!p.demo&&verDost(p)&&jeKesNovac(p)&&kesNapl(p)>0&&!p.kesPredato).forEach(p=>R.push({tip:"p",id:p.id,dat:kesDat(p),kl:verKl(p),vr:"pri isporuci",iz:kesNapl(p),ko:kesKo(p)||"nije upisano"}));
+  (S.uplateSve||[]).filter(u=>num(u.iznos)>0&&!u.predato).forEach(u=>R.push({tip:"u",id:u.id,dat:String(u.datum||"").slice(0,10),kl:u.klijent||"",vr:"naplata duga",iz:num(u.iznos),ko:u.uneo||"nije upisano"}));return R.sort((a,b)=>a.dat.localeCompare(b.dat))}
+function kesHtml(){const L=kesLista(),N=kesNovac();S.kesSel=S.kesSel||{};const moze=r=>S.admin||(S.me&&S.me===r.ko);
+  let h='<div class="sec fk-pan fk-pkes"><div class="fk-cap">Keš → GreenPetVet</div>';
+  if(!L.length&&!N.length)return h+'<p class="note" style="margin:0">Nema keš prodaje za fakturu ni novca za predaju.</p></div>';
+  const Z=kesZaFak(),uk=Z.reduce((a,p)=>a+kesIzn(p),0);
+  h+='<h4 class="kes-h">1. Prodaja za fakturu GreenPetVet <small>'+L.length+'</small></h4>';
+  h+=L.length?'<div style="overflow-x:auto"><table class="kes-t"><thead><tr>'+(S.admin?'<th></th>':'')+'<th>Datum</th><th>Kupac</th><th>Gde</th><th>Artikli</th><th class="n">Iznos</th><th class="n">Plaćeno odmah</th><th class="n">Dug kupca</th><th>Ko</th></tr></thead><tbody>'
+   +L.map(p=>{const iz=kesIzn(p),n=kesNapl(p),dg=dugSvi(p.klijentId);return '<tr>'+(S.admin?'<td><input type="checkbox" data-kessel="'+esc(p.id)+'"'+(S.kesSel[p.id]!==false?' checked':'')+' aria-label="U fakturu"></td>':'')
+    +'<td>'+esc(datC(kesDat(p)))+'</td><td><span class="kes-lnk" data-ver="'+esc(p.id)+'" role="button" tabindex="0">'+esc(verKl(p))+'</span></td><td><small>'+esc(verLin(p))+'</small></td><td><small>'+esc(kesSt(p).map(x=>x.bik+" "+x.kol).join(", "))+'</small></td><td class="n">'+esc(din(iz))+'</td><td class="n">'+esc(din(n))+'</td><td class="n"'+(dg>0.5?' style="color:#dc2626;font-weight:700"':'')+'>'+(dg>0.5?esc(din(dg)):'—')+'</td><td>'+esc(kesKo(p))+'</td></tr>'}).join("")+'</tbody></table></div>':'<p class="note" style="margin:0">Sva keš prodaja je fakturisana.</p>';
+  if(S.admin&&Z.length){h+='<div class="kes-f"><b>Označeno za fakturu: '+Z.length+' prodaja · '+esc(din(uk))+'</b><div class="kes-sp" style="margin-top:6px">'+kesSpec(Z).map(([a,k])=>'<span class="rz-c"><b>'+k+'</b> '+esc(a)+'</span>').join("")+'</div><div class="toggle" style="margin-top:8px"><button class="btn" data-act="kesprint">🖨 Specifikacija</button>'+(S.kesForm?'':'<button class="btn pri" data-act="kesfak">Fakturisano GreenPetVet</button>')+'</div>';
+    if(S.kesForm)h+='<div class="grid2" style="margin-top:8px"><label class="f">Broj fakture GreenPetVet<input id="kesBr" value="'+esc(S.kesBr||"")+'"></label><label class="f">Datum fakture<input id="kesDat" type="date" value="'+esc(danas())+'"></label></div><div class="toggle"><button class="btn pri" data-act="kesfakok">Potvrdi fakturu ('+Z.length+')</button><button class="btn" data-act="kesfakx">Odustani</button></div>';
+    h+='</div>'}
+  const K={};N.forEach(r=>K[r.ko]=(K[r.ko]||0)+r.iz);
+  h+='<h4 class="kes-h">2. Novac za predaju <small>'+(N.length?esc(din(N.reduce((a,r)=>a+r.iz,0))):'sve predato')+'</small></h4>';
+  if(N.length)h+='<div class="kes-k">'+Object.entries(K).map(([k,v])=>'<span class="kes-c">kod '+esc(k)+': <b>'+esc(din(v))+'</b></span>').join("")+'</div><div style="overflow-x:auto"><table class="kes-t"><thead><tr><th>Datum</th><th>Kupac</th><th>Šta</th><th class="n">Iznos</th><th>Ko je naplatio</th><th></th></tr></thead><tbody>'
+   +N.map(r=>'<tr class="kes-np"><td>'+esc(datC(r.dat))+'</td><td>'+esc(r.kl)+'</td><td>'+esc(r.vr)+'</td><td class="n">'+esc(din(r.iz))+'</td><td>'+esc(r.ko)+'</td><td>'+(moze(r)?'<button class="btn sitno pri" data-act="kespred" data-ktip="'+r.tip+'" data-id="'+esc(r.id)+'">Novac predat</button>':'<small class="note">čeka predaju</small>')+'</td></tr>').join("")+'</tbody></table></div>';
+  return h+'</div>'}
+async function kesPredaj(tip,id){const p=tip==="u"?(S.uplateSve||[]).find(x=>x.id===id):(S.porSvi||[]).find(x=>x.id===id);if(!p)return;
+  const iz=tip==="u"?num(p.iznos):kesNapl(p),kl=tip==="u"?p.klijent:verKl(p);
+  if(!confirm("Potvrđuješ da je predat novac "+din(iz)+" ("+kl+")?"))return;
+  const v={ko:(tip==="u"?p.uneo:kesKo(p))||S.me||"",upisao:S.me||"",vreme:new Date().toISOString(),iznos:iz};
+  if(await write(db.doc((tip==="u"?"uplate/":"porudzbine/")+id),tip==="u"?{predato:v}:{kesPredato:v},"merge"))toast("Predaja novca zabeležena")}
+async function kesFakturisi(){if(!S.admin)return;const br=($("#kesBr")?.value||"").trim(),dat=$("#kesDat")?.value||danas();S.kesBr=br;
+  if(!br){toast("Upiši broj fakture GreenPetVet");$("#kesBr")?.focus();return}
+  const Z=kesZaFak();if(!Z.length){toast("Nema prodaja za fakturu");return}
+  const uk=Z.reduce((a,p)=>a+kesIzn(p),0);if(!confirm("Fakturisati GreenPetVetu "+Z.length+" keš prodaja, ukupno "+din(uk)+", faktura br. "+br+"?"))return;
+  const t=new Date().toISOString();let n=0;
+  for(const p of Z){if(await write(db.doc("porudzbine/"+p.id),{ver:{faktura:{broj:br,datum:dat,iznos:kesIzn(p),zbirno:"GreenPetVet",pregledano:true,ko:S.me||"",upisao:S.me||"",vreme:t}}},"merge"))n++}
+  try{await db.collection("kesFakture").doc().set({broj:br,datum:dat,kupac:"GreenPetVet",porudzbine:Z.map(p=>p.id),iznos:Math.round(uk*100)/100,naplaceno:Z.reduce((a,p)=>a+kesNapl(p),0),stavke:kesSpec(Z).map(([bik,kol])=>({bik,kol})),ko:S.me||"",vreme:t})}catch(e){}
+  S.kesForm=false;S.kesBr="";S.kesSel={};toast("Fakturisano GreenPetVet: "+n+" prodaja");render()}
+function kesStampa(){const Z=kesZaFak(),e=esc;if(!Z.length){toast("Nema prodaja za specifikaciju");return}
+  const uk=Z.reduce((a,p)=>a+kesIzn(p),0);
+  const html='<!DOCTYPE html><html lang="sr"><head><meta charset="utf-8"><title>Specifikacija keš prodaje – GreenPetVet</title><style>body{font:13px/1.4 Arial,sans-serif;margin:20px}h1{font-size:18px;margin:0 0 4px}table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border:1px solid #999;padding:4px 6px;text-align:left}td.n,th.n{text-align:right}.bar{margin-bottom:10px}@media print{.bar{display:none}}</style></head><body><div class="bar"><button onclick="window.print()">Štampaj / Sačuvaj kao PDF</button></div><h1>GREENLAB · Specifikacija keš prodaje za fakturu GreenPetVet</h1><div>Odštampano '+e(fmtD(danas()))+' · '+Z.length+' prodaja · ukupno '+e(din(uk))+'</div>'
+   +'<h3>Zbirno po artiklu</h3><table><thead><tr><th>Artikal</th><th class="n">Količina</th></tr></thead><tbody>'+kesSpec(Z).map(([a,k])=>'<tr><td>'+e(a)+'</td><td class="n">'+k+'</td></tr>').join("")+'</tbody></table>'
+   +'<h3>Po kupcu</h3><table><thead><tr><th>Datum</th><th>Kupac</th><th>Gde</th><th>Artikli</th><th class="n">Iznos</th><th class="n">Preuzeto</th><th>Ko</th></tr></thead><tbody>'+Z.map(p=>'<tr><td>'+e(datC(kesDat(p)))+'</td><td>'+e(verKl(p))+'</td><td>'+e(verLin(p))+'</td><td>'+e(kesSt(p).map(x=>x.bik+" "+x.kol).join(", "))+'</td><td class="n">'+e(din(kesIzn(p)))+'</td><td class="n">'+e(din(kesNapl(p)))+'</td><td>'+e(kesKo(p))+'</td></tr>').join("")+'<tr><td colspan="4"><b>Ukupno</b></td><td class="n"><b>'+e(din(uk))+'</b></td><td class="n"><b>'+e(din(Z.reduce((a,p)=>a+kesNapl(p),0)))+'</b></td><td></td></tr></tbody></table></body></html>';
+  try{const w=window.open(URL.createObjectURL(new Blob([html],{type:"text/html"})),"_blank");if(!w)throw 0}catch(x){toast("Dozvoli otvaranje novog prozora za štampu")}}
+function fpListe(){const L=fkSve().filter(p=>verDost(p)&&!jeKes(p));
 
   const kl=(a,b)=>String(a.ver.otpremnica?.vreme||a.ver.status?.vreme||"").localeCompare(String(b.ver.otpremnica?.vreme||b.ver.status?.vreme||""));
 
@@ -3073,7 +3123,7 @@ function drawVer(){const p=S.porSvi.find(x=>x.id===D.ver);if(!p){closeSheet();re
 
     if(k==="priprema")return`<label class="f">Ko je pripremao porudžbinu<select id="vPriprema" class="big"><option value="">Izaberi…</option>${verZaposleni().map(z=>`<option${(o.ko||S.me)===z?" selected":""}>${esc(z)}</option>`).join("")}</select></label>`;
 
-    if(k==="dostava"){const I=p.isporuka,pl=(o.placanje||(I?.placanje==="virman"?"faktura":I?.placanje==="gotovina"?"gotovina":""));
+    if(k==="dostava"){const I=p.isporuka,kpl=(S.klijentiSvi||[]).find(x=>x.id===p.klijentId)?.placanje,pl=(o.placanje||(I?.placanje==="virman"?"faktura":I?.placanje==="gotovina"?"gotovina":"")||(kpl==="gotovina"?"gotovina":kpl==="virman"?"faktura":""));
 
       const ot=o.otpremnica??I?.otpremnica??"",pb=o.porBroj??I?.porudzbenica??"";const nap=o.naplaceno??(I?.placanje==="gotovina"?I.naplaceno:"");
 
@@ -3087,7 +3137,7 @@ function drawVer(){const p=S.porSvi.find(x=>x.id===D.ver);if(!p){closeSheet();re
 
       <div id="vFak"${pl==="faktura"?"":" hidden"}><div class="grid2"><label class="f">Broj otpremnice (obavezno)<input id="vOtpr" class="big" value="${esc(ot)}" placeholder="npr. 1234"></label><label class="f">Broj porudžbenice kupca (ako postoji)<input id="vPorBr" value="${esc(pb)}"></label></div></div>
 
-      <div id="vKes"${pl==="gotovina"?"":" hidden"}><div class="grid2"><label class="f">Iznos ove dostave (din, sa PDV-om)<input id="vIznos" value="${esc(din(iz.ukupno))}" readonly tabindex="-1" style="background:var(--bg);font-weight:700"></label><label class="f">Raniji dug klijenta (din)<input value="${esc(din(rd))}" readonly tabindex="-1" style="background:var(--bg);font-weight:700;${rd>0?"color:#dc2626":""}"></label></div>
+      <div id="vKes"${pl==="gotovina"?"":" hidden"}><div class="grid2"><label class="f">Iznos ove dostave (din, sa PDV-om)<input id="vIznos" value="${esc(din(iz.ukupno))}" readonly tabindex="-1" style="background:var(--bg);font-weight:700"></label><label class="f">Raniji dug klijenta (din)<input value="${esc(din(rd))}" readonly tabindex="-1" style="background:var(--bg);font-weight:700;${rd>0?"color:#dc2626":""}"></label></div><label class="kes-gpv"><input type="checkbox" id="vGpv"${o.gpv===false?"":" checked"}> <span><b>Ide na GreenPetVet</b> – keš prodaja se zbirno fakturiše ambulanti</span></label>
 
       ${iz.izvor?`<p class="note" style="margin:0">${esc(iz.izvor)}</p>`:""}
 
@@ -3152,7 +3202,7 @@ async function verSave(k){const p=S.porSvi.find(x=>x.id===D.ver);if(!p)return;if
 
       const iz=verIznos(p).ukupno,rd=dugSvi(p.klijentId,p.id),na=ruta?num(I.naplaceno):num(sv);
 
-      Object.assign(o,{iznos:iz,naplaceno:na,raniDug:rd,dugPosle:r2(rd+iz-na),komentar:$("#vPlKom").value.trim()})}}
+      Object.assign(o,{iznos:iz,naplaceno:na,raniDug:rd,dugPosle:r2(rd+iz-na),komentar:$("#vPlKom").value.trim(),gpv:$("#vGpv")?$("#vGpv").checked:true})}}
 
   const upd={};
 
@@ -4320,7 +4370,7 @@ function intPoredjenje(L){const R=L.map(p=>{const por={},isp={};(p.stavke||[]).f
   const K={};R.forEach(r=>{const k=r.p.kome||"—";const z=K[k]=K[k]||{n:0,primio:0,dost:0,por:0,isp:0};z.n++;if(r.p.ver?.predaja)z.primio++;if(r.dost)z.dost++;r.ar.forEach(a=>{z.por+=r.por[a]||0;if(r.dost)z.isp+=r.isp[a]||0})});
   const st=p=>p.ver?.status?esc(VER_STATUS[p.ver.status.vrednost]||""):p.ver?.predaja?"kod komercijaliste":p.ver?.priprema?"čeka da preuzme":"u pripremi";
   return`<div class="sec"><h3>Poručeno i isporučeno po komercijalisti <small>${esc(mLabel(S.mesec))}</small></h3>${Object.keys(K).length?`<div style="overflow-x:auto"><table class="int-t"><thead><tr><th>Komercijalista</th><th class="n">Porudžbina</th><th class="n">Primio</th><th class="n">Dostavio</th><th class="n">Poručeno kom.</th><th class="n">Isporučeno kom.</th><th class="n">Razlika</th></tr></thead><tbody>${Object.entries(K).map(([k,z])=>`<tr><td><b>${esc(k)}</b></td><td class="n">${z.n}</td><td class="n">${z.primio}</td><td class="n">${z.dost}</td><td class="n">${z.por}</td><td class="n">${z.isp}</td><td class="n" style="${z.dost&&z.isp!==z.por?"color:#dc2626;font-weight:700":""}">${z.dost?z.isp-z.por:"—"}</td></tr>`).join("")}</tbody></table></div>`:'<p class="note" style="margin:0">Nema internih dostava za ovaj mesec.</p>'}
-  ${R.length?`<div style="overflow-x:auto;margin-top:8px"><table class="int-t"><thead><tr><th>Datum</th><th>Klijent</th><th>Komercijalista</th><th>Artikal</th><th class="n">Poručeno</th><th class="n">Isporučeno</th><th>Stanje</th></tr></thead><tbody>${R.map(r=>r.ar.map((a,j)=>{const raz=r.dost&&(r.isp[a]||0)!==(r.por[a]||0);return`<tr${j?"":' class="int-prvi"'}>${j?'<td></td><td></td><td></td>':`<td>${esc(datC(porDat(r.p)))}</td><td><a href="#" data-ver="${esc(r.p.id)}">${esc(verKl(r.p))}</a></td><td>${esc(r.p.kome||"")}</td>`}<td>${esc(a)}</td><td class="n">${r.por[a]||0}</td><td class="n" style="${raz?"color:#dc2626;font-weight:700":""}">${r.dost?(r.isp[a]||0):"—"}</td><td>${j?"":st(r.p)}</td></tr>`}).join("")).join("")}</tbody></table></div>`:""}</div>`}
+  ${R.length?`<div style="overflow-x:auto;margin-top:8px"><table class="int-t"><thead><tr><th>Datum</th><th>Klijent</th><th>Komercijalista</th><th>Artikal</th><th class="n">Poručeno</th><th class="n">Isporučeno</th><th>Stanje</th></tr></thead><tbody>${R.map(r=>r.ar.map((a,j)=>{const raz=r.dost&&(r.isp[a]||0)!==(r.por[a]||0);return`<tr${j?"":' class="int-prvi"'}>${j?'<td></td><td></td><td></td>':`<td>${esc(datC(porDat(r.p)))}</td><td><span class="kes-lnk" data-ver="${esc(r.p.id)}" role="button" tabindex="0">${esc(verKl(r.p))}</span></td><td>${esc(r.p.kome||"")}</td>`}<td>${esc(a)}</td><td class="n">${r.por[a]||0}</td><td class="n" style="${raz?"color:#dc2626;font-weight:700":""}">${r.dost?(r.isp[a]||0):"—"}</td><td>${j?"":st(r.p)}</td></tr>`}).join("")).join("")}</tbody></table></div>`:""}</div>`}
 function pakBilans(){const R=pakRows();const B={};R.forEach(r=>{const b=B[r.bik]=B[r.bik]||{bik:r.bik,spak:0,prod:0};b.spak+=r.ukupno});
 
   Object.values(S.por).filter(p=>p.mesec===S.mesec&&!p.van).forEach(p=>{const I=p.isporuka,sv=p.ver?.status?.vrednost;(I?I.stavke||[]:(sv==="celost"||sv==="dodatno")?(p.stavke||[]):(p.stavke||[]).filter(x=>x.izViska)).forEach(s=>{const n=parseInt(s.kol,10)||0;if(!n||!jeSeme(s.bik)||/AZOT|INSEMIN/.test(String(s.bik).toUpperCase()))return;const b=B[s.bik]=B[s.bik]||{bik:s.bik,spak:0,prod:0};b.prod+=n})});
@@ -5142,6 +5192,7 @@ document.addEventListener("click",async e=>{
 
     case"kuok":await kuvozUpisi();break;
 
+    case"kespred":kesPredaj(t.dataset.ktip,t.dataset.id);break;case"kesfak":S.kesForm=true;render();break;case"kesfakx":S.kesForm=false;render();break;case"kesfakok":kesFakturisi();break;case"kesprint":kesStampa();break;
     case"fktog":S["fk_"+t.dataset.fk]=!S["fk_"+t.dataset.fk];render();break;
 
     case"fkpop":fkPop(t.dataset.id);break;
@@ -5266,6 +5317,7 @@ if(window.__start)window.__start();else init();
 
 document.addEventListener("input",e=>{if(e.target.id!=="lkQ")return;S.lkQ=e.target.value;const pos=e.target.selectionStart;render();const n=$("#lkQ");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}});
 document.addEventListener("change",e=>{if(e.target.id==="lkF"){S.lkF=e.target.value;render()}});
+document.addEventListener("change",e=>{if(e.target.dataset?.kessel){S.kesSel=S.kesSel||{};S.kesSel[e.target.dataset.kessel]=e.target.checked;render()}});
 </script>
 
 </body>
