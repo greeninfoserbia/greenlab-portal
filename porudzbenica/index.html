@@ -1411,7 +1411,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 21:33<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 21:44<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1595,7 +1595,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->05.12.2026 21:33<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->05.12.2026 21:44<!--/GLVER--></div>
 
  </form>
 
@@ -4085,7 +4085,7 @@ function popRender(){const p=popEl();if(!S.popOtv){p.hidden=true;try{chBedz()}ca
      +'<div class="chw cp-w" id="cpw">'+(S.popL===null?'<div class="ch-pr">Učitavanje…</div>':L.length?chNit(L,"g"):'<div class="ch-pr">Još nema poruka. Napiši prvu.</div>')+'</div><div class="chf"><textarea id="cpTx" maxlength="2000" placeholder="Odgovor klijentu…" aria-label="Odgovor">'+esc(S.popTxt||"")+'</textarea><button class="btn pri" data-cps="1">Pošalji</button></div>'}
   else{const C=Object.values(S.chat||{}).filter(x=>chVidi(x.id)).sort((a,b)=>(chNovo(b)-chNovo(a))||num(b.posl?.t)-num(a.posl?.t)),K=(S.klijentiSvi||[]).filter(k=>!k.nijeKlijent&&k.appPristup&&chVidi(k.id)).sort((a,b)=>String(a.naziv).localeCompare(String(b.naziv),"sr"));
     h='<div class="cp-h"><b>💬 Poruke klijenata</b><button data-cpfull title="Veliki prozor na Početnoj" aria-label="Veliki prozor na Početnoj">⤢</button><button data-cpx title="Zatvori" aria-label="Zatvori">×</button></div><div class="cp-l">'
-     +(K.length?'<select onchange="if(this.value)popOtvori(this.value)" aria-label="Piši klijentu" style="margin-bottom:4px"><option value="">+ Piši klijentu…</option>'+K.map(k=>'<option value="'+esc(k.id)+'">'+esc(k.naziv)+'</option>').join("")+'</select>':'')
+     +(K.length?'<select onchange="if(this.value)popOtvori(this.value)" aria-label="Piši klijentu" style="margin-bottom:4px"><option value="">+ Piši klijentu…</option>'+K.map(k=>'<option value="'+esc(k.id)+'">'+esc(k.naziv)+'</option>').join("")+'</select>':'<p class="note" style="margin:4px 6px 8px;padding:8px 10px;background:#f8fafc;border-radius:8px">Poruku možete poslati samo klijentu koji ima <b>aplikaciju za poručivanje</b>. Trenutno nijedan klijent nema pristup. Pristup dajete u <b>Klijenti → 📱 Aplikacija za klijente</b>.</p>')
      +(C.length?C.map(x=>'<button data-cpk="'+esc(x.id)+'"'+(chNovo(x)?' class="nov"':'')+'><b>'+esc(kNaz(x.id)||x.naziv||x.id)+'</b><small>'+esc((x.posl?.od==="g"?"Mi: ":"")+(x.posl?.tekst||""))+'</small><small>'+esc(x.posl?.t?chVr(x.posl.t):"")+'</small></button>').join(""):'<p class="note" style="margin:6px">Još nema poruka od klijenata.</p>')+'</div>'}
   p.innerHTML=h;popPosle();
   if(kid&&chNovo(S.chat?.[kid])&&S.canWrite&&!S.popCitam){S.popCitam=true;db.doc("chat/"+kid).set({gCitao:Date.now()},{merge:true}).catch(e=>console.warn(e)).finally(()=>{S.popCitam=false})}
