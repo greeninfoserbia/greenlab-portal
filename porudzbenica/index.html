@@ -1305,7 +1305,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 22:40<!--/GLVER--></div><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 22:55<!--/GLVER--></div><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstvo">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1487,7 +1487,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->05.12.2026 22:40<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->05.12.2026 22:55<!--/GLVER--></div>
 
  </form>
 
@@ -2539,7 +2539,14 @@ async function prSave(){prSync();const P=S.prD;if(!P)return;const izApp=P.izApp|
 
     }
 
-  else{id="van_"+mes+"_"+k.id+"_"+Date.now().toString(36);doc={van:true,vrsta:P.nacin,...(P.nacin==="interna"?{od:"Magacin",kome:P.kome,int2:true}:{}),linijaId:"",klijentId:k.id,klijent:k.naziv,mesec:mes,stavke:st,n2:!!P.n2,n2Kol:n2kg,adresaId:adr,ostalo:P.ost||"",napomena:P.nap,ishod:st.length||P.ost?"naruceno":"n2",uneo:S.me,vreme:v}}
+  else{if(P.nacin!=="interna"){const ex=(S.porSvi||[]).filter(x=>x.van&&x.klijentId===k.id&&x.vrsta===P.nacin&&!x.demo&&!x.isporuka&&!x.ver?.dostava&&!x.ver?.status&&(x.ishod==="naruceno"||x.ishod==="n2")).sort((x,y)=>String(y.vreme||"").localeCompare(String(x.vreme||"")))[0];
+      if(ex){const NL=String.fromCharCode(10),VR={vanredna:"vanredna linija",slanje:"slanje kurirom"}[P.nacin]||P.nacin;
+        if(confirm("Klijent "+k.naziv+" već ima porudžbinu koja još NIJE isporučena ("+VR+(ex.broj?", br. "+ex.broj:"")+"):"+NL+(stavkeTxt(ex.stavke)||"–")+NL+NL+"Dodati u nju:"+NL+st.map(x=>x.bik+" × "+x.kol).join(NL)+(verN(ex)>=2?NL+NL+"PAŽNJA: porudžbina je već pripremljena – dopunu treba spakovati.":"")+NL+NL+"OK = dodaj u postojeću · Otkaži = nova posebna porudžbina")){
+          const nst=(ex.stavke||[]).map(x=>({...x}));st.forEach(x=>{const e=nst.find(y=>y.bik===x.bik&&!y.izViska);if(e)e.kol=num(e.kol)+x.kol;else nst.push({...x})});
+          const up={stavke:nst,ishod:nst.length||P.ost||ex.ostalo?"naruceno":"n2",...(P.n2?{n2:true,n2Kol:n2kg!==""?n2kg:(ex.n2Kol??"")}:{}),izmenjeno:v,dopune:(ex.dopune||[]).concat([{vreme:v,ko:S.me,nacin:P.prijem,datum:dat,vremePrijema:P.vreme||"",stavke:st,napomena:P.nap}])};
+          if(P.nap)up.napomena=[ex.napomena,P.nap].filter(Boolean).join(" · ");if(P.ost)up.ostalo=[ex.ostalo,P.ost].filter(Boolean).join(" · ");
+          if(await write(db.doc("porudzbine/"+ex.id),up,"merge")){S.prD=null;narPrimljena(izApp,ex.id);toast("Dodato u porudžbinu"+(ex.broj?" br. "+ex.broj:""));setTimeout(()=>verOpen(ex.id),400)}return}}}
+    id="van_"+mes+"_"+k.id+"_"+Date.now().toString(36);doc={van:true,vrsta:P.nacin,...(P.nacin==="interna"?{od:"Magacin",kome:P.kome,int2:true}:{}),linijaId:"",klijentId:k.id,klijent:k.naziv,mesec:mes,stavke:st,n2:!!P.n2,n2Kol:n2kg,adresaId:adr,ostalo:P.ost||"",napomena:P.nap,ishod:st.length||P.ost?"naruceno":"n2",uneo:S.me,vreme:v}}
 
   Object.assign(doc,{datum:dat,broj,ver:{prijem}});
 
