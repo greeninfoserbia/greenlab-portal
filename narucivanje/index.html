@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Greenlab – Poručivanje</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14532d"><link rel="apple-touch-icon" href="ikona-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Poručivanje">
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<style>
+:root{--g:#14532d;--g2:#166534;--gl:#dcfce7;--r:#c8102e;--ink:#111;--mut:#6b7280;--line:#e5e7eb;--bg:#f7f6f2;--card:#fff}
+*{box-sizing:border-box}html,body{margin:0}body{font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{background:var(--g);color:#fff;position:sticky;top:0;z-index:5}
+header .w{max-width:900px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
+header h1{font:700 1.25rem Georgia,serif;margin:0;flex:1}header h1 i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#f43f5e;margin-left:2px}
+header small{display:block;font:500 .8rem system-ui,sans-serif;color:#bbf7d0}
+.hb{background:transparent;border:1px solid #86efac;color:#fff;border-radius:8px;padding:6px 10px;font-size:.85rem}
+main{max-width:900px;margin:0 auto;padding:12px 14px}
+nav.tb{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+nav.tb button{flex:1;border:0;background:none;padding:9px 4px 8px;font-size:.78rem;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tb button b{font-size:1.25rem;line-height:1}nav.tb button[aria-current=page]{color:var(--g);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px}
+h2{font-size:1.1rem;margin:4px 0 10px}h3{font-size:.95rem;margin:14px 0 6px;color:var(--g2);text-transform:uppercase;letter-spacing:.04em}
+.note{color:var(--mut);font-size:.88rem}
+.srch{display:flex;gap:8px;margin:0 0 10px}.srch input,.srch select{flex:1;min-width:0;height:44px;border:1px solid #cbd5e1;border-radius:10px;padding:0 12px;background:#fff}
+.kats{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:0 0 6px}.kats button{flex:none;border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:6px 12px;font-size:.85rem;white-space:nowrap}.kats button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.art{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.art:last-child{border-bottom:0}
+.art .n{flex:1;min-width:0}.art .n b{display:block;font-size:.95rem}.art .n small{color:var(--mut)}
+.art .c{text-align:right;font-size:.85rem;white-space:nowrap}.art .c b{display:block;font-size:.95rem}
+.qty{display:flex;align-items:center;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;flex:none}
+.qty button{width:40px;height:40px;border:0;background:#f1f5f9;font-size:1.2rem}.qty input{width:58px;height:40px;border:0;text-align:center;font-weight:700}
+.qty.on{border-color:var(--g)}.qty.on input{background:var(--gl)}
+.kbar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:6;padding:0 12px 8px}
+.kbar button{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:876px;margin:0 auto;background:var(--g);color:#fff;border:0;border-radius:12px;padding:13px 16px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.btn{border:1px solid #cbd5e1;background:#fff;border-radius:10px;padding:10px 14px;font-weight:600}.btn.pri{background:var(--g);border-color:var(--g);color:#fff}.btn.red{color:var(--r);border-color:#fecaca}.btn.w{width:100%}.btn.sm{padding:6px 10px;font-size:.85rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:.75rem;color:var(--mut);text-transform:uppercase}.r{text-align:right;white-space:nowrap}
+tfoot td{font-weight:700;border-bottom:0}
+textarea{width:100%;min-height:70px;border:1px solid #cbd5e1;border-radius:10px;padding:10px}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.78rem;font-weight:700;color:#fff;white-space:nowrap}
+.st-0{background:#64748b}.st-1{background:#2563eb}.st-2{background:#ca8a04}.st-3{background:#ea580c}.st-4{background:#16a34a}.st-x{background:#dc2626}
+.por{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:#fff}
+.por .h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.por .h b{font-size:.95rem}
+.koraci{display:flex;gap:4px;margin:8px 0 6px}.koraci i{flex:1;height:6px;border-radius:3px;background:var(--line)}.koraci i.on{background:var(--g2)}
+.por ul{margin:4px 0 6px;padding-left:18px;font-size:.88rem}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.tiles div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}.tiles span{display:block;font-size:.75rem;color:var(--mut);text-transform:uppercase}.tiles b{font-size:1.1rem}
+.tiles .d{border-color:#fecaca;background:#fff1f2}.tiles .d b{color:var(--r)}
+@media (max-width:520px){.tiles{grid-template-columns:1fr 1fr}.tiles .d{grid-column:1/-1}}
+.login{max-width:380px;margin:40px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
+.login h2{font:700 1.4rem Georgia,serif;margin:0 0 4px}.login label{display:block;margin:12px 0 0;font-weight:600;font-size:.9rem}.login input{width:100%;height:46px;border:1px solid #cbd5e1;border-radius:10px;padding:0 12px;margin-top:4px}
+.msg{color:var(--r);min-height:1.2em;margin:10px 0 0;font-size:.9rem}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(130px + env(safe-area-inset-bottom));background:#111;color:#fff;padding:10px 16px;border-radius:10px;z-index:9;max-width:90vw;font-size:.9rem}
+.empty{color:var(--mut);text-align:center;padding:24px 8px}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>Greenlab<i></i><small id="hk">Poručivanje robe</small></h1><button class="hb" id="odj" hidden>Odjava</button></div></header>
+<main id="main"><div class="empty">Učitavanje…</div></main>
+<div class="kbar" id="kbar" hidden></div>
+<nav class="tb" id="nav" hidden>
+ <button data-tab="poruci"><b>🛒</b>Poruči</button>
+ <button data-tab="moje"><b>📦</b>Moje porudžbine</button>
+ <button data-tab="kartica"><b>💳</b>Kartica</button>
+</nav>
+<script>
+/* Greenlab – aplikacija za klijente: poručivanje svega osim zamrznutog semena (Vladimir, 5.12.2026).
+   Porudžbina ide u kolekciju „narudzbe“; u Kretanju robe je prihvata komercijalista i tada postaje porudžbina na liniji. */
+firebase.initializeApp({apiKey:"AIzaSyDjWv7luSD_DvKiKS-DXdWQ8Q0rj7gB0K8",authDomain:"greenlab-porudzbenica.firebaseapp.com",projectId:"greenlab-porudzbenica",storageBucket:"greenlab-porudzbenica.firebasestorage.app",messagingSenderId:"880740970339",appId:"1:880740970339:web:ac89061c2b7d304c736d56"});
+const auth=firebase.auth(),db=firebase.firestore();
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const x=parseFloat(String(v??"").replace(/\s/g,"").replace(",","."));return isFinite(x)?x:0};
+const r2=x=>Math.round(x*100)/100;
+const din=x=>r2(num(x)).toLocaleString("sr-RS",{minimumFractionDigits:0,maximumFractionDigits:2})+" din";
+const datC=d=>{d=String(d||"").slice(0,10);return d.length===10?d.slice(8,10)+"."+d.slice(5,7)+"."+d.slice(0,4):""};
+const toast=m=>{const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const S={tab:"poruci",kid:"",k:null,art:[],por:[],nar:[],upl:[],ps:[],q:"",kat:"",korpa:{},nap:"",korpaOtv:false,uc:{}};
+const jeSemeA=a=>/^Seme/i.test(a?.kategorija||"");
+const zaProdaju=a=>a&&a.aktivan!==false&&!jeSemeA(a)&&num(a.cena)>0;
+const artByName=n=>S.art.find(a=>String(a.naziv).toUpperCase()===String(n).toUpperCase());
+// rabat isto kao u Kretanju robe za robu koja nije seme
+const rabat=n=>{const U=String(n).toUpperCase();if(S.k?.uslovi?.bezInsem&&/INSEMIN/.test(U))return 99.99;if(/AZOT|INSEMIN/.test(U))return 0;return num(S.k?.rabat)};
+const red=(a,kol)=>{const b=num(kol)*num(a.cena),rr=b*rabat(a.naziv)/100,os=b-rr;return{bez:b,rab:rr,os,pdv:os*num(a.pdv??10)/100,uk:os+os*num(a.pdv??10)/100}};
+const korpaLista=()=>Object.entries(S.korpa).map(([n,kol])=>({a:artByName(n),kol:num(kol)})).filter(x=>x.a&&zaProdaju(x.a)&&x.kol>0);
+const korpaZbir=()=>korpaLista().reduce((t,x)=>{const r=red(x.a,x.kol);return{n:t.n+1,os:t.os+r.os,pdv:t.pdv+r.pdv,uk:t.uk+r.uk,rab:t.rab+r.rab}},{n:0,os:0,pdv:0,uk:0,rab:0});
+const korpaSnimi=()=>ls.set("glNarKorpa_"+S.kid,JSON.stringify(S.korpa));
+
+/* ---------- prijava ---------- */
+function loginHtml(m){return'<div class="login"><h2>Greenlab</h2><p class="note" style="margin:0">Poručivanje robe za klijente: oprema, markice, higijena muže, tečni azot…</p><form id="lf"><label>Mejl<input id="lm" type="email" autocomplete="username" required value="'+esc(ls.get("glNarMejl")||"")+'"></label><label>Lozinka<input id="lp" type="password" autocomplete="current-password" required></label><button class="btn pri w" style="margin-top:16px;height:48px">Prijava</button></form><button class="btn w" id="lr" style="margin-top:8px">Zaboravljena lozinka</button><p class="msg" id="lmsg">'+esc(m||"")+'</p><p class="note">Pristup dobijate od Greenlab-a. Pozovite svog komercijalistu.</p></div>'}
+const aErr=c=>({"auth/invalid-credential":"Pogrešan mejl ili lozinka.","auth/wrong-password":"Pogrešna lozinka.","auth/user-not-found":"Ne postoji nalog sa tim mejlom.","auth/too-many-requests":"Previše pokušaja. Sačekajte par minuta.","auth/network-request-failed":"Nema interneta."}[c]||"Prijava nije uspela ("+c+").");
+function pokaziLogin(m){$("#nav").hidden=true;$("#kbar").hidden=true;$("#odj").hidden=true;$("#hk").textContent="Poručivanje robe";$("#main").innerHTML=loginHtml(m);
+  $("#lf").addEventListener("submit",async e=>{e.preventDefault();$("#lmsg").textContent="";const m=$("#lm").value.trim();ls.set("glNarMejl",m);try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithEmailAndPassword(m,$("#lp").value)}catch(x){$("#lmsg").textContent=aErr(x.code)}});
+  $("#lr").addEventListener("click",async()=>{const m=$("#lm").value.trim();if(!m){$("#lmsg").textContent="Upišite mejl, pa kliknite ponovo.";return}try{await auth.sendPasswordResetEmail(m);$("#lmsg").style.color="#14532d";$("#lmsg").textContent="Poslat je mejl sa linkom za novu lozinku."}catch(x){$("#lmsg").textContent=aErr(x.code)}})}
+$("#odj").addEventListener("click",()=>{if(confirm("Odjaviti se?"))auth.signOut().then(()=>location.reload())});
+
+let unsub=[];
+auth.onAuthStateChanged(async u=>{unsub.forEach(f=>{try{f()}catch(e){}});unsub=[];if(!u){pokaziLogin();return}
+  const em=String(u.email||"").toLowerCase();let d;
+  try{const s=await db.doc("dozvoljeni/"+em).get();d=s.exists?s.data():null}catch(e){d=null}
+  if(!d||d.uloga!=="klijent"||!d.klijentId){$("#main").innerHTML='<div class="login"><h2>Nema pristupa</h2><p>Nalog <b>'+esc(em)+'</b> nema pristup aplikaciji za poručivanje.</p><p class="note">'+(d&&d.uloga?'Ovo je nalog zaposlenog – koristite aplikaciju Kretanje robe.':'Pozovite Greenlab da vam odobri pristup.')+'</p><button class="btn w" onclick="firebase.auth().signOut().then(()=>location.reload())">Odjava</button></div>';return}
+  S.kid=d.klijentId;try{S.korpa=JSON.parse(ls.get("glNarKorpa_"+S.kid)||"{}")||{}}catch(e){S.korpa={}}
+  $("#odj").hidden=false;$("#nav").hidden=false;
+  const w=(q,f)=>unsub.push(q.onSnapshot(f,e=>{console.warn(e);if(e?.code==="permission-denied")S.uc.zabrana=true;render()}));
+  w(db.doc("klijenti/"+S.kid),s=>{S.k=s.exists?{id:s.id,...s.data()}:null;$("#hk").textContent=S.k?.naziv||"Poručivanje robe";render()});
+  w(db.collection("artikli"),q=>{S.art=q.docs.map(x=>({id:x.id,...x.data()}));render()});
+  w(db.collection("porudzbine").where("klijentId","==",S.kid),q=>{S.por=q.docs.map(x=>({id:x.id,...x.data()}));render()});
+  w(db.collection("narudzbe").where("klijentId","==",S.kid),q=>{S.nar=q.docs.map(x=>({id:x.id,...x.data()}));render()});
+  w(db.collection("uplate").where("klijentId","==",S.kid),q=>{S.upl=q.docs.map(x=>({id:x.id,...x.data()}));render()});
+  w(db.collection("pocetnoStanje").where("klijentId","==",S.kid),q=>{S.ps=q.docs.map(x=>({id:x.id,...x.data()}));render()});
+});
+
+/* ---------- prikaz ---------- */
+function render(){if(!S.kid)return;document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));
+  const sc=window.scrollY;$("#main").innerHTML=(S.uc.zabrana?'<div class="card" style="border-color:#fecaca;color:#c8102e">Deo podataka nije dostupan (zabrana pristupa). Javite Greenlab-u.</div>':"")+(S.tab==="poruci"?(S.korpaOtv?korpaHtml():poruciHtml()):S.tab==="moje"?mojeHtml():karticaHtml());
+  kbar();if(S.keepScroll){window.scrollTo(0,sc);S.keepScroll=false}}
+function kbar(){const b=$("#kbar"),z=korpaZbir();if(S.tab!=="poruci"||S.korpaOtv||!z.n){b.hidden=true;return}b.hidden=false;b.innerHTML='<button data-act="korpa"><span>🛒 Korpa · '+z.n+' '+(z.n===1?"artikal":"artikala")+'</span><span>'+esc(din(z.uk))+' ›</span></button>'}
+function poruciHtml(){const A=S.art.filter(zaProdaju);if(!S.art.length)return'<div class="empty">Učitavanje cenovnika…</div>';
+  const kats=[...new Set(A.map(a=>a.kategorija||"Ostalo"))].sort((a,b)=>a.localeCompare(b,"sr"));const q=S.q.trim().toLowerCase();
+  const L=A.filter(a=>(!S.kat||(a.kategorija||"Ostalo")===S.kat)&&(!q||String(a.naziv).toLowerCase().includes(q))).sort((a,b)=>String(a.kategorija).localeCompare(String(b.kategorija),"sr")||String(a.naziv).localeCompare(String(b.naziv),"sr"));
+  const rb=num(S.k?.rabat);let h='<div class="srch"><input id="q" type="search" placeholder="🔍 Pronađi artikal" value="'+esc(S.q)+'" aria-label="Pronađi artikal"></div>';
+  h+='<div class="kats"><button data-kat="" aria-pressed="'+(!S.kat)+'">Sve</button>'+kats.map(k=>'<button data-kat="'+esc(k)+'" aria-pressed="'+(S.kat===k)+'">'+esc(k)+'</button>').join("")+'</div>';
+  if(rb)h+='<p class="note" style="margin:0 0 8px">Vaš rabat: <b>'+rb+'%</b> (prikazane cene su sa rabatom, bez PDV).</p>';
+  let gr="";h+='<div class="card" style="padding:4px 12px">'+(L.map(a=>{const kol=num(S.korpa[a.naziv]),rr=rabat(a.naziv),c=num(a.cena)*(1-rr/100);const g=(a.kategorija||"Ostalo")!==gr&&!S.kat?(gr=a.kategorija||"Ostalo",'<h3>'+esc(gr)+'</h3>'):"";
+     return g+'<div class="art"><div class="n"><b>'+esc(a.naziv)+'</b><small>'+(a.opis?esc(a.opis)+' · ':'')+'PDV '+esc(a.pdv??10)+'%</small></div><div class="c">'+(rr?'<small style="text-decoration:line-through;color:#9ca3af">'+esc(din(a.cena))+'</small>':'')+'<b>'+esc(din(c))+'</b><small class="note">bez PDV</small></div><div class="qty'+(kol?" on":"")+'"><button data-m="'+esc(a.naziv)+'" aria-label="Manje">−</button><input inputmode="numeric" data-k="'+esc(a.naziv)+'" value="'+(kol||"")+'" placeholder="0" aria-label="Količina '+esc(a.naziv)+'"><button data-p="'+esc(a.naziv)+'" aria-label="Više">+</button></div></div>'}).join("")||'<div class="empty">Nema artikala za ovu pretragu.</div>')+'</div>';
+  return h+'<p class="note">Zamrznuto seme poručujete kod svog komercijaliste.</p>'}
+function korpaHtml(){const L=korpaLista(),z=korpaZbir();let h='<button class="btn sm" data-act="korpax">‹ Nazad na artikle</button><h2 style="margin-top:12px">Korpa</h2>';
+  if(!L.length)return h+'<div class="empty">Korpa je prazna.</div>';
+  h+='<div class="card"><table><thead><tr><th>Artikal</th><th class="r">Kol.</th><th class="r">Iznos</th></tr></thead><tbody>'+L.map(x=>{const r=red(x.a,x.kol);return'<tr><td>'+esc(x.a.naziv)+'<br><small class="note">'+esc(din(num(x.a.cena)*(1-rabat(x.a.naziv)/100)))+' × '+x.kol+(rabat(x.a.naziv)?' · rabat '+rabat(x.a.naziv)+'%':'')+'</small></td><td class="r"><b>'+x.kol+'</b><br><button class="btn sm red" data-del="'+esc(x.a.naziv)+'" style="margin-top:4px">Ukloni</button></td><td class="r">'+esc(din(r.os))+'</td></tr>'}).join("")
+   +'</tbody><tfoot><tr><td colspan="2">Osnovica</td><td class="r">'+esc(din(z.os))+'</td></tr><tr><td colspan="2">PDV</td><td class="r">'+esc(din(z.pdv))+'</td></tr><tr><td colspan="2" style="font-size:1.05rem">UKUPNO</td><td class="r" style="font-size:1.05rem">'+esc(din(z.uk))+'</td></tr></tfoot></table></div>';
+  h+='<label class="note" style="display:block;margin:0 0 4px">Napomena (npr. brojevi markica, kada vam odgovara dostava)</label><textarea id="nap">'+esc(S.nap)+'</textarea>';
+  h+='<button class="btn pri w" data-act="posalji" style="margin-top:12px;height:52px;font-size:1.05rem">Pošalji porudžbinu</button><p class="note">Porudžbina stiže u Greenlab. Kad je komercijalista potvrdi, videćete je u „Moje porudžbine“. Konačan iznos je na fakturi.</p>';return h}
+// status porudžbine
+function porStatus(p){const V=p?.ver||{};if(V.status||p?.isporuka){const v=V.status?.vrednost;return v==="nije"?["Nije dostavljeno","st-x",4]:v==="nepotpuno"?["Dostavljeno delimično","st-3",4]:["Dostavljeno","st-4",4]}
+  if(V.dostava)return["Dostavljeno","st-4",4];if(V.priprema)return["Spakovano – čeka dostavu","st-2",2];if(V.prijem||p)return["Primljeno","st-1",1];return["Poslato","st-0",0]}
+function porKartica(nas,datum,stavke,st,dod,dugme){return'<div class="por"><div class="h"><div><b>'+esc(nas)+'</b><br><small class="note">'+esc(datum)+'</small></div><span class="pill '+st[1]+'">'+esc(st[0])+'</span></div>'+(st[2]>=0?'<div class="koraci">'+[1,2,3,4].map(i=>'<i class="'+(i<=st[2]?"on":"")+'"></i>').join("")+'</div>':'')+'<ul>'+stavke.map(x=>'<li>'+esc(x.bik)+' × '+esc(x.kol)+'</li>').join("")+'</ul>'+(dod||"")+(dugme||"")+'</div>'}
+function mojeHtml(){const N=S.nar.slice().sort((a,b)=>String(b.vreme).localeCompare(String(a.vreme))),vez=new Set(N.map(n=>n.porId).filter(Boolean));
+  const P=S.por.filter(p=>!vez.has(p.id)&&(p.ishod==="naruceno"||p.van||p.isporuka)&&((p.stavke||[]).length||(p.isporuka?.stavke||[]).length)).sort((a,b)=>String(b.datum||b.mesec||"").localeCompare(String(a.datum||a.mesec||"")));
+  let h='<h2>Moje porudžbine</h2>';
+  h+=N.map(n=>{const p=n.porId?S.por.find(x=>x.id===n.porId):null;const st=n.status==="odbijeno"?["Odbijeno","st-x",-1]:n.status==="otkazano"?["Otkazano","st-x",-1]:n.status==="poslato"?["Poslato – čeka potvrdu","st-0",0]:porStatus(p);
+    const dod=(n.napomena?'<p class="note" style="margin:0">Napomena: '+esc(n.napomena)+'</p>':'')+(n.razlog?'<p class="note" style="margin:0;color:#c8102e">Razlog: '+esc(n.razlog)+'</p>':'')+(p?.broj?'<p class="note" style="margin:0">Broj porudžbine: '+esc(p.broj)+'</p>':'')+'<p class="note" style="margin:2px 0 6px">Iznos: '+esc(din(n.iznos))+'</p>';
+    const dg=(n.status==="poslato"?'<button class="btn sm red" data-otk="'+esc(n.id)+'">Otkaži</button> ':'')+'<button class="btn sm" data-ponovo="n:'+esc(n.id)+'">↻ Poruči ponovo</button>';
+    return porKartica("Iz aplikacije",datC(n.vreme),(p?.isporuka?.stavke||p?.stavke||n.stavke||[]),st,dod,dg)}).join("");
+  if(P.length)h+='<h3>Ranije kupovine</h3>'+P.map(p=>{const st=porStatus(p),sv=p.isporuka?.stavke||p.ver?.dostava?.stavkeKes||p.stavke||[],ima=sv.some(x=>{const a=artByName(x.bik);return a&&zaProdaju(a)});return porKartica(p.broj?"Porudžbina "+p.broj:"Porudžbina",datC(p.datum||p.isporuka?.datum||"")||p.mesec||"",sv,st,"",ima?'<button class="btn sm" data-ponovo="p:'+esc(p.id)+'">↻ Poruči ponovo</button>':'')}).join("");
+  if(!N.length&&!P.length)h+='<div class="empty">Još nemate porudžbina.</div>';return h}
+function karticaHtml(){const R=[];
+  S.ps.forEach(x=>R.push({d:String(x.datum||"").slice(0,10),t:"Početni dug",z:num(x.iznos),u:0}));
+  S.por.forEach(p=>{const V=p.ver?.dostava,I=p.isporuka;if(V?.placanje==="gotovina"){const gk=V.gpvFaktura?.korekcije,iz=gk&&gk.length?num(gk[gk.length-1].iznos):num(V.iznos);const d=String(I?.datum||V.vreme||"").slice(0,10);R.push({d,t:"Kupovina"+(p.broj?" "+p.broj:""),z:iz,u:0});if(num(V.naplaceno))R.push({d,t:"Plaćeno pri dostavi",z:0,u:num(V.naplaceno)})}
+    else if(!V?.placanje&&I?.placanje==="gotovina"){const d=String(I.datum||"").slice(0,10);R.push({d,t:"Kupovina",z:num(I.iznos?.ukupno),u:0});if(num(I.naplaceno))R.push({d,t:"Plaćeno pri dostavi",z:0,u:num(I.naplaceno)})}});
+  S.upl.forEach(x=>{if(num(x.iznos))R.push({d:String(x.datum||"").slice(0,10),t:"Uplata",z:0,u:num(x.iznos)})});
+  R.sort((a,b)=>a.d.localeCompare(b.d)||(b.z-a.z));let sd=0;R.forEach(r=>{sd+=r.z-r.u;r.sd=sd});
+  const Z=R.reduce((a,r)=>a+r.z,0),U=R.reduce((a,r)=>a+r.u,0);
+  const F=S.por.filter(p=>p.ver?.faktura?.broj&&p.ver?.dostava?.placanje!=="gotovina").sort((a,b)=>String(b.ver.faktura.datum).localeCompare(String(a.ver.faktura.datum)));
+  let h='<h2>Moja kartica</h2><div class="tiles"><div><span>Zaduženje</span><b>'+esc(din(Z))+'</b></div><div><span>Uplaćeno</span><b style="color:#15803d">'+esc(din(U))+'</b></div><div class="d"><span>Dugujem</span><b>'+esc(din(sd))+'</b></div></div>';
+  h+='<div class="card"><table><thead><tr><th>Datum</th><th>Promena</th><th class="r">Zaduženje</th><th class="r">Uplata</th><th class="r">Saldo</th></tr></thead><tbody>'+(R.slice().reverse().map(r=>'<tr><td>'+esc(datC(r.d))+'</td><td>'+esc(r.t)+'</td><td class="r">'+(r.z?esc(din(r.z)):"")+'</td><td class="r" style="color:#15803d">'+(r.u?esc(din(r.u)):"")+'</td><td class="r"><b>'+esc(din(r.sd))+'</b></td></tr>').join("")||'<tr><td colspan="5" class="empty">Nema promena.</td></tr>')+'</tbody></table></div>';
+  if(F.length)h+='<h3>Fakture</h3><div class="card"><table><thead><tr><th>Datum</th><th>Faktura</th><th class="r">Iznos</th></tr></thead><tbody>'+F.map(p=>'<tr><td>'+esc(datC(p.ver.faktura.datum))+'</td><td>br. '+esc(p.ver.faktura.broj)+'</td><td class="r">'+(num(p.ver.faktura.iznos)?esc(din(p.ver.faktura.iznos)):"")+'</td></tr>').join("")+'</tbody></table><p class="note" style="margin:6px 0 0">Fakture plaćate po rokovima sa fakture.</p></div>';
+  return h}
+
+/* ---------- radnje ---------- */
+function postavi(n,kol){kol=Math.max(0,Math.round(num(kol)));if(kol)S.korpa[n]=kol;else delete S.korpa[n];korpaSnimi()}
+document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.tab){S.tab=t.dataset.tab;S.korpaOtv=false;render();window.scrollTo(0,0);return}
+  if(t.dataset.kat!==undefined){S.kat=t.dataset.kat;render();return}
+  if(t.dataset.p){postavi(t.dataset.p,num(S.korpa[t.dataset.p])+1);S.keepScroll=true;render();return}
+  if(t.dataset.m){postavi(t.dataset.m,num(S.korpa[t.dataset.m])-1);S.keepScroll=true;render();return}
+  if(t.dataset.del){postavi(t.dataset.del,0);render();return}
+  if(t.dataset.act==="korpa"){S.korpaOtv=true;render();window.scrollTo(0,0);return}
+  if(t.dataset.act==="korpax"){S.nap=$("#nap")?.value||S.nap;S.korpaOtv=false;render();return}
+  if(t.dataset.act==="posalji"){await posalji(t);return}
+  if(t.dataset.otk){const n=S.nar.find(x=>x.id===t.dataset.otk);if(!n||n.status!=="poslato")return;if(!confirm("Otkazati ovu porudžbinu?"))return;try{await db.doc("narudzbe/"+n.id).update({status:"otkazano",otkazano:new Date().toISOString()});toast("Porudžbina je otkazana")}catch(x){toast("Nije uspelo: "+(x.code||x.message))}return}
+  if(t.dataset.ponovo){const [v,id]=t.dataset.ponovo.split(":");const src=v==="n"?S.nar.find(x=>x.id===id)?.stavke:(()=>{const p=S.por.find(x=>x.id===id);return p?.isporuka?.stavke||p?.ver?.dostava?.stavkeKes||p?.stavke})();let n=0;(src||[]).forEach(x=>{const a=artByName(x.bik);if(a&&zaProdaju(a)){postavi(a.naziv,num(S.korpa[a.naziv])+num(x.kol));n++}});
+    if(!n){toast("Nema artikala koji mogu da se poruče ovde");return}S.tab="poruci";S.korpaOtv=true;render();window.scrollTo(0,0);toast("Dodato u korpu: "+n);return}
+});
+document.addEventListener("input",e=>{if(e.target.id==="q"){S.q=e.target.value;const p=e.target.selectionStart;render();const q=$("#q");if(q){q.focus();try{q.setSelectionRange(p,p)}catch(x){}}}if(e.target.id==="nap")S.nap=e.target.value});
+document.addEventListener("change",e=>{if(e.target.dataset.k){postavi(e.target.dataset.k,e.target.value);S.keepScroll=true;render()}});
+async function posalji(b){const L=korpaLista(),z=korpaZbir();if(!L.length)return;S.nap=($("#nap")?.value||"").trim();
+  if(!confirm("Poslati porudžbinu Greenlab-u?\n"+L.map(x=>x.a.naziv+" × "+x.kol).join("\n")+"\nUkupno: "+din(z.uk)))return;b.disabled=true;
+  const doc={klijentId:S.kid,klijent:S.k?.naziv||"",linijaId:S.k?.linijaId||"",mejl:String(auth.currentUser?.email||"").toLowerCase(),uid:auth.currentUser?.uid||"",
+    stavke:L.map(x=>({bik:x.a.naziv,kol:x.kol,cena:num(x.a.cena),rabat:rabat(x.a.naziv),pdv:num(x.a.pdv??10),kategorija:x.a.kategorija||""})),iznos:r2(z.uk),osnovica:r2(z.os),napomena:S.nap,status:"poslato",vreme:new Date().toISOString()};
+  try{await db.collection("narudzbe").add(doc);S.korpa={};S.nap="";korpaSnimi();S.korpaOtv=false;S.tab="moje";render();window.scrollTo(0,0);toast("Porudžbina je poslata. Hvala!")}
+  catch(x){b.disabled=false;toast("Slanje nije uspelo ("+(x.code||x.message)+"). Pokušajte ponovo ili pozovite komercijalistu.")}}
+if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
