@@ -20,6 +20,9 @@ const MK_TIPOVI=[
   fajl:"Ovce_duplikati.xls",list:"STAMPA",po:8,pref:"M",cif:9,slovo:true,kol:["SLOVO","CEO","5","4","BAR"],vr:(b,s)=>[s,b,b.slice(0,5),b.slice(5),"173"+b]},
 ];
 const MK_KRATKO={goveda_stampa:"Goveda",ovce_stampa:"Ovce",svinje_stampa:"Svinje",goveda_duplikati:"Dupl. goveda II",goveda_duplikati_bez_II:"Dupl. goveda bez II",ovce_duplikati:"Dupl. ovce"};
+const MK_PO={svinje_stampa:{k:1000,max:10000,def:1000},ovce_stampa:{k:400,max:4800,def:1200},goveda_stampa:{k:100,max:2000,def:500}};
+const mkPoVr=t=>{let v=0;try{v=+JSON.parse(localStorage.getItem("mkPo")||"{}")[t.id]}catch(e){}return v>0?v:(MK_PO[t.id]?.def||t.poFajlu)};
+const mkPoSnimi=(t,v)=>{try{const o=JSON.parse(localStorage.getItem("mkPo")||"{}");o[t.id]=v;localStorage.setItem("mkPo",JSON.stringify(o))}catch(e){}};
 const MK_SEG=[["stanje","Stanje"],["baza","Baza brojeva"],["radni","Radni fajl"],["spremno","Pripremljeni fajlovi"],["odst","Odštampani fajlovi"],["matrice","Matrice"]];
 const mkT=id=>MK_TIPOVI.find(t=>t.id===id);
 const mkBr=n=>num(n).toLocaleString("sr");
@@ -147,9 +150,12 @@ async function mkRadni(el){
    +'<div class="sec"><h3>2. Spisak brojeva</h3>';
   if(t.izvor==="uprava"){const L=(S.brBaza?.fajlovi||[]).filter(f=>f.vrsta===t.vrsta);
     h+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px"><label class="f" style="margin:0">Iz baze brojeva ('+esc(t.vrsta)+')<select id="mkBazaSel" style="min-width:320px"><option value="">— izaberite fajl —</option>'+L.map(f=>'<option value="'+esc(f.id)+'"'+(f.id===S.mkIzBaze?" selected":"")+'>'+esc((f.naziv||"")+" – "+mkBr(f.n)+" br. ("+datC(f.datum||"")+")")+'</option>').join("")+'</select></label><button class="btn" id="mkBazaBtn">Učitaj</button></div>'}
+  if(t.kontingent){const P=MK_PO[t.id]||{k:100,max:5000},v=mkPoVr(t),O=[];for(let x=P.k;x<=P.max;x+=P.k)O.push(x);if(!O.includes(v))O.push(v);O.sort((a,b)=>a-b);
+    h+='<div class="mk-po"><label for="mkPo">Brojeva u jednom fajlu</label><select id="mkPo">'+O.map(x=>'<option value="'+x+'"'+(x===v?" selected":"")+'>'+mkBr(x)+'</option>').join("")+'<option value="drugo">drugo…</option></select><small class="note">po '+mkBr(P.k)+' · pamti se za '+esc(MK_KRATKO[t.id])+'</small></div>'}
   h+='<label class="mk-drop" id="mkDrop">Prevucite ovde spisak (Excel ili CSV) ili <u>kliknite da izaberete fajl</u><input type="file" id="mkFajl" accept=".xlsx,.xls,.csv,.txt" hidden></label>'
    +'<details style="margin-top:8px"><summary class="note" style="cursor:pointer">…ili nalepite brojeve</summary><textarea id="mkTxt" rows="4" style="width:100%;font-family:Consolas,monospace"></textarea><button class="btn sitno" id="mkTxtBtn" style="margin-top:6px">Proveri nalepljeno</button></details></div><div id="mkRez"></div>';
   el.innerHTML=h;
+  if($("#mkPo"))$("#mkPo").addEventListener("change",e=>{const s=e.target;let v=s.value;if(v==="drugo"){v=+prompt("Koliko brojeva u jednom fajlu?",mkPoVr(t))||0;if(!(v>0)){s.value=String(mkPoVr(t));return}if(![...s.options].some(o=>o.value===String(v))){const o=new Option(mkBr(v),v);s.add(o,s.options[s.options.length-1])}s.value=String(v)}mkPoSnimi(t,+v);s.dispatchEvent(new Event("input"))});
   el.querySelectorAll("[data-mktip]").forEach(b=>b.onclick=()=>{S.mkTip=b.dataset.mktip;S.mkIzBaze=null;S.mkProv=null;renderMarkice()});
   const proveri=async(redovi,izvor)=>{$("#mkRez").innerHTML='<div class="sec"><p class="note">Proveravam…</p></div>';S.mkProv={tip:t.id,izvor,...mkAnaliziraj(t,redovi)};mkCrtajProveru()};
   if($("#mkBazaBtn"))$("#mkBazaBtn").onclick=async()=>{const id=$("#mkBazaSel").value;if(!id)return;S.mkIzBaze=id;const f=S.brBaza.fajlovi.find(x=>x.id===id);$("#mkRez").innerHTML='<div class="sec"><p class="note">Učitavam brojeve iz baze…</p></div>';const L=await mkBrojeviIzBaze(f);proveri(L.map((x,i)=>({izv:"red "+(i+1),c:[x]})),f.naziv||"baza")};
@@ -170,10 +176,10 @@ function mkCrtajProveru(){
   if(vec.length)h+='<div class="mk-msg warn">'+mkBr(vec.length)+' od '+mkBr(raz.length)+' brojeva je već ranije pretvoreno u tabele za „'+esc(t.naziv)+'“ (npr. '+vec.slice(0,3).map(esc).join(", ")+').</div>';
   h+='<p class="note" style="margin:8px 0 2px">Prvi red tabele za laser:</p><div style="overflow-x:auto"><table class="mk-t mk-mono"><tr>'+H.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr><tr>'+r1.map(x=>'<td>'+esc(x)+'</td>').join("")+'</tr></table></div>';
   if(!p.greske.length){const pr=vec.length?'<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="mkPresk"'+(t.kontingent?" checked":"")+'> preskoči već napravljene</label>':"";
-    h+=t.kontingent?'<div class="mk-red"><label class="f">Naziv<input id="mkNaz" value="'+esc(t.prefiks+"_"+new Date().getFullYear())+'" style="width:140px"></label><label class="f">Brojeva po fajlu<input id="mkPo" type="number" min="1" value="'+t.poFajlu+'" style="width:100px"></label><label class="f">Prvi BR<input id="mkBR" type="number" min="1" value="'+sledBR+'" style="width:70px"></label>'+pr+'<span class="note" id="mkKol"></span><span style="flex:1"></span><button class="btn pri" id="mkNapravi">Napravi tabele</button></div>'
+    h+=t.kontingent?'<div class="mk-red"><label class="f">Naziv<input id="mkNaz" value="'+esc(t.prefiks+"_"+new Date().getFullYear())+'" style="width:140px"></label><label class="f">Prvi BR<input id="mkBR" type="number" min="1" value="'+sledBR+'" style="width:70px"></label>'+pr+'<span class="note" id="mkKol"></span><span style="flex:1"></span><button class="btn pri" id="mkNapravi">Napravi tabele</button></div>'
       :'<div class="mk-red"><label class="f">Naziv fajla<input id="mkNaz" value="'+esc(t.fajl.replace(".xls","")+"_"+p.izvor.replace(/[^\wčćšđžČĆŠĐŽ .-]+/g,"")+"_"+mkDanas())+'" style="width:380px"></label>'+pr+'<span style="flex:1"></span><button class="btn pri" id="mkNapravi">Napravi tabelu</button></div>'}
   $("#mkRez").innerHTML=h+'</div>';
-  const kol=()=>{if(!$("#mkPo"))return;const n=($("#mkPresk")?.checked?raz.length-vec.length:raz.length);$("#mkKol").textContent="→ "+Math.ceil(n/Math.max(1,+$("#mkPo").value))+" fajlova"};
+  const kol=()=>{if(!$("#mkPo"))return;const n=($("#mkPresk")?.checked?raz.length-vec.length:raz.length);$("#mkKol").textContent=mkBr(+$("#mkPo").value)+" u fajlu → "+Math.ceil(n/Math.max(1,+$("#mkPo").value||1))+" fajlova"};
   if($("#mkPo")){$("#mkPo").oninput=kol;kol()}if($("#mkPresk"))$("#mkPresk").onchange=kol;
   if($("#mkNapravi"))$("#mkNapravi").onclick=()=>mkNapravi(t,p,vec)}
 async function mkNapravi(t,p,vec){
