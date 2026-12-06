@@ -19,6 +19,7 @@ const MK_TIPOVI=[
  {id:"ovce_duplikati",naziv:"Ovce – duplikati",vrsta:"Ovce",izvor:"klijenti",
   fajl:"Ovce_duplikati.xls",list:"STAMPA",po:8,pref:"M",cif:9,slovo:true,kol:["SLOVO","CEO","5","4","BAR"],vr:(b,s)=>[s,b,b.slice(0,5),b.slice(5),"173"+b]},
 ];
+const MK_KRATKO={goveda_stampa:"Goveda",ovce_stampa:"Ovce",svinje_stampa:"Svinje",goveda_duplikati:"Dupl. goveda II",goveda_duplikati_bez_II:"Dupl. goveda bez II",ovce_duplikati:"Dupl. ovce"};
 const MK_SEG=[["stanje","Stanje"],["baza","Baza brojeva"],["radni","Radni fajl"],["spremno","Pripremljeni fajlovi"],["odst","Odštampani fajlovi"],["matrice","Matrice"]];
 const mkT=id=>MK_TIPOVI.find(t=>t.id===id);
 const mkBr=n=>num(n).toLocaleString("sr");
@@ -101,7 +102,7 @@ async function mkBrojeviIzBaze(f){
 const mkTipZaVrstu=v=>({Goveda:"goveda_stampa",Ovce:"ovce_stampa",Svinje:"svinje_stampa","Duplikati goveda":"goveda_duplikati"})[v];
 
 // ---------- crtanje (u stilu ostalih kartica) ----------
-const mkSegHtml=(L,izb,atr)=>'<div class="seg-l nv-seg">'+L.map(([k,n])=>'<button type="button" data-'+atr+'="'+k+'" aria-pressed="'+(izb===k)+'">'+n+'</button>').join("")+'</div>';
+const mkSegHtml=(L,izb,atr,kl)=>'<div class="seg-l nv-seg'+(kl?" "+kl:"")+'">'+L.map(([k,n])=>'<button type="button" data-'+atr+'="'+k+'" aria-pressed="'+(izb===k)+'">'+n+'</button>').join("")+'</div>';
 const mkPlocice=L=>'<div class="tiles st-tiles">'+L.map(([v,n,c,sub])=>'<div class="tile st-t" style="--c:'+(c||"#111")+'"><b>'+v+'</b><span>'+n+'</span>'+(sub?'<small>'+sub+'</small>':"")+'</div>').join("")+'</div>';
 async function renderMarkice(){
   const m=$("#main");if(!S.mk||!S.brBaza){m.innerHTML='<div class="sec"><p class="note">Učitavanje…</p></div>';await Promise.all([mkUcitaj(),brBazaUcitaj()]);if(S.tab!=="markice")return}
@@ -142,7 +143,7 @@ function mkBaza(el){
 // RADNI FAJL: izrada tabela za laser
 async function mkRadni(el){
   const t=mkT(S.mkTip);
-  let h='<div class="sec"><h3>1. Vrsta markica</h3>'+mkSegHtml(MK_TIPOVI.map(x=>[x.id,esc(x.naziv)]),t.id,"mktip")+'</div>'
+  let h='<div class="sec"><h3>1. Vrsta markica</h3>'+mkSegHtml(MK_TIPOVI.map(x=>[x.id,MK_KRATKO[x.id]]),t.id,"mktip","mk-mali")+'</div>'
    +'<div class="sec"><h3>2. Spisak brojeva</h3>';
   if(t.izvor==="uprava"){const L=(S.brBaza?.fajlovi||[]).filter(f=>f.vrsta===t.vrsta);
     h+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px"><label class="f" style="margin:0">Iz baze brojeva ('+esc(t.vrsta)+')<select id="mkBazaSel" style="min-width:320px"><option value="">— izaberite fajl —</option>'+L.map(f=>'<option value="'+esc(f.id)+'"'+(f.id===S.mkIzBaze?" selected":"")+'>'+esc((f.naziv||"")+" – "+mkBr(f.n)+" br. ("+datC(f.datum||"")+")")+'</option>').join("")+'</select></label><button class="btn" id="mkBazaBtn">Učitaj</button></div>'}
@@ -193,7 +194,7 @@ async function mkNapravi(t,p,vec){
 function mkSpremno(el){
   const t=mkT(S.mkSpTip),F=S.mk.fajlovi,ce=x=>F.filter(f=>f.tip===x.id&&f.status==="pripremljen"),ns=F.filter(f=>f.tip===t.id&&f.status==="na_stampi");
   const L=ce(t).sort((a,b)=>String(a.ime).localeCompare(String(b.ime)));
-  let h=mkSegHtml(MK_TIPOVI.map(x=>[x.id,esc(x.naziv)+' ('+ce(x).length+(F.some(f=>f.tip===x.id&&f.status==="na_stampi")?' · ⎙':'')+')']),t.id,"mksp")
+  let h=mkSegHtml(MK_TIPOVI.map(x=>[x.id,MK_KRATKO[x.id]+' ('+ce(x).length+(F.some(f=>f.tip===x.id&&f.status==="na_stampi")?' · ⎙':'')+')']),t.id,"mksp","mk-mali")
    +'<div class="sec"><h3>Na štampi – '+esc(t.naziv)+'</h3>'+(ns.length?'<div style="overflow-x:auto"><table class="mk-t"><thead><tr><th>Fajl</th><th class="n">Brojeva</th><th>Preuzeo</th><th>Kao</th><th></th></tr></thead><tbody>'+ns.map(f=>'<tr><td class="mk-mono">'+esc(f.ime)+'</td><td class="n">'+mkBr(f.n)+'</td><td>'+esc(f.naStampiKo||"")+' '+esc(mkVreme(f.naStampiOd))+'</td><td class="mk-mono">'+esc(t.fajl)+'</td><td class="n"><button class="btn sitno" data-mkdl="'+f.id+'">⬇ Preuzmi ponovo</button> <button class="btn sitno" data-mkvrati="'+f.id+'">Vrati u red</button> <button class="btn sitno pri" data-mkodst="'+f.id+'">✓ Odštampano</button></td></tr>').join("")+'</tbody></table></div>':'<p class="note" style="margin:0">Nijedna tabela nije na štampi. „Preuzmi za štampu“ preuzima tabelu pod imenom <b>'+esc(t.fajl)+'</b> koje EzCAD čita.</p>')+'</div>'
    +'<div class="sec"><h3>Čekaju na štampu ('+L.length+')</h3>'+(L.length?'<div class="mk-sk mk-sk2"><table class="mk-t"><thead><tr><th>Fajl</th><th class="n">Brojeva</th><th>Od – do</th><th>Napravio</th><th></th></tr></thead><tbody>'+L.map((f,i)=>'<tr><td class="mk-mono">'+esc(f.ime)+'</td><td class="n">'+mkBr(f.n)+'</td><td class="mk-mono">'+esc(f.prvi||"")+' – '+esc(f.poslednji||"")+'</td><td>'+esc(f.napravio||"")+' '+esc(mkVreme(f.vreme))+'</td><td class="n"><button class="btn sitno'+(i===0?" pri":"")+'" data-mkstampa="'+f.id+'">⬇ Preuzmi za štampu</button> <button class="btn sitno" data-mkoz="'+f.id+'">Već odštampan</button>'+(S.admin?' <button class="btn sitno" data-mkdel="'+f.id+'" title="Obriši">×</button>':"")+'</td></tr>').join("")+'</tbody></table></div>':'<p class="note">Nema tabela koje čekaju. Napravite ih u kartici <b>Radni fajl</b>.</p>')
    +'<div style="margin-top:10px"><label class="btn sitno">⬆ Uvezi gotove tabele (.xls) sa lasera<input type="file" id="mkUvoz" accept=".xls,.xlsx" multiple hidden></label> <small class="note">npr. iz foldera PRIPREMLJENI FAJLOVI lokalnog programa</small></div></div>';
