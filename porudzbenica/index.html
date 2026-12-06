@@ -1520,7 +1520,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 11:41<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 11:43<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1704,7 +1704,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 11:41<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 11:43<!--/GLVER--></div>
 
  </form>
 
@@ -5369,7 +5369,7 @@ function pakRows(){const ks=klijentiSaPor();const L=linija();const dani=L?.dani|
   return Object.values(P).map(r=>{const z=sav.find(x=>x.bik===r.bik&&!!x.visak===!!r.visak);const pr=z||r.visak?null:pakPrethodno(r.bik);return{...r,kanister:z?.kanister||pr?.kanister||(r.visak?"6":""),boja:z?.boja||pr?.boja||"",predlog:!z&&!!pr,ukupno:r.delovi.reduce((a,d)=>a+d.kol,0)}}).sort((a,b)=>((+a.kanister||9)-(+b.kanister||9))||a.bik.localeCompare(b.bik))}
 
 function pakOstalo(){const O={},n2=[];klijentiSaPor().forEach(k=>{const p=porOf(k.id);if(!p||!(p.ishod==="naruceno"||p.ishod==="n2"))return;(p.stavke||[]).forEach(s=>{if(!(num(s.kol)>0)||jeSeme(s.bik))return;const o=O[s.bik]=O[s.bik]||{bik:s.bik,uk:0,delovi:[]};o.uk+=num(s.kol);o.delovi.push({kol:s.kol,ko:k.naziv})});if(p.n2)n2.push({kol:p.n2Kol||"",ko:k.naziv})});return{L:Object.values(O).sort((a,b)=>a.bik.localeCompare(b.bik,"sr")),n2}}
-function pakOstaloHtml(){const {L,n2}=pakOstalo();if(!L.length&&!n2.length)return"";return`<div class="pk-os"><div class="pk-ot">Ostala roba u kombiju <small>sve osim semena</small></div>${L.map(o=>`<div class="pk-or"><b>${o.uk}</b><span>${esc(o.bik)}</span><small>${o.delovi.map(d=>`<b>${esc(d.kol)}</b> ${esc(d.ko)}`).join(" · ")}</small></div>`).join("")}${n2.length?`<div class="pk-or"><b>N2</b><span>tečni azot · ${n2.length} klij.</span><small>${n2.map(d=>(d.kol?`<b>${esc(d.kol)} kg</b> `:"")+esc(d.ko)).join(" · ")}</small></div>`:""}</div>`}
+function pakOstaloHtml(){const {L,n2}=pakOstalo();if(!L.length&&!n2.length)return"";return`<div class="pk-os"><div class="pk-ot">Roba u kombiju koja nije zamrznuto seme <small>markice, oprema, higijena, tečni azot…</small></div>${L.map(o=>`<div class="pk-or"><b>${o.uk}</b><span>${esc(o.bik)}</span><small>${o.delovi.map(d=>`<b>${esc(d.kol)}</b> ${esc(d.ko)}`).join(" · ")}</small></div>`).join("")}${n2.length?`<div class="pk-or"><b>N2</b><span>tečni azot · ${n2.length} klij.</span><small>${n2.map(d=>(d.kol?`<b>${esc(d.kol)} kg</b> `:"")+esc(d.ko)).join(" · ")}</small></div>`:""}</div>`}
 function pakHtml(){const R=pakRows();if(!R.length)return'<p class="note">Nema semena za kanistere.</p>'+pakOstaloHtml();
 
   const nedost=R.filter(r=>!r.kanister||!r.boja).length;
