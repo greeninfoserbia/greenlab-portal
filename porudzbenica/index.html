@@ -1444,6 +1444,10 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 .cen .rasa{width:3.2em;text-align:left;white-space:nowrap;font-size:.92em}
 .cu-kat td{background:#eef2f7;font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;padding:8px 10px!important;border-top:2px solid #1f2937}
 .cu-kat small{font-weight:400;color:var(--muted)}
+/* knjiga novca – svaki red u jednoj liniji (6.12.2026) */
+.kes-1r{table-layout:fixed;width:100%;min-width:760px}
+.kes-1r td,.kes-1r th{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kes-1r th:nth-child(1){width:88px}.kes-1r th:nth-child(2){width:150px}.kes-1r th:nth-child(3){width:26%}.kes-1r th:nth-child(4){width:80px}.kes-1r th:nth-child(5){width:110px}
 </style>
 
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14532d"><link rel="apple-touch-icon" href="ikona-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kretanje robe">
@@ -1454,7 +1458,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 10:47<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 10:49<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1638,7 +1642,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 10:47<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 10:49<!--/GLVER--></div>
 
  </form>
 
@@ -3194,7 +3198,7 @@ function knjHtml(){const t=S.nvT||"",ko=S.nvKo||"",mo=r=>S.admin||r.ko===S.me;co
   const zb=x=>R.filter(r=>r.tip===x).reduce((a,r)=>a+(x==="prodaja"||x==="faktura"?r.iz:Math.abs(x==="predaja"?r.cd:r.kd)),0);
   let h='<div class="sec"><h3>Knjiga novca <small>'+esc(mLabel(S.mesec))+' · '+R.length+' promena</small></h3><div class="lin-tr"><select id="nvT" aria-label="Vrsta"><option value="">Sve vrste</option>'+Object.entries(KNJ_TIP).map(([k,v])=>'<option value="'+k+'"'+(k===t?" selected":"")+'>'+esc(v)+'</option>').join("")+'</select>'+(S.admin?'<select id="nvKo" aria-label="Ko"><option value="">Svi</option>'+komImena().map(n=>'<option'+(n===ko?" selected":"")+'>'+esc(n)+'</option>').join("")+'</select>':'')+(downloads?'<button class="btn sitno" data-act="nvcsv">⬇ Excel (CSV)</button>':'')+'</div>';
   h+='<div class="kes-k">'+["prodaja","faktura","naplata","naplataDuga","predaja","pocetno"].map(x=>'<span class="kes-c">'+esc(KNJ_TIP[x])+': <b>'+esc(din(zb(x)))+'</b></span>').join("")+'</div>';
-  h+=R.length?'<div style="overflow-x:auto"><table class="kes-t"><thead><tr><th>Datum</th><th>Vrsta</th><th>Klijent</th><th>Ko</th><th class="n">Iznos</th><th>Opis</th></tr></thead><tbody>'+R.slice().reverse().map(r=>'<tr><td>'+esc(datC(r.dat))+'</td><td>'+esc(KNJ_TIP[r.tip])+'</td><td>'+(r.ref&&!/:/.test(r.ref)?'<span class="kes-lnk" data-ver="'+esc(r.ref)+'" role="button" tabindex="0">'+esc(r.kl)+'</span>':esc(r.kl||""))+'</td><td>'+esc(r.ko||"")+'</td><td class="n">'+esc(din(r.tip==="prodaja"||r.tip==="faktura"?r.iz:r.tip==="predaja"?-r.cd:Math.abs(r.kd)))+'</td><td><small>'+esc(r.opis||"")+'</small></td></tr>').join("")+'</tbody></table></div>':'<p class="note" style="margin:0">Nema promena.</p>';
+  h+=R.length?'<div style="overflow-x:auto"><table class="kes-t kes-1r"><thead><tr><th>Datum</th><th>Vrsta</th><th>Klijent</th><th>Ko</th><th class="n">Iznos</th><th>Opis</th></tr></thead><tbody>'+R.slice().reverse().map(r=>'<tr><td>'+esc(datC(r.dat))+'</td><td>'+esc(KNJ_TIP[r.tip])+'</td><td>'+(r.ref&&!/:/.test(r.ref)?'<span class="kes-lnk" data-ver="'+esc(r.ref)+'" role="button" tabindex="0">'+esc(r.kl)+'</span>':esc(r.kl||""))+'</td><td>'+esc(r.ko||"")+'</td><td class="n">'+esc(din(r.tip==="prodaja"||r.tip==="faktura"?r.iz:r.tip==="predaja"?-r.cd:Math.abs(r.kd)))+'</td><td title="'+esc(r.opis||"")+'"><small>'+esc(r.opis||"")+'</small></td></tr>').join("")+'</tbody></table></div>':'<p class="note" style="margin:0">Nema promena.</p>';
   return h+'</div>'}
 async function nvCsv(){const mo=r=>S.admin||r.ko===S.me;const R=knjiga().filter(r=>String(r.dat).startsWith(S.mesec)&&mo(r));const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
   const csv="\ufeff"+["Datum;Vrsta;Klijent;Komercijalista;Prodato;Promena duga klijenta;Promena novca kod komercijaliste;Doza;Opis"].concat(R.map(r=>[r.dat,KNJ_TIP[r.tip],r.kl,r.ko,String(r2(r.iz)).replace(".",","),String(r2(r.kd)).replace(".",","),String(r2(r.cd)).replace(".",","),r.doz||"",r.opis].map(q).join(";"))).join("\r\n");
