@@ -78,6 +78,12 @@ function mkRedovi(t,brojevi){
   const zap=[];brojevi.forEach(k=>{for(let i=0;i<(t.ponovi||1);i++)zap.push(mkRazdvoji(t,k))});
   const H=[];for(let i=1;i<=t.po;i++)t.kol.forEach(k=>H.push(t.pref+i+"_"+k));
   const prazan=H.map(()=>" "),rows=[H,prazan.slice()];
+  // duplikati goveda (matrica sa lasera): par (isti broj 2× – EARTAG_TYPE 2) uvek ceo red D1=D2; pojedinačni se slažu po dva u red
+  if(t.po===2&&!t.ponovi){let cek=null;for(let i=0;i<zap.length;i++){const z=zap[i],sl=zap[i+1];
+      if(sl&&sl.b===z.b&&sl.s===z.s){rows.push([...t.vr(z.b,z.s),...t.vr(z.b,z.s)]);i++}
+      else if(cek){rows.push([...t.vr(cek.b,cek.s),...t.vr(z.b,z.s)]);cek=null}else cek=z}
+    if(cek)rows.push([...t.vr(cek.b,cek.s),...t.kol.map(()=>" ")]);
+    rows.push(prazan.slice());return rows}
   for(let i=0;i<zap.length;i+=t.po){const r=[];for(let j=0;j<t.po;j++){const z=zap[i+j];r.push(...(z?t.vr(z.b,z.s):t.kol.map(()=>" ")))}rows.push(r)}
   rows.push(prazan.slice());return rows}
 async function mkPreuzmiXls(t,brojevi,ime){
@@ -123,7 +129,7 @@ const MK_STANJE=[["Goveda",["goveda_stampa"]],["Ovce",["ovce_stampa"]],["Svinje"
 function mkStanje(el){
   const F=S.mk.fajlovi,B=S.brBaza?.fajlovi||[];
   const za=t=>{const L=F.filter(f=>f.tip===t.id),z=s=>L.filter(f=>f.status===s).reduce((a,f)=>a+num(f.n),0);
-    return{zad:t.izvor==="uprava"?B.filter(f=>f.vrsta===t.vrsta).reduce((a,f)=>a+num(f.n),0):L.reduce((a,f)=>a+num(f.n),0),pr:z("pripremljen"),ns:z("na_stampi"),od:z("odstampan"),fp:L.filter(f=>f.status==="pripremljen").length,fo:L.filter(f=>f.status==="odstampan").length}};
+    return{zad:(t.izvor==="uprava"&&B.filter(f=>f.vrsta===t.vrsta).reduce((a,f)=>a+num(f.n),0))||L.reduce((a,f)=>a+num(f.n),0),pr:z("pripremljen"),ns:z("na_stampi"),od:z("odstampan"),fp:L.filter(f=>f.status==="pripremljen").length,fo:L.filter(f=>f.status==="odstampan").length}};
   const R=MK_STANJE.map(([naz,ids])=>{const r={naz,ima:ids.length>0,zad:0,pr:0,ns:0,od:0,fp:0,fo:0};ids.forEach(id=>{const x=za(mkT(id));for(const k in x)r[k]+=x[k]});return r});
   const sum=k=>R.reduce((a,r)=>a+r[k],0),proc=r=>r.zad?Math.round(r.od/r.zad*100):0;
   const traka=r=>'<span class="mk-tr" title="odštampano '+mkBr(r.od)+' od '+mkBr(r.zad)+'"><i style="width:'+Math.min(100,proc(r))+'%;background:#16a34a"></i><i style="width:'+(r.zad?Math.min(100-proc(r),(r.pr+r.ns)/r.zad*100):0)+'%;background:#bbf7d0"></i></span>'+proc(r)+'%';
@@ -139,8 +145,10 @@ function mkBaza(el){
   const obr=(t,f)=>{const ist=mkIstorija(t);if(!ist.size)return 0;let n=0;(f.segmenti||[]).forEach(s=>{const a=brDeo(s.od),b=brDeo(s.do);if(a&&b&&brIsti(a,b)){for(let x=a.n;x<=b.n;x++){const k=brSastavi(a,x).replace(/^RS(71)?/,(_m,g)=>g?"71":"");if(ist.has(k))n++}}});return n};
   el.innerHTML=["Goveda","Ovce","Svinje","Duplikati goveda"].map(v=>{const L=B.filter(f=>f.vrsta===v).sort((a,b)=>String(b.datum).localeCompare(String(a.datum))||String(b.vreme||"").localeCompare(String(a.vreme||""))),t=mkT(mkTipZaVrstu(v));
     return '<div class="sec mk-okv"><h3>'+v+' <small>'+L.length+' fajl(ova) · '+mkBr(L.reduce((a,f)=>a+num(f.n),0))+' brojeva · najnoviji gore</small></h3>'+(L.length?'<div class="mk-sk"><table class="mk-t"><thead><tr><th>Datum</th><th>Fajl</th><th class="n">Brojeva</th><th>Od – do</th><th class="n">Obrađeno</th><th></th></tr></thead><tbody>'
-      +L.map(f=>{const o=obr(t,f);return '<tr><td>'+esc(datC(f.datum||""))+'</td><td'+(f.napomena?' title="'+esc(f.napomena)+'"':"")+'>'+esc(f.naziv||"")+'</td><td class="n">'+mkBr(f.n)+'</td><td class="mk-mono">'+esc(f.prvi||"")+' – '+esc(f.poslednji||"")+'</td><td class="n">'+(o>=num(f.n)&&o?'<span style="color:#15803d">sve</span>':mkBr(o))+'</td><td class="n"><button class="btn sitno pri" data-mkobr="'+esc(f.id)+'">Obradi</button></td></tr>'}).join("")+'</tbody></table></div>':'<p class="note" style="margin:0">Nema fajlova. Brojeve od Uprave unesite u kartici <b>Brojevi</b>.</p>')+'</div>'}).join("")
+      +L.map(f=>{const o=obr(t,f);return '<tr><td>'+esc(datC(f.datum||""))+'</td><td'+(f.napomena?' title="'+esc(f.napomena)+'"':"")+'>'+esc(f.naziv||"")+'</td><td class="n">'+mkBr(f.n)+'</td><td class="mk-mono">'+esc(f.prvi||"")+' – '+esc(f.poslednji||"")+'</td><td class="n">'+(o>=num(f.n)&&o?'<span style="color:#15803d">sve</span>':mkBr(o))+'</td><td class="n"><button class="btn sitno pri" data-mkobr="'+esc(f.id)+'">Obradi</button></td></tr>'}).join("")+'</tbody></table></div>':'<p class="note" style="margin:0">Nema fajlova'+(v==="Duplikati goveda"?'':'. Brojeve od Uprave unesite u kartici <b>Brojevi</b>')+'.</p>')
+      +(v==="Duplikati goveda"?'<div style="margin-top:8px"><label class="btn pri">⬆ Učitaj fajl od Uprave (duplikati goveda)<input type="file" id="mkDgF" accept=".csv,.txt,.xls,.xlsx" hidden></label> <small class="note">npr. BOVINE_DUPLICATE_EARTAGS_….csv – odmah ide u Radni fajl na proveru</small></div>':"")+'</div>'}).join("")
     +'<p class="note" style="margin:4px 0 0">Duplikati ovce i goveda bez II (spiskovi klijenata) idu direktno u <b>Radni fajl</b>.</p>';
+  if($("#mkDgF"))$("#mkDgF").onchange=e=>{const f=e.target.files[0];if(!f)return;S.mkTip="goveda_duplikati";S.mkSeg="radni";S.mkIzBaze=null;S.mkProv=null;S.mkFajlZaRadni=f;renderMarkice()};
   el.querySelectorAll("[data-mkobr]").forEach(b=>b.onclick=async()=>{const f=B.find(x=>x.id===b.dataset.mkobr);S.mkTip=mkTipZaVrstu(f.vrsta);S.mkSeg="radni";S.mkIzBaze=f.id;S.mkProv=null;renderMarkice()})}
 
 // RADNI FAJL: izrada tabela za laser
@@ -163,6 +171,7 @@ async function mkRadni(el){
   $("#mkFajl").onchange=e=>{if(e.target.files[0])fajl(e.target.files[0])};
   const d=$("#mkDrop");d.ondragover=e=>{e.preventDefault();d.classList.add("on")};d.ondragleave=()=>d.classList.remove("on");d.ondrop=e=>{e.preventDefault();d.classList.remove("on");if(e.dataTransfer.files[0])fajl(e.dataTransfer.files[0])};
   $("#mkTxtBtn").onclick=()=>proveri(mkRedoviIzTeksta($("#mkTxt").value),"nalepljeno");
+  if(S.mkFajlZaRadni){const f=S.mkFajlZaRadni;S.mkFajlZaRadni=null;fajl(f);return}
   if(S.mkIzBaze&&!S.mkProv&&$("#mkBazaBtn"))$("#mkBazaBtn").click();else if(S.mkProv&&S.mkProv.tip===t.id)mkCrtajProveru()}
 function mkCrtajProveru(){
   const p=S.mkProv,t=mkT(p.tip),ist=mkIstorija(t),raz=[...new Set(p.zap)],vec=raz.filter(k=>ist.has(k));
