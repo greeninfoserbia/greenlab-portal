@@ -1442,6 +1442,8 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 .bik-g .bik-table .x{all:unset;cursor:pointer;color:#9ca3af;font-size:.9rem;padding:0 4px;line-height:1}
 .bik-g .bik-table .x:hover{color:#c8102e}
 .cen .rasa{width:3.2em;text-align:left;white-space:nowrap;font-size:.92em}
+.cu-kat td{background:#eef2f7;font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;padding:8px 10px!important;border-top:2px solid #1f2937}
+.cu-kat small{font-weight:400;color:var(--muted)}
 </style>
 
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14532d"><link rel="apple-touch-icon" href="ikona-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kretanje robe">
@@ -4386,7 +4388,7 @@ function cenUrediHtml(){if(!S.admin)return"";return `<div class="sec"><h3>Cenovn
 
   <div style="overflow-x:auto"><table><thead><tr><th>Artikal</th><th>Rasa / oznaka</th><th>Kategorija</th><th class="n">Cena (din)</th><th class="n">PDV</th><th></th></tr></thead><tbody>
 
-  ${S.art.filter(a=>a.aktivan!==false&&(!S.cq||a.naziv.toLowerCase().includes(S.cq.toLowerCase()))).sort((a,b)=>(a.kategorija||"Seme").localeCompare(b.kategorija||"Seme")||a.naziv.localeCompare(b.naziv)).map(a=>`<tr>
+  ${S.art.filter(a=>a.aktivan!==false&&(!S.cq||a.naziv.toLowerCase().includes(S.cq.toLowerCase()))).sort((a,b)=>(a.kategorija||"Seme").localeCompare(b.kategorija||"Seme")||a.naziv.localeCompare(b.naziv)).map((a,i,L)=>(i===0||(L[i-1].kategorija||"Seme")!==(a.kategorija||"Seme")?`<tr class="cu-kat"><td colspan="6">${esc(a.kategorija||"Seme")} <small>${L.filter(x=>(x.kategorija||"Seme")===(a.kategorija||"Seme")).length}</small></td></tr>`:"")+`<tr>
 
    <td><b>${esc(a.naziv)}</b></td><td>${1?`<input data-ac="${esc(a.id)}" data-af="rasa" maxlength="4" value="${esc(a.rasa||"")}" class="big" style="width:64px;min-height:38px;text-transform:uppercase" placeholder="—" aria-label="Rasa">`:""}</td><td><select data-ac="${esc(a.id)}" data-af="kategorija" class="big" style="min-height:38px">${KAT.map(c=>`<option${(a.kategorija||"Seme")===c?" selected":""}>${c}</option>`).join("")}</select></td>
 
