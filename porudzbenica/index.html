@@ -1436,7 +1436,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->05.12.2026 21:52<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->6.12.2026 · 1<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1620,7 +1620,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->05.12.2026 21:52<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->6.12.2026 · 1<!--/GLVER--></div>
 
  </form>
 
@@ -4743,7 +4743,7 @@ function pickerHtml(){const kat={};S.art.filter(a=>a.aktivan!==false).forEach(a=
 
   <div id="noviArt" class="item" hidden><div class="grid2"><label class="f">Naziv artikla<input id="naNaziv" autocomplete="off"></label><label class="f">Cena bez PDV-a (din)<input id="naCena" inputmode="decimal"></label></div>
 
-  <div class="grid2"><label class="f">Kategorija<select id="naKat">${KAT.map(c=>`<option>${c}</option>`).join("")}</select></label><label class="f" style="align-self:center;flex-direction:row"><span><input type="checkbox" id="naSave" checked> Dodaj i u cenovnik</span></label></div>
+  <div class="grid2"><label class="f">Kategorija<select id="naKat">${KAT.map(c=>`<option>${c}</option>`).join("")}</select></label>${S.admin?'<label class="f" style="align-self:center;flex-direction:row"><span><input type="checkbox" id="naSave" checked> Dodaj i u cenovnik</span></label>':'<p class="note" style="margin:0;align-self:center">Stavka ide samo u ovu porudžbinu. U cenovnik je dodaje administrator.</p>'}</div>
 
   <button class="btn pri" data-act="addnovi">Dodaj stavku</button></div>`}
 
@@ -4769,7 +4769,7 @@ async function saveOrder(){
 
   if(await write(db.doc("porudzbine/"+porId(D.k.id)),doc)){
 
-    for(const s of st){if(!S.artikli.some(a=>a.toUpperCase()===s.bik)){await write(db.doc("artikli/"+slug(s.bik)),{naziv:s.bik})}}
+    if(S.admin)for(const s of st){if(!S.artikli.some(a=>a.toUpperCase()===s.bik)){await write(db.doc("artikli/"+slug(s.bik)),{naziv:s.bik})}}
 
     closeSheet();toast("Sačuvano: "+D.k.naziv)}
 
@@ -4925,7 +4925,7 @@ async function saveIsp(){syncInputs();const k=D.k;const p0=()=>porOf(k.id,D.mese
 
   if(!ok)return;
 
-  for(const s of st){if(!S.artikli.some(a=>a.toUpperCase()===s.bik))await write(db.doc("artikli/"+slug(s.bik)),{naziv:s.bik})}
+  if(S.admin)for(const s of st){if(!S.artikli.some(a=>a.toUpperCase()===s.bik))await write(db.doc("artikli/"+slug(s.bik)),{naziv:s.bik})}
 
   {const upd={};if(!k.placanje)upd.placanje=D.placanje;const nt=String(D.pods||"").trim();if(nt!==(k.podsetnik?.tekst||""))upd.podsetnik=nt?{tekst:nt,datum:D.datum,uneo:S.me||""}:null;if(Object.keys(upd).length)await write(db.doc("klijenti/"+k.id),upd,"update")}
 
@@ -5592,7 +5592,10 @@ function renderBikovi(){
 
   Object.values(S.bikovi).forEach(b=>{const id=slug(b.naziv||b.id||"");if(id)map[id]={id,naziv:b.naziv||b.id,hb:b.hb||"",idBroj:b.idBroj||""}});
 
-  S.art.filter(a=>a.aktivan!==false).forEach(a=>{const id=slug(a.naziv);if(!map[id])map[id]={id,naziv:a.naziv,hb:"",idBroj:""}});
+  /* samo bikovi (zamrznuto seme) – bez markica, hemije i ostalih artikala iz cenovnika (6.12.2026) */
+  const jeSeme=a=>prGrupa(a)==="Zamrznuto seme",nijeBik=new Set(S.art.filter(a=>!jeSeme(a)).map(a=>slug(a.naziv)));
+  Object.keys(map).forEach(id=>{if(nijeBik.has(id)&&!map[id].hb&&!map[id].idBroj)delete map[id]});
+  S.art.filter(a=>a.aktivan!==false&&jeSeme(a)).forEach(a=>{const id=slug(a.naziv);if(!map[id])map[id]={id,naziv:a.naziv,hb:"",idBroj:""}});
 
   const lista=Object.values(map).filter(a=>!q||String(a.naziv||"").toLowerCase().includes(q)||String(a.hb||"").includes(q)||String(a.idBroj||"").includes(q)).sort((a,b)=>String(a.naziv||"").localeCompare(String(b.naziv||""),"sr"));
 
@@ -5682,7 +5685,7 @@ function renderPodesavanja(ks){
 
   <p class="note" style="margin:0">Nivo se dodeljuje klijentu u „Izmeni podatke o klijentu“. Na isporuci se rabat sam upisuje po stavci i može se ručno promeniti.</p></div>
 
-  <div class="sec"><h3>Cenovnik <small>cene bez PDV-a, ${S.art.filter(a=>a.aktivan!==false).length} artikala</small></h3>
+  ${S.admin?`<div class="sec"><h3>Cenovnik <small>cene bez PDV-a, ${S.art.filter(a=>a.aktivan!==false).length} artikala</small></h3>
 
   <input class="big" id="cq" type="search" placeholder="Traži artikal" value="${esc(S.cq||"")}" aria-label="Traži artikal">
 
@@ -5702,7 +5705,7 @@ function renderPodesavanja(ks){
 
   <div class="grid2"><label class="f">Novi artikal<input id="caNaziv" placeholder="npr. MARKICE M10"></label><label class="f">Cena bez PDV-a<input id="caCena" inputmode="decimal"></label></div>
 
-  <div class="grid2"><label class="f">Kategorija<select id="caKat">${KAT.map(c=>`<option>${c}</option>`).join("")}</select></label><button class="btn" data-act="artnew" style="align-self:end">Dodaj u cenovnik</button></div></div>
+  <div class="grid2"><label class="f">Kategorija<select id="caKat">${KAT.map(c=>`<option>${c}</option>`).join("")}</select></label><button class="btn" data-act="artnew" style="align-self:end">Dodaj u cenovnik</button></div></div>`:`<div class="sec"><h3>Cenovnik</h3><p class="note" style="margin:0">Artikle u cenovniku dodaje, briše i menja samo administrator. Cenovnik pogledaj u kartici <b>Cenovnik</b>.</p></div>`}
 
   <div class="sec"><h3>Linije dostave <small>${S.linije.length}</small></h3>${S.linije.map(l=>{
 
@@ -5755,7 +5758,7 @@ document.addEventListener("click",async e=>{
 
   if(t.dataset.isp){const pid=porId(t.dataset.isp),pp=(S.porSvi||[]).find(x=>x.id===pid);if(pp&&!pp.isporuka&&mozeBrzo(pp)){dostaviBrzo(pid,true);return}openIsp(t.dataset.isp);return}
 
-  if(t.dataset.artdel){const a=S.art.find(x=>x.id===t.dataset.artdel);if(a&&await write(db.doc("artikli/"+a.id),{aktivan:false},"update"))toast("Uklonjeno iz cenovnika: "+a.naziv);return}
+  if(t.dataset.artdel){if(!S.admin){toast("Artikle briše samo administrator");return}const a=S.art.find(x=>x.id===t.dataset.artdel);if(a&&await write(db.doc("artikli/"+a.id),{aktivan:false},"update"))toast("Uklonjeno iz cenovnika: "+a.naziv);return}
 
   if(t.dataset.predl){const l=S.linije.find(x=>x.id===t.dataset.predl);const r=linijaDatumi(l,S.mesec);const pd=r?.predlozi?.[+t.dataset.pi]?.dani;if(pd&&await write(db.doc("linije/"+l.id),{plan:{[S.mesec]:pd}},"update"))toast("Termin izabran: "+Object.values(pd).map(kratkiD).join(" – "));return}
 
@@ -6002,7 +6005,7 @@ document.addEventListener("click",async e=>{
 
     case"addnovi":{const n=$("#naNaziv").value.trim().toUpperCase().replace(/\s+/g," ");if(!n){toast("Upiši naziv artikla");break}const c=$("#naCena").value.trim(),kat=$("#naKat").value;
 
-      if($("#naSave").checked&&!artByName(n))await write(db.doc("artikli/"+slug(n)),{naziv:n,kategorija:kat,cena:c===""?"":num(c),pdv:pdvZa(kat),aktivan:true,izvor:S.cen?.oznaka||"",datumCene:danas()});
+      if(S.admin&&$("#naSave")?.checked&&!artByName(n))await write(db.doc("artikli/"+slug(n)),{naziv:n,kategorija:kat,cena:c===""?"":num(c),pdv:pdvZa(kat),aktivan:true,izvor:S.cen?.oznaka||"",datumCene:danas()});
 
       if(!D.stavke.some(s=>s.bik===n))D.stavke.push(D.isp?{bik:n,kol:"",cena:c===""?"":num(c),rabat:(D.rabatDef!==""&&D.rabatDef!=null)?D.rabatDef:rabatZaPl(D.k,n,D.placanje),pdv:pdvZa(kat),por:0}:{bik:n,kol:""});D.ishod="";redraw();break}
 
@@ -6010,9 +6013,9 @@ document.addEventListener("click",async e=>{
 
       if(await write(db.collection("uplate").doc("u-"+Date.now().toString(36)),{linijaId:S.linijaId,klijentId:D.k.id,klijent:D.k.naziv,iznos:r2(iz),datum:dt||danas(),uneo:S.me||"",vreme:new Date().toISOString()})){toast("Naplata upisana");setTimeout(()=>{if(D&&D.k&&!D.isp&&!D.forma){syncInputs();drawSheet()}},400)}break}
 
-    case"censtari":{const C=S.cen||{};if(!C.oznaka)break;const st=S.art.filter(a=>a.aktivan!==false&&a.izvor!==C.oznaka);if(!st.length)break;if(!confirm("Skloniti "+st.length+" artikala koji nisu u cenovniku od "+datC(C.datum)+"? Istorija porudžbina ostaje."))break;let n=0;for(const a of st){if(await write(db.doc("artikli/"+a.id),{aktivan:false},"update"))n++;else break}toast("Sklonjeno: "+n);break}
+    case"censtari":{if(!S.admin)break;const C=S.cen||{};if(!C.oznaka)break;const st=S.art.filter(a=>a.aktivan!==false&&a.izvor!==C.oznaka);if(!st.length)break;if(!confirm("Skloniti "+st.length+" artikala koji nisu u cenovniku od "+datC(C.datum)+"? Istorija porudžbina ostaje."))break;let n=0;for(const a of st){if(await write(db.doc("artikli/"+a.id),{aktivan:false},"update"))n++;else break}toast("Sklonjeno: "+n);break}
 
-    case"artnew":{const n=$("#caNaziv").value.trim().toUpperCase().replace(/\s+/g," ");if(!n){toast("Upiši naziv artikla");break}if(artByName(n)&&artByName(n).aktivan!==false){toast("Taj artikal već postoji");break}const c=$("#caCena").value.trim(),kat=$("#caKat").value;
+    case"artnew":{if(!S.admin){toast("Artikle dodaje samo administrator");break}const n=$("#caNaziv").value.trim().toUpperCase().replace(/\s+/g," ");if(!n){toast("Upiši naziv artikla");break}if(artByName(n)&&artByName(n).aktivan!==false){toast("Taj artikal već postoji");break}const c=$("#caCena").value.trim(),kat=$("#caKat").value;
 
       if(await write(db.doc("artikli/"+slug(n)),{naziv:n,kategorija:kat,cena:c===""?"":num(c),pdv:pdvZa(kat),aktivan:true,izvor:S.cen?.oznaka||"",datumCene:danas()}))toast("Dodato u cenovnik: "+n);break}
 
@@ -6225,7 +6228,7 @@ document.addEventListener("change",e=>{if(e.target.dataset?.otpadd){otpUpload(e.
 
   if(e.target.id==="pick"&&D){const v=e.target.value;if(!v)return;if(v==="__novi"){$("#noviArt").hidden=false;$("#naNaziv").focus();return}syncInputs();const a=S.art.find(x=>x.id===v);if(a)addBik(a.naziv)}
 
-  if(e.target.dataset?.ac){const a=S.art.find(x=>x.id===e.target.dataset.ac);if(!a)return;const f=e.target.dataset.af;let v=e.target.value;if(f==="cena")v=v.trim()===""?"":num(v);if(f==="pdv")v=+v;
+  if(e.target.dataset?.ac){const a=S.art.find(x=>x.id===e.target.dataset.ac);if(!a||!S.admin)return;const f=e.target.dataset.af;let v=e.target.value;if(f==="cena")v=v.trim()===""?"":num(v);if(f==="pdv")v=+v;
 
     const upd={[f]:v};if(f==="kategorija")upd.pdv=pdvZa(v);if(f==="cena")upd.datumCene=danas();write(db.doc("artikli/"+a.id),upd,"update").then(ok=>ok&&toast("Cenovnik: "+a.naziv+" sačuvan"))}
 
