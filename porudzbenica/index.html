@@ -1520,7 +1520,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 11:39<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 11:41<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1704,7 +1704,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 11:39<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 11:41<!--/GLVER--></div>
 
  </form>
 
@@ -6407,11 +6407,17 @@ document.addEventListener("input",e=>{if(e.target.id!=="nvQ")return;S.nvQ=e.targ
   ["pointerdown","scroll","keydown"].forEach(v=>document.addEventListener(v,hide,true));
 })();
 
-/* 📞 poziv: potvrda pa poziv; na računaru se broj i kopira (6.12.2026) */
-document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(!a)return;e.preventDefault();e.stopPropagation();
-  const br=decodeURIComponent(a.getAttribute("href").slice(4)),ime=a.dataset.ime||"";if(!br)return;
-  if(!confirm("📞 Pozvati "+(ime?ime+" – ":"")+br+" ?"))return;try{navigator.clipboard&&navigator.clipboard.writeText(br)}catch(x){}
-  location.href="tel:"+br;if(!matchMedia("(pointer:coarse)").matches){const t=document.createElement("div");t.className="toast";t.textContent="📞 "+br+" – broj je kopiran. Sa računara poziv ide preko povezanog telefona; ako se ništa ne otvori, pozovi sa telefona.";document.body.appendChild(t);setTimeout(()=>t.remove(),6000)}},true);
+/* 📞 poziv: izbor Telefon ili Viber (6.12.2026) */
+(function(){const css=document.createElement("style");css.textContent="#glPoz{position:fixed;inset:0;z-index:99998;background:rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center}#glPoz .pz{background:#fff;border-radius:14px;padding:16px 18px;min-width:280px;max-width:92vw;box-shadow:0 12px 40px rgba(0,0,0,.25);font-family:inherit}#glPoz h4{margin:0 0 2px;font-size:1rem}#glPoz .br{font-size:1.1rem;font-weight:700;margin:0 0 12px;letter-spacing:.02em}#glPoz .bb{display:grid;gap:8px}#glPoz .bb a,#glPoz .bb button{display:flex;align-items:center;justify-content:center;gap:8px;height:42px;border-radius:10px;font-weight:700;font-size:.95rem;text-decoration:none;cursor:pointer;border:1.5px solid #111;background:#fff;color:#111}#glPoz .bb .tel{background:#16a34a;border-color:#16a34a;color:#fff}#glPoz .bb .vib{background:#7360f2;border-color:#7360f2;color:#fff}#glPoz small{display:block;color:#64748b;font-size:.72rem;margin-top:8px;line-height:1.35}";document.head.appendChild(css)})();
+function glMedj(br){let d=String(br).replace(/[^\d+]/g,"");if(d.startsWith("00"))d="+"+d.slice(2);else if(d.startsWith("0"))d="+381"+d.slice(1);else if(d.startsWith("381"))d="+"+d;else if(!d.startsWith("+"))d="+381"+d;return d}
+function glPozovi(br,ime){document.getElementById("glPoz")?.remove();const m=glMedj(br),w=document.createElement("div");w.id="glPoz";
+  const e=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  w.innerHTML='<div class="pz" role="dialog" aria-label="Poziv"><h4>📞 Pozovi'+(ime?' '+e(ime):'')+'</h4><div class="br">'+e(br)+'</div><div class="bb"><a class="tel" href="tel:'+e(m)+'" data-glpoz="tel">📞 Telefon – običan poziv</a><a class="vib" href="viber://call?number='+encodeURIComponent(m)+'" data-glpoz="vib">Viber poziv</a><button type="button" data-glpoz="x">Odustani</button></div><small>Na računaru: „Telefon“ ide preko povezanog mobilnog (Windows „Povezivanje telefona“), „Viber“ preko Vibera na računaru. Broj se i kopira.</small></div>';
+  document.body.appendChild(w);try{navigator.clipboard&&navigator.clipboard.writeText(br)}catch(x){}
+  w.addEventListener("click",ev=>{const b=ev.target.closest("[data-glpoz]");if(ev.target===w||b?.dataset.glpoz==="x"){ev.preventDefault();w.remove();return}if(b)setTimeout(()=>w.remove(),300)})}
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(!a||a.closest("#glPoz"))return;e.preventDefault();e.stopPropagation();
+  const br=decodeURIComponent(a.getAttribute("href").slice(4));if(br)glPozovi(br,a.dataset.ime||"")},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("glPoz")?.remove()});
 </script>
 
 </body>
