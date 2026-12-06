@@ -1532,7 +1532,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 13:41<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 13:43<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1718,7 +1718,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 13:41<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 13:43<!--/GLVER--></div>
 
  </form>
 
@@ -5277,7 +5277,7 @@ async function saveKlijent(){syncForm();const k=D.k;if(!k.naziv){toast("Upiši n
 /* ---------- utovar ---------- */
 
 /* Linija – desno: veći okviri, kontrolna dugmad složena u traku ispod (6.12.2026) */
-function pakGore(){const b=document.querySelector('#main [data-act="paksave"]');if(!b)return;const t=b.closest(".toggle"),sec=t&&t.closest(".sec"),h=sec&&sec.querySelector(":scope>h3");if(!t||!h||t.classList.contains("pk-gore"))return;t.classList.add("pk-gore");h.after(t);const sv=t.querySelector('[data-act="paksave"]'),pr=t.querySelector('[data-act="pakprint"]'),cl=t.querySelector('[data-act="pakclear"]');if(sv)sv.textContent="💾 Sačuvaj paking listu";if(pr)pr.remove();const ps=document.querySelector('#main .lin-left [data-act="papir"][data-mode="prazno"],#main [data-act="papir"][data-mode="prazno"]'),pp=document.querySelector('#main [data-act="porpak"]');[pp,ps].forEach(x=>{if(x){const w=x.parentElement;t.insertBefore(x,cl||null);if(w&&!w.children.length&&w!==t)w.remove()}});if(cl){cl.textContent="Isprazni sve kanistere";t.appendChild(cl)}}
+function pakGore(){const b=document.querySelector('#main [data-act="paksave"]');if(!b)return;const t=b.closest(".toggle"),sec=t&&t.closest(".sec"),h=sec&&sec.querySelector(":scope>h3");if(!t||!h||t.classList.contains("pk-gore"))return;t.classList.add("pk-gore");h.after(t);const sv=t.querySelector('[data-act="paksave"]'),pr=t.querySelector('[data-act="pakprint"]'),cl=t.querySelector('[data-act="pakclear"]');if(sv)sv.textContent="💾 Sačuvaj paking listu";if(pr)pr.remove();const ps=document.querySelector('#main .lin-left [data-act="papir"][data-mode="prazno"],#main [data-act="papir"][data-mode="prazno"]'),pp=document.querySelector('#main [data-act="porpak"]');[pp,ps].forEach(x=>{if(x){const w=x.parentElement;t.insertBefore(x,cl||null);if(w&&!w.children.length&&w!==t)w.remove()}});const ex=document.querySelector("#main .ut-k1");if(ex){ex.querySelectorAll('[data-act="copy"],[data-act="csv"]').forEach(x=>t.insertBefore(x,cl||null));if(!ex.querySelector("button"))ex.remove()}if(cl){cl.textContent="Isprazni sve kanistere";t.appendChild(cl)}}
 function linSlozi(){setTimeout(pakGore,0);const R=document.querySelector(".lin-right");if(!R||R.querySelector(".lin-ctl"))return;const A=R.querySelector(".lin-actions");if(!A)return;
   const C=document.createElement("div");C.className="lin-ctl";const r1=document.createElement("div");r1.className="lin-ctl-r";
   const V=R.querySelector(".lin-ver");if(V)V.querySelectorAll(":scope>button").forEach(b=>r1.appendChild(b));
@@ -5319,7 +5319,7 @@ function renderUtovar(ks){
 
 </div>`;
 
-  html+=`<div class="sec ut-k1"><h3>Izvoz i štampa</h3><div class="ut-b"><button class="btn sitno" data-act="copy" title="Spisak za vozača ili magacin">Kopiraj za Viber</button>${downloads?`<button class="btn sitno" data-act="csv" title="Svi klijenti linije sa porudžbinom i ishodom poziva">Excel</button>`:""}</div></div>`;
+  html+=`<div class="sec ut-k1"><h3>Izvoz</h3><div class="ut-b"><button class="btn sitno" data-act="copy" title="Spisak za vozača ili magacin">Kopiraj za Viber</button>${downloads?`<button class="btn sitno" data-act="csv" title="Svi klijenti linije sa porudžbinom i ishodom poziva">Excel</button>`:""}</div></div>`;
 
   $("#main").innerHTML=html;
 
