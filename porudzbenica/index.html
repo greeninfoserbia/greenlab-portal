@@ -1520,7 +1520,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 11:45<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 11:46<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1704,7 +1704,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 11:45<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 11:46<!--/GLVER--></div>
 
  </form>
 
@@ -2234,7 +2234,7 @@ const SAVETI={
 
 };
 
-function tip(k){if(ls.get("gl_tip_"+k))return"";const t=SAVETI[k];return t?`<div class="tip"><span><b>${esc(t[0])}</b>${esc(t[1])}</span><button data-tip="${k}">Razumem</button></div>`:""}
+function tip(k){return""; /* 6.12.2026: sva uputstva su u kartici Uputstva */if(ls.get("gl_tip_"+k))return"";const t=SAVETI[k];return t?`<div class="tip"><span><b>${esc(t[0])}</b>${esc(t[1])}</span><button data-tip="${k}">Razumem</button></div>`:""}
 
 const TURA=[
 
@@ -2266,7 +2266,7 @@ const UPUT_NAS=[
  ["Rabat klijenta",`<ol><li><b>Klijenti</b> → otvori klijenta → <b>Izmeni klijenta</b> → okvir <b>★ Specijalni uslovi</b>.</li><li><b>Generalni rabat</b> važi za sve artikle.</li><li>Ispod, iz menija izaberi artikal i upiši <b>specijalni rabat</b> samo za njega. On <b>zamenjuje</b> generalni, ne dodaje se na njega. Primer: generalni 20 %, Mikročip 2.12 → 30 % znači da se na mikročip računa 30 %. Upiši 0 za artikal bez rabata.</li><li>Sve se čuva tek dugmetom <b>Sačuvaj klijenta</b>.</li><li>Rabat menja samo administrator. Klijent ga vidi u kartici „Uslovi“, a cenovnik kod klijenta je bez rabata.</li></ol>`],
  ["Poruke – razgovor sa klijentima",`<ol><li>Svaki klijent ima svoj razgovor sa Greenlab-om, jedan na jedan. Uz svaku našu poruku piše ko ju je poslao.</li><li>Kad klijent napiše poruku, gde god da si (Ruta, porudžbina, Novac…), <b>dole desno iskoči prozorčić</b> sa razgovorom. Telefon zapišti i zavibrira. Odgovori odmah tu i pritisni <b>Pošalji</b>.</li><li>Prozor za poruke je uvek dole desno, u svakoj kartici. Kad je skupljen, to je zelena traka <b>💬 Poruke</b> sa brojem novih poruka. Za duži razgovor pritisni <b>⤢</b> i prozor postaje veći, a <b>×</b> ga skuplja.</li><li>Prozorčić otvaraš i sam: dugme <b>💬 Poruke</b> pored „Nazad“ ili okruglo dugme 💬 dole desno. U <b>Ruti</b> su gore poruke klijenata sa te linije.</li><li>Svi zaposleni vide sve razgovore. Ko proceni da je najpogodniji, odgovori i time <b>preuzme razgovor</b>: kod razgovora piše „vodi: Ime“, pa ostali znaju ko se bavi tim klijentom.</li><li>Ctrl+Enter šalje poruku sa računara.</li></ol>`],
  ["Aplikacija za klijente – davanje pristupa",`<ol><li><b>Klijenti</b> → okvir <b>📱 Aplikacija za klijente</b> → <b>Kopiraj poruku</b> ili <b>Pošalji…</b> i pošalji klijentu (Viber, SMS, mejl). Pošalji mu i uputstva za klijente, iz drugog dela ovog prozora.</li><li>Aplikacija se ne preuzima iz prodavnice. Radi sa linka, a klijent može da doda ikonu na početni ekran.</li><li>Kad klijent pošalje zahtev, gore se pojavi <b>🙋 Klijenti traže pristup</b>. Poveži ga sa klijentom iz baze i odobri.</li><li>Kako klijent vidi aplikaciju: otvori klijenta → <b>📱 Aplikacija za poručivanje</b> → <b>👁 Pogledaj aplikaciju kao ovaj klijent</b>. U pregledu se ništa ne šalje.</li></ol>`],
- ["Novac",`<ul><li>U prvoj fazi komercijalisti u kartici Novac vide samo <b>Obračun GreenPetVet</b>. Ostale delove vidi administrator dok se sve ne proba.</li><li>Kod gotovine, ono što nije naplaćeno postaje dug klijenta.</li></ul>`],
+ ["Novac – samo gotovina",`<p>U kartici <b>Novac</b> je samo kretanje gotovine. Fakture i dugovi po fakturama vode se u knjigovodstvenom programu.</p><ol><li><b>Naplaćeno</b> – gotovina naplaćena na terenu (pri dostavi ili naplata duga). Vidi se pod „① Naplaćeno – čeka obračun“, po komercijalisti.</li><li><b>Predato</b> – posle linije komercijalista pritisne <b>▶ Pokreni obračun</b> i preda novac.</li><li><b>Primljeno</b> – administrator pritisne <b>Novac primljen</b> i upiše koliko je primio. Komercijalista je razdužen.</li><li><b>Uplaćeno na račun</b> – kad se gotovina uplati u banku, administrator pritisne <b>Uplaćeno na račun</b> i upiše iznos, datum i izvod.</li></ol><ul><li>Zelene tačkice kod obračuna pokazuju dokle je stigao novac.</li><li>Gore piše kod koga je gotovina sada.</li><li><b>Knjiga gotovine</b>: sve promene gotovine za mesec, sa preuzimanjem u Excel.</li><li>Kod gotovine, ono što nije naplaćeno ostaje dug klijenta.</li></ul>`],
  ["Česta pitanja",`<ul><li><b>Nema interneta.</b> Sačekaj signal. Podaci se čuvaju tek kad stignu u bazu.</li><li><b>Pogrešno sam upisao.</b> Otvori porudžbinu i koristi <b>Ispravka</b> uz razlog.</li><li><b>Ko vidi šta?</b> Svi zaposleni vide porudžbine. Uz svaku piše ko ju je uneo.</li></ul>`],
  ["Pozivi: telefon i Viber (računar, tablet)",`<p>Kad pritisneš <b>📞 Pozovi</b> ili broj telefona, otvori se prozor sa imenom i brojem klijenta. Izaberi <b>📞 Telefon – običan poziv</b> ili <b>Viber poziv</b>. Broj se uvek i kopira.</p>
 <p><b>Na mobilnom telefonu</b> sve radi odmah: „Telefon“ otvara poziv, „Viber“ otvara Viber.</p>
@@ -2282,12 +2282,17 @@ const UPUT_KL=[
  ["5. Kad roba stigne – broj otpremnice",`<ol><li>Gore se pojavi žuta traka <b>Upišite broj otpremnice</b>.</li><li>Dodirnite je, upišite broj sa otpremnice koju ste dobili uz robu i pritisnite <b>Pošalji</b>.</li><li>Time potvrđujete da je roba stigla, i isporuka se zatvara.</li></ol>`],
  ["6. Poruke Greenlab-u",`<ol><li>Dole desno, u svakoj kartici, stoji zelena traka <b>💬 Poruke Greenlab-u</b>. Dodirnite je, napišite poruku i pritisnite <b>Pošalji</b>.</li><li>Dugme <b>⤢</b> pravi prozor većim, a <b>×</b> ga skuplja.</li><li>Kad vam odgovorimo, telefon se oglasi i prozor sa porukom se sam otvori.</li></ol>`],
  ["7. Kupljena roba i uslovi",`<ol><li><b>Kartica</b> pokazuje šta ste kupovali. Dugme <b>+</b> dodaje taj artikal u novu narudžbu.</li><li><b>Uslovi</b> pokazuju vaš rabat i način plaćanja.</li></ol>`]];
+/* sve ostalo uputstvo iz programa (saveti po karticama, uvodni obilazak) – na jednom mestu (6.12.2026) */
+function uputDodatno(){const e=esc;
+  const kart='<ul>'+Object.entries(SAVETI).map(([k,t])=>'<li><b>'+e(t[0])+'</b> – '+e(t[1])+'</li>').join("")+'</ul>';
+  const tur='<ol>'+TURA.map(t=>'<li><b>'+e(t[0])+'</b> – '+e(t[1])+'</li>').join("")+'</ol>';
+  return [["Šta je u kojoj kartici",kart],["Uvodni obilazak (ukratko)",tur]]}
 function uputBlok(L,kl){return L.map((x,i)=>'<details'+(i?'':' open')+'><summary>'+x[0]+'</summary><div class="up-t" id="up_'+(kl?"k":"n")+i+'">'+x[1]+'</div>'+(kl?'<div class="up-b"><button class="btn sitno" data-upcopy="'+i+'">📋 Kopiraj za klijenta</button>'+(navigator.share?'<button class="btn sitno" data-upshare="'+i+'">Pošalji…</button>':'')+'</div>':'')+'</details>').join("")}
 function uputTekst(i){const L=i==="sve"?UPUT_KL.map((_,j)=>j):[+i];return "Greenlab – uputstvo za aplikaciju za poručivanje\n\n"+L.map(j=>{const d=document.createElement("div");d.innerHTML=UPUT_KL[j][1];d.querySelectorAll("li").forEach((li,n)=>{li.textContent="• "+li.textContent+"\n"});return UPUT_KL[j][0]+"\n"+d.textContent.trim()}).join("\n\n")+"\n\nLink: "+NAR_URL}
 function otvoriUputstvo(deo){if(deo)S.upDeo=deo;if($("#sheet")?.classList.contains("open"))$("#sheet [data-act=close]")?.click();if(S.tab!=="uputstva"){(S.hist=S.hist||[]).push(S.tab);try{history.pushState({gl:1},"")}catch(e){}S.tab="uputstva"}render();window.scrollTo(0,0)}
 function renderUputstva(){S.upDeo=S.upDeo||"nas";const kl=S.upDeo==="kl";$("#main").innerHTML=`<div class="guide"><h2 class="okv-n" style="margin:0 0 8px">📚 Uputstva</h2><div class="seg-l up-seg"><button data-upd="nas" aria-pressed="${!kl}">Za nas – Kretanje robe</button><button data-upd="kl" aria-pressed="${kl}">Za klijente – aplikacija za poručivanje</button></div>
-<div class="sec">${kl?'<p class="note" style="margin:0 0 8px">Ova uputstva šaljete klijentima. Kod svakog je dugme <b>📋 Kopiraj za klijenta</b>; tekst nalepite u Viber, SMS ili mejl.</p><div class="up-b" style="margin-bottom:8px"><button class="btn sitno pri" data-upcopy="sve">📋 Kopiraj celo uputstvo za klijenta</button>'+(navigator.share?'<button class="btn sitno" data-upshare="sve">Pošalji celo…</button>':'')+'</div>'+uputBlok(UPUT_KL,true):uputBlok(UPUT_NAS,false)}
-${kl?'':'<div class="toggle" style="margin-top:8px"><button class="btn" data-act="tourstart">Pokreni uvodni obilazak</button><button class="btn" data-act="tipsreset">Ponovo prikaži savete</button></div>'}
+<div class="sec">${kl?'<p class="note" style="margin:0 0 8px">Ova uputstva šaljete klijentima. Kod svakog je dugme <b>📋 Kopiraj za klijenta</b>; tekst nalepite u Viber, SMS ili mejl.</p><div class="up-b" style="margin-bottom:8px"><button class="btn sitno pri" data-upcopy="sve">📋 Kopiraj celo uputstvo za klijenta</button>'+(navigator.share?'<button class="btn sitno" data-upshare="sve">Pošalji celo…</button>':'')+'</div>'+uputBlok(UPUT_KL,true):uputBlok(UPUT_NAS.concat(uputDodatno()),false)}
+${kl?'':'<div class="toggle" style="margin-top:8px"><button class="btn" data-act="tourstart">Pokreni uvodni obilazak</button></div>'}
 </div></div>`}
 document.addEventListener("click",async e=>{const d=e.target.closest("[data-upd]"),c=e.target.closest("[data-upcopy]"),sh=e.target.closest("[data-upshare]");if(!d&&!c&&!sh)return;e.preventDefault();e.stopPropagation();
   if(d){otvoriUputstvo(d.dataset.upd);return}const t=uputTekst((c||sh).dataset.upcopy||(c||sh).dataset.upshare);
@@ -6400,7 +6405,7 @@ document.addEventListener("input",e=>{if(e.target.id!=="nvQ")return;S.nvQ=e.targ
   const TIP_TXT={"Otkaži":"Zatvara bez čuvanja","Odustani":"Zatvara bez čuvanja","Sačuvaj":"Čuva izmene","Obriši":"Briše ovaj unos","Pošalji":"Šalje poruku","Nazad":"Vraća na prethodni prikaz","Poruke":"Otvara prozor za poruke sa klijentima","Unosi":"Ko unosi podatke na ovom uređaju"};
   const T=document.createElement("div");T.id="glTip";T.setAttribute("role","tooltip");document.body.appendChild(T);let el=null,tm=0;
   const norm=x=>String(x||"").replace(/\s+/g," ").trim();
-  function txt(b){if(b.dataset.tip)return b.dataset.tip;if(b.title){b.dataset.tip=b.title;b.removeAttribute("title");return b.dataset.tip}
+  function txt(b){if(b.dataset.gtip)return b.dataset.gtip;if(b.title){b.dataset.gtip=b.title;b.removeAttribute("title");return b.dataset.gtip}
     const d=b.dataset;if(d.act&&TIP_ACT[d.act])return TIP_ACT[d.act];if(d.tab&&TIP_TAB[d.tab])return TIP_TAB[d.tab];
     for(const k in TIP_ATR)if(d[k]!==undefined)return TIP_ATR[k];
     const t=norm(b.textContent).replace(/^[^A-Za-zČĆŠĐŽčćšđž0-9]+/,"").replace(/\s*\(.*$/,"").replace(/\s*›$/,"");if(TIP_TXT[t])return TIP_TXT[t];

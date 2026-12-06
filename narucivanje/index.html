@@ -769,7 +769,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventLis
   const TIP_TXT={"Odjava":"Odjava iz aplikacije","Prijava":"Prijava mejlom i lozinkom","Zaboravljena lozinka":"Šalje mejl za novu lozinku","Nemam nalog – prijavi se":"Zahtev za pristup – Greenlab odobrava","Pošalji zahtev":"Šalje zahtev za pristup Greenlab-u","Osveži":"Ponovo učitava aplikaciju","Potvrdi narudžbu":"Šalje narudžbu Greenlab-u","Status":"Pogledajte dokle je stigla porudžbina"};
   const T=document.createElement("div");T.id="glTip";T.setAttribute("role","tooltip");document.body.appendChild(T);let el=null,tm=0;
   const norm=x=>String(x||"").replace(/\s+/g," ").trim();
-  function txt(b){if(b.dataset.tip)return b.dataset.tip;if(b.title){b.dataset.tip=b.title;b.removeAttribute("title");return b.dataset.tip}
+  function txt(b){if(b.dataset.gtip)return b.dataset.gtip;if(b.title){b.dataset.gtip=b.title;b.removeAttribute("title");return b.dataset.gtip}
     const d=b.dataset;if(d.act&&TIP_ACT[d.act])return TIP_ACT[d.act];if(d.tab&&TIP_TAB[d.tab])return TIP_TAB[d.tab];
     for(const k in TIP_ATR)if(d[k]!==undefined)return TIP_ATR[k];
     const t=norm(b.textContent).replace(/^[^A-Za-zČĆŠĐŽčćšđž0-9]+/,"").replace(/\s*\(.*$/,"").replace(/\s*›$/,"");if(TIP_TXT[t])return TIP_TXT[t];
