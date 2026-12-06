@@ -6,18 +6,18 @@
    Brojevi se nikad ne računaju – samo prenose (iz baze se vraćaju tačno oni brojevi koji su uvezeni i provereni kontrolnom cifrom). */
 "use strict";
 const MK_TIPOVI=[
- {id:"ovce_stampa",naziv:"Ovce – prvo obeležavanje",vrsta:"Ovce",izvor:"uprava",kontingent:true,poFajlu:1200,prefiks:"OVCE",
-  fajl:"Ovce_stampa.xls",list:"Sheet1",po:4,pref:"PAR",cif:9,kol:["CEO","5","4","BAR"],vr:b=>[b,b.slice(0,5),b.slice(5),"173"+b]},
- {id:"ovce_duplikati",naziv:"Ovce – duplikati",vrsta:"Ovce",izvor:"klijenti",
-  fajl:"Ovce_duplikati.xls",list:"STAMPA",po:8,pref:"M",cif:9,slovo:true,kol:["SLOVO","CEO","5","4","BAR"],vr:(b,s)=>[s,b,b.slice(0,5),b.slice(5),"173"+b]},
  {id:"goveda_stampa",naziv:"Goveda – prvo obeležavanje",vrsta:"Goveda",izvor:"uprava",kontingent:true,poFajlu:500,prefiks:"GOVEDA",ponovi:2,
   fajl:"Goveda_stampa.xls",list:"STAMPA",po:2,pref:"D",cif:10,kol:["DRZ","6","4","BAR","CEO"],vr:b=>["RS",b.slice(0,6),b.slice(6),"068800"+b+"07","RS"+b]},
+ {id:"ovce_stampa",naziv:"Ovce – prvo obeležavanje",vrsta:"Ovce",izvor:"uprava",kontingent:true,poFajlu:1200,prefiks:"OVCE",
+  fajl:"Ovce_stampa.xls",list:"Sheet1",po:4,pref:"PAR",cif:9,kol:["CEO","5","4","BAR"],vr:b=>[b,b.slice(0,5),b.slice(5),"173"+b]},
+ {id:"svinje_stampa",naziv:"Svinje",vrsta:"Svinje",izvor:"uprava",kontingent:true,poFajlu:2000,prefiks:"SVINJE",
+  fajl:"Svinje_stampa.xls",list:"STAMPA",po:6,pref:"S",cif:9,kol:["5","4","BAR"],vr:b=>[b.slice(0,5),b.slice(5),b]},
  {id:"goveda_duplikati",naziv:"Goveda – duplikati sa II",vrsta:"Goveda",izvor:"uprava",
   fajl:"Goveda_duplikati.xls",list:"STAMPA",po:2,pref:"D",cif:10,kol:["DRZ","6","4","BAR","CEO"],vr:b=>["RS",b.slice(0,6),b.slice(6),"068800"+b+"02","RS"+b]},
  {id:"goveda_duplikati_bez_II",naziv:"Goveda – duplikati bez II",vrsta:"Goveda",izvor:"klijenti",
   fajl:"Goveda_duplikati_bez_II.xls",list:"STAMPA",po:2,pref:"D",cif:10,kol:["DRZ","6","4","BAR","CEO"],vr:b=>["RS",b.slice(0,6),b.slice(6),"068800"+b+"07","RS"+b]},
- {id:"svinje_stampa",naziv:"Svinje",vrsta:"Svinje",izvor:"uprava",kontingent:true,poFajlu:2000,prefiks:"SVINJE",
-  fajl:"Svinje_stampa.xls",list:"STAMPA",po:6,pref:"S",cif:9,kol:["5","4","BAR"],vr:b=>[b.slice(0,5),b.slice(5),b]},
+ {id:"ovce_duplikati",naziv:"Ovce – duplikati",vrsta:"Ovce",izvor:"klijenti",
+  fajl:"Ovce_duplikati.xls",list:"STAMPA",po:8,pref:"M",cif:9,slovo:true,kol:["SLOVO","CEO","5","4","BAR"],vr:(b,s)=>[s,b,b.slice(0,5),b.slice(5),"173"+b]},
 ];
 const MK_SEG=[["stanje","Stanje"],["baza","Baza brojeva"],["radni","Radni fajl"],["spremno","Pripremljeni fajlovi"],["odst","Odštampani fajlovi"],["matrice","Matrice"]];
 const mkT=id=>MK_TIPOVI.find(t=>t.id===id);
@@ -25,7 +25,7 @@ const mkBr=n=>num(n).toLocaleString("sr");
 const mkP2=n=>String(n).padStart(2,"0");
 const mkDanas=()=>{const d=new Date();return mkP2(d.getDate())+"-"+mkP2(d.getMonth()+1)+"-"+d.getFullYear()};
 const mkVreme=v=>{if(!v)return"";const d=new Date(v);return d.toLocaleDateString("sr")+" "+mkP2(d.getHours())+":"+mkP2(d.getMinutes())};
-S.mkSeg=S.mkSeg||"stanje";S.mkTip=S.mkTip||"ovce_stampa";S.mkSpTip=S.mkSpTip||"ovce_stampa";
+S.mkSeg=S.mkSeg||"stanje";S.mkTip=S.mkTip||"goveda_stampa";S.mkSpTip=S.mkSpTip||"goveda_stampa";
 
 // ---------- SheetJS (učitava se tek kad zatreba) ----------
 let _mkX=null;
@@ -96,24 +96,24 @@ async function renderMarkice(){
   let h=mkSegHtml(MK_SEG,S.mkSeg,"mkseg")
    +(S.mk.greska?'<div class="sec"><p class="note" style="color:#c8102e;margin:0">Kolekcija markica nije dostupna: '+esc(S.mk.greska)+'</p></div>':"")+'<div id="mkSad"></div>';
   m.innerHTML='<div class="mk-wrap">'+h+'</div>';
+  mkVisina();
   m.querySelectorAll("[data-mkseg]").forEach(b=>b.onclick=()=>{S.mkSeg=b.dataset.mkseg;renderMarkice()});
   const f={stanje:mkStanje,baza:mkBaza,radni:mkRadni,spremno:mkSpremno,odst:mkOdst,matrice:mkMatrice}[S.mkSeg]||mkStanje;
   try{await f($("#mkSad"))}catch(e){$("#mkSad").innerHTML='<div class="sec"><p class="note" style="color:#c8102e">'+esc(e.message||e)+'</p></div>'}}
 
-// STANJE: zaduženo od Uprave / pripremljeno / na štampi / odštampano / preostalo
+// STANJE: spisak vrsta (Vladimir 6.12.2026): Goveda, Ovce, Svinje, Svinje HID, Duplikati goveda, Duplikati ovce, Selekcijske goveda
+const MK_STANJE=[["Goveda",["goveda_stampa"]],["Ovce",["ovce_stampa"]],["Svinje",["svinje_stampa"]],["Svinje HID",[]],["Duplikati goveda",["goveda_duplikati","goveda_duplikati_bez_II"]],["Duplikati ovce",["ovce_duplikati"]],["Selekcijske goveda",[]]];
 function mkStanje(el){
   const F=S.mk.fajlovi,B=S.brBaza?.fajlovi||[];
-  const red=t=>{const L=F.filter(f=>f.tip===t.id),z=s=>L.filter(f=>f.status===s).reduce((a,f)=>a+num(f.n),0);
-    const zad=t.izvor==="uprava"&&t.kontingent?B.filter(f=>f.vrsta===t.vrsta).reduce((a,f)=>a+num(f.n),0):L.reduce((a,f)=>a+num(f.n),0);
-    return{t,zad,pr:z("pripremljen"),ns:z("na_stampi"),od:z("odstampan"),fp:L.filter(f=>f.status==="pripremljen").length,fo:L.filter(f=>f.status==="odstampan").length}};
-  const R=MK_TIPOVI.map(red),U=R.filter(r=>r.t.izvor==="uprava"),K=R.filter(r=>r.t.izvor!=="uprava"),sum=(L,k)=>L.reduce((a,r)=>a+r[k],0);
-  const traka=r=>{const z=r.zad||1,o=Math.min(100,r.od/z*100),p=Math.min(100-o,(r.pr+r.ns)/z*100);return '<div class="mk-tr" title="odštampano '+mkBr(r.od)+' / '+mkBr(r.zad)+'"><i style="width:'+o+'%;background:#16a34a"></i><i style="width:'+p+'%;background:#bbf7d0"></i></div><small class="note">'+(r.zad?Math.round(r.od/r.zad*100):0)+'%</small>'};
-  // sve na jednu stranu: pločice + jedna tabela (Uprava, pa duplikati klijenata), svaki podatak u jednom redu
-  const red1=r=>'<tr><td>'+esc(r.t.naziv)+'</td><td class="n">'+mkBr(r.zad)+'</td><td class="n">'+mkBr(r.pr)+' <small class="note">('+r.fp+')</small></td><td class="n">'+(r.ns?mkBr(r.ns):"–")+'</td><td class="n" style="color:#15803d">'+mkBr(r.od)+' <small class="note">('+r.fo+')</small></td><td class="n">'+mkBr(Math.max(0,r.zad-r.od))+'</td><td>'+traka(r)+'</td></tr>';
-  el.innerHTML=mkPlocice([[mkBr(sum(U,"zad")),"Zaduženo od Uprave","#111"],[mkBr(sum(U,"pr")),"Pripremljeno","#2563eb"],[mkBr(sum(U,"ns")),"Na štampi","#eab308"],[mkBr(sum(U,"od")),"Odštampano","#16a34a"],[mkBr(Math.max(0,sum(U,"zad")-sum(U,"od"))),"Preostalo","#c8102e"]])
-    +'<div class="sec"><h3>Stanje po vrsti markica <small>broj brojeva · u zagradi broj fajlova</small></h3><div style="overflow-x:auto"><table class="mk-t"><thead><tr><th>Vrsta</th><th class="n">Zaduženo / naručeno</th><th class="n">Pripremljeno</th><th class="n">Na štampi</th><th class="n">Odštampano</th><th class="n">Preostalo</th><th>Odštampano %</th></tr></thead><tbody>'
-    +'<tr class="mk-gr"><td colspan="7">Od Uprave za veterinu (zaduženo = kartica Brojevi)</td></tr>'+U.map(red1).join("")
-    +'<tr class="mk-gr"><td colspan="7">Duplikati sa spiskova klijenata</td></tr>'+K.map(red1).join("")+'</tbody></table></div>'
+  const za=t=>{const L=F.filter(f=>f.tip===t.id),z=s=>L.filter(f=>f.status===s).reduce((a,f)=>a+num(f.n),0);
+    return{zad:t.kontingent?B.filter(f=>f.vrsta===t.vrsta).reduce((a,f)=>a+num(f.n),0):L.reduce((a,f)=>a+num(f.n),0),pr:z("pripremljen"),ns:z("na_stampi"),od:z("odstampan"),fp:L.filter(f=>f.status==="pripremljen").length,fo:L.filter(f=>f.status==="odstampan").length}};
+  const R=MK_STANJE.map(([naz,ids])=>{const r={naz,ima:ids.length>0,zad:0,pr:0,ns:0,od:0,fp:0,fo:0};ids.forEach(id=>{const x=za(mkT(id));for(const k in x)r[k]+=x[k]});return r});
+  const sum=k=>R.reduce((a,r)=>a+r[k],0),proc=r=>r.zad?Math.round(r.od/r.zad*100):0;
+  const traka=r=>'<span class="mk-tr" title="odštampano '+mkBr(r.od)+' od '+mkBr(r.zad)+'"><i style="width:'+Math.min(100,proc(r))+'%;background:#16a34a"></i><i style="width:'+(r.zad?Math.min(100-proc(r),(r.pr+r.ns)/r.zad*100):0)+'%;background:#bbf7d0"></i></span>'+proc(r)+'%';
+  el.innerHTML=mkPlocice([[mkBr(sum("zad")),"Zaduženo","#111"],[mkBr(sum("pr")),"Pripremljeno","#2563eb"],[mkBr(sum("ns")),"Na štampi","#eab308"],[mkBr(sum("od")),"Odštampano","#16a34a"],[mkBr(Math.max(0,sum("zad")-sum("od"))),"Preostalo","#c8102e"]])
+    +'<div class="sec"><h3>Stanje po vrsti markica <small>broj brojeva</small></h3><div class="mk-sk mk-sk3"><table class="mk-t mk-st"><thead><tr><th>Vrsta</th><th class="n">Zaduženo</th><th class="n">Pripremljeno</th><th class="n">Na štampi</th><th class="n">Odštampano</th><th class="n">Preostalo</th><th>Odštampano</th></tr></thead><tbody>'
+    +R.map(r=>r.ima?'<tr><td>'+esc(r.naz)+'</td><td class="n">'+mkBr(r.zad)+'</td><td class="n" title="'+r.fp+' fajl(ova)">'+mkBr(r.pr)+'</td><td class="n">'+mkBr(r.ns)+'</td><td class="n" title="'+r.fo+' fajl(ova)">'+mkBr(r.od)+'</td><td class="n">'+mkBr(Math.max(0,r.zad-r.od))+'</td><td>'+traka(r)+'</td></tr>'
+      :'<tr class="mk-nema"><td>'+esc(r.naz)+'</td><td colspan="6">matrica još nije uneta</td></tr>').join("")+'</tbody></table></div>'
     +'<p class="note" style="margin:6px 0 0">Potvrda „Odštampano“ u Pripremljenim fajlovima automatski prebacuje fajl u odštampane.</p></div>'}
 
 // BAZA BROJEVA: fajlovi od Uprave po vrsti i datumu (iz kartice Brojevi)
@@ -246,3 +246,8 @@ nazadBar=function(){_mkNazadBar();const b=$("#nazadBar");if(!b||S.tab==="markice
   if(S.hist?.length&&S.hist[S.hist.length-1]==="markice"){const n=b.querySelector('[data-act="nazad"]');if(n){n.classList.add("mk-zatv");n.innerHTML="✕ Zatvori<small> · nazad u Markice</small>"}}};
 const _mkRender=renderMarkice;
 renderMarkice=async function(){const y=S.mkScroll;S.mkScroll=0;await _mkRender();if(y)setTimeout(()=>window.scrollTo(0,y),0)};
+
+// radni okvir ide od vrha do fusnote (donje trake sa karticama), sa malim razmakom
+function mkVisina(){const w=document.querySelector(".mk-wrap");if(!w)return;const n=document.querySelector("nav.tabs"),r=n&&n.getBoundingClientRect(),dno=r&&r.top>innerHeight/2?r.top:innerHeight;
+  w.style.minHeight=Math.max(300,dno-w.getBoundingClientRect().top-12)+"px"}
+addEventListener("resize",()=>{if(S.tab==="markice")mkVisina()});
