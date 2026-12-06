@@ -1538,6 +1538,7 @@ header.top .ctl>.btn,header.top .ctl #nazadBar .nz{font-size:.72rem!important;pa
 .por-top,.sec.por-l{border:2px solid #64748b!important;border-radius:12px}.por-top .grid2{margin-bottom:0}.sec.por-l{gap:0!important}.sec.por-l .por-r{min-height:26px!important;padding-top:1px!important;padding-bottom:1px!important}.sec.por-l .por-n{font-size:.83rem}.sec.por-l .pill.por-p{padding-top:1px!important;padding-bottom:1px!important;font-size:.72rem}.sec.por-l .por-x{padding:0 6px!important}
 .rl-box{border:2px solid #64748b;border-radius:10px;padding:0 0 2px;margin:0 0 10px;overflow:hidden;background:#fff}.rl-bh{background:#334155;color:#fff;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:4px 8px}.rl-box .rl-t2{margin:0!important;border:0!important}.rl-side .rl-t2 td,.rl-side .rl-t2 th{font-size:.76rem!important;padding-top:2px!important;padding-bottom:2px!important;line-height:1.25}
 .sec.kapp,.sec.kl-svi,.sec.blf{border:2px solid #64748b!important;border-radius:12px}
+.cen-row{display:flex;gap:8px;align-items:stretch}.cen-row input{flex:1 1 auto;width:auto!important;height:36px;min-height:36px!important;box-sizing:border-box}.cen-row .btn{flex:none;height:36px;min-height:36px!important;padding:0 14px!important;font-size:.85rem!important;border-radius:8px!important;white-space:nowrap;display:inline-flex;align-items:center}
 </style>
 
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14532d"><link rel="apple-touch-icon" href="ikona-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kretanje robe">
@@ -1548,7 +1549,7 @@ header.top .ctl>.btn,header.top .ctl #nazadBar .nz{font-size:.72rem!important;pa
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 14:58<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 14:59<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1736,7 +1737,7 @@ header.top .ctl>.btn,header.top .ctl #nazadBar .nz{font-size:.72rem!important;pa
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 14:58<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 14:59<!--/GLVER--></div>
 
  </form>
 
@@ -4592,9 +4593,9 @@ function renderCenovnik(){
 
   const red=sveK.filter(k=>g[k]);
 
-  let html=(S.admin?`<div style="display:flex;justify-content:flex-end;margin:0 0 6px"><button class="btn${S.cenUredi?" pri":""}" data-act="cenuredi">${S.cenUredi?"✓ Gotovo sa izmenama":"✏️ Izmeni cenovnik"}</button></div>`+(S.cenUredi?cenUrediHtml():""):"")+`<div class="cen-h"><div><h2>Cenovnik</h2><small>${C.datum?"važi od "+esc(datC(C.datum)):"datum nije upisan"} · ${akt.length} art. · cene bez PDV-a</small></div>
+  let html=`<div class="cen-h"><div><h2>Cenovnik</h2><small>${C.datum?"važi od "+esc(datC(C.datum)):"datum nije upisan"} · ${akt.length} art. · cene bez PDV-a</small></div>
 
-  <input id="cnq" type="search" placeholder="Traži…" value="${esc(S.cnq||"")}" aria-label="Traži artikal ili HB broj"></div>`;
+  <div class="cen-row"><input id="cnq" type="search" placeholder="Traži…" value="${esc(S.cnq||"")}" aria-label="Traži artikal ili HB broj">${S.admin?`<button class="btn${S.cenUredi?" pri":""}" data-act="cenuredi" title="Menjanje cena i artikala u cenovniku">${S.cenUredi?"✓ Gotovo sa izmenama":"✏️ Izmeni cenovnik"}</button>`:""}</div></div>`+(S.admin&&S.cenUredi?cenUrediHtml():"");
 
   const POD=a=>{const k=String(a.kategorija||""),n=String(a.naziv||"").toUpperCase();
 
