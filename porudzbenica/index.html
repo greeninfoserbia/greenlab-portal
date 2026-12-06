@@ -1490,6 +1490,26 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 .next .acts{display:flex!important;flex-wrap:wrap;gap:6px!important}
 .next .acts a,.next .acts button{min-height:34px!important;height:34px;padding:0 14px!important;font-size:.84rem!important;border-radius:8px!important;flex:0 0 auto;width:auto}
 .next .acts .full{grid-column:auto}
+/* Linija – desni deo veći i uredniji (6.12.2026) */
+.lin-layout{grid-template-columns:minmax(280px,34%) 1fr!important}
+.lin-right>h3{font-size:1.05rem!important;margin:0 0 8px!important}
+.lin-2{gap:10px!important}
+.lin-box{padding:10px 14px!important;border-radius:10px!important}
+.lin-box .lin-bt{font-size:.8rem}
+.lin-box .lin-info{font-size:.9rem!important;gap:8px 12px!important}
+.lin-box .lin-info b{font-size:.72rem}
+.lin-box .lin-st{font-size:.95rem!important}
+.lin-ver{margin-top:10px}
+.lin-ctl{border:1px solid var(--line);background:#f8fafc;border-radius:10px;padding:10px 12px;display:grid;gap:10px;margin-top:4px}
+.lin-ctl-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lin-ctl-r .btn{height:36px;min-height:36px!important;padding:0 16px!important;font-size:.86rem!important;border-radius:8px!important;display:inline-flex!important;align-items:center;margin:0!important}
+.lin-ctl-r .lv{flex:1 1 100%}
+.lin-ctl .lin-actions{margin:0!important;padding-top:10px;border-top:1px dashed var(--line)}
+.lin-ctl .lin-dost{background:#16a34a!important;color:#fff!important;border:1px solid #16a34a!important;font-weight:700!important}
+.lin-ctl [data-ver]{background:#fff!important;color:var(--ink)!important;border:1px solid #1f2937!important;font-weight:700!important}
+.lin-ctl .lv-otv{background:#fff!important;border:1px dashed #94a3b8!important;color:#334155!important}
+[data-act=pzstampa]{white-space:nowrap;font-size:.74rem!important;padding-left:4px!important;padding-right:4px!important;min-width:0}
+.lin-layout{grid-template-columns:minmax(300px,35%) 1fr!important}
 </style>
 
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14532d"><link rel="apple-touch-icon" href="ikona-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kretanje robe">
@@ -1500,7 +1520,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 11:38<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 11:39<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1684,7 +1704,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 11:38<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 11:39<!--/GLVER--></div>
 
  </form>
 
@@ -2425,7 +2445,7 @@ function render(){
 
   if(posebna(S.linijaId)&&["pozivi","ruta","pregled","utovar"].includes(S.tab)){renderPosebna();return}
 
-  if(S.tab==="radnilist")renderRadniList();else if(S.tab==="pocetna"){renderStatistika(true);narUbaci()}else if(S.tab==="statistika")renderStatistika(false);else if(S.tab==="lager")renderLager();else if(S.tab==="pozivi")renderPozivi(ks);else if(S.tab==="ruta"){try{renderRuta();chPocetna(true)}catch(e){console.error(e);$("#main").innerHTML=segLin()+`<div class="banner" style="background:#fee2e2;color:#991b1b"><b>Ruta ne može da se prikaže.</b> Pošalji ovu poruku: <code style="white-space:pre-wrap;display:block;margin-top:6px;font-size:.75rem">${esc(String(e&&e.stack||e).slice(0,600))}</code></div>`}}else if(S.tab==="pregled"){renderPregled(ks);renderTok()}else if(S.tab==="utovar")renderUtovar(ks);else if(S.tab==="cenovnik")renderCenovnik();else if(S.tab==="bikovi")renderBikovi();else if(S.tab==="klijenti"){renderKlijenti();narUbaci()}else if(S.tab==="komercijalisti")renderKomercijalisti();else if(S.tab==="beleske")renderBeleske();else if(S.tab==="poruke")renderPoruke();else if(S.tab==="uputstva")renderUputstva();else if(S.tab==="porudzbine")renderPorudzbine();else if(S.tab==="novac")renderNovac();else if(S.tab==="problemi")renderProblemi();else if(S.tab==="brojevi")renderBrojevi();else renderPodesavanja(ks);
+  if(S.tab==="radnilist")renderRadniList();else if(S.tab==="pocetna"){renderStatistika(true);narUbaci()}else if(S.tab==="statistika")renderStatistika(false);else if(S.tab==="lager")renderLager();else if(S.tab==="pozivi")renderPozivi(ks);else if(S.tab==="ruta"){try{renderRuta();chPocetna(true)}catch(e){console.error(e);$("#main").innerHTML=segLin()+`<div class="banner" style="background:#fee2e2;color:#991b1b"><b>Ruta ne može da se prikaže.</b> Pošalji ovu poruku: <code style="white-space:pre-wrap;display:block;margin-top:6px;font-size:.75rem">${esc(String(e&&e.stack||e).slice(0,600))}</code></div>`}}else if(S.tab==="pregled"){renderPregled(ks);renderTok()}else if(S.tab==="utovar"){renderUtovar(ks);linSlozi()}else if(S.tab==="cenovnik")renderCenovnik();else if(S.tab==="bikovi")renderBikovi();else if(S.tab==="klijenti"){renderKlijenti();narUbaci()}else if(S.tab==="komercijalisti")renderKomercijalisti();else if(S.tab==="beleske")renderBeleske();else if(S.tab==="poruke")renderPoruke();else if(S.tab==="uputstva")renderUputstva();else if(S.tab==="porudzbine")renderPorudzbine();else if(S.tab==="novac")renderNovac();else if(S.tab==="problemi")renderProblemi();else if(S.tab==="brojevi")renderBrojevi();else renderPodesavanja(ks);
 
 }
 
@@ -5224,6 +5244,12 @@ async function saveKlijent(){syncForm();const k=D.k;if(!k.naziv){toast("Upiši n
 
 /* ---------- utovar ---------- */
 
+/* Linija – desno: veći okviri, kontrolna dugmad složena u traku ispod (6.12.2026) */
+function linSlozi(){const R=document.querySelector(".lin-right");if(!R||R.querySelector(".lin-ctl"))return;const A=R.querySelector(".lin-actions");if(!A)return;
+  const C=document.createElement("div");C.className="lin-ctl";const r1=document.createElement("div");r1.className="lin-ctl-r";
+  const V=R.querySelector(".lin-ver");if(V)V.querySelectorAll(":scope>button").forEach(b=>r1.appendChild(b));
+  R.querySelectorAll(".lin-box .lv-otv,.lin-box .lv").forEach(x=>r1.appendChild(x));
+  if(r1.children.length)C.appendChild(r1);A.parentNode.insertBefore(C,A);C.appendChild(A)}
 function renderUtovar(ks){
 
   const ord=klijentiSaPor().map(k=>({k,p:porOf(k.id)})).filter(x=>x.p&&(x.p.ishod==="naruceno"||x.p.ishod==="n2"));
