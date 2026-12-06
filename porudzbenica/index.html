@@ -1483,7 +1483,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 11:27<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 11:29<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1667,7 +1667,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 11:27<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 11:29<!--/GLVER--></div>
 
  </form>
 
@@ -5262,17 +5262,23 @@ async function doCsv(){const head=["Dan","Red","Klijent","Mesto","Adresa dostave
 
   try{await downloads.save({filename:`Porudzbenica_${slug(linija()?.naziv||"linija")}_${S.mesec}.csv`,data:txt})}catch(e){if(e?.code!=="declined")toast("Preuzimanje nije uspelo")}}
 
+/* porudžbenica: prethodne 3 narudžbe sa kretanjem novca (6.12.2026) */
+function prethodne3(k,cur){return(S.porSvi||[]).filter(p=>p.klijentId===k.id&&!p.demo&&p.id!==porId(k.id)&&p!==cur&&!(p.mesec===S.mesec&&(p.linijaId||S.linijaId)===S.linijaId)&&dostNovac(p)).map(p=>({p,n:dostNovac(p)})).sort((a,b)=>String(b.n.dat||b.p.mesec).localeCompare(String(a.n.dat||a.p.mesec))).slice(0,3)}
+function prethodne3Html(k,cur){const e=esc,L=prethodne3(k,cur);if(!L.length)return'<small class="pn">nema ranijih isporuka</small>';
+  return L.map(({p,n})=>{const sta=p.isporuka?sumList(p.isporuka):summary(p);let nov;
+    if(n.kes){const ost=r2(n.dug-n.napl);nov="gotovina "+e(din(n.dug))+" · platio "+e(din(n.napl))+(ost>0.5?' · <b>ostalo '+e(din(ost))+'</b>':" · plaćeno sve")}else nov="na fakturu "+e(din(n.iz));
+    return '<div class="p3"><b>'+e(datC(n.dat)||e(p.mesec||""))+'</b> '+e(sta||"")+'<br><small>'+nov+'</small></div>'}).join("")}
 function papirHtml(mode){const L=linija();const ks=klijentiLinije();const pun=mode==="popunjeno";const e=esc;
 
   const datumi=(L?.dani||[]).map(d=>{const pd=planDatum(L,d);return d+(pd?" "+fmtD(pd):"")}).join(" · ");
 
   const red=k=>{const p=porOf(k.id);const c=(k.kontakti||[]).filter(x=>x.tel).map(x=>(x.ime?x.ime+" ":"")+x.tel).join(", ");const d=dugKlijenta(k.id);const u=uslTxt(k);const z=zapList(k)[0];
 
-    const info=[d>0?"<b>Dug "+e(din(d))+"</b>":"",u.length?"★ "+e(u.join(", ")):"",k.podsetnik?.tekst?"Podsetnik: "+e(k.podsetnik.tekst):"",z?"Zapažanje: "+e(z.tekst):"",k.placanje?"Obično: "+e(PL[k.placanje]):""].filter(Boolean).join("<br>");
+    const info=["<b>Stanje duga: "+e(din(Math.max(0,d)))+"</b>",u.length?"★ "+e(u.join(", ")):"",k.podsetnik?.tekst?"Podsetnik: "+e(k.podsetnik.tekst):"",z?"Zapažanje: "+e(z.tekst):"",k.placanje?"Obično: "+e(PL[k.placanje]):""].filter(Boolean).join("<br>");
 
     const por=pun&&p?e(summary(p))+(p.napomena?"<br><i>"+e(p.napomena)+"</i>":""):"";
 
-    return `<tr><td class="c">${e(k.red||"")}</td><td><b>${e(k.naziv)}</b>${k.nijeKlijent?'<br><b style="color:#c8102e">NIJE KLIJENT GREENLAB-a</b>':""}<br>${e(k.mesto||"")}${adresaOf(k,p)?.adresa?", "+e(adresaOf(k,p).adresa):""}<br><small>${e(c)}</small></td><td><small>${info}</small></td><td>${por}</td><td></td><td class="c">V &nbsp; G</td><td></td><td></td><td></td></tr>`};
+    return `<tr><td class="c">${e(k.red||"")}</td><td><b>${e(k.naziv)}</b>${k.nijeKlijent?'<br><b style="color:#c8102e">NIJE KLIJENT GREENLAB-a</b>':""}<br>${e(k.mesto||"")}${adresaOf(k,p)?.adresa?", "+e(adresaOf(k,p).adresa):""}<br><small>${e(c)}</small></td><td><small>${info}</small></td><td class="p3c">${prethodne3Html(k,p)}</td><td>${por}</td><td></td><td class="c">V &nbsp; G</td><td></td><td></td><td></td></tr>`};
 
   let body="";const dani=[...(L?.dani||[]),""];
 
@@ -5282,11 +5288,11 @@ function papirHtml(mode){const L=linija();const ks=klijentiLinije();const pun=mo
 
     <div class="polja">Komercijalista: ________________ &nbsp; Datum: ________ &nbsp; Početak: ______ h &nbsp; Km početak: ________ &nbsp; Kraj: ______ h &nbsp; Km kraj: ________</div>
 
-    <table><thead><tr><th style="width:3%">#</th><th style="width:17%">Klijent, mesto, telefon</th><th style="width:13%">Važno</th><th style="width:15%">Porudžbina (bik × doze, N2, ostalo)</th><th style="width:15%">Isporučeno / izmene, N2 kg</th><th style="width:6%">Plaćanje</th><th style="width:8%">Otpremnica br.</th><th style="width:8%">Naplaćeno din</th><th>Napomena</th></tr></thead><tbody>${rows.map(red).join("")}${[1,2,3].map(()=>`<tr class="nov"><td></td><td><small>Novi klijent:</small></td><td></td><td></td><td></td><td class="c">V &nbsp; G</td><td></td><td></td><td></td></tr>`).join("")}</tbody></table></section>`});
+    <table><thead><tr><th style="width:3%">#</th><th style="width:14%">Klijent, mesto, telefon</th><th style="width:10%">Važno</th><th style="width:17%">Prethodne 3 narudžbe i novac</th><th style="width:12%">Porudžbina (bik × doze, N2, ostalo)</th><th style="width:11%">Isporučeno / izmene, N2 kg</th><th style="width:5%">Plaćanje</th><th style="width:7%">Otpremnica br.</th><th style="width:7%">Naplaćeno din</th><th>Napomena</th></tr></thead><tbody>${rows.map(red).join("")}${[1,2,3].map(()=>`<tr class="nov"><td></td><td><small>Novi klijent:</small></td><td></td><td></td><td></td><td></td><td class="c">V &nbsp; G</td><td></td><td></td><td></td></tr>`).join("")}</tbody></table></section>`});
 
   return `<!DOCTYPE html><html lang="sr-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Porudžbenica ${e(L?.naziv||"")} ${e(mLabel(S.mesec))}</title>
 
-<style>@page{size:A4 landscape;margin:10mm}body{font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;color:#111;margin:12px}h1{font-size:16pt;margin:0 0 2px}h2{font-size:12.5pt;margin:14px 0 4px;border-bottom:1.5px solid #c8102e;color:#111}.meta{margin:0 0 8px;font-size:10pt}.polja{font-size:9.5pt;margin:4px 0 6px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #555;padding:4px 5px;vertical-align:top;word-wrap:break-word}th{background:#f1f1f0;font-size:9pt;text-align:left}td{height:16mm}td.c{text-align:center}small{font-size:8.5pt;color:#333}tr{page-break-inside:avoid}section{page-break-after:always}section:last-of-type{page-break-after:auto}.bar{position:sticky;top:0;background:#fff;padding:8px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bar button{font-size:16px;padding:12px 18px;border-radius:8px;border:none;background:#111;color:#fff;font-weight:600}@media print{.bar{display:none}}</style></head><body>
+<style>@page{size:A4 landscape;margin:10mm}body{font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;color:#111;margin:12px}h1{font-size:16pt;margin:0 0 2px}h2{font-size:12.5pt;margin:14px 0 4px;border-bottom:1.5px solid #c8102e;color:#111}.meta{margin:0 0 8px;font-size:10pt}.polja{font-size:9.5pt;margin:4px 0 6px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #555;padding:4px 5px;vertical-align:top;word-wrap:break-word}th{background:#f1f1f0;font-size:9pt;text-align:left}td{height:16mm}td.c{text-align:center}.p3{font-size:8.3pt;line-height:1.25;margin:0 0 3px;padding-bottom:2px;border-bottom:1px dotted #bbb}.p3:last-child{border-bottom:0}.p3 small{font-size:8pt}.pn{color:#777}small{font-size:8.5pt;color:#333}tr{page-break-inside:avoid}section{page-break-after:always}section:last-of-type{page-break-after:auto}.bar{position:sticky;top:0;background:#fff;padding:8px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bar button{font-size:16px;padding:12px 18px;border-radius:8px;border:none;background:#111;color:#fff;font-weight:600}@media print{.bar{display:none}}</style></head><body>
 
 <div class="bar"><button onclick="window.print()">Štampaj / Sačuvaj kao PDF</button><span>${pun?"Popunjena porudžbenica: upišite olovkom šta je isporučeno.":"Prazan obrazac: upišite porudžbine i isporuke olovkom."} Kasnije sve unesite u aplikaciju.</span></div>
 
