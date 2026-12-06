@@ -375,6 +375,9 @@ nav.tb .bdg{top:3px;left:calc(50% + 2px);min-width:18px;height:18px;padding:0 4p
 #chat.ch-emb .ch-pr{margin:auto}
 #chat.ch-emb .chf{margin:0;padding:8px;background:#f0fdf4;border-top:1px solid #bbf7d0}
 @media (max-width:600px){#main>#chat.ch-emb{width:auto;height:calc(100vh - 230px)}}
+/* ℹ️ diskretan opis dugmeta kad se miš približi (6.12.2026) */
+#glTip{position:fixed;z-index:99999;max-width:280px;padding:6px 10px;border-radius:8px;background:rgba(31,41,55,.94);color:#fff;font:400 .76rem/1.35 var(--glf,Tahoma,Verdana,sans-serif);box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none;opacity:0;transform:translateY(2px);transition:opacity .15s,transform .15s}
+#glTip.on{opacity:1;transform:none}
 </style>
 </head>
 <body>
@@ -752,6 +755,29 @@ async function posalji(b){Object.keys(S.korpa).forEach(n=>{const a=artByName(n),
   try{await db.collection("narudzbe").add(doc);S.korpa={};S.br={};S.hitno=false;S.nap="";korpaSnimi();S.korpaOtv=false;S.tab="moje";render();window.scrollTo(0,0);toast("Porudžbina je poslata. Hvala!")}
   catch(x){b.disabled=false;toast("Slanje nije uspelo ("+(x.code||x.message)+"). Pokušajte ponovo ili pozovite komercijalistu.")}}
 if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+
+/* ℹ️ diskretan opis dugmeta: na računaru, kad se miš zadrži na dugmetu (6.12.2026) */
+(function(){
+  const TIP_ACT={korpax:"Vraća na spisak artikala da dodate još",potvrdi:"Šalje narudžbu Greenlab-u",posalji:"Šalje narudžbu Greenlab-u"};
+  const TIP_TAB={pocetna:"Početna – poruke sa Greenlab-om",poruci:"Poručivanje: izaberite artikle i količine",moje:"Vaše porudžbine i njihov status",kartica:"Finansije i kupljena roba",uslovi:"Uslovi poslovanja i vaš rabat",uputstva:"Uputstva za korišćenje aplikacije"};
+  const TIP_ATR={chs:"Šalje poruku Greenlab-u",cps:"Šalje poruku Greenlab-u",cpk:"Otvara prozor za poruke sa Greenlab-om",cpx:"Skuplja prozor za poruke",cpfull:"Veći ili manji prozor za poruke",kat:"Prikazuje samo ovu grupu artikala",
+   stm:"Upis brojeva za štampu markica",m:"Smanjuje količinu",p:"Povećava količinu",del:"Uklanja artikal iz korpe",hit:"Označava da li je narudžba hitna",otk:"Otkazuje porudžbinu dok još nije prihvaćena",ponovo:"Stavlja iste artikle u korpu da poručite ponovo",
+   pt:"Potvrda prijema robe – javite da li je stiglo sve",otpbrs:"Šalje broj otpremnice",per:"Bira period za pregled",kart:"Otvara ovaj pregled",jos:"Dodaje ovaj artikal u korpu",lica:"Osobe koje poručuju u ime vaše firme",licax:"Uklanja ovu osobu",brx:"Uklanja ovaj broj",cizb:"Bira cenu pakovanja"};
+  const TIP_TXT={"Odjava":"Odjava iz aplikacije","Prijava":"Prijava mejlom i lozinkom","Zaboravljena lozinka":"Šalje mejl za novu lozinku","Nemam nalog – prijavi se":"Zahtev za pristup – Greenlab odobrava","Pošalji zahtev":"Šalje zahtev za pristup Greenlab-u","Osveži":"Ponovo učitava aplikaciju","Potvrdi narudžbu":"Šalje narudžbu Greenlab-u","Status":"Pogledajte dokle je stigla porudžbina"};
+  const T=document.createElement("div");T.id="glTip";T.setAttribute("role","tooltip");document.body.appendChild(T);let el=null,tm=0;
+  const norm=x=>String(x||"").replace(/\s+/g," ").trim();
+  function txt(b){if(b.dataset.tip)return b.dataset.tip;if(b.title){b.dataset.tip=b.title;b.removeAttribute("title");return b.dataset.tip}
+    const d=b.dataset;if(d.act&&TIP_ACT[d.act])return TIP_ACT[d.act];if(d.tab&&TIP_TAB[d.tab])return TIP_TAB[d.tab];
+    for(const k in TIP_ATR)if(d[k]!==undefined)return TIP_ATR[k];
+    const t=norm(b.textContent).replace(/^[^A-Za-zČĆŠĐŽčćšđž0-9]+/,"").replace(/\s*\(.*$/,"").replace(/\s*›$/,"");if(TIP_TXT[t])return TIP_TXT[t];
+    const a=b.getAttribute("aria-label");if(a&&norm(a)!==norm(b.textContent))return a;return""}
+  function hide(){clearTimeout(tm);T.classList.remove("on");el=null}
+  function show(b,t){if(!document.body.contains(b))return;T.textContent=t;const r=b.getBoundingClientRect();T.style.left="0px";T.style.top="0px";T.classList.add("on");
+    const w=T.offsetWidth,h=T.offsetHeight;let x=r.left+r.width/2-w/2;x=Math.max(6,Math.min(x,innerWidth-w-6));let y=r.top-h-8;if(y<6)y=r.bottom+8;T.style.left=x+"px";T.style.top=y+"px"}
+  document.addEventListener("pointerover",e=>{if(e.pointerType&&e.pointerType!=="mouse")return;const b=e.target.closest&&e.target.closest("button,a.btn,[role=button],label.btn");if(b===el)return;hide();if(!b||b.disabled)return;const t=txt(b);if(!t)return;el=b;tm=setTimeout(()=>show(b,t),450)},true);
+  document.addEventListener("pointerout",e=>{if(el&&!(e.relatedTarget&&el.contains(e.relatedTarget)))hide()},true);
+  ["pointerdown","scroll","keydown"].forEach(v=>document.addEventListener(v,hide,true));
+})();
 </script>
 </body>
 </html>
