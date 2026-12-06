@@ -1529,7 +1529,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 12:41<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 12:43<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1715,7 +1715,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 12:41<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 12:43<!--/GLVER--></div>
 
  </form>
 
@@ -1994,7 +1994,7 @@ function linija(){return S.linije.find(l=>l.id===S.linijaId)}
 const SAMO_ADMIN=["statistika","komercijalisti","podesavanja"];
 
 const jeOffice=()=>/^office$/i.test(String(S.me||"").trim()),OFFICE_TABS=["uputstva","porudzbine","novac","radnilist","klijenti","cenovnik","brojevi"],OFFICE_NV=["kk"];
-const tabOk=t=>t!=="pozivi"&&(jeOffice()?OFFICE_TABS.includes(t):true)&&(S.admin||!SAMO_ADMIN.includes(t)||(t==="podesavanja"&&!S.me));
+const tabOk=t=>t!=="pozivi"&&(t!=="interno"||S.admin||(typeof intKomList==="function"&&intKomList().includes(S.me)))&&(jeOffice()?OFFICE_TABS.includes(t):true)&&(S.admin||!SAMO_ADMIN.includes(t)||(t==="podesavanja"&&!S.me));
 
 /* Ime komercijaliste se uzima iz mejla prijave (spisak Komercijalisti → Mejl za prijavu) */
 
@@ -6527,7 +6527,7 @@ function intMag(K){const M={},H=[];const add=(b,f,q)=>{b=String(b||"").toUpperCa
     if(dost&&(intIzKo(p)===K||!p.izInt)){const st=prodSt(p)||p.isporuka?.stavke||p.stavke||[];st.forEach(s=>add(s.bik,"iz",s.kol));H.push({dat:String(p.ver?.dostava?.vreme||p.potvrda?.vreme||p.isporuka?.datum||"").slice(0,10),t:"Isporučeno: "+(p.klijent||"")+(p.izInt?" (iz internog magacina)":""),st,ko:p.ver?.dostava?.ko||p.isporuka?.dostavio||""})}});
   const L=Object.values(M).map(x=>({...x,st:x.ul-x.iz})).sort((a,b)=>a.bik.localeCompare(b.bik,"sr"));H.sort((a,b)=>String(b.dat).localeCompare(String(a.dat)));return{L,H}}
 function intManjak(K,st){const {L}=intMag(K);return st.filter(x=>jeSeme(x.bik)).map(x=>{const r=L.find(y=>y.bik===String(x.bik).toUpperCase());const ima=r?r.st:0;return num(x.kol)>ima?x.bik+" (ima "+ima+", treba "+x.kol+")":""}).filter(Boolean).join(", ")}
-function intMagHtml(){if(jeOffice())return"";const e=esc,Z=intKomList(),K=(S.imK!=null&&Z.includes(S.imK))?S.imK:(Z.includes(S.me)?S.me:(Z.length===1?Z[0]:""));if(K)S.imK=K;S.imSt=S.imSt||[{bik:"",kol:""}];
+function intMagHtml(){if(jeOffice())return"";const e=esc,Z=S.admin?intKomList():intKomList().filter(z=>z===S.me),K=(S.imK!=null&&Z.includes(S.imK))?S.imK:(Z.includes(S.me)?S.me:(Z.length===1?Z[0]:""));if(!Z.length)return'<div class="sec"><p class="note" style="margin:0">Interni magacin vidi samo komercijalista koji ga ima i administrator.</p></div>';if(K)S.imK=K;S.imSt=S.imSt||[{bik:"",kol:""}];
   let h='<div class="sec im"><h3>🏬 Interni magacin komercijaliste <small>podmagacin našeg magacina – zadužuje se iz depoa, razdužuje isporukom klijentu</small></h3><label class="f">Komercijalista<select id="imK"><option value="">Izaberi komercijalistu…</option>'+Z.map(z=>'<option value="'+e(z)+'"'+(z===K?" selected":"")+'>'+e(intNaz(z))+'</option>').join("")+'</select></label>';
   if(K)h=h.replace("🏬 Interni magacin komercijaliste","🏬 "+e(intNaz(K)));if(!K)return h+'<p class="note" style="margin:0">Izaberi komercijalistu da vidiš njegov magacin.</p></div>';
   const {L,H}=intMag(K),uk=L.reduce((a,x)=>a+x.st,0);
