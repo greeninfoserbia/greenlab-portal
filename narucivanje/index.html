@@ -378,6 +378,9 @@ nav.tb .bdg{top:3px;left:calc(50% + 2px);min-width:18px;height:18px;padding:0 4p
 /* ℹ️ diskretan opis dugmeta kad se miš približi (6.12.2026) */
 #glTip{position:fixed;z-index:99999;max-width:280px;padding:6px 10px;border-radius:8px;background:rgba(31,41,55,.94);color:#fff;font:400 .76rem/1.35 var(--glf,Tahoma,Verdana,sans-serif);box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none;opacity:0;transform:translateY(2px);transition:opacity .15s,transform .15s}
 #glTip.on{opacity:1;transform:none}
+/* jasni prekidači: crno-belo, uokvireno, izabrano crno (6.12.2026) */
+.kats button,.seg button{border:1.5px solid #111!important;background:#fff!important;color:#111!important;box-shadow:none!important;font-weight:500}
+.kats button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:#111!important;color:#fff!important;border-color:#111!important;box-shadow:none!important;font-weight:700}
 </style>
 </head>
 <body>

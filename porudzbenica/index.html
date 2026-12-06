@@ -1476,6 +1476,13 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 /* 🖨 dugmad za štampu: zeleni okvir i diskretna oznaka (6.12.2026) */
 [data-act=pzstampa],[data-act=papir],[data-act=pakprint],[data-act=narbr],[data-act=gpvprint],[data-act=obprint],[data-raspprint]{border:1.5px solid #16a34a!important;position:relative}
 [data-act=pzstampa]::after,[data-act=papir]::after,[data-act=pakprint]::after,[data-act=narbr]::after,[data-act=gpvprint]::after,[data-act=obprint]::after,[data-raspprint]::after{content:"štampa";margin-left:6px;font-size:.62rem;font-weight:400;color:#15803d;letter-spacing:.03em;text-transform:lowercase;opacity:.85}
+/* jasni prekidači: crno-belo, svako dugme uokvireno, izabrano crno (6.12.2026) */
+.seg-l{display:flex!important;flex-wrap:wrap;gap:6px!important;border:0!important;border-radius:0!important;overflow:visible!important;background:none!important}
+.seg-l button{flex:1 1 0;min-width:110px;border:1.5px solid #111!important;border-radius:8px!important;background:#fff!important;color:#111!important;padding:9px 10px!important;font-weight:600!important;box-shadow:none!important}
+.seg-l button:not([aria-pressed="true"]):hover{background:#f3f4f6!important}
+.seg-l button[aria-pressed="true"]{background:#111!important;color:#fff!important;font-weight:700!important;box-shadow:none!important}
+.chip{border:1.5px solid #111!important;background:#fff!important;color:#111!important}
+.chip[aria-pressed="true"]{background:#111!important;color:#fff!important;border-color:#111!important}
 </style>
 
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14532d"><link rel="apple-touch-icon" href="ikona-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kretanje robe">
@@ -1486,7 +1493,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 11:32<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 11:34<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1670,7 +1677,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 11:32<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 11:34<!--/GLVER--></div>
 
  </form>
 
