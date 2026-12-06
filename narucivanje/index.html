@@ -781,6 +781,12 @@ if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventLis
   document.addEventListener("pointerout",e=>{if(el&&!(e.relatedTarget&&el.contains(e.relatedTarget)))hide()},true);
   ["pointerdown","scroll","keydown"].forEach(v=>document.addEventListener(v,hide,true));
 })();
+
+/* 📞 poziv: potvrda pa poziv; na računaru se broj i kopira (6.12.2026) */
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(!a)return;e.preventDefault();e.stopPropagation();
+  const br=decodeURIComponent(a.getAttribute("href").slice(4)),ime=a.dataset.ime||"";if(!br)return;
+  if(!confirm("📞 Pozvati "+(ime?ime+" – ":"")+br+" ?"))return;try{navigator.clipboard&&navigator.clipboard.writeText(br)}catch(x){}
+  location.href="tel:"+br;if(!matchMedia("(pointer:coarse)").matches){const t=document.createElement("div");t.className="toast";t.textContent="📞 "+br+" – broj je kopiran. Sa računara poziv ide preko povezanog telefona; ako se ništa ne otvori, pozovi sa telefona.";document.body.appendChild(t);setTimeout(()=>t.remove(),6000)}},true);
 </script>
 </body>
 </html>

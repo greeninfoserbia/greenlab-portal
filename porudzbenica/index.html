@@ -1500,7 +1500,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 11:37<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 11:38<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1684,7 +1684,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 11:37<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 11:38<!--/GLVER--></div>
 
  </form>
 
@@ -2147,7 +2147,7 @@ function renderRuta(){
 
     ${nxt.eta?`<div style="font-weight:700">${nxt.start?"Krenuto u "+esc(hm(S.rutaGps.t))+" · ":""}${nxt.km!=null?nxt.km.toFixed(1)+" km · ":""}dolazak ≈ ${esc(nxt.eta)}</div>`:""}<div class="acts">${aktivna(S.rutaDan)?`<button class="full" data-act="rgps" data-id="${esc(k.id)}" style="background:#16a34a;color:#fff;border-color:#16a34a">▶ Start – krećem ka klijentu</button>`:""}${nxt.L?`<a href="${esc(navHref(nxt.L))}" target="_blank" rel="noopener" class="full">Vodi me do klijenta</a>`:`${vodiHref(k,nxt.A)?`<a href="${esc(vodiHref(k,nxt.A))}" target="_blank" rel="noopener" class="full">Vodi me (po adresi)</a>`:""}<button class="full" data-act="ovdesam" data-id="${esc(k.id)}" data-aid="${esc(nxt.A?.id||"")}">Nema lokacije: Ovde sam (na istovaru)</button>`}
 
-    ${tel?`<a href="${esc(telHref(tel))}">Pozovi</a>`:`<button data-k="${esc(k.id)}">Otvori</button>`}<button data-isp="${esc(k.id)}">✓ Isporučeno</button><button data-ispf="${esc(k.id)}">Nije sve po planu</button><button data-ver="${esc(porId(k.id))}">Etape dostave</button></div></div>`}
+    ${tel?`<a href="${esc(telHref(tel))}" data-ime="${esc(k.naziv)}">📞 Pozovi</a>`:`<button data-k="${esc(k.id)}">Otvori</button>`}<button data-isp="${esc(k.id)}">✓ Isporučeno</button><button data-ispf="${esc(k.id)}">Nije sve po planu</button><button data-ver="${esc(porId(k.id))}">Etape dostave</button></div></div>`}
 
   else if(!nxt)html+=`<div class="empty" style="margin-bottom:12px">Sve stanice za ${esc(S.rutaDan.toLowerCase())} su isporučene.</div>`;
 
@@ -6380,6 +6380,12 @@ document.addEventListener("input",e=>{if(e.target.id!=="nvQ")return;S.nvQ=e.targ
   document.addEventListener("pointerout",e=>{if(el&&!(e.relatedTarget&&el.contains(e.relatedTarget)))hide()},true);
   ["pointerdown","scroll","keydown"].forEach(v=>document.addEventListener(v,hide,true));
 })();
+
+/* 📞 poziv: potvrda pa poziv; na računaru se broj i kopira (6.12.2026) */
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(!a)return;e.preventDefault();e.stopPropagation();
+  const br=decodeURIComponent(a.getAttribute("href").slice(4)),ime=a.dataset.ime||"";if(!br)return;
+  if(!confirm("📞 Pozvati "+(ime?ime+" – ":"")+br+" ?"))return;try{navigator.clipboard&&navigator.clipboard.writeText(br)}catch(x){}
+  location.href="tel:"+br;if(!matchMedia("(pointer:coarse)").matches){const t=document.createElement("div");t.className="toast";t.textContent="📞 "+br+" – broj je kopiran. Sa računara poziv ide preko povezanog telefona; ako se ništa ne otvori, pozovi sa telefona.";document.body.appendChild(t);setTimeout(()=>t.remove(),6000)}},true);
 </script>
 
 </body>
