@@ -1,0 +1,235 @@
+/* GREENLAB · Kartica „Markice“ – program za markice (laser EzCAD) u aplikaciji Kretanje robe.
+   Prenet iz lokalnog programa „GREENLAB PROGRAM MARKICE“ (6.12.2026).
+   - Baza brojeva = brojevi od Uprave iz kartice Brojevi (kolekcija brojeviFajlovi) + spiskovi klijenata (ubacuju se u Radni fajl).
+   - Gotove tabele se čuvaju u kolekciji markiceFajlovi (brojevi + status: pripremljen / na_stampi / odstampan).
+   - Tabela za laser se pravi tačno po matricama sa lasera (Excel 97-2003) i preuzima pod stalnim imenom koje EzCAD čita.
+   Brojevi se nikad ne računaju – samo prenose (iz baze se vraćaju tačno oni brojevi koji su uvezeni i provereni kontrolnom cifrom). */
+"use strict";
+const MK_TIPOVI=[
+ {id:"ovce_stampa",naziv:"Ovce – prvo obeležavanje",vrsta:"Ovce",izvor:"uprava",kontingent:true,poFajlu:1200,prefiks:"OVCE",
+  fajl:"Ovce_stampa.xls",list:"Sheet1",po:4,pref:"PAR",cif:9,kol:["CEO","5","4","BAR"],vr:b=>[b,b.slice(0,5),b.slice(5),"173"+b]},
+ {id:"ovce_duplikati",naziv:"Ovce – duplikati",vrsta:"Ovce",izvor:"klijenti",
+  fajl:"Ovce_duplikati.xls",list:"STAMPA",po:8,pref:"M",cif:9,slovo:true,kol:["SLOVO","CEO","5","4","BAR"],vr:(b,s)=>[s,b,b.slice(0,5),b.slice(5),"173"+b]},
+ {id:"goveda_stampa",naziv:"Goveda – prvo obeležavanje",vrsta:"Goveda",izvor:"uprava",kontingent:true,poFajlu:500,prefiks:"GOVEDA",ponovi:2,
+  fajl:"Goveda_stampa.xls",list:"STAMPA",po:2,pref:"D",cif:10,kol:["DRZ","6","4","BAR","CEO"],vr:b=>["RS",b.slice(0,6),b.slice(6),"068800"+b+"07","RS"+b]},
+ {id:"goveda_duplikati",naziv:"Goveda – duplikati sa II",vrsta:"Goveda",izvor:"uprava",
+  fajl:"Goveda_duplikati.xls",list:"STAMPA",po:2,pref:"D",cif:10,kol:["DRZ","6","4","BAR","CEO"],vr:b=>["RS",b.slice(0,6),b.slice(6),"068800"+b+"02","RS"+b]},
+ {id:"goveda_duplikati_bez_II",naziv:"Goveda – duplikati bez II",vrsta:"Goveda",izvor:"klijenti",
+  fajl:"Goveda_duplikati_bez_II.xls",list:"STAMPA",po:2,pref:"D",cif:10,kol:["DRZ","6","4","BAR","CEO"],vr:b=>["RS",b.slice(0,6),b.slice(6),"068800"+b+"07","RS"+b]},
+ {id:"svinje_stampa",naziv:"Svinje",vrsta:"Svinje",izvor:"uprava",kontingent:true,poFajlu:2000,prefiks:"SVINJE",
+  fajl:"Svinje_stampa.xls",list:"STAMPA",po:6,pref:"S",cif:9,kol:["5","4","BAR"],vr:b=>[b.slice(0,5),b.slice(5),b]},
+];
+const MK_SEG=[["stanje","Stanje"],["baza","Baza brojeva"],["radni","Radni fajl"],["spremno","Pripremljeni fajlovi"],["odst","Odštampani fajlovi"],["matrice","Matrice"]];
+const mkT=id=>MK_TIPOVI.find(t=>t.id===id);
+const mkBr=n=>num(n).toLocaleString("sr");
+const mkP2=n=>String(n).padStart(2,"0");
+const mkDanas=()=>{const d=new Date();return mkP2(d.getDate())+"-"+mkP2(d.getMonth()+1)+"-"+d.getFullYear()};
+const mkVreme=v=>{if(!v)return"";const d=new Date(v);return d.toLocaleDateString("sr")+" "+mkP2(d.getHours())+":"+mkP2(d.getMinutes())};
+S.mkSeg=S.mkSeg||"stanje";S.mkTip=S.mkTip||"ovce_stampa";S.mkSpTip=S.mkSpTip||"ovce_stampa";
+
+// ---------- SheetJS (učitava se tek kad zatreba) ----------
+let _mkX=null;
+function mkXlsx(){if(window.XLSX)return Promise.resolve(window.XLSX);if(_mkX)return _mkX;
+  _mkX=new Promise((ok,ne)=>{const s=document.createElement("script");s.src="xlsx.full.min.js";s.onload=()=>ok(window.XLSX);s.onerror=()=>{_mkX=null;ne(new Error("Nije učitana Excel biblioteka (internet?)"))};document.head.appendChild(s)});return _mkX}
+
+// ---------- podaci ----------
+async function mkUcitaj(sila){
+  if(S.mk&&!sila)return S.mk;
+  try{const q=await db.collection("markiceFajlovi").get();S.mk={fajlovi:q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.vreme).localeCompare(String(a.vreme)))}}
+  catch(e){console.warn(e);S.mk={fajlovi:[],greska:String(e.message||e)}}
+  return S.mk}
+function mkIstorija(t){const s=new Set();(S.mk?.fajlovi||[]).filter(f=>f.tip===t.id).forEach(f=>(f.brojevi||[]).forEach(b=>s.add(b)));return s}
+
+// ---------- čitanje spiskova (isto kao lokalni program) ----------
+async function mkRedoviIzFajla(file){
+  const ime=file.name||"";
+  if(/\.(xlsx|xls|xlsm|ods)$/i.test(ime)){const X=await mkXlsx();const wb=X.read(await file.arrayBuffer(),{type:"array",raw:false});const R=[];
+    wb.SheetNames.forEach(n=>X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:""}).forEach((r,i)=>R.push({izv:(wb.SheetNames.length>1?n+" ":"")+"red "+(i+1),c:r.map(x=>String(x).trim()).filter(Boolean)})));return mkPosleZaglavlja(R)}
+  return mkRedoviIzTeksta(await file.text())}
+function mkRedoviIzTeksta(tx){return mkPosleZaglavlja(String(tx||"").split(/\r?\n/).map((l,i)=>({izv:"red "+(i+1),c:l.split(/[;\t,]/).map(x=>x.trim()).filter(Boolean)})))}
+// narudžbenica: ako postoji zaglavlje tabele (R.BR / BROJ), čita se samo ispod njega (da telefon i sl. ne uđu kao broj)
+function mkPosleZaglavlja(R){const h=R.findIndex(r=>r.c.some(x=>/^(R\.?\s*BR\.?|BROJ|EARTAG)$/i.test(x)));return h>=0?R.slice(h+1):R}
+function mkAnaliziraj(t,redovi){
+  const zap=[],upoz=[],greske=[],re=new RegExp("^(?:RS)?([A-Z])?(\\d{"+(t.cif-3)+","+t.cif+"})([A-Z])?$","i");
+  redovi.forEach(({izv,c})=>{if(!c.length)return;
+    const slovoRed=(c.find(x=>/^[A-Z]$/i.test(x))||"").toUpperCase();
+    const brojevi=c.map(x=>x.replace(/\s+/g,"")).map(x=>x.match(re)).filter(Boolean);
+    const q=c.find(x=>/^[1-9]$/.test(x)),kom=q?+q:1;
+    if(!brojevi.length){
+      if(c.some(x=>/\d{6,}/.test(x)))upoz.push(izv+": nije prepoznat broj ("+c.join(" ")+")");
+      else if(c.some(x=>/^(RS)?[A-Z]$/i.test(x.replace(/\s+/g,""))))greske.push(izv+": ima samo slovo „"+c.join(" ")+"“, a nema broja. Proverite spisak (možda je broj obrisan).");
+      return}
+    brojevi.forEach(m=>{const b=m[2],s=(m[1]||m[3]||slovoRed||"").toUpperCase();
+      if(b.length<t.cif){greske.push(izv+": broj "+b+" ima "+b.length+" cifara, a treba "+t.cif+". Ispravite spisak.");return}
+      if(t.slovo&&!s){greske.push(izv+": broj "+b+" nema slovo firme (I, F, K, H…).");return}
+      for(let i=0;i<kom;i++)zap.push((t.slovo||t.kontingent?s:"")+b)})});
+  if(t.kontingent){const vid=new Set(),dup=[];zap.forEach(k=>{if(vid.has(k))dup.push(k);vid.add(k)});
+    if(dup.length)greske.push(dup.length+" brojeva se ponavlja u spisku (npr. "+dup.slice(0,5).join(", ")+"). Kod prvog obeležavanja svaki broj sme samo jednom.")}
+  return{zap,upoz,greske}}
+// zapis „I710945001“ → slovo + broj
+const mkRazdvoji=(t,k)=>{const m=String(k).match(/^([A-Z]?)(\d+)$/);return m?{s:m[1],b:m[2]}:{s:"",b:String(k)}};
+
+// ---------- tabela za laser ----------
+function mkRedovi(t,brojevi){
+  const zap=[];brojevi.forEach(k=>{for(let i=0;i<(t.ponovi||1);i++)zap.push(mkRazdvoji(t,k))});
+  const H=[];for(let i=1;i<=t.po;i++)t.kol.forEach(k=>H.push(t.pref+i+"_"+k));
+  const prazan=H.map(()=>" "),rows=[H,prazan.slice()];
+  for(let i=0;i<zap.length;i+=t.po){const r=[];for(let j=0;j<t.po;j++){const z=zap[i+j];r.push(...(z?t.vr(z.b,z.s):t.kol.map(()=>" ")))}rows.push(r)}
+  rows.push(prazan.slice());return rows}
+async function mkPreuzmiXls(t,brojevi,ime){
+  const X=await mkXlsx(),ws=X.utils.aoa_to_sheet(mkRedovi(t,brojevi));
+  Object.keys(ws).forEach(k=>{if(k[0]!=="!"){ws[k].t="s";ws[k].v=String(ws[k].v);ws[k].z="@"}});
+  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,t.list);X.writeFile(wb,ime,{bookType:"biff8"})}
+
+// ---------- brojevi iz baze (kartica Brojevi) ----------
+async function mkBrojeviIzBaze(f){
+  if(num(f.delova)>0){const L=[];for(let k=0;k<num(f.delova);k++){const d=await db.doc("brojeviDelovi/"+f.id+"_"+k).get();if(d.exists)L.push(...(d.data().brojevi||[]))}return L}
+  const L=[];(f.segmenti||[]).forEach(s=>{const a=brDeo(s.od),b=brDeo(s.do);if(a&&b&&brIsti(a,b)&&a.n!==b.n){for(let n=a.n;n<=b.n;n++)L.push(brSastavi(a,n))}else L.push(s.od)});return L}
+const mkTipZaVrstu=v=>({Goveda:"goveda_stampa",Ovce:"ovce_stampa",Svinje:"svinje_stampa"})[v];
+
+// ---------- crtanje ----------
+async function renderMarkice(){
+  const m=$("#main");if(!S.mk||!S.brBaza){m.innerHTML='<div class="sec"><p class="note">Učitavanje…</p></div>';await Promise.all([mkUcitaj(),brBazaUcitaj()]);if(S.tab!=="markice")return}
+  let h='<div class="sec mk"><h3>🏷 Program za markice <small>izrada fajlova za laser (EzCAD)</small></h3><div class="mk-seg">'+MK_SEG.map(([k,n])=>'<button class="btn sitno'+(S.mkSeg===k?" pri":"")+'" data-mkseg="'+k+'">'+n+'</button>').join("")+'</div>'
+   +(S.mk.greska?'<p class="note" style="color:#c8102e"><b>Kolekcija markica nije dostupna:</b> '+esc(S.mk.greska)+'</p>':"")+'</div><div id="mkSad"></div>';
+  m.innerHTML=h;
+  m.querySelectorAll("[data-mkseg]").forEach(b=>b.onclick=()=>{S.mkSeg=b.dataset.mkseg;renderMarkice()});
+  const f={stanje:mkStanje,baza:mkBaza,radni:mkRadni,spremno:mkSpremno,odst:mkOdst,matrice:mkMatrice}[S.mkSeg]||mkStanje;
+  try{await f($("#mkSad"))}catch(e){$("#mkSad").innerHTML='<div class="sec"><p class="note" style="color:#c8102e">'+esc(e.message||e)+'</p></div>'}}
+
+// STANJE: zaduženo od Uprave / pripremljeno / na štampi / odštampano / preostalo
+function mkStanje(el){
+  const F=S.mk.fajlovi,B=S.brBaza?.fajlovi||[];
+  const red=t=>{const L=F.filter(f=>f.tip===t.id),z=s=>L.filter(f=>f.status===s).reduce((a,f)=>a+num(f.n),0);
+    const zad=t.izvor==="uprava"&&t.kontingent?B.filter(f=>f.vrsta===t.vrsta).reduce((a,f)=>a+num(f.n),0):L.reduce((a,f)=>a+num(f.n),0);
+    return{t,zad,pr:z("pripremljen"),ns:z("na_stampi"),od:z("odstampan"),fp:L.filter(f=>f.status==="pripremljen").length,fo:L.filter(f=>f.status==="odstampan").length}};
+  const R=MK_TIPOVI.map(red),U=R.filter(r=>r.t.izvor==="uprava"),K=R.filter(r=>r.t.izvor!=="uprava"),sum=(L,k)=>L.reduce((a,r)=>a+r[k],0);
+  const traka=r=>{const z=r.zad||1,o=Math.min(100,r.od/z*100),p=Math.min(100-o,(r.pr+r.ns)/z*100);return '<div class="mk-tr" title="odštampano '+mkBr(r.od)+' / '+mkBr(r.zad)+'"><i style="width:'+o+'%;background:#15803d"></i><i style="width:'+p+'%;background:#a7d3b4"></i></div><small class="note">'+(r.zad?Math.round(r.od/r.zad*100):0)+'% odštampano</small>'};
+  const tab=(L,k)=>'<div style="overflow-x:auto"><table class="tbl mk-t"><thead><tr><th>Vrsta</th><th class="r">'+k+'</th><th class="r">Pripremljeno</th><th class="r">Na štampi</th><th class="r">Odštampano</th><th class="r">Preostalo</th><th></th></tr></thead><tbody>'
+    +L.map(r=>'<tr><td>'+esc(r.t.naziv)+'</td><td class="r">'+mkBr(r.zad)+'</td><td class="r">'+mkBr(r.pr)+'<br><small class="note">'+r.fp+' fajl.</small></td><td class="r">'+(r.ns?mkBr(r.ns):"–")+'</td><td class="r" style="color:#15803d">'+mkBr(r.od)+'<br><small class="note">'+r.fo+' fajl.</small></td><td class="r">'+mkBr(Math.max(0,r.zad-r.od))+'</td><td>'+traka(r)+'</td></tr>').join("")+'</tbody></table></div>';
+  el.innerHTML='<div class="mk-pl">'+[["zaduženo od Uprave",sum(U,"zad")],["pripremljeno za laser",sum(U,"pr")],["na štampi",sum(U,"ns")],["odštampano",sum(U,"od")],["preostalo za štampu",Math.max(0,sum(U,"zad")-sum(U,"od"))]].map(([n,v],i)=>'<div><b'+(i===3?' style="color:#15803d"':"")+'>'+mkBr(v)+'</b><small>'+n+'</small></div>').join("")+'</div>'
+    +'<div class="sec"><h3>Brojevi od Uprave za veterinu <small>zaduženo = brojevi u kartici Brojevi</small></h3>'+tab(U,"Zaduženo")+'</div>'
+    +'<div class="sec"><h3>Duplikati sa spiskova klijenata</h3>'+tab(K,"Naručeno")+'</div>'
+    +'<p class="note">Kada se fajl odštampa i potvrdi („Odštampano“ u Pripremljenim fajlovima), automatski prelazi u odštampane.</p>'}
+
+// BAZA BROJEVA: fajlovi od Uprave po vrsti i datumu (iz kartice Brojevi)
+function mkBaza(el){
+  const B=(S.brBaza?.fajlovi||[]).filter(f=>["Goveda","Ovce","Svinje"].includes(f.vrsta));
+  const obr=(t,f)=>{const ist=mkIstorija(t);if(!ist.size)return 0;let n=0;(f.segmenti||[]).forEach(s=>{const a=brDeo(s.od),b=brDeo(s.do);if(a&&b&&brIsti(a,b)){for(let x=a.n;x<=b.n;x++){const k=brSastavi(a,x).replace(/^RS(71)?/,(_m,g)=>g?"71":"");if(ist.has(k))n++}}});return n};
+  el.innerHTML=["Goveda","Ovce","Svinje"].map(v=>{const L=B.filter(f=>f.vrsta===v).sort((a,b)=>String(b.datum).localeCompare(String(a.datum))),t=mkT(mkTipZaVrstu(v));
+    return '<div class="sec"><h3>'+v+' <small>'+L.length+' fajl(ova) · '+mkBr(L.reduce((a,f)=>a+num(f.n),0))+' brojeva</small></h3>'+(L.length?'<div style="overflow-x:auto"><table class="tbl mk-t"><thead><tr><th>Fajl</th><th class="r">Brojeva</th><th>Od – do</th><th class="r">Obrađeno</th><th>Datum</th><th></th></tr></thead><tbody>'
+      +L.map(f=>{const o=obr(t,f);return '<tr><td>'+esc(f.naziv||"")+(f.napomena?'<br><small class="note">'+esc(f.napomena)+'</small>':"")+'</td><td class="r">'+mkBr(f.n)+'</td><td class="mk-mono">'+esc(f.prvi||"")+' – '+esc(f.poslednji||"")+'</td><td class="r">'+(o>=num(f.n)&&o?'<span style="color:#15803d">sve</span>':mkBr(o))+'</td><td>'+esc(datC(f.datum||""))+'</td><td class="r"><button class="btn sitno pri" data-mkobr="'+esc(f.id)+'">Obradi</button></td></tr>'}).join("")+'</tbody></table></div>':'<p class="note">Nema fajlova. Brojeve od Uprave unesite u kartici <b>Brojevi</b>.</p>')+'</div>'}).join("")
+    +'<p class="note">Duplikati za ovce i duplikati za goveda bez II stižu na spiskovima klijenata – ubacuju se direktno u <b>Radni fajl</b>.</p>';
+  el.querySelectorAll("[data-mkobr]").forEach(b=>b.onclick=async()=>{const f=B.find(x=>x.id===b.dataset.mkobr);S.mkTip=mkTipZaVrstu(f.vrsta);S.mkSeg="radni";S.mkIzBaze=f.id;S.mkProv=null;renderMarkice()})}
+
+// RADNI FAJL: izrada tabela za laser
+async function mkRadni(el){
+  const t=mkT(S.mkTip);
+  let h='<div class="sec"><h3>1. Vrsta markica</h3><div class="mk-seg">'+MK_TIPOVI.map(x=>'<button class="btn sitno'+(x.id===t.id?" pri":"")+'" data-mktip="'+x.id+'">'+esc(x.naziv)+'</button>').join("")+'</div></div>'
+   +'<div class="sec"><h3>2. Spisak brojeva</h3>';
+  if(t.izvor==="uprava"){const L=(S.brBaza?.fajlovi||[]).filter(f=>f.vrsta===t.vrsta);
+    h+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px"><label class="f" style="margin:0">Iz baze brojeva ('+esc(t.vrsta)+')<select id="mkBazaSel" style="min-width:320px"><option value="">— izaberite fajl —</option>'+L.map(f=>'<option value="'+esc(f.id)+'"'+(f.id===S.mkIzBaze?" selected":"")+'>'+esc((f.naziv||"")+" – "+mkBr(f.n)+" br. ("+datC(f.datum||"")+")")+'</option>').join("")+'</select></label><button class="btn" id="mkBazaBtn">Učitaj</button></div>'}
+  h+='<label class="mk-drop" id="mkDrop">Prevucite ovde spisak (Excel ili CSV) ili <u>kliknite da izaberete fajl</u><input type="file" id="mkFajl" accept=".xlsx,.xls,.csv,.txt" hidden></label>'
+   +'<details style="margin-top:8px"><summary class="note" style="cursor:pointer">…ili nalepite brojeve</summary><textarea id="mkTxt" rows="4" style="width:100%;font-family:Consolas,monospace"></textarea><button class="btn sitno" id="mkTxtBtn" style="margin-top:6px">Proveri nalepljeno</button></details></div><div id="mkRez"></div>';
+  el.innerHTML=h;
+  el.querySelectorAll("[data-mktip]").forEach(b=>b.onclick=()=>{S.mkTip=b.dataset.mktip;S.mkIzBaze=null;S.mkProv=null;renderMarkice()});
+  const proveri=async(redovi,izvor)=>{$("#mkRez").innerHTML='<div class="sec"><p class="note">Proveravam…</p></div>';S.mkProv={tip:t.id,izvor,...mkAnaliziraj(t,redovi)};mkCrtajProveru()};
+  if($("#mkBazaBtn"))$("#mkBazaBtn").onclick=async()=>{const id=$("#mkBazaSel").value;if(!id)return;S.mkIzBaze=id;const f=S.brBaza.fajlovi.find(x=>x.id===id);$("#mkRez").innerHTML='<div class="sec"><p class="note">Učitavam brojeve iz baze…</p></div>';const L=await mkBrojeviIzBaze(f);proveri(L.map((x,i)=>({izv:"red "+(i+1),c:[x]})),f.naziv||"baza")};
+  const fajl=async f=>{try{proveri(await mkRedoviIzFajla(f),f.name.replace(/\.[^.]+$/,""))}catch(e){$("#mkRez").innerHTML='<div class="sec"><p class="note" style="color:#c8102e">Ne mogu da pročitam fajl: '+esc(e.message||e)+'</p></div>'}};
+  $("#mkFajl").onchange=e=>{if(e.target.files[0])fajl(e.target.files[0])};
+  const d=$("#mkDrop");d.ondragover=e=>{e.preventDefault();d.classList.add("on")};d.ondragleave=()=>d.classList.remove("on");d.ondrop=e=>{e.preventDefault();d.classList.remove("on");if(e.dataTransfer.files[0])fajl(e.dataTransfer.files[0])};
+  $("#mkTxtBtn").onclick=()=>proveri(mkRedoviIzTeksta($("#mkTxt").value),"nalepljeno");
+  if(S.mkIzBaze&&!S.mkProv&&$("#mkBazaBtn"))$("#mkBazaBtn").click();else if(S.mkProv&&S.mkProv.tip===t.id)mkCrtajProveru()}
+function mkCrtajProveru(){
+  const p=S.mkProv,t=mkT(p.tip),ist=mkIstorija(t),raz=[...new Set(p.zap)],vec=raz.filter(k=>ist.has(k));
+  if(!p.zap.length&&!p.greske.length)p.greske.push("U spisku nije pronađen nijedan broj za „"+t.naziv+"“. Da li je izabrana prava vrsta markica?");
+  const H=[];for(let i=1;i<=t.po;i++)t.kol.forEach(k=>H.push(t.pref+i+"_"+k));const r1=mkRedovi(t,p.zap.slice(0,t.po))[2]||[];
+  const sledBR=(()=>{let n=1;(S.mk.fajlovi||[]).filter(f=>f.tip===t.id).forEach(f=>{const m=String(f.ime).match(/_BR(\d+)_/);if(m)n=Math.max(n,+m[1]+1)});return n})();
+  const markica=p.zap.length*(t.ponovi||1);
+  let h='<div class="sec"><h3>3. Provera: '+esc(p.izvor)+'</h3><div class="mk-pl">'+[["različitih brojeva",mkBr(raz.length)],["markica",mkBr(markica)],["redova u tabeli",mkBr(Math.ceil(markica/t.po))],["prvi",esc(p.zap[0]||"–")],["poslednji",esc(p.zap[p.zap.length-1]||"–")]].map(([n,v])=>'<div><b>'+v+'</b><small>'+n+'</small></div>').join("")+'</div>';
+  if(p.greske.length)h+='<div class="mk-msg err"><b>Greške ('+p.greske.length+')</b> – tabela se ne može napraviti dok se spisak ne ispravi:<ul>'+p.greske.slice(0,40).map(e=>'<li>'+esc(e)+'</li>').join("")+'</ul></div>';
+  if(p.upoz.length)h+='<div class="mk-msg warn"><b>Proverite:</b><ul>'+p.upoz.slice(0,30).map(e=>'<li>'+esc(e)+'</li>').join("")+'</ul></div>';
+  if(vec.length)h+='<div class="mk-msg warn">'+mkBr(vec.length)+' od '+mkBr(raz.length)+' brojeva je već ranije pretvoreno u tabele za „'+esc(t.naziv)+'“ (npr. '+vec.slice(0,3).map(esc).join(", ")+').</div>';
+  h+='<p class="note" style="margin:8px 0 2px">Prvi red tabele za laser:</p><div style="overflow-x:auto"><table class="tbl mk-t mk-mono"><tr>'+H.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr><tr>'+r1.map(x=>'<td>'+esc(x)+'</td>').join("")+'</tr></table></div>';
+  if(!p.greske.length){const pr=vec.length?'<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="mkPresk"'+(t.kontingent?" checked":"")+'> preskoči već napravljene</label>':"";
+    h+=t.kontingent?'<div class="mk-red"><label class="f">Naziv<input id="mkNaz" value="'+esc(t.prefiks+"_"+new Date().getFullYear())+'" style="width:140px"></label><label class="f">Brojeva po fajlu<input id="mkPo" type="number" min="1" value="'+t.poFajlu+'" style="width:100px"></label><label class="f">Prvi BR<input id="mkBR" type="number" min="1" value="'+sledBR+'" style="width:70px"></label>'+pr+'<span class="note" id="mkKol"></span><span style="flex:1"></span><button class="btn pri" id="mkNapravi">Napravi tabele</button></div>'
+      :'<div class="mk-red"><label class="f">Naziv fajla<input id="mkNaz" value="'+esc(t.fajl.replace(".xls","")+"_"+p.izvor.replace(/[^\wčćšđžČĆŠĐŽ .-]+/g,"")+"_"+mkDanas())+'" style="width:380px"></label>'+pr+'<span style="flex:1"></span><button class="btn pri" id="mkNapravi">Napravi tabelu</button></div>'}
+  $("#mkRez").innerHTML=h+'</div>';
+  const kol=()=>{if(!$("#mkPo"))return;const n=($("#mkPresk")?.checked?raz.length-vec.length:raz.length);$("#mkKol").textContent="→ "+Math.ceil(n/Math.max(1,+$("#mkPo").value))+" fajlova"};
+  if($("#mkPo")){$("#mkPo").oninput=kol;kol()}if($("#mkPresk"))$("#mkPresk").onchange=kol;
+  if($("#mkNapravi"))$("#mkNapravi").onclick=()=>mkNapravi(t,p,vec)}
+async function mkNapravi(t,p,vec){
+  const b=$("#mkNapravi");b.disabled=true;b.textContent="Pravim…";
+  let L=p.zap;if($("#mkPresk")?.checked){const V=new Set(vec);L=L.filter(k=>!V.has(k))}
+  if(!L.length){toast("Svi brojevi su već ranije napravljeni – nema šta da se pravi");b.disabled=false;b.textContent="Napravi";return}
+  const v=new Date().toISOString(),delovi=[];
+  if(t.kontingent){const n=Math.max(1,+$("#mkPo").value||t.poFajlu);let br=Math.max(1,+$("#mkBR").value||1);const naz=($("#mkNaz").value||t.prefiks+"_"+new Date().getFullYear()).replace(/[\\/:*?"<>|]+/g,"").trim();
+    for(let i=0;i<L.length;i+=n,br++){const d=L.slice(i,i+n);delovi.push({ime:naz+"_BR"+mkP2(br)+"_"+mkRazdvoji(t,d[0]).b+"_"+mkRazdvoji(t,d[d.length-1]).b+".xls",brojevi:d})}}
+  else delovi.push({ime:($("#mkNaz").value||t.fajl).replace(/[\\/:*?"<>|]+/g,"").replace(/\.xls$/i,"").trim()+".xls",brojevi:L});
+  try{for(const d of delovi){const id="m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      await db.doc("markiceFajlovi/"+id).set({tip:t.id,ime:d.ime,brojevi:d.brojevi,n:new Set(d.brojevi).size,markica:d.brojevi.length*(t.ponovi||1),prvi:d.brojevi[0],poslednji:d.brojevi[d.brojevi.length-1],status:"pripremljen",izvor:p.izvor,napravio:S.me||"",vreme:v})}}
+  catch(e){toast("Nije sačuvano: "+(e.message||e));b.disabled=false;b.textContent="Napravi";return}
+  toast("✓ Napravljeno "+delovi.length+" "+(delovi.length===1?"tabela":"tabela")+" · "+mkBr(L.length)+" brojeva");
+  S.mkProv=null;S.mkIzBaze=null;S.mkSpTip=t.id;S.mkSeg="spremno";await mkUcitaj(true);renderMarkice()}
+
+// PRIPREMLJENI FAJLOVI: čekaju laser; preuzimanje pod stalnim imenom za EzCAD; potvrda odštampanog
+function mkSpremno(el){
+  const t=mkT(S.mkSpTip),F=S.mk.fajlovi,ce=x=>F.filter(f=>f.tip===x.id&&f.status==="pripremljen"),ns=F.filter(f=>f.tip===t.id&&f.status==="na_stampi");
+  const L=ce(t).sort((a,b)=>String(a.ime).localeCompare(String(b.ime)));
+  let h='<div class="mk-dva"><div class="mk-lista">'+MK_TIPOVI.map(x=>'<button class="'+(x.id===t.id?"on":"")+'" data-mksp="'+x.id+'">'+esc(x.naziv)+'<small>'+(F.some(f=>f.tip===x.id&&f.status==="na_stampi")?"na štampi · ":"")+ce(x).length+' čeka</small></button>').join("")+'</div><div>'
+   +'<div class="sec"><h3>Na štampi – '+esc(t.naziv)+'</h3>'+(ns.length?ns.map(f=>'<div class="mk-akt"><div><b>'+esc(f.ime)+'</b><br><small class="note">preuzeo '+esc(f.naStampiKo||"")+' '+esc(mkVreme(f.naStampiOd))+' kao <b>'+esc(t.fajl)+'</b> · '+mkBr(f.n)+' brojeva</small></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sitno" data-mkdl="'+f.id+'">⬇ Preuzmi ponovo</button><button class="btn sitno" data-mkvrati="'+f.id+'">Vrati u red</button><button class="btn sitno pri" data-mkodst="'+f.id+'">✓ Odštampano</button></div></div>').join(""):'<p class="note" style="margin:0">Nijedna tabela nije na štampi. „Preuzmi za štampu“ preuzima tabelu pod imenom <b>'+esc(t.fajl)+'</b> koje EzCAD čita.</p>')+'</div>'
+   +'<div class="sec"><h3>Čekaju na štampu ('+L.length+')</h3>'+(L.length?'<div style="overflow-x:auto"><table class="tbl mk-t"><tbody>'+L.map((f,i)=>'<tr><td class="mk-mono">'+esc(f.ime)+'<br><small class="note">'+mkBr(f.n)+' brojeva · '+esc(f.prvi||"")+' – '+esc(f.poslednji||"")+' · '+esc(f.napravio||"")+' '+esc(mkVreme(f.vreme))+'</small></td><td class="r" style="white-space:nowrap"><button class="btn sitno'+(i===0?" pri":"")+'" data-mkstampa="'+f.id+'">⬇ Preuzmi za štampu</button> <button class="btn sitno" data-mkoz="'+f.id+'">Već odštampan</button>'+(S.admin?' <button class="btn sitno" data-mkdel="'+f.id+'" title="Obriši">×</button>':"")+'</td></tr>').join("")+'</tbody></table></div>':'<p class="note">Nema tabela koje čekaju. Napravite ih u kartici <b>Radni fajl</b>.</p>')
+   +'<div style="margin-top:10px"><label class="btn sitno">⬆ Uvezi gotove tabele (.xls) sa lasera<input type="file" id="mkUvoz" accept=".xls,.xlsx" multiple hidden></label> <small class="note">npr. iz foldera PRIPREMLJENI FAJLOVI lokalnog programa</small></div></div></div></div>';
+  el.innerHTML=h;
+  const nadji=id=>F.find(f=>f.id===id),azur=async(id,o,poruka)=>{try{await db.doc("markiceFajlovi/"+id).update(o);if(poruka)toast(poruka)}catch(e){toast("Nije sačuvano: "+(e.message||e))}await mkUcitaj(true);renderMarkice()};
+  el.querySelectorAll("[data-mksp]").forEach(b=>b.onclick=()=>{S.mkSpTip=b.dataset.mksp;renderMarkice()});
+  el.querySelectorAll("[data-mkstampa]").forEach(b=>b.onclick=async()=>{const f=nadji(b.dataset.mkstampa);
+    if(ns.length&&!confirm("Na štampi je već „"+ns[0].ime+"“. Da li je odštampan do kraja?\n\nDA = ide u odštampane, a ova tabela se preuzima kao "+t.fajl))return;
+    try{await mkPreuzmiXls(t,f.brojevi,t.fajl)}catch(e){toast(e.message||e);return}
+    for(const x of ns)await db.doc("markiceFajlovi/"+x.id).update({status:"odstampan",odstampanVreme:new Date().toISOString(),odstampao:S.me||""});
+    azur(f.id,{status:"na_stampi",naStampiOd:new Date().toISOString(),naStampiKo:S.me||""},"Preuzeto kao "+t.fajl+" – sačuvajte ga u folder koji EzCAD čita")});
+  el.querySelectorAll("[data-mkdl]").forEach(b=>b.onclick=()=>{const f=nadji(b.dataset.mkdl);mkPreuzmiXls(t,f.brojevi,t.fajl).catch(e=>toast(e.message||e))});
+  el.querySelectorAll("[data-mkodst]").forEach(b=>b.onclick=()=>{const f=nadji(b.dataset.mkodst);if(confirm("Da li je „"+f.ime+"“ odštampan do kraja?"))azur(f.id,{status:"odstampan",odstampanVreme:new Date().toISOString(),odstampao:S.me||""},"✓ "+f.ime+" → odštampani")});
+  el.querySelectorAll("[data-mkvrati]").forEach(b=>b.onclick=()=>{const f=nadji(b.dataset.mkvrati);if(confirm("Vratiti „"+f.ime+"“ među tabele koje čekaju? Samo ako NIJE štampan."))azur(f.id,{status:"pripremljen",naStampiOd:"",naStampiKo:""})});
+  el.querySelectorAll("[data-mkoz]").forEach(b=>b.onclick=()=>{const f=nadji(b.dataset.mkoz);if(confirm("Označiti „"+f.ime+"“ kao već odštampan?"))azur(f.id,{status:"odstampan",odstampanVreme:new Date().toISOString(),odstampao:S.me||""},"✓ "+f.ime+" → odštampani")});
+  el.querySelectorAll("[data-mkdel]").forEach(b=>b.onclick=async()=>{const f=nadji(b.dataset.mkdel);if(!confirm("Obrisati tabelu „"+f.ime+"“? Brojevi se vraćaju kao neobrađeni."))return;try{await db.doc("markiceFajlovi/"+f.id).delete();toast("Obrisano")}catch(e){toast("Nije obrisano")}await mkUcitaj(true);renderMarkice()});
+  $("#mkUvoz").onchange=e=>mkUvoz([...e.target.files])}
+// uvoz gotovih tabela (npr. kontingent koji je napravio lokalni program) – vrsta po imenu fajla i zaglavlju
+async function mkUvoz(files){
+  const X=await mkXlsx();let ok=0;const los=[];
+  for(const f of files){try{
+    const wb=X.read(await f.arrayBuffer(),{type:"array"}),rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:""}),H=JSON.stringify(rows[0]||[]);
+    const kand=MK_TIPOVI.filter(t=>{const h=[];for(let i=1;i<=t.po;i++)t.kol.forEach(k=>h.push(t.pref+i+"_"+k));return JSON.stringify(h)===H});
+    const n=f.name.toLowerCase();let t=kand.find(t=>t.kontingent&&new RegExp(t.prefiks+"_\\d{4}_BR","i").test(f.name))||kand.filter(t=>n.includes(t.fajl.replace(".xls","").toLowerCase())).sort((a,b)=>b.fajl.length-a.fajl.length)[0]||(kand.length===1?kand[0]:null);
+    if(!t){los.push(f.name+" (ne znam vrstu – kolone: "+(rows[0]||[]).slice(0,3).join(",")+"…)");continue}
+    const L=[];for(let i=2;i<rows.length;i++)for(let j=0;j<t.po;j++){const c=rows[i].slice(j*t.kol.length,(j+1)*t.kol.length);if(c.every(x=>String(x).trim()===""))continue;const g=k=>String(c[t.kol.indexOf(k)]||"");
+      const b=t.kol.includes("CEO")?g("CEO").replace(/^RS/,""):(t.kol.includes("6")?g("6")+g("4"):g("5")+g("4"));L.push((t.slovo?g("SLOVO"):"")+b)}
+    let br=L;if(t.ponovi>1)br=L.filter((x,i)=>i%t.ponovi===0);
+    if(t.id==="ovce_stampa"||t.id==="svinje_stampa"){/* slovo firme iz Uprave nije u tabeli – uzima se iz baze (I za ovce, G za svinje) */const sl=(S.brBaza?.fajlovi||[]).find(x=>x.vrsta===t.vrsta)?.prvi?.match(/^RS([A-Z])/)?.[1]||"";br=br.map(x=>sl+x)}
+    if(F_imaIme(f.name)){los.push(f.name+" (već uvezen)");continue}
+    const id="m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    await db.doc("markiceFajlovi/"+id).set({tip:t.id,ime:f.name,brojevi:br,n:new Set(br).size,markica:br.length*(t.ponovi||1),prvi:br[0]||"",poslednji:br[br.length-1]||"",status:"pripremljen",izvor:"uvoz gotove tabele",napravio:S.me||"",vreme:new Date().toISOString()});ok++}
+    catch(e){los.push(f.name+" ("+(e.message||e)+")")}}
+  toast("Uvezeno "+ok+" tabela"+(los.length?" · nije: "+los.length:""));if(los.length)alert("Nije uvezeno:\n"+los.join("\n"));await mkUcitaj(true);renderMarkice()}
+const F_imaIme=ime=>(S.mk?.fajlovi||[]).some(f=>f.ime===ime);
+
+// ODŠTAMPANI FAJLOVI
+function mkOdst(el){
+  const L=S.mk.fajlovi.filter(f=>f.status==="odstampan").sort((a,b)=>String(b.odstampanVreme).localeCompare(String(a.odstampanVreme)));
+  el.innerHTML=MK_TIPOVI.map(t=>{const X=L.filter(f=>f.tip===t.id);if(!X.length)return"";return '<div class="sec"><h3>'+esc(t.naziv)+' <small>'+X.length+' fajl(ova) · '+mkBr(X.reduce((a,f)=>a+num(f.n),0))+' brojeva</small></h3><div style="overflow-x:auto"><table class="tbl mk-t"><thead><tr><th>Fajl</th><th class="r">Brojeva</th><th>Odštampano</th><th></th></tr></thead><tbody>'
+    +X.map(f=>'<tr><td class="mk-mono">'+esc(f.ime)+'<br><small class="note">'+esc(f.prvi||"")+' – '+esc(f.poslednji||"")+'</small></td><td class="r">'+mkBr(f.n)+'</td><td>'+esc(mkVreme(f.odstampanVreme))+' · '+esc(f.odstampao||"")+'</td><td class="r"><button class="btn sitno" data-mkdl2="'+f.id+'">⬇ Preuzmi</button></td></tr>').join("")+'</tbody></table></div></div>'}).join("")||'<div class="sec"><p class="note">Još ništa nije odštampano.</p></div>';
+  el.querySelectorAll("[data-mkdl2]").forEach(b=>b.onclick=()=>{const f=S.mk.fajlovi.find(x=>x.id===b.dataset.mkdl2);mkPreuzmiXls(mkT(f.tip),f.brojevi,f.ime).catch(e=>toast(e.message||e))})}
+
+// MATRICE: raspored kolona po vrsti (po tabelama sa lasera) + provera matrice sa lasera
+function mkMatrice(el){
+  el.innerHTML='<div class="sec"><h3>Matrice po vrsti markica <small>tabele sa lasera po kojima se pravi svaki fajl · Excel 97-2003 · red 2 i poslednji red prazni</small></h3><div style="overflow-x:auto"><table class="tbl mk-t"><thead><tr><th>Vrsta</th><th>Fajl koji EzCAD čita</th><th>List</th><th>U redu</th><th>Kolone jedne markice</th></tr></thead><tbody>'
+    +MK_TIPOVI.map(t=>'<tr><td>'+esc(t.naziv)+'</td><td class="mk-mono">'+esc(t.fajl)+'</td><td>'+esc(t.list)+'</td><td class="r">'+t.po+(t.ponovi?' <small class="note">(par)</small>':"")+'</td><td class="mk-mono">'+t.kol.map(k=>t.pref+"1_"+k).join(", ")+'</td></tr>').join("")+'</tbody></table></div>'
+    +'<div style="margin-top:10px"><label class="btn sitno">Proveri matricu sa lasera (.xls)<input type="file" id="mkMatF" accept=".xls,.xlsx" multiple hidden></label></div><div id="mkMatRez"></div></div>';
+  $("#mkMatF").onchange=async e=>{const X=await mkXlsx(),out=[];
+    for(const f of e.target.files){const wb=X.read(await f.arrayBuffer(),{type:"array"}),list=wb.SheetNames[0],rows=X.utils.sheet_to_json(wb.Sheets[list],{header:1,raw:false,defval:""});
+      const n=f.name.toLowerCase().replace(/\s+/g,"_"),t=MK_TIPOVI.filter(t=>n.includes(t.fajl.replace(".xls","").toLowerCase())).sort((a,b)=>b.fajl.length-a.fajl.length)[0];
+      if(!t){out.push('<li>'+esc(f.name)+': ne znam vrstu po imenu</li>');continue}
+      const R=[];for(let i=2;i<rows.length-1;i++)for(let j=0;j<t.po;j++){const c=rows[i].slice(j*t.kol.length,(j+1)*t.kol.length);if(c.every(x=>x===" "||x===""))continue;const g=k=>String(c[t.kol.indexOf(k)]||"");R.push((t.slovo?g("SLOVO"):"")+(t.kol.includes("CEO")?g("CEO").replace(/^RS/,""):(t.kol.includes("6")?g("6")+g("4"):g("5")+g("4"))))}
+      const br=t.ponovi>1?R.filter((x,i)=>i%t.ponovi===0):R,nova=mkRedovi(t,br),isto=JSON.stringify(nova)===JSON.stringify(rows)&&list===t.list;
+      out.push('<li>'+esc(f.name)+': '+(isto?'<b style="color:#15803d">✓ program pravi istu tabelu</b> ('+mkBr(R.length)+' markica)':'<b style="color:#c8102e">razlika</b>'+(list!==t.list?' – list „'+esc(list)+'“, a program „'+esc(t.list)+'“':""))+'</li>')}
+    $("#mkMatRez").innerHTML='<ul>'+out.join("")+'</ul>'}}
