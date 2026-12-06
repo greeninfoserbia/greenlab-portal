@@ -1519,7 +1519,8 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 .pk-ich{display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer}.pk-ich input{width:18px;height:18px}
 .pk-irow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.pk-irow select{min-width:180px}
 .pk-izad small{color:#475569}.pk-idost{color:#15803d;font-weight:700}
-.kg-b{border:1.5px solid #cbd5e1;border-radius:10px;padding:6px 10px;margin:8px 0}.kg-bh{display:flex;gap:8px;align-items:baseline}.kg-bh span{margin-left:auto;color:#64748b;font-size:.8rem}.kg-sum td{background:#f8fafc}.kg-bf{font-size:.8rem;margin-top:4px}.kg-ok{color:#15803d}.kg-w{color:#b45309}.kg-nap{font-size:.8rem;margin-top:3px;color:#334155}.kg-dl{font-size:.85rem;margin:0 0 6px}</style>
+.kg-b{border:1.5px solid #cbd5e1;border-radius:10px;padding:6px 10px;margin:8px 0}.kg-bh{display:flex;gap:8px;align-items:baseline}.kg-bh span{margin-left:auto;color:#64748b;font-size:.8rem}.kg-sum td{background:#f8fafc}.kg-bf{font-size:.8rem;margin-top:4px}.kg-ok{color:#15803d}.kg-w{color:#b45309}.kg-nap{font-size:.8rem;margin-top:3px;color:#334155}.kg-dl{font-size:.85rem;margin:0 0 6px}.toggle.pk-gore{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 8px}.toggle.pk-gore .btn{flex:0 0 auto;min-width:0;width:auto;height:36px;min-height:0;padding:0 14px;font-size:.88rem;border-radius:8px}.toggle.pk-gore [data-act=pakclear]{margin-left:auto;border:1.5px solid #c8102e!important;color:#c8102e!important;background:#fff!important;font-weight:600}
+</style>
 
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14532d"><link rel="apple-touch-icon" href="ikona-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kretanje robe">
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
@@ -1529,7 +1530,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 13:23<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 13:29<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1715,7 +1716,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 13:23<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 13:29<!--/GLVER--></div>
 
  </form>
 
@@ -5273,7 +5274,8 @@ async function saveKlijent(){syncForm();const k=D.k;if(!k.naziv){toast("Upiši n
 /* ---------- utovar ---------- */
 
 /* Linija – desno: veći okviri, kontrolna dugmad složena u traku ispod (6.12.2026) */
-function linSlozi(){const R=document.querySelector(".lin-right");if(!R||R.querySelector(".lin-ctl"))return;const A=R.querySelector(".lin-actions");if(!A)return;
+function pakGore(){const b=document.querySelector('#main [data-act="paksave"]');if(!b)return;const t=b.closest(".toggle"),sec=t&&t.closest(".sec"),h=sec&&sec.querySelector(":scope>h3");if(!t||!h||t.classList.contains("pk-gore"))return;t.classList.add("pk-gore");h.after(t);const sv=t.querySelector('[data-act="paksave"]'),pr=t.querySelector('[data-act="pakprint"]'),cl=t.querySelector('[data-act="pakclear"]');if(sv)sv.textContent="💾 Sačuvaj paking listu";if(pr){pr.firstChild&&pr.firstChild.nodeType===3?pr.firstChild.nodeValue="🖨 Štampaj paking listu":0;t.insertBefore(pr,cl||null)}if(cl){cl.textContent="Isprazni sve kanistere";t.appendChild(cl)}}
+function linSlozi(){setTimeout(pakGore,0);const R=document.querySelector(".lin-right");if(!R||R.querySelector(".lin-ctl"))return;const A=R.querySelector(".lin-actions");if(!A)return;
   const C=document.createElement("div");C.className="lin-ctl";const r1=document.createElement("div");r1.className="lin-ctl-r";
   const V=R.querySelector(".lin-ver");if(V)V.querySelectorAll(":scope>button").forEach(b=>r1.appendChild(b));
   R.querySelectorAll(".lin-box .lv-otv,.lin-box .lv").forEach(x=>r1.appendChild(x));
