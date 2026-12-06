@@ -1535,6 +1535,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 header.top .ctl{flex-wrap:wrap!important;gap:4px!important}.top .ctl>.btn,.top .ctl #nazadBar .nz{white-space:nowrap!important;flex:none!important;font-size:.78rem!important;padding:5px 9px!important;height:30px;line-height:1.1}.top .ctl .month #selLinija{max-width:180px}
 header.top .ctl{justify-content:flex-start!important;width:100%;max-width:100%;box-sizing:border-box}.top .ctl>.btn,.top .ctl #nazadBar .nz{font-size:.74rem!important;padding:4px 7px!important;height:28px}.top .ctl .month{height:28px!important;margin-left:auto!important}.top .ctl .month #selLinija{max-width:140px;height:26px!important;min-height:26px!important;font-size:.76rem!important}.top .ctl .month button{height:26px!important;min-height:26px!important}.top .ctl .month span{font-size:.76rem!important}.top .ctl #nazadBar{margin-right:0!important}
 header.top .ctl>.btn,header.top .ctl #nazadBar .nz{font-size:.72rem!important;padding:4px 6px!important}header.top .ctl .month #selLinija{max-width:118px!important;padding:0 16px 0 6px!important;font-size:.74rem!important}header.top .ctl .month span{font-size:.74rem!important;padding:0 2px!important}header.top .ctl .month button{width:18px!important}
+.por-top,.sec.por-l{border:2px solid #64748b!important;border-radius:12px}.por-top .grid2{margin-bottom:0}.sec.por-l{gap:0!important}.sec.por-l .por-r{min-height:26px!important;padding-top:1px!important;padding-bottom:1px!important}.sec.por-l .por-n{font-size:.83rem}.sec.por-l .pill.por-p{padding-top:1px!important;padding-bottom:1px!important;font-size:.72rem}.sec.por-l .por-x{padding:0 6px!important}
 </style>
 
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14532d"><link rel="apple-touch-icon" href="ikona-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kretanje robe">
@@ -1545,7 +1546,7 @@ header.top .ctl>.btn,header.top .ctl #nazadBar .nz{font-size:.72rem!important;pa
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 14:53<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 14:55<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1733,7 +1734,7 @@ header.top .ctl>.btn,header.top .ctl #nazadBar .nz{font-size:.72rem!important;pa
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 14:53<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 14:55<!--/GLVER--></div>
 
  </form>
 
@@ -3817,13 +3818,13 @@ function renderPorudzbine0(){
 
   let html=tip("porudzbine")+`
 
-  <div class="sec"><h3>Porudžbine za ${esc(mLabel(S.mesec))} <small>${sve.length}</small></h3><p class="note" style="margin:0">Svaka porudžbina prolazi korake redom: prijem → priprema → dostava → status → potpisana otpremnica → fakturisanje. Mesec se bira gore.</p>
+  <div class="sec por-top"><h3>Porudžbine za ${esc(mLabel(S.mesec))} <small>${sve.length}</small></h3><p class="note" style="margin:0">Svaka porudžbina prolazi korake redom: prijem → priprema → dostava → status → potpisana otpremnica → fakturisanje. Mesec se bira gore.</p>
 
   <div class="grid2"><label class="f">Faza<select id="vF"><option value="">Sve faze</option>${VER_FAZA.map((t,i)=>`<option value="${i}"${fz!==""&&+fz===i?" selected":""}>${t}</option>`).join("")}</select></label>
 
   <label class="f">Linija<select id="vL"><option value="">Sve</option>${S.linije.map(l=>`<option value="${esc(l.id)}"${fl===l.id?" selected":""}>${esc(l.naziv)}</option>`).join("")}<option value="__van"${fl==="__van"?" selected":""}>Van linije (vanredna, slanje, interna)</option><option value="__kes"${fl==="__kes"?" selected":""}>Kupci GreenPetVet – pojedinci (posebno)</option></select></label></div>
 
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="vannew">+ Prijem porudžbine</button><button class="btn" data-act="fpview">Za fakturisanje (${fpListe().za.length})</button></div></div>
+</div>
 
   <p class="note" style="margin:0">${[["Čeka prijem",VER_BOJA[0]],["Primljeno",VER_BOJA[1]],["Pripremljeno",VER_BOJA[2]],["U dostavi",VER_BOJA[3]],["Dostavljeno","#16a34a"],["Nepotpuno / nije dostavljeno","#dc2626"]].map(([t,b])=>`<span style="white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${b};margin-right:4px"></i>${t}</span>`).join(" &nbsp; ")}</p>
 
