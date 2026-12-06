@@ -1520,7 +1520,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 11:48<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 11:56<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1704,7 +1704,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 11:48<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 11:56<!--/GLVER--></div>
 
  </form>
 
@@ -5289,7 +5289,7 @@ function renderUtovar(ks){
 
 
   ${bikovi.length?`<div class="sec"><h3>Paking lista <small title="kanister 1–6, jedna fiola = jedan bik; višak obično u kanister 6">kanisteri 1–6</small></h3>${pakHtml()}</div>`:""}
-<div class="sec rz"><h3>Šta je poručeno <small>${nazivLinije?esc(nazivLinije)+" · ":""}${esc(mLabel(S.mesec))}</small></h3>${bikovi.length?`<div class="rz-l">${bikovi.map(b=>`<span class="rz-c"><b>${(tot[b]||0)+(vis[b]||0)}</b> ${esc(b)}${vis[b]?` <small>(${tot[b]||0} + ${vis[b]} višak)</small>`:""}</span>`).join("")}</div>`:'<p class="note" style="margin:0">Još nema poručenih doza za ovaj mesec.</p>'}</div>
+<div class="sec rz"><h3>Šta je poručeno <small>${nazivLinije?esc(nazivLinije)+" · ":""}${esc(mLabel(S.mesec))}</small></h3>${(()=>{const nr=Object.keys(tot).filter(x=>tot[x]>0).sort((x,y)=>tot[y]-tot[x]);return nr.length?`<div class="rz-l">${nr.map(x=>`<span class="rz-c"><b>${tot[x]}</b> ${esc(x)}</span>`).join("")}</div>`:null})()??'<p class="note" style="margin:0">Još nema poručenih doza za ovaj mesec.</p>'}</div>
   ${bikovi.length?pakOstaloHtml():""}
 
   ${bilansHtml()}
