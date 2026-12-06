@@ -1436,7 +1436,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 10:30<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 10:32<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1620,7 +1620,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 10:30<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 10:32<!--/GLVER--></div>
 
  </form>
 
@@ -1896,7 +1896,7 @@ function linija(){return S.linije.find(l=>l.id===S.linijaId)}
 
 /* Komercijalista (nije administrator) vidi samo kartice za svakodnevni rad – 3.12.2026 */
 
-const SAMO_ADMIN=["statistika","komercijalisti","podesavanja","bikovi"];
+const SAMO_ADMIN=["statistika","komercijalisti","podesavanja"];
 
 const jeOffice=()=>/^office$/i.test(String(S.me||"").trim()),OFFICE_TABS=["uputstva","porudzbine","novac","radnilist","klijenti","cenovnik","brojevi"],OFFICE_NV=["dug","kk"];
 const tabOk=t=>t!=="pozivi"&&(jeOffice()?OFFICE_TABS.includes(t):true)&&(S.admin||!SAMO_ADMIN.includes(t)||(t==="podesavanja"&&!S.me));
@@ -2329,7 +2329,7 @@ function render(){
 
   $("#who").textContent=S.me?"Unosi: "+S.me:"";$("#who").title=jeOffice()?"Dodirni za promenu korisnika":"";$("#who").style.cursor=jeOffice()?"pointer":"";renderAlarm();chBedz();
 
-  const bb=$("#bikoviB");if(bb)bb.style.display=S.admin&&!jeOffice()?"":"none";
+  const bb=$("#bikoviB");if(bb)bb.style.display="";
 
   const ks=klijentiLinije();const pozvano=ks.filter(k=>porOf(k.id)?.ishod).length;
 
@@ -5582,42 +5582,23 @@ function renderPregled(ks){
 
 /* ---------- HB i ID brojevi bikova ---------- */
 
+/* 📋 HB brojevi – tabela koju je dao Vladimir (6.12.2026). Izmene i novi bikovi se čuvaju u bazi (bikovi), menja samo administrator. */
+const HB_TAB=[["LIONEL","2928"],["SKEET","3335"],["WHIPPET","3336"],["SHEEP AMMO","3337"],["ROOKER","3331"],["HESEKIAH","3332"],["COMMANDER","3333"],["POPLAR","3334"],["BARROS","3324"],["MAXIM","3325"],["FONTAIN","3326"],["PINE TREE ACCORD","3327"],["EVERYDAY","3328"],["DALLAS","3329"],["DRIVE SABERTOOTH","3330"],["STELLAR","1807"],["ZISEK","3108"],["SPOLETTO","3321"],["HOECHT","3322"],["BERGAMO","3323"],["MASCARDI","3320"],["PEAK ZOWIE","3213"],["PEAK LUCRATIVE","3214"],["SERRANO","3175"],["VONGUNTEN","3176"],["POLICY","3177"],["TOP DOG","3178"],["TANGER","3179"],["TROJAN","3180"],["POWER POLLED PP RED","3181"],["HOGAN","3182"],["HIGH COURT","3183"],["ELECTRIC","3184"],["ERASER","3185"],["SNICKERS","3186"],["ROSCO","3187"],["WINMEG","3158"],["HUSIM PP","3157"],["SEBI","3159"],["bomaz TYCE","3140"],["bomaz ORPHEUS RED","3141"],["WILRA SPIRIT","3142"],["POGACAR","3115"],["WELCOME IN OUR WORLD","3116"],["DULCE NOCHE","3117"],["SPRUCE MADDOX","3054"],["HELIX","2719"],["RENEGADE","2850"],["INDUREIN","2170"],["PEACE","3014"],["HARPED","3057"],["SUPERBOO","3047"],["RADLER P","3048"],["COMPLETO","3013"],["ADAGIO","3012"],["STRIKE RED","3049"],["P ALLSPICE","3059"],["SENTIMENT","2937"],["WISE UP","3058"],["MOWGLI","2930"],["TAOS ENERGOZED","2999"],["LOVOO","3000"],["RENOVATION RED","3053"],["HAVE FAN RED","3055"],["DRUE","2852"],["TRY ME","2932"],["HERITAGE","2938"],["CAJUN","2931"],["HANDY RED","2851"],["FLAMIN","3052"],["STOUT PP","3050"],["MILFORD","2720"],["FIDDLER","3056"],["PIZZA","2904"],["DIESEL","2933"],["RICHFIELD","2934"],["ICHABOD","2936"],["KINGBIRD","2849"],["FEINO","3024"],["SENSATION","2892"],["PARADISE","2893"],["JACK RED","2894"],["TIP TOP RED","3025"],["SIDO","2750"],["Mc GYVER","2755"],["WALL","2756"],["HIGHPOWER","2236"],["VILLEROY","2651"],["WOMBAT","2865"],["HEFTY","2866"],["SPIRIT","3051"],["HYPE","2984"],["HOSTMI","3011"],["HANUTA","2868"],["EINTRAUM","2867"],["HANOMAG","2870"],["WOWERO","2763"],["DORFPRINZ","2873"],["HANNSTAETT","2871"],["HUTSSASA","2623"],["MEGAHERZ","2761"],["MANHATTAN","2760"],["VILLARIVA","2700"],["ZUGSPITZE","2625"],["WERTARBEIT","2762"],["IN AISH","2759"],["ROYMAN","2874"],["HITBULL","2875"],["NEW RED","2698"],["HONG WANG","3022"],["TONUS","3023"],["PACCINO P","2798"],["RAFIOT P","2917"],["CURAHHEN DICKENS","2997"],["MOUNT JERICHO","2995"],["COOSE KINGESTONE","2998"],["LANMORE HORATION","2996"],["RED PERFECTION","2975"],["MONTANA","2891"],["ARKAZANS","2816"],["ALASKA","3021"],["TRILICK GEORGE","2976"],["OULED","2795"],["PERUGIA","2918"],["DAREN JACK","3001"],["VERRATI","2815"],["DAKOTA","2817"],["NESONO","2794"],["MALABAR","2796"],["NEXILIA","2797"],["ARCHANA","2721"],["BIG DOLARS","2722"],["HURRICANE","2723"],["ACCELODIN","2724"],["J CHAGRIN","2725"],["MIDGARD","2726"],["MIRAGE RED","2727"],["CROWN RED","2728"],["JEDI","2602"],["REGER RED","2603"],["MORGAN","2604"],["DONATELO","2605"],["SPARK 2060","2606"],["GAMBLER","2607"],["EPIC","2608"],["FLORES","2609"],["KIAN","2610"],["DEREDEVIL","2611"],["DELFINO","2612"],["COMAN","2613"],["DOBLO","2717"],["BREEZER","2718"],["CANARD","2699"],["WAMURES","2701"],["BADGE DE L'ORGELIOT","2647"],["DERREEN JACK","3001"],["HURLY","2527"],["MEGABIT","2869"],["MADDOX","2871"],["MUSCLLES","2853"],["RIVETING","2854"],["HUSKY","2855"],["MITCHELL","2856"],["LAMBEAU","2857"],["ICORNELL","2858"],["ECSEBAR","2859"],["FERDINAND","2860"],["WULFS ACCEL","2861"],["MOONSHIRE","2929"],["TRIUMPH","2935"],["WET MAGIC","2905"],["EINSTEIN QUALITY","2906"],["MESSI","2907"],["GEORGE","2976"],["HORATION","2996"],["DICKENS","2997"],["KINGSTON","2998"],["JEFFERSON","2939"],["SANTO RED","2479"],["VAENOUMENTL","2445"],["LOHENGRIN","2446"],["BUSSARD","2447"],["ROYAL","2448"],["INTERPIDE","2411"],["POLISSON","2412"],["EMOTION","2351"],["IMENS","2352"],["PLANET","2266"],["FULTON","2267"],["MAXUM","2268"],["MANAGER 623","2269"],["MONTEY","2270"],["SUBRARO","2271"],["DAMASCUS","2272"],["BOOKEM","2273"],["SLEET RED","2274"],["SHAM ROCK","2275"],["MANTON","2229"],["ISERDABEST","2230"],["SUNDSTRAND","2231"],["HADUFKA","2232"],["REGULUS DE LI COVE","22333"],["KRAMER","2223"],["ROYCE","2224"],["PAXTON","2225"],["RAY","2226"],["ROYAN","2227"],["TREY","2228"]];
 function renderBikovi(){
-
-  if(!S.admin){$("#main").innerHTML='<div class="empty">Ovaj prozor je dostupan samo administratoru.</div>';return}
-
-  const q=(S.bikq||"").trim().toLowerCase();
-
-  const map={};
-
-  Object.values(S.bikovi).forEach(b=>{const id=slug(b.naziv||b.id||"");if(id)map[id]={id,naziv:b.naziv||b.id,hb:b.hb||"",idBroj:b.idBroj||""}});
-
-  /* samo bikovi (zamrznuto seme) – bez markica, hemije i ostalih artikala iz cenovnika (6.12.2026) */
-  const jeSeme=a=>prGrupa(a)==="Zamrznuto seme",nijeBik=new Set(S.art.filter(a=>!jeSeme(a)).map(a=>slug(a.naziv)));
-  Object.keys(map).forEach(id=>{if(nijeBik.has(id)&&!map[id].hb&&!map[id].idBroj)delete map[id]});
-  S.art.filter(a=>a.aktivan!==false&&jeSeme(a)).forEach(a=>{const id=slug(a.naziv);if(!map[id])map[id]={id,naziv:a.naziv,hb:"",idBroj:""}});
-
-  const lista=Object.values(map).filter(a=>!q||String(a.naziv||"").toLowerCase().includes(q)||String(a.hb||"").includes(q)||String(a.idBroj||"").includes(q)).sort((a,b)=>String(a.naziv||"").localeCompare(String(b.naziv||""),"sr"));
-
-  let html=tip("bikovi")+`<div class="sec"><h3>HB i ID brojevi bikova <small>${lista.length}</small></h3>
-
-  <input class="big" id="bikq" type="search" placeholder="Traži bika, HB ili ID broj" value="${esc(S.bikq||"")}" aria-label="Traži bika">
-
-  <label class="sm btn" style="cursor:pointer;justify-self:start">Uvezi podatke iz JSON<input type="file" id="bikImportF" accept=".json,application/json" hidden></label>
-
+  const q=(S.bikq||"").trim().toLowerCase(),ad=!!S.admin,map={},red=[];
+  HB_TAB.forEach(([n,h],i)=>{const id=slug(n);if(!map[id]){map[id]={id,naziv:n,hb:h,idBroj:"",i};red.push(id)}});
+  Object.values(S.bikovi||{}).forEach(b=>{const id=slug(b.naziv||b.id||"");if(!id)return;if(map[id]){Object.assign(map[id],{naziv:b.naziv||map[id].naziv,hb:b.hb??map[id].hb,idBroj:b.idBroj||"",obrisan:!!b.obrisan})}else if(b.dodato&&!b.obrisan){map[id]={id,naziv:b.naziv||b.id,hb:b.hb||"",idBroj:b.idBroj||""};red.push(id)}});
+  const lista=red.map(id=>map[id]).filter(x=>!x.obrisan&&(!q||String(x.naziv).toLowerCase().includes(q)||String(x.hb||"").includes(q)||String(x.idBroj||"").includes(q)));
+  let html=tip("bikovi")+`<div class="sec"><h3>HB brojevi bikova <small>${lista.length}</small></h3>
+  <input class="big" id="bikq" type="search" placeholder="Traži bika ili HB broj" value="${esc(S.bikq||"")}" aria-label="Traži bika">
+  ${ad?`<div class="grid2"><label class="f">Novi bik – naziv<input id="bnNaziv" autocomplete="off"></label><label class="f">HB broj<input id="bnHb" inputmode="numeric"></label></div><button class="btn" data-act="bikdodaj" style="justify-self:start">+ Dodaj bika</button>`:`<p class="note" style="margin:0">Podatke menja i dodaje samo administrator.</p>`}
   </div>
-
-  <div class="sec"><div style="overflow-x:auto"><table class="bik-table"><thead><tr><th>Naziv bika</th><th>HB broj</th><th>ID broj</th></tr></thead><tbody>`;
-
-  html+=lista.map(a=>`<tr><td><b>${esc(a.naziv)}</b></td><td><input data-bik="${esc(a.id)}" data-bname="${esc(a.naziv)}" data-bf="hb" inputmode="numeric" value="${esc(a.hb||"")}" placeholder="HB"></td><td><input data-bik="${esc(a.id)}" data-bname="${esc(a.naziv)}" data-bf="idBroj" inputmode="text" value="${esc(a.idBroj||"")}" placeholder="ID"></td></tr>`).join("")||'<tr><td colspan="3"><div class="empty">Nema bika za ovu pretragu.</div></td></tr>';
-
-  html+=`</tbody></table></div><p class="note" style="margin:0">HB i ID broj čuvaju se odmah kada se izmeni polje.</p></div>`;
-
+  <div class="sec"><div style="overflow-x:auto"><table class="bik-table"><thead><tr><th>Naziv bika</th><th>HB broj</th><th>ID broj</th>${ad?"<th></th>":""}</tr></thead><tbody>`;
+  html+=lista.map(x=>ad?`<tr><td><b>${esc(x.naziv)}</b></td><td><input data-bik="${esc(x.id)}" data-bname="${esc(x.naziv)}" data-bf="hb" inputmode="numeric" value="${esc(x.hb||"")}" placeholder="HB"></td><td><input data-bik="${esc(x.id)}" data-bname="${esc(x.naziv)}" data-bf="idBroj" inputmode="text" value="${esc(x.idBroj||"")}" placeholder="ID"></td><td><button class="x" data-bikdel="${esc(x.id)}" data-bname="${esc(x.naziv)}" aria-label="Ukloni ${esc(x.naziv)}">×</button></td></tr>`
+    :`<tr><td><b>${esc(x.naziv)}</b></td><td>${esc(x.hb||"")}</td><td>${esc(x.idBroj||"")}</td></tr>`).join("")||`<tr><td colspan="4"><div class="empty">Nema bika za ovu pretragu.</div></td></tr>`;
+  html+=`</tbody></table></div>${ad?'<p class="note" style="margin:0">HB i ID broj čuvaju se odmah kada se izmeni polje.</p>':""}</div>`;
   $("#main").innerHTML=html;
-
 }
-
-
 
 /* ---------- podešavanja ---------- */
 
@@ -5734,6 +5715,8 @@ document.addEventListener("click",async e=>{
   if(t.tagName==="A"){return}
 
   if(t.dataset.act==="bikovi"){S.tab="bikovi";render();return}
+  if(t.dataset.act==="bikdodaj"){if(!S.admin)return;const n=$("#bnNaziv").value.trim().replace(/s+/g," "),h=$("#bnHb").value.trim();if(!n){toast("Upiši naziv bika");return}const id=slug(n);if(await write(db.doc("bikovi/"+id),{naziv:n,hb:h,dodato:true,obrisan:false},"merge")){S.bikovi[id]={...(S.bikovi[id]||{}),id,naziv:n,hb:h,dodato:true,obrisan:false};toast("Dodat bik: "+n);render()}return}
+  if(t.dataset.bikdel){if(!S.admin)return;const id=t.dataset.bikdel,n=t.dataset.bname;if(!confirm("Ukloniti "+n+" iz tabele HB brojeva?"))return;if(await write(db.doc("bikovi/"+id),{naziv:n,obrisan:true},"merge")){S.bikovi[id]={...(S.bikovi[id]||{}),id,naziv:n,obrisan:true};toast("Uklonjeno: "+n);render()}return}
   if(t.dataset.lksel){S.linijaKlId=t.dataset.lksel;render();return}if(t.dataset.rmv){const r=ruta(S.rutaDan),ids=r.order.map(x=>x.k.id),i=ids.indexOf(t.dataset.id),j=i+(+t.dataset.rmv);if(i<0||j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];write(db.doc("paking/"+S.linijaId+"_"+S.mesec),{linijaId:S.linijaId,mesec:S.mesec,ruta:{[S.rutaDan]:ids}},"merge");return}if(t.dataset.pkx){const el=t.closest("[data-pkrow]");if(el&&el.dataset.visak){if(confirm("Ukloniti „"+el.dataset.bik+"“ iz viška?"))visakSave(visakSync().filter(x=>x.bik!==el.dataset.bik));return}if(el){el.querySelectorAll("select").forEach(x=>x.value="");pakSave()}return}
   if(t.dataset.linprijem){const k=S.klijentiSvi.find(x=>x.id===t.dataset.linprijem);if(!k)return;prijemNovi("dostava");S.prD.kl=k.id;S.prD.linijaId=k.linijaId||S.linijaId||"";prijemForma(true);return}
 
