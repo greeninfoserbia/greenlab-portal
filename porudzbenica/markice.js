@@ -95,7 +95,7 @@ async function renderMarkice(){
   // izgled kao ostale kartice (npr. Novac): crno-beli prekidači podkartica, pa okviri .sec
   let h=mkSegHtml(MK_SEG,S.mkSeg,"mkseg")
    +(S.mk.greska?'<div class="sec"><p class="note" style="color:#c8102e;margin:0">Kolekcija markica nije dostupna: '+esc(S.mk.greska)+'</p></div>':"")+'<div id="mkSad"></div>';
-  m.innerHTML=h;
+  m.innerHTML='<div class="mk-wrap">'+h+'</div>';
   m.querySelectorAll("[data-mkseg]").forEach(b=>b.onclick=()=>{S.mkSeg=b.dataset.mkseg;renderMarkice()});
   const f={stanje:mkStanje,baza:mkBaza,radni:mkRadni,spremno:mkSpremno,odst:mkOdst,matrice:mkMatrice}[S.mkSeg]||mkStanje;
   try{await f($("#mkSad"))}catch(e){$("#mkSad").innerHTML='<div class="sec"><p class="note" style="color:#c8102e">'+esc(e.message||e)+'</p></div>'}}
