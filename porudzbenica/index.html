@@ -1520,6 +1520,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 .pk-irow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.pk-irow select{min-width:180px}
 .pk-izad small{color:#475569}.pk-idost{color:#15803d;font-weight:700}
 .kg-b{border:1.5px solid #cbd5e1;border-radius:10px;padding:6px 10px;margin:8px 0}.kg-bh{display:flex;gap:8px;align-items:baseline}.kg-bh span{margin-left:auto;color:#64748b;font-size:.8rem}.kg-sum td{background:#f8fafc}.kg-bf{font-size:.8rem;margin-top:4px}.kg-ok{color:#15803d}.kg-w{color:#b45309}.kg-nap{font-size:.8rem;margin-top:3px;color:#334155}.kg-dl{font-size:.85rem;margin:0 0 6px}.toggle.pk-gore{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 8px}.toggle.pk-gore .btn{flex:0 0 auto;min-width:0;width:auto;height:36px;min-height:0;padding:0 14px;font-size:.88rem;border-radius:8px}.toggle.pk-gore [data-act=pakclear]{margin-left:auto;border:1.5px solid #c8102e!important;color:#c8102e!important;background:#fff!important;font-weight:600}
+.pol-t{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 12px!important}.pol-t .pol-n{font-weight:700;font-size:.85rem}.pol-t .btn{margin-left:auto}
 </style>
 
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14532d"><link rel="apple-touch-icon" href="ikona-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kretanje robe">
@@ -1530,7 +1531,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 13:34<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 13:35<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1716,7 +1717,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 13:34<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 13:35<!--/GLVER--></div>
 
  </form>
 
@@ -2157,6 +2158,7 @@ function renderRuta(){
 
   if(!sve.length){$("#main").innerHTML=html+`<div class="empty">Za ${esc(S.rutaDan.toLowerCase())} u mesecu ${esc(mLabel(S.mesec))} još nema porudžbina. U rutu ulaze samo klijenti koji su naručili seme ili N2.</div>`;return}
 
+  html+=`<div class="sec pol-t"><span class="pol-n">📍 Polazna tačka <small>${esc(S.rutaDan)}</small></span>${start?`<span class="note">Sačuvana ${esc(fmtDate(start.vreme))}${start.uneo?" · "+esc(start.uneo):""}. <a href="${esc(mapHref(start))}" target="_blank" rel="noopener">Vidi na mapi</a></span>`:'<span class="note">Nije postavljena – ruta kreće od prvog klijenta po redosledu.</span>'}<button class="btn sitno" data-act="startset">${start?"Promeni polaznu tačku":"Postavi polaznu tačku"}</button></div>`;
   {const d=dostava(S.rutaDan);
 
    if(!d)html+=`<div class="next"><small>Dostava nije započeta</small><h2>${esc(S.rutaDan)}</h2><div>Pre prve isporuke potvrdi koji komercijalista dostavlja seme.</div><div class="acts"><button class="full" data-act="startdost">Započni dostavu</button></div></div>`;
@@ -2199,8 +2201,7 @@ function renderRuta(){
 
     html+=`<div class="sec"><h3>Cela ruta u Google Maps</h3><div class="toggle">${parts.map((p,i)=>`<a class="btn" target="_blank" rel="noopener" href="${esc(chunkHref(i===0?start:parts[i-1][parts[i-1].length-1].L,p.map(x=>x.L)))}">Stanice ${i*4+1}–${i*4+p.length}</a>`).join("")}</div><p class="note">Google Maps na telefonu prima do 4 stanice u jednom linku, pa je ruta podeljena na delove.</p></div>`}
 
-  html+=`<div class="sec"><h3>Polazna tačka <small>${esc(S.rutaDan)}</small></h3>${start?`<p class="note" style="margin:0">Sačuvana ${esc(fmtDate(start.vreme))}${start.uneo?" · "+esc(start.uneo):""}. <a href="${esc(mapHref(start))}" target="_blank" rel="noopener">Vidi na mapi</a></p>`:'<p class="note" style="margin:0">Nije postavljena, pa ruta kreće od prvog klijenta po redosledu iz tabele.</p>'}<button class="btn" data-act="startset">${start?"Promeni polaznu tačku":"Postavi polaznu tačku"}</button></div>
-
+  html+=`
   <p class="note">Razdaljine su vazdušne i služe samo za redosled. Google Maps vodi stvarnim putevima.</p>`;
 
   $("#main").innerHTML=html;
