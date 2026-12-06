@@ -1537,7 +1537,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 14:43<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 14:44<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1725,7 +1725,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 14:43<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 14:44<!--/GLVER--></div>
 
  </form>
 
@@ -2476,6 +2476,7 @@ function render(){
 
    if(vb)setTimeout(()=>vb.setAttribute("aria-current",NV.includes(S.tab)?"page":"false"),0)}
 
+  document.querySelectorAll('[data-act="kkbrzo"]').forEach(b=>b.hidden=!(S.admin||jeKomerc()));
   document.querySelectorAll("nav.tabs button").forEach(b=>{if(!b.dataset.tab)return;if(b.dataset.tab==="novac"){const tl=b.querySelector(".tl"),ts=b.querySelector(".ts"),n=jeOffice()?"Kartice":"Novac";if(tl)tl.textContent=n;if(ts)ts.textContent=n}b.hidden=!tabOk(b.dataset.tab);b.setAttribute("aria-current",b.dataset.tab===S.tab||(b.dataset.tab==="utovar"&&S.tab==="ruta")?"page":"false")});
 
   if(!S.ready.linije)return;
@@ -6693,7 +6694,7 @@ async function kesPosleDana(){const l=S.linije.find(x=>x.id===S.linijaId);if(!l|
 (function(){const c=document.createElement("style");c.textContent=".kes-odm{border:2px solid #d97706;background:#fffbeb;color:#92400e;border-radius:8px;padding:6px 10px;font-size:.85rem;margin:4px 0 8px}.kes-odm.kasni{border-color:#c8102e;background:#fef2f2;color:#991b1b}";document.head.appendChild(c)})();
 
 /* Brzi unos kupca GreenPetVet iz zaglavlja (6.12.2026) */
-function kkBrzo(){document.getElementById("glKk")?.remove();if(S.kkNovi){S.kkNovi=false;render()}const e=esc,w=document.createElement("div");w.id="glKk";
+function kkBrzo(){if(!(S.admin||jeKomerc())){toast("Novog kupca GreenPetVet upisuje komercijalista");return}document.getElementById("glKk")?.remove();if(S.kkNovi){S.kkNovi=false;render()}const e=esc,w=document.createElement("div");w.id="glKk";
   w.innerHTML='<div class="gkb" role="dialog" aria-label="Novi kupac GreenPetVet"><h4>+ Novi kupac GreenPetVet</h4><p class="gks">Pojedinac koji plaća gotovinom.</p><div class="gkr"><label>Ime i prezime<input id="kkIme" autocomplete="off"></label><label>Mesto<input id="kkMesto"></label><label>Adresa<input id="kkAdr" placeholder="ulica i broj"></label><label>Lokacija (koordinate)<span class="gkl"><input id="kkLok" placeholder="npr. 45.9271, 20.0742 – ili Ovde sam"><button type="button" class="btn sitno" data-kkgps="1" title="Upisuje trenutnu lokaciju telefona – kad ste na mestu dostave">📍</button></span></label><label>Telefon<input id="kkTel" type="tel"></label><label>Mejl<input id="kkMejl" type="email" placeholder="ime@primer.rs"></label><label>Napomena<input id="kkNap" placeholder="kratka napomena"></label><label>Linija<select id="kkLin"><option value="">Neraspoređeni</option>'+S.linije.map(l=>'<option value="'+e(l.id)+'"'+(l.id===S.linijaId?" selected":"")+'>Linija '+e(l.naziv)+'</option>').join("")+'</select></label></div><p class="gks">Lokacija: upiši koordinate ili pritisni 📍 kad si na mestu. Ako sada nije poznata, određuje se kasnije na mestu dostave (Ruta → Ovde sam).</p><div class="gkd"><button type="button" class="btn" data-kkx="1">Odustani</button><button type="button" class="btn pri" data-kkok="1">Sačuvaj</button></div></div>';
   document.body.appendChild(w);setTimeout(()=>w.querySelector("#kkIme").focus(),50);
   w.addEventListener("click",async ev=>{if(ev.target===w||ev.target.dataset.kkx){w.remove();return}if(ev.target.dataset.kkgps){const b=ev.target,i=w.querySelector("#kkLok");b.disabled=true;b.textContent="📍 Tražim…";try{const g=await getGeo();i.value=g.lat.toFixed(6)+", "+g.lng.toFixed(6);i.dataset.gps="1";toast("Lokacija upisana"+(g.tacnost?" (±"+g.tacnost+" m)":""))}catch(x){toast("Lokacija nije dostupna – dozvoli lokaciju ili upiši ručno")}b.disabled=false;b.textContent="📍";return}if(ev.target.dataset.kkok){const pre=S.kkNovId;ev.target.disabled=true;await kkSacuvaj();if(S.kkNovId&&S.kkNovId!==pre)w.remove();else ev.target.disabled=false}})}
