@@ -1454,7 +1454,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 10:46<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 10:47<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1638,7 +1638,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 10:46<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 10:47<!--/GLVER--></div>
 
  </form>
 
@@ -5628,7 +5628,7 @@ function renderBikovi(){
   const q=(S.bikq||"").trim().toLowerCase(),ad=!!S.admin,map={},red=[];
   HB_TAB.forEach(([n,h],i)=>{const id=slug(n);if(!map[id]){map[id]={id,naziv:n,hb:h,idBroj:"",i};red.push(id)}});
   Object.values(S.bikovi||{}).forEach(b=>{const id=slug(b.naziv||b.id||"");if(!id)return;if(map[id]){Object.assign(map[id],{naziv:b.naziv||map[id].naziv,hb:String(b.hb??"").trim()?b.hb:map[id].hb,idBroj:b.idBroj||"",obrisan:!!b.obrisan})}else if(b.dodato&&!b.obrisan){map[id]={id,naziv:b.naziv||b.id,hb:b.hb||"",idBroj:b.idBroj||""};red.push(id)}});
-  const lista=red.map(id=>map[id]).filter(x=>!x.obrisan&&(!q||String(x.naziv).toLowerCase().includes(q)||String(x.hb||"").includes(q)||String(x.idBroj||"").includes(q)));
+  const lista=red.map(id=>map[id]).filter(x=>!x.obrisan&&(!q||String(x.naziv).toLowerCase().includes(q)||String(x.hb||"").includes(q)||String(x.idBroj||"").includes(q))).sort((x,y)=>String(x.naziv).localeCompare(String(y.naziv),"sr",{sensitivity:"base"}));
   let html=tip("bikovi")+`<div class="sec"><h3>HB brojevi bikova <small>${lista.length}</small></h3>
   <input class="big" id="bikq" type="search" placeholder="Traži bika ili HB broj" value="${esc(S.bikq||"")}" aria-label="Traži bika">
   ${ad?`<div class="grid2"><label class="f">Novi bik – naziv<input id="bnNaziv" autocomplete="off"></label><label class="f">HB broj<input id="bnHb" inputmode="numeric"></label></div><button class="btn" data-act="bikdodaj" style="justify-self:start">+ Dodaj bika</button>`:`<p class="note" style="margin:0">Podatke menja i dodaje samo administrator.</p>`}
