@@ -1530,6 +1530,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 .nz-ch{display:none!important}
 .brand h1 .gl-logo{font-family:'Cormorant Garamond',var(--serif),serif;font-weight:600;font-size:2.35rem;line-height:.9;color:#166534;letter-spacing:.01em;display:inline-flex;align-items:baseline}.brand h1 .gl-cap{font-family:'Cinzel Decorative','Cormorant Garamond',serif;font-weight:700;font-size:1.45em;line-height:.8;color:#15803d;background:linear-gradient(160deg,#22c55e 0%,#15803d 45%,#14532d 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(1px 1px 0 rgba(180,140,40,.55));margin-right:1px}
 @media(max-width:700px){.brand h1 .gl-logo{font-size:1.8rem}}
+.top .ctl #nazadBar{margin:0 auto 0 0!important;padding:0!important;display:flex;align-items:center}.top .ctl #nazadBar[hidden]{display:none!important}#nazadBar .nz{background:#c8102e!important;color:#fff!important;border:1px solid #c8102e!important;border-radius:8px!important;padding:6px 14px!important;font-weight:700;font-size:.85rem;cursor:pointer;line-height:1.2}#nazadBar .nz:hover{background:#a50d26!important}#nazadBar .nz small{display:none!important}
 </style>
 
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14532d"><link rel="apple-touch-icon" href="ikona-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kretanje robe">
@@ -1540,7 +1541,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 14:48<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 14:49<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1728,7 +1729,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 14:48<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 14:49<!--/GLVER--></div>
 
  </form>
 
@@ -6707,6 +6708,9 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementB
 
 /* zatvaranje gotovine: živo upozorenje za iznos (6.12.2026) */
 document.addEventListener("input",e=>{if(e.target.id!=="obzIz")return;const b=e.target.closest(".obz");if(!b)return;const f=r2(num(b.dataset.razd)-numIz(e.target.value)),w=b.querySelector("#obzW");if(!w)return;w.hidden=!(f>0.5);if(f>0.5)b.querySelector("#obzF").textContent=din(f)});
+
+/* Nazad u redu sa dugmadima zaglavlja, crveno (6.12.2026) */
+(function(){const mv=()=>{const n=document.getElementById("nazadBar"),c=document.querySelector(".top .ctl");if(n&&c&&n.parentElement!==c)c.prepend(n)};mv();document.addEventListener("DOMContentLoaded",mv)})();
 </script>
 
 </body>
