@@ -1533,7 +1533,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 13:45<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 13:46<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1544,6 +1544,8 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
     <button class="btn sitno" data-act="porsve" id="porsveB" title="Sve porudžbine po datumima">Pregled porudžbina</button>
 
     <button class="btn sitno" data-act="quicknew" title="Brzo dodavanje novog klijenta">+ Novi klijent</button>
+
+    <button class="btn sitno" data-act="kkbrzo" title="Brzi upis novog kupca GreenPetVet (pojedinac, plaća gotovinom)">+ Novi kupac GreenPetVet</button>
 
     <button class="btn sitno" data-act="bikovi" id="bikoviB" title="HB i ID brojevi bikova">HB / ID bikovi</button>
 
@@ -1719,7 +1721,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 13:45<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 13:46<!--/GLVER--></div>
 
  </form>
 
@@ -6654,6 +6656,15 @@ async function kesPosleDana(){const l=S.linije.find(x=>x.id===S.linijaId);if(!l|
   if(!confirm("Dan je zaključen.\n\nGotovina se zatvara ODMAH po povratku: pravi se faktura za GreenPetVet i predaje pazar.\n\nPokrenuti obračun gotovine za liniju "+l.naziv+" sada?"))return;
   const o=S.obLin;S.obLin=l.id;try{await obPokreni(S.me)}finally{S.obLin=o}}
 (function(){const c=document.createElement("style");c.textContent=".kes-odm{border:2px solid #d97706;background:#fffbeb;color:#92400e;border-radius:8px;padding:6px 10px;font-size:.85rem;margin:4px 0 8px}.kes-odm.kasni{border-color:#c8102e;background:#fef2f2;color:#991b1b}";document.head.appendChild(c)})();
+
+/* Brzi unos kupca GreenPetVet iz zaglavlja (6.12.2026) */
+function kkBrzo(){document.getElementById("glKk")?.remove();if(S.kkNovi){S.kkNovi=false;render()}const e=esc,w=document.createElement("div");w.id="glKk";
+  w.innerHTML='<div class="gkb" role="dialog" aria-label="Novi kupac GreenPetVet"><h4>+ Novi kupac GreenPetVet</h4><p class="gks">Pojedinac koji plaća gotovinom.</p><label>Ime i prezime<input id="kkIme" autocomplete="off"></label><label>Mesto<input id="kkMesto"></label><label>Telefon<input id="kkTel" type="tel"></label><label>Linija<select id="kkLin"><option value="">Neraspoređeni</option>'+S.linije.map(l=>'<option value="'+e(l.id)+'"'+(l.id===S.linijaId?" selected":"")+'>Linija '+e(l.naziv)+'</option>').join("")+'</select></label><div class="gkd"><button type="button" class="btn" data-kkx="1">Odustani</button><button type="button" class="btn pri" data-kkok="1">Sačuvaj</button></div></div>';
+  document.body.appendChild(w);setTimeout(()=>w.querySelector("#kkIme").focus(),50);
+  w.addEventListener("click",async ev=>{if(ev.target===w||ev.target.dataset.kkx){w.remove();return}if(ev.target.dataset.kkok){const pre=S.kkNovId;ev.target.disabled=true;await kkSacuvaj();if(S.kkNovId&&S.kkNovId!==pre)w.remove();else ev.target.disabled=false}})}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-act="kkbrzo"]');if(!b)return;e.preventDefault();e.stopPropagation();kkBrzo()},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("glKk")?.remove()});
+(function(){const c=document.createElement("style");c.textContent="#glKk{position:fixed;inset:0;z-index:9990;background:rgba(15,23,42,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:8vh}#glKk .gkb{background:#fff;color:#111;border-radius:12px;padding:14px 16px;width:min(440px,94vw);box-shadow:0 12px 40px rgba(0,0,0,.25);display:grid;gap:8px}#glKk h4{margin:0;font-size:1rem}#glKk .gks{margin:0;color:#64748b;font-size:.8rem}#glKk label{display:grid;gap:3px;font-weight:600;font-size:.8rem;color:#111}#glKk input,#glKk select{font:inherit;padding:7px 8px;border:1px solid #94a3b8;border-radius:8px;width:100%;box-sizing:border-box}#glKk .gkd{display:flex;gap:8px;justify-content:flex-end}";document.head.appendChild(c)})();
 </script>
 
 </body>
