@@ -1529,7 +1529,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER--><!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 12:38<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1715,7 +1715,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER--><!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 12:38<!--/GLVER--></div>
 
  </form>
 
@@ -2755,7 +2755,7 @@ async function prSave(){prSync();const P=S.prD;if(!P)return;const izApp=P.izApp|
   Object.assign(doc,{datum:dat,broj,ver:{prijem}});if(P.izIntKo){doc.izInt=true;doc.izIntKo=P.izIntKo}
   const imF=P.izIntKo?intManjak(P.izIntKo,st):"";
 
-  const nac={dostava:"Dostava – linija "+(S.linije.find(l=>l.id===linijaId)?.naziv||""),vanredna:"Vanredna linija",slanje:"Slanje (kurir)",interna:"Interna: magacin → "+P.kome}[P.nacin]+(P.izIntKo?"\nRoba iz internog magacina: "+P.izIntKo:"");
+  const nac={dostava:"Dostava – linija "+(S.linije.find(l=>l.id===linijaId)?.naziv||""),vanredna:"Vanredna linija",slanje:"Slanje (kurir)",interna:"Interna: magacin → "+P.kome}[P.nacin]+(P.izIntKo?"\nRoba iz: Interni magacin_"+P.izIntKo:"");
 
   if(!confirm("Potvrditi prijem porudžbine br. "+broj+"?\n"+k.naziv+" · "+datC(dat)+(P.vreme?" u "+P.vreme:"")+"\n"+nac+"\n"+st.map(x=>x.bik+" × "+x.kol).join("\n")+(P.n2?"\nTečni azot (N2)"+(n2kg!==""?" "+n2kg+" kg":""):"")+(P.ost?"\nOstalo: "+P.ost:"")+(imF?"\n\nPAŽNJA – u internom magacinu nema dovoljno: "+imF:"")))return;
 
@@ -6528,7 +6528,7 @@ function intMag(K){const M={},H=[];const add=(b,f,q)=>{b=String(b||"").toUpperCa
 function intManjak(K,st){const {L}=intMag(K);return st.filter(x=>jeSeme(x.bik)).map(x=>{const r=L.find(y=>y.bik===String(x.bik).toUpperCase());const ima=r?r.st:0;return num(x.kol)>ima?x.bik+" (ima "+ima+", treba "+x.kol+")":""}).filter(Boolean).join(", ")}
 function intMagHtml(){if(jeOffice())return"";const e=esc,Z=(verZaposleni()||[]).filter(z=>!/^office$/i.test(String(z).trim())),K=S.imK??(Z.includes(S.me)?S.me:"");if(S.imK==null&&K)S.imK=K;S.imSt=S.imSt||[{bik:"",kol:""}];
   let h='<div class="sec im"><h3>🏬 Interni magacin komercijaliste <small>podmagacin našeg magacina – zadužuje se iz depoa, razdužuje isporukom klijentu</small></h3><label class="f">Komercijalista<select id="imK"><option value="">Izaberi komercijalistu…</option>'+Z.map(z=>'<option'+(z===K?" selected":"")+'>'+e(z)+'</option>').join("")+'</select></label>';
-  if(!K)return h+'<p class="note" style="margin:0">Izaberi komercijalistu da vidiš njegov magacin.</p></div>';
+  if(K)h=h.replace("🏬 Interni magacin komercijaliste","🏬 Interni magacin_"+e(K));if(!K)return h+'<p class="note" style="margin:0">Izaberi komercijalistu da vidiš njegov magacin.</p></div>';
   const {L,H}=intMag(K),uk=L.reduce((a,x)=>a+x.st,0);
   h+=L.length?'<div style="overflow-x:auto"><table><thead><tr><th>Bik / artikal</th><th class="n">Zaduženo</th><th class="n">Isporučeno / vraćeno</th><th class="n">Stanje</th></tr></thead><tbody>'+L.map(x=>'<tr><td><b>'+e(x.bik)+'</b></td><td class="n">'+x.ul+'</td><td class="n">'+(x.iz||"")+'</td><td class="n"><b'+(x.st<0?' style="color:#c8102e"':'')+'>'+x.st+'</b></td></tr>').join("")+'<tr><td><b>Ukupno kod '+e(K)+'</b></td><td></td><td></td><td class="n"><b>'+uk+'</b></td></tr></tbody></table></div>':'<p class="note" style="margin:0">'+e(K)+' još nema ništa u internom magacinu.</p>';
   h+='<div class="im-f"><div class="pf-t">Upis u magacin – '+e(K)+'</div><div class="grid2"><label class="f">Vrsta<select id="imV">'+Object.entries(INT_V).map(([k,t])=>'<option value="'+k+'"'+((S.imV||"zaduzenje")===k?" selected":"")+'>'+t+'</option>').join("")+'</select></label><label class="f">Datum<input type="date" id="imD" value="'+e(S.imD||danas())+'" max="'+danas()+'"></label></div>'
@@ -6553,18 +6553,18 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
 /* Roba iz internog magacina – oznaka na porudžbini (6.12.2026) */
 function intIzKo(p){return p.izIntKo||(p.izInt?p.kome:"")||""}
 function intKomList(){return (verZaposleni()||[]).filter(z=>!/^office$/i.test(String(z).trim()))}
-function intIzSel(id,v){return '<select id="'+id+'"><option value="">Depo (uobičajeno)</option>'+intKomList().map(z=>'<option value="'+esc(z)+'"'+(z===v?" selected":"")+'>Interni magacin – '+esc(z)+'</option>').join("")+'</select>'}
+function intIzSel(id,v){return '<select id="'+id+'"><option value="">Depo (uobičajeno)</option>'+intKomList().map(z=>'<option value="'+esc(z)+'"'+(z===v?" selected":"")+'>Interni magacin_'+esc(z)+'</option>').join("")+'</select>'}
 function ukLagerHtml(){const B={},KS=new Set(intKomList());(S.interni||[]).forEach(x=>x.kome&&KS.add(x.kome));(S.porSvi||[]).forEach(p=>{if(intIzKo(p))KS.add(intIzKo(p))});
   Object.keys(S.zalihe).forEach(b=>{const z=zalihaInfo(b);if(z&&z.kol!==null)(B[b]=B[b]||{d:0,i:0}).d=z.kol-z.prod});
   KS.forEach(K=>intMag(K).L.forEach(x=>{if(x.st)(B[x.bik]=B[x.bik]||{d:0,i:0}).i+=x.st}));
   const L=Object.keys(B).filter(b=>B[b].d||B[b].i).sort((a,b)=>a.localeCompare(b,"sr"));if(!L.length)return"";const T=L.reduce((a,b)=>({d:a.d+B[b].d,i:a.i+B[b].i}),{d:0,i:0});
   return '<div class="sec"><h3>Ukupni lager <small>depo + interni magacini komercijalista</small></h3><div style="overflow-x:auto"><table><thead><tr><th>Bik</th><th class="n">Depo</th><th class="n">Interno</th><th class="n">Ukupno</th></tr></thead><tbody>'+L.map(b=>'<tr><td><b>'+esc(b)+'</b></td><td class="n">'+B[b].d+'</td><td class="n">'+(B[b].i||"")+'</td><td class="n"><b>'+(B[b].d+B[b].i)+'</b></td></tr>').join("")+'<tr><td><b>Ukupno</b></td><td class="n"><b>'+T.d+'</b></td><td class="n"><b>'+T.i+'</b></td><td class="n"><b>'+(T.d+T.i)+'</b></td></tr></tbody></table></div></div>'}
 (function(){if(typeof drawVer!=="function")return;const _dv=drawVer;drawVer=function(){const r=_dv.apply(this,arguments);try{const p=S.porSvi.find(x=>x.id===D?.ver);const w=document.querySelector("#sheet .wrap:not(.sh-head .wrap)")||document.querySelector("#sheet .wrap");if(p&&w&&!jeOffice()&&!w.querySelector(".ver-izint")){const ko=intIzKo(p),dost=verDost(p)||(p.isporuka&&p.potvrda),lock=dost&&!S.admin;
-    const d=document.createElement("div");d.className="sec ver-izint";d.innerHTML='<label class="f" style="margin:0">📦 Roba iz '+intIzSel("vIzInt",ko).replace("<select ",'<select data-pid="'+esc(p.id)+'"'+(lock?" disabled":"")+' ')+'</label>'+(ko?'<p class="note" style="margin:0">Isporukom se razdužuje interni magacin – '+esc(ko)+' (i ukupni lager). Depo se ne dira.</p>':'');
+    const d=document.createElement("div");d.className="sec ver-izint";d.innerHTML='<label class="f" style="margin:0">📦 Roba iz '+intIzSel("vIzInt",ko).replace("<select ",'<select data-pid="'+esc(p.id)+'"'+(lock?" disabled":"")+' ')+'</label>'+(ko?'<p class="note" style="margin:0">Isporukom se razdužuje Interni magacin_'+esc(ko)+' (i ukupni lager). Depo se ne dira.</p>':'');
     w.insertBefore(d,w.firstChild)}}catch(x){}return r}})();
 document.addEventListener("change",async e=>{const t=e.target;if(t.id!=="vIzInt")return;const p=S.porSvi.find(x=>x.id===t.dataset.pid);if(!p)return;const v=t.value;
-  if(v){const m=intManjak(v,p.isporuka?.stavke||p.stavke||[]);if(!confirm("Roba za "+(p.klijent||"")+" ide iz internog magacina – "+v+"?"+(m?"\n\nPAŽNJA – u njegovom magacinu nema dovoljno: "+m:""))){t.value=intIzKo(p);return}}
-  if(await write(db.doc("porudzbine/"+p.id),{izInt:!!v,izIntKo:v||""},"merge")){p.izInt=!!v;p.izIntKo=v||"";toast(v?"Roba iz internog magacina – "+v:"Roba iz depoa");if(D?.ver)drawVer()}});
+  if(v){const m=intManjak(v,p.isporuka?.stavke||p.stavke||[]);if(!confirm("Roba za "+(p.klijent||"")+" ide iz: Interni magacin_"+v+"?"+(m?"\n\nPAŽNJA – u njegovom magacinu nema dovoljno: "+m:""))){t.value=intIzKo(p);return}}
+  if(await write(db.doc("porudzbine/"+p.id),{izInt:!!v,izIntKo:v||""},"merge")){p.izInt=!!v;p.izIntKo=v||"";toast(v?"Roba iz: Interni magacin_"+v:"Roba iz depoa");if(D?.ver)drawVer()}});
 </script>
 
 </body>
