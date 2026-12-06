@@ -237,3 +237,12 @@ function mkMatrice(el){
       const br=t.ponovi>1?R.filter((x,i)=>i%t.ponovi===0):R,nova=mkRedovi(t,br),isto=JSON.stringify(nova)===JSON.stringify(rows)&&list===t.list;
       out.push('<li>'+esc(f.name)+': '+(isto?'<b style="color:#15803d">✓ program pravi istu tabelu</b> ('+mkBr(R.length)+' markica)':'<b style="color:#c8102e">razlika</b>'+(list!==t.list?' – list „'+esc(list)+'“, a program „'+esc(t.list)+'“':""))+'</li>')}
     $("#mkMatRez").innerHTML='<ul>'+out.join("")+'</ul>'}}
+
+// POVRATAK U MARKICE: iz Markica otvorena druga kartica → gore „✕ Zatvori · nazad u Markice“;
+// vraća na istu podkarticu (S.mkSeg) i isto mesto na strani (Vladimir 6.12.2026)
+document.addEventListener("click",e=>{if(S.tab==="markice"&&e.target.closest?.("[data-tab]"))S.mkScroll=window.scrollY},true);
+const _mkNazadBar=nazadBar;
+nazadBar=function(){_mkNazadBar();const b=$("#nazadBar");if(!b||S.tab==="markice")return;
+  if(S.hist?.length&&S.hist[S.hist.length-1]==="markice"){const n=b.querySelector('[data-act="nazad"]');if(n){n.classList.add("mk-zatv");n.innerHTML="✕ Zatvori<small> · nazad u Markice</small>"}}};
+const _mkRender=renderMarkice;
+renderMarkice=async function(){const y=S.mkScroll;S.mkScroll=0;await _mkRender();if(y)setTimeout(()=>window.scrollTo(0,y),0)};
