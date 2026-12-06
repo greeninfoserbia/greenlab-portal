@@ -1441,6 +1441,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 .bik-g .bik-table input{height:18px!important;min-height:18px!important;font-size:.74rem!important;border-radius:4px!important}
 .bik-g .bik-table .x{all:unset;cursor:pointer;color:#9ca3af;font-size:.9rem;padding:0 4px;line-height:1}
 .bik-g .bik-table .x:hover{color:#c8102e}
+.cen .rasa{width:3.2em;text-align:left;white-space:nowrap;font-size:.92em}
 </style>
 
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14532d"><link rel="apple-touch-icon" href="ikona-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kretanje robe">
@@ -1451,7 +1452,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 10:44<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 10:46<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1635,7 +1636,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 10:44<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 10:46<!--/GLVER--></div>
 
  </form>
 
@@ -4383,11 +4384,11 @@ function cenUrediHtml(){if(!S.admin)return"";return `<div class="sec"><h3>Cenovn
 
   <input class="big" id="cq" type="search" placeholder="Traži artikal" value="${esc(S.cq||"")}" aria-label="Traži artikal">
 
-  <div style="overflow-x:auto"><table><thead><tr><th>Artikal</th><th>Kategorija</th><th class="n">Cena (din)</th><th class="n">PDV</th><th></th></tr></thead><tbody>
+  <div style="overflow-x:auto"><table><thead><tr><th>Artikal</th><th>Rasa / oznaka</th><th>Kategorija</th><th class="n">Cena (din)</th><th class="n">PDV</th><th></th></tr></thead><tbody>
 
   ${S.art.filter(a=>a.aktivan!==false&&(!S.cq||a.naziv.toLowerCase().includes(S.cq.toLowerCase()))).sort((a,b)=>(a.kategorija||"Seme").localeCompare(b.kategorija||"Seme")||a.naziv.localeCompare(b.naziv)).map(a=>`<tr>
 
-   <td><b>${esc(a.naziv)}</b></td><td><select data-ac="${esc(a.id)}" data-af="kategorija" class="big" style="min-height:38px">${KAT.map(c=>`<option${(a.kategorija||"Seme")===c?" selected":""}>${c}</option>`).join("")}</select></td>
+   <td><b>${esc(a.naziv)}</b></td><td>${1?`<input data-ac="${esc(a.id)}" data-af="rasa" maxlength="4" value="${esc(a.rasa||"")}" class="big" style="width:64px;min-height:38px;text-transform:uppercase" placeholder="—" aria-label="Rasa">`:""}</td><td><select data-ac="${esc(a.id)}" data-af="kategorija" class="big" style="min-height:38px">${KAT.map(c=>`<option${(a.kategorija||"Seme")===c?" selected":""}>${c}</option>`).join("")}</select></td>
 
    <td class="n"><input data-ac="${esc(a.id)}" data-af="cena" inputmode="decimal" value="${esc(a.cena??"")}" class="big" style="width:96px;min-height:38px;text-align:right" placeholder="—"></td>
 
@@ -4438,9 +4439,9 @@ function renderCenovnik(){
 
   const podSort=(a,b)=>{const x=PRED.indexOf(POD(a)),y=PRED.indexOf(POD(b));return(x<0?99:x)-(y<0?99:y)||POD(a).localeCompare(POD(b))||a.naziv.localeCompare(b.naziv)};
 
-  const cenKart=k=>`<div class="cen cen-k${k==="Zamrznuto seme"?" cen-big":""}"><table><thead><tr><th>${esc(CGN[k]||k)} <small>${g[k].length}</small></th><th class="n">Cena</th><th class="n">sa PDV</th></tr></thead><tbody>`+g[k].sort(podSort).map((a,ix,arr)=>{const ph=ix===0||POD(arr[ix-1])!==POD(a)?`<tr class="cen-pod"><td colspan="3">${esc(POD(a))}</td></tr>`:"";const p=a.pdv??pdvZa(a.kategorija),c=a.cena;const nova=a.datumCene&&C.datum&&a.datumCene>C.datum;
+  const cenKart=k=>`<div class="cen cen-k${k==="Zamrznuto seme"?" cen-big":""}"><table><thead><tr><th>${esc(CGN[k]||k)} <small>${g[k].length}</small></th>${g[k].some(a=>a.rasa)?'<th class="rasa">'+(k==="Zamrznuto seme"?"Rasa":"Oznaka")+'</th>':""}<th class="n">Cena</th><th class="n">sa PDV</th></tr></thead><tbody>`+g[k].sort(podSort).map((a,ix,arr)=>{const ph=ix===0||POD(arr[ix-1])!==POD(a)?`<tr class="cen-pod"><td colspan="${g[k].some(a=>a.rasa)?4:3}">${esc(POD(a))}</td></tr>`:"";const p=a.pdv??pdvZa(a.kategorija),c=a.cena;const nova=a.datumCene&&C.datum&&a.datumCene>C.datum;
 
-    return ph+`<tr><td>${esc(a.naziv)}${a.hb?`<i>${esc(a.hb)}</i>`:""}${nova?`<em>nova od ${esc(datC(a.datumCene))}</em>`:""}</td><td class="n">${fmtC(c)}</td><td class="n m">${c===""||c==null?"—":fmtC(c*(1+p/100))}</td></tr>`}).join("")+`</tbody></table></div>`;
+    return ph+`<tr><td>${esc(a.naziv)}${a.hb?`<i>${esc(a.hb)}</i>`:""}${nova?`<em>nova od ${esc(datC(a.datumCene))}</em>`:""}</td>${g[k].some(a=>a.rasa)?`<td class="rasa">${esc(a.rasa||"")}</td>`:""}<td class="n">${fmtC(c)}</td><td class="n m">${c===""||c==null?"—":fmtC(c*(1+p/100))}</td></tr>`}).join("")+`</tbody></table></div>`;
 
   const kol=[[],[],[],[]],vis=[0,0,0,0];red.forEach(k=>{const i=k==="Zamrznuto seme"?0:k==="Identifikacija"?1:(vis[2]<=vis[3]?2:3);kol[i].push(k);vis[i]+=g[k].length+3});
 
@@ -6231,7 +6232,7 @@ document.addEventListener("change",e=>{if(e.target.dataset?.otpadd){otpUpload(e.
 
   if(e.target.id==="pick"&&D){const v=e.target.value;if(!v)return;if(v==="__novi"){$("#noviArt").hidden=false;$("#naNaziv").focus();return}syncInputs();const a=S.art.find(x=>x.id===v);if(a)addBik(a.naziv)}
 
-  if(e.target.dataset?.ac){const a=S.art.find(x=>x.id===e.target.dataset.ac);if(!a||!S.admin)return;const f=e.target.dataset.af;let v=e.target.value;if(f==="cena")v=v.trim()===""?"":num(v);if(f==="pdv")v=+v;
+  if(e.target.dataset?.ac){const a=S.art.find(x=>x.id===e.target.dataset.ac);if(!a||!S.admin)return;const f=e.target.dataset.af;let v=e.target.value;if(f==="cena")v=v.trim()===""?"":num(v);if(f==="pdv")v=+v;if(f==="rasa"){v=v.trim().toUpperCase().slice(0,4);e.target.value=v}
 
     const upd={[f]:v};if(f==="kategorija")upd.pdv=pdvZa(v);if(f==="cena")upd.datumCene=danas();write(db.doc("artikli/"+a.id),upd,"update").then(ok=>ok&&toast("Cenovnik: "+a.naziv+" sačuvan"))}
 
