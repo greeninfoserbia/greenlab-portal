@@ -1426,6 +1426,21 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 #chPop.min.nov .cp-bar{background:#16a34a;color:#fff}
 @media (max-width:600px){#chPop.min{left:auto;right:12px;width:auto;height:auto}#chPop.vel{height:calc(100vh - 120px)}}
 #chFab{display:none!important}
+/* HB tabela – zbijeno, u kolonama (6.12.2026) */
+.bik-g{display:grid;gap:0 18px;align-items:start}
+.bik-g .bik-table td{height:auto!important;padding:1px 6px!important;line-height:1.25}
+.bik-g .bik-table th{padding:2px 6px!important}
+.bik-g .bik-table td:nth-child(2),.bik-g .bik-table td:nth-child(3){width:auto}
+.bik-g .bik-table td:nth-child(2){font-variant-numeric:tabular-nums}
+.bik-g .bik-table input{width:70px!important;min-height:20px!important;height:20px!important;padding:0 5px!important}
+.bik-g .bik-table .x{min-height:0;height:20px;width:20px;padding:0;line-height:1}
+.bik-g .bik-table td{padding:0 5px!important;line-height:1.15;height:22px!important}
+.bik-g .bik-table td:first-child{white-space:nowrap;width:100%}
+.bik-g .bik-table input{width:56px!important}
+.bik-g .bik-table b{font-weight:500}
+.bik-g .bik-table input{height:18px!important;min-height:18px!important;font-size:.74rem!important;border-radius:4px!important}
+.bik-g .bik-table .x{all:unset;cursor:pointer;color:#9ca3af;font-size:.9rem;padding:0 4px;line-height:1}
+.bik-g .bik-table .x:hover{color:#c8102e}
 </style>
 
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14532d"><link rel="apple-touch-icon" href="ikona-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kretanje robe">
@@ -1436,7 +1451,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 10:42<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 10:44<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1620,7 +1635,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 10:42<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 10:44<!--/GLVER--></div>
 
  </form>
 
@@ -4363,6 +4378,28 @@ const fmtC=n=>(n===""||n==null||isNaN(+n))?"—":r2(+n).toLocaleString("sr-RS",{
 
 const datC=d=>fmtD(d).replace(/\.$/,"");
 
+/* ✏️ uređivanje cenovnika – samo administrator (6.12.2026): u kartici Cenovnik i u Podešavanjima */
+function cenUrediHtml(){if(!S.admin)return"";return `<div class="sec"><h3>Cenovnik <small>cene bez PDV-a, ${S.art.filter(a=>a.aktivan!==false).length} artikala</small></h3>
+
+  <input class="big" id="cq" type="search" placeholder="Traži artikal" value="${esc(S.cq||"")}" aria-label="Traži artikal">
+
+  <div style="overflow-x:auto"><table><thead><tr><th>Artikal</th><th>Kategorija</th><th class="n">Cena (din)</th><th class="n">PDV</th><th></th></tr></thead><tbody>
+
+  ${S.art.filter(a=>a.aktivan!==false&&(!S.cq||a.naziv.toLowerCase().includes(S.cq.toLowerCase()))).sort((a,b)=>(a.kategorija||"Seme").localeCompare(b.kategorija||"Seme")||a.naziv.localeCompare(b.naziv)).map(a=>`<tr>
+
+   <td><b>${esc(a.naziv)}</b></td><td><select data-ac="${esc(a.id)}" data-af="kategorija" class="big" style="min-height:38px">${KAT.map(c=>`<option${(a.kategorija||"Seme")===c?" selected":""}>${c}</option>`).join("")}</select></td>
+
+   <td class="n"><input data-ac="${esc(a.id)}" data-af="cena" inputmode="decimal" value="${esc(a.cena??"")}" class="big" style="width:96px;min-height:38px;text-align:right" placeholder="—"></td>
+
+   <td class="n"><select data-ac="${esc(a.id)}" data-af="pdv" class="big" style="min-height:38px">${[10,20].map(v=>`<option value="${v}"${(a.pdv??pdvZa(a.kategorija))===v?" selected":""}>${v}%</option>`).join("")}</select></td>
+
+   <td><button class="x" data-artdel="${esc(a.id)}" aria-label="Ukloni ${esc(a.naziv)}">×</button></td></tr>`).join("")}</tbody></table></div>
+
+  <p class="note" style="margin:0">Izmena cene ili kategorije se čuva čim pređeš na drugo polje.</p>
+
+  <div class="grid2"><label class="f">Novi artikal<input id="caNaziv" placeholder="npr. MARKICE M10"></label><label class="f">Cena bez PDV-a<input id="caCena" inputmode="decimal"></label></div>
+
+  <div class="grid2"><label class="f">Kategorija<select id="caKat">${KAT.map(c=>`<option>${c}</option>`).join("")}</select></label><button class="btn" data-act="artnew" style="align-self:end">Dodaj u cenovnik</button></div></div>`}
 function renderCenovnik(){
 
   const C=S.cen||{},q=(S.cnq||"").trim().toLowerCase(),kf=S.cnk||"";
@@ -4385,7 +4422,7 @@ function renderCenovnik(){
 
   const red=sveK.filter(k=>g[k]);
 
-  let html=`<div class="cen-h"><div><h2>Cenovnik</h2><small>${C.datum?"važi od "+esc(datC(C.datum)):"datum nije upisan"} · ${akt.length} art. · cene bez PDV-a</small></div>
+  let html=(S.admin?`<div style="display:flex;justify-content:flex-end;margin:0 0 6px"><button class="btn${S.cenUredi?" pri":""}" data-act="cenuredi">${S.cenUredi?"✓ Gotovo sa izmenama":"✏️ Izmeni cenovnik"}</button></div>`+(S.cenUredi?cenUrediHtml():""):"")+`<div class="cen-h"><div><h2>Cenovnik</h2><small>${C.datum?"važi od "+esc(datC(C.datum)):"datum nije upisan"} · ${akt.length} art. · cene bez PDV-a</small></div>
 
   <input id="cnq" type="search" placeholder="Traži…" value="${esc(S.cnq||"")}" aria-label="Traži artikal ili HB broj"></div>`;
 
@@ -4415,7 +4452,7 @@ function renderCenovnik(){
 
   <div class="grid2"><label class="f">Datum postavljanja<input type="date" id="cenDatum" value="${esc(C.datum||"")}"></label><label class="f">Naziv cenovnika<input id="cenNaziv" value="${esc(C.naziv||"")}" placeholder="npr. Cenovnik artikala oktobar 2026"></label></div>
 
-  <p class="note" style="margin:0">Cene i artikle menjate u Podešavanja → Cenovnik.</p>
+  <p class="note" style="margin:0">Cene i artikle menjate dugmetom <b>✏️ Izmeni cenovnik</b> gore (ili u Podešavanja → Cenovnik).</p>
 
   ${stari.length?`<p class="note" style="margin:0"><b>${stari.length}</b> artikala nije u ovom cenovniku (stari ili ručno dodati) i i dalje se nude u porudžbini.</p>
 
@@ -5587,16 +5624,18 @@ const HB_TAB=[["LIONEL","2928"],["SKEET","3335"],["WHIPPET","3336"],["SHEEP AMMO
 function renderBikovi(){
   const q=(S.bikq||"").trim().toLowerCase(),ad=!!S.admin,map={},red=[];
   HB_TAB.forEach(([n,h],i)=>{const id=slug(n);if(!map[id]){map[id]={id,naziv:n,hb:h,idBroj:"",i};red.push(id)}});
-  Object.values(S.bikovi||{}).forEach(b=>{const id=slug(b.naziv||b.id||"");if(!id)return;if(map[id]){Object.assign(map[id],{naziv:b.naziv||map[id].naziv,hb:b.hb??map[id].hb,idBroj:b.idBroj||"",obrisan:!!b.obrisan})}else if(b.dodato&&!b.obrisan){map[id]={id,naziv:b.naziv||b.id,hb:b.hb||"",idBroj:b.idBroj||""};red.push(id)}});
+  Object.values(S.bikovi||{}).forEach(b=>{const id=slug(b.naziv||b.id||"");if(!id)return;if(map[id]){Object.assign(map[id],{naziv:b.naziv||map[id].naziv,hb:String(b.hb??"").trim()?b.hb:map[id].hb,idBroj:b.idBroj||"",obrisan:!!b.obrisan})}else if(b.dodato&&!b.obrisan){map[id]={id,naziv:b.naziv||b.id,hb:b.hb||"",idBroj:b.idBroj||""};red.push(id)}});
   const lista=red.map(id=>map[id]).filter(x=>!x.obrisan&&(!q||String(x.naziv).toLowerCase().includes(q)||String(x.hb||"").includes(q)||String(x.idBroj||"").includes(q)));
   let html=tip("bikovi")+`<div class="sec"><h3>HB brojevi bikova <small>${lista.length}</small></h3>
   <input class="big" id="bikq" type="search" placeholder="Traži bika ili HB broj" value="${esc(S.bikq||"")}" aria-label="Traži bika">
   ${ad?`<div class="grid2"><label class="f">Novi bik – naziv<input id="bnNaziv" autocomplete="off"></label><label class="f">HB broj<input id="bnHb" inputmode="numeric"></label></div><button class="btn" data-act="bikdodaj" style="justify-self:start">+ Dodaj bika</button>`:`<p class="note" style="margin:0">Podatke menja i dodaje samo administrator.</p>`}
   </div>
-  <div class="sec"><div style="overflow-x:auto"><table class="bik-table"><thead><tr><th>Naziv bika</th><th>HB broj</th><th>ID broj</th>${ad?"<th></th>":""}</tr></thead><tbody>`;
-  html+=lista.map(x=>ad?`<tr><td><b>${esc(x.naziv)}</b></td><td><input data-bik="${esc(x.id)}" data-bname="${esc(x.naziv)}" data-bf="hb" inputmode="numeric" value="${esc(x.hb||"")}" placeholder="HB"></td><td><input data-bik="${esc(x.id)}" data-bname="${esc(x.naziv)}" data-bf="idBroj" inputmode="text" value="${esc(x.idBroj||"")}" placeholder="ID"></td><td><button class="x" data-bikdel="${esc(x.id)}" data-bname="${esc(x.naziv)}" aria-label="Ukloni ${esc(x.naziv)}">×</button></td></tr>`
-    :`<tr><td><b>${esc(x.naziv)}</b></td><td>${esc(x.hb||"")}</td><td>${esc(x.idBroj||"")}</td></tr>`).join("")||`<tr><td colspan="4"><div class="empty">Nema bika za ovu pretragu.</div></td></tr>`;
-  html+=`</tbody></table></div>${ad?'<p class="note" style="margin:0">HB i ID broj čuvaju se odmah kada se izmeni polje.</p>':""}</div>`;
+  <div class="sec">`;
+  const nk=innerWidth>=1100?3:innerWidth>=700?2:1,po=Math.ceil(lista.length/nk)||1,thd=`<table class="bik-table"><thead><tr><th>Naziv bika</th><th>HB</th><th>ID</th>${ad?"<th></th>":""}</tr></thead><tbody>`;
+  const red1=x=>ad?`<tr><td><b>${esc(x.naziv)}</b></td><td><input data-bik="${esc(x.id)}" data-bname="${esc(x.naziv)}" data-bf="hb" inputmode="numeric" value="${esc(x.hb||"")}" placeholder="HB"></td><td><input data-bik="${esc(x.id)}" data-bname="${esc(x.naziv)}" data-bf="idBroj" inputmode="text" value="${esc(x.idBroj||"")}" placeholder="ID"></td><td><button class="x" data-bikdel="${esc(x.id)}" data-bname="${esc(x.naziv)}" aria-label="Ukloni ${esc(x.naziv)}">×</button></td></tr>`
+    :`<tr><td><b>${esc(x.naziv)}</b></td><td>${esc(x.hb||"")}</td><td>${esc(x.idBroj||"")}</td></tr>`;
+  html+=lista.length?'<div class="bik-g" style="grid-template-columns:repeat('+nk+',minmax(0,1fr))">'+Array.from({length:nk},(_,c)=>lista.slice(c*po,(c+1)*po)).filter(c=>c.length).map(c=>thd+c.map(red1).join("")+"</tbody></table>").join("")+"</div>":'<div class="empty">Nema bika za ovu pretragu.</div>';
+  html+=`${ad?'<p class="note" style="margin:0">HB i ID broj čuvaju se odmah kada se izmeni polje.</p>':""}</div>`;
   $("#main").innerHTML=html;
 }
 
@@ -5666,27 +5705,7 @@ function renderPodesavanja(ks){
 
   <p class="note" style="margin:0">Nivo se dodeljuje klijentu u „Izmeni podatke o klijentu“. Na isporuci se rabat sam upisuje po stavci i može se ručno promeniti.</p></div>
 
-  ${S.admin?`<div class="sec"><h3>Cenovnik <small>cene bez PDV-a, ${S.art.filter(a=>a.aktivan!==false).length} artikala</small></h3>
-
-  <input class="big" id="cq" type="search" placeholder="Traži artikal" value="${esc(S.cq||"")}" aria-label="Traži artikal">
-
-  <div style="overflow-x:auto"><table><thead><tr><th>Artikal</th><th>Kategorija</th><th class="n">Cena (din)</th><th class="n">PDV</th><th></th></tr></thead><tbody>
-
-  ${S.art.filter(a=>a.aktivan!==false&&(!S.cq||a.naziv.toLowerCase().includes(S.cq.toLowerCase()))).sort((a,b)=>(a.kategorija||"Seme").localeCompare(b.kategorija||"Seme")||a.naziv.localeCompare(b.naziv)).map(a=>`<tr>
-
-   <td><b>${esc(a.naziv)}</b></td><td><select data-ac="${esc(a.id)}" data-af="kategorija" class="big" style="min-height:38px">${KAT.map(c=>`<option${(a.kategorija||"Seme")===c?" selected":""}>${c}</option>`).join("")}</select></td>
-
-   <td class="n"><input data-ac="${esc(a.id)}" data-af="cena" inputmode="decimal" value="${esc(a.cena??"")}" class="big" style="width:96px;min-height:38px;text-align:right" placeholder="—"></td>
-
-   <td class="n"><select data-ac="${esc(a.id)}" data-af="pdv" class="big" style="min-height:38px">${[10,20].map(v=>`<option value="${v}"${(a.pdv??pdvZa(a.kategorija))===v?" selected":""}>${v}%</option>`).join("")}</select></td>
-
-   <td><button class="x" data-artdel="${esc(a.id)}" aria-label="Ukloni ${esc(a.naziv)}">×</button></td></tr>`).join("")}</tbody></table></div>
-
-  <p class="note" style="margin:0">Izmena cene ili kategorije se čuva čim pređeš na drugo polje.</p>
-
-  <div class="grid2"><label class="f">Novi artikal<input id="caNaziv" placeholder="npr. MARKICE M10"></label><label class="f">Cena bez PDV-a<input id="caCena" inputmode="decimal"></label></div>
-
-  <div class="grid2"><label class="f">Kategorija<select id="caKat">${KAT.map(c=>`<option>${c}</option>`).join("")}</select></label><button class="btn" data-act="artnew" style="align-self:end">Dodaj u cenovnik</button></div></div>`:`<div class="sec"><h3>Cenovnik</h3><p class="note" style="margin:0">Artikle u cenovniku dodaje, briše i menja samo administrator. Cenovnik pogledaj u kartici <b>Cenovnik</b>.</p></div>`}
+  ${S.admin?cenUrediHtml():`<div class="sec"><h3>Cenovnik</h3><p class="note" style="margin:0">Artikle u cenovniku dodaje, briše i menja samo administrator. Cenovnik pogledaj u kartici <b>Cenovnik</b>.</p></div>`}
 
   <div class="sec"><h3>Linije dostave <small>${S.linije.length}</small></h3>${S.linije.map(l=>{
 
@@ -5998,6 +6017,7 @@ document.addEventListener("click",async e=>{
 
     case"censtari":{if(!S.admin)break;const C=S.cen||{};if(!C.oznaka)break;const st=S.art.filter(a=>a.aktivan!==false&&a.izvor!==C.oznaka);if(!st.length)break;if(!confirm("Skloniti "+st.length+" artikala koji nisu u cenovniku od "+datC(C.datum)+"? Istorija porudžbina ostaje."))break;let n=0;for(const a of st){if(await write(db.doc("artikli/"+a.id),{aktivan:false},"update"))n++;else break}toast("Sklonjeno: "+n);break}
 
+    case"cenuredi":if(!S.admin)break;S.cenUredi=!S.cenUredi;render();break;
     case"artnew":{if(!S.admin){toast("Artikle dodaje samo administrator");break}const n=$("#caNaziv").value.trim().toUpperCase().replace(/\s+/g," ");if(!n){toast("Upiši naziv artikla");break}if(artByName(n)&&artByName(n).aktivan!==false){toast("Taj artikal već postoji");break}const c=$("#caCena").value.trim(),kat=$("#caKat").value;
 
       if(await write(db.doc("artikli/"+slug(n)),{naziv:n,kategorija:kat,cena:c===""?"":num(c),pdv:pdvZa(kat),aktivan:true,izvor:S.cen?.oznaka||"",datumCene:danas()}))toast("Dodato u cenovnik: "+n);break}
