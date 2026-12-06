@@ -1531,6 +1531,10 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 .brand h1 .gl-logo{font-family:'Cormorant Garamond',var(--serif),serif;font-weight:600;font-size:2.35rem;line-height:.9;color:#166534;letter-spacing:.01em;display:inline-flex;align-items:baseline}.brand h1 .gl-cap{font-family:'Cinzel Decorative','Cormorant Garamond',serif;font-weight:700;font-size:1.45em;line-height:.8;color:#15803d;background:linear-gradient(160deg,#22c55e 0%,#15803d 45%,#14532d 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(1px 1px 0 rgba(180,140,40,.55));margin-right:1px}
 @media(max-width:700px){.brand h1 .gl-logo{font-size:1.8rem}}
 .top .ctl #nazadBar{margin:0 auto 0 0!important;padding:0!important;display:flex;align-items:center}.top .ctl #nazadBar[hidden]{display:none!important}#nazadBar .nz{background:#c8102e!important;color:#fff!important;border:1px solid #c8102e!important;border-radius:8px!important;padding:6px 14px!important;font-weight:700;font-size:.85rem;cursor:pointer;line-height:1.2}#nazadBar .nz:hover{background:#a50d26!important}#nazadBar .nz small{display:none!important}
+.top .ctl{align-items:center}.top .ctl .month{order:99!important;margin-left:0!important;height:30px!important;border:1.5px solid #c8102e!important;border-radius:8px!important;background:#fff!important;overflow:hidden;flex:none!important}.top .ctl .month #selLinija{height:28px!important;min-height:28px!important;font-size:.82rem!important;padding:0 20px 0 8px!important;border-right:1.5px solid #c8102e!important}.top .ctl .month button{height:28px!important;min-height:28px!important;width:22px!important;font-size:.85rem!important}.top .ctl .month span{font-size:.82rem!important;padding:0 4px!important}
+header.top .ctl{flex-wrap:wrap!important;gap:4px!important}.top .ctl>.btn,.top .ctl #nazadBar .nz{white-space:nowrap!important;flex:none!important;font-size:.78rem!important;padding:5px 9px!important;height:30px;line-height:1.1}.top .ctl .month #selLinija{max-width:180px}
+header.top .ctl{justify-content:flex-start!important;width:100%;max-width:100%;box-sizing:border-box}.top .ctl>.btn,.top .ctl #nazadBar .nz{font-size:.74rem!important;padding:4px 7px!important;height:28px}.top .ctl .month{height:28px!important;margin-left:auto!important}.top .ctl .month #selLinija{max-width:140px;height:26px!important;min-height:26px!important;font-size:.76rem!important}.top .ctl .month button{height:26px!important;min-height:26px!important}.top .ctl .month span{font-size:.76rem!important}.top .ctl #nazadBar{margin-right:0!important}
+header.top .ctl>.btn,header.top .ctl #nazadBar .nz{font-size:.72rem!important;padding:4px 6px!important}header.top .ctl .month #selLinija{max-width:118px!important;padding:0 16px 0 6px!important;font-size:.74rem!important}header.top .ctl .month span{font-size:.74rem!important;padding:0 2px!important}header.top .ctl .month button{width:18px!important}
 </style>
 
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14532d"><link rel="apple-touch-icon" href="ikona-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Kretanje robe">
@@ -1541,7 +1545,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 14:49<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 14:53<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1729,7 +1733,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 14:49<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 14:53<!--/GLVER--></div>
 
  </form>
 
@@ -6485,7 +6489,7 @@ document.addEventListener("click",e=>{if(e.target.closest("#who")&&jeOffice()){i
 document.addEventListener("click",e=>{const tr=e.target.closest("tr[data-act=nvkl],tr[data-act=kkkart]");if(tr&&!e.target.closest("button,[data-ver]")){S.nvKl=tr.dataset.kid;render();window.scrollTo(0,0)}});
 document.addEventListener("change",e=>{const id=e.target.id;if(id==="nvLin"){S.nvLin=e.target.value;render()}else if(id==="nvT"){S.nvT=e.target.value;render()}else if(id==="nvKo"){S.nvKo=e.target.value;render()}});
 document.addEventListener("input",e=>{if(e.target.id!=="nvQ")return;S.nvQ=e.target.value;const pos=e.target.selectionStart;render();const n=$("#nvQ");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}});
-;(function(){function p(){const e=document.getElementById("glPoz");if(!e||!window.GL_POZDRAV)return;const ime=String(S&&S.me||"").trim().split(/\s+/)[0]||"";e.innerHTML=esc(GL_POZDRAV(""))+(ime?", <i>"+esc(ime)+"</i>":"")+" 👋"}p();setInterval(p,20000);document.addEventListener("change",()=>setTimeout(p,50))})();
+;(function(){function p(){const e=document.getElementById("glPoz");if(!e||!window.GL_POZDRAV)return;const ime=String(S&&S.me||"").trim().split(/\s+/)[0]||"";e.innerHTML=esc(GL_POZDRAV(""))+(ime?", <i>"+esc(ime)+"</i>":"")}p();setInterval(p,20000);document.addEventListener("change",()=>setTimeout(p,50))})();
 
 /* ℹ️ diskretan opis dugmeta: na računaru, kad se miš zadrži na dugmetu (6.12.2026) */
 (function(){
@@ -6710,7 +6714,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementB
 document.addEventListener("input",e=>{if(e.target.id!=="obzIz")return;const b=e.target.closest(".obz");if(!b)return;const f=r2(num(b.dataset.razd)-numIz(e.target.value)),w=b.querySelector("#obzW");if(!w)return;w.hidden=!(f>0.5);if(f>0.5)b.querySelector("#obzF").textContent=din(f)});
 
 /* Nazad u redu sa dugmadima zaglavlja, crveno (6.12.2026) */
-(function(){const mv=()=>{const n=document.getElementById("nazadBar"),c=document.querySelector(".top .ctl");if(n&&c&&n.parentElement!==c)c.prepend(n)};mv();document.addEventListener("DOMContentLoaded",mv)})();
+(function(){const mv=()=>{const n=document.getElementById("nazadBar"),c=document.querySelector(".top .ctl"),mo=document.querySelector(".top .month");if(n&&c&&n.parentElement!==c)c.prepend(n);if(mo&&c&&mo.parentElement!==c)c.appendChild(mo)};mv();document.addEventListener("DOMContentLoaded",mv)})();
 </script>
 
 </body>
