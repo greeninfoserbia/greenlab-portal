@@ -1529,11 +1529,13 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 12:06<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1>Greenlab<i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->06.12.2026 12:18<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
     <button class="btn sitno hb-n" data-act="vannew" title="Prijem nove porudžbine">+ Unos porudžbine</button>
+
+    <button class="btn sitno" data-act="napnew" title="Napomena posle dostave – izaberi klijenta i porudžbinu, pa upiši šta je bilo">+ Unos napomene</button>
 
     <button class="btn sitno" data-act="porsve" id="porsveB" title="Sve porudžbine po datumima">Pregled porudžbina</button>
 
@@ -1713,7 +1715,7 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 12:06<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->06.12.2026 12:18<!--/GLVER--></div>
 
  </form>
 
@@ -2277,6 +2279,7 @@ const UPUT_NAS=[
  ["Aplikacija za klijente – davanje pristupa",`<ol><li><b>Klijenti</b> → okvir <b>📱 Aplikacija za klijente</b> → <b>Kopiraj poruku</b> ili <b>Pošalji…</b> i pošalji klijentu (Viber, SMS, mejl). Pošalji mu i uputstva za klijente, iz drugog dela ovog prozora.</li><li>Aplikacija se ne preuzima iz prodavnice. Radi sa linka, a klijent može da doda ikonu na početni ekran.</li><li>Kad klijent pošalje zahtev, gore se pojavi <b>🙋 Klijenti traže pristup</b>. Poveži ga sa klijentom iz baze i odobri.</li><li>Kako klijent vidi aplikaciju: otvori klijenta → <b>📱 Aplikacija za poručivanje</b> → <b>👁 Pogledaj aplikaciju kao ovaj klijent</b>. U pregledu se ništa ne šalje.</li></ol>`],
  ["Novac – samo gotovina",`<p>U kartici <b>Novac</b> je samo kretanje gotovine. Fakture i dugovi po fakturama vode se u knjigovodstvenom programu.</p><ol><li><b>Naplaćeno</b> – gotovina naplaćena na terenu (pri dostavi ili naplata duga). Vidi se pod „① Naplaćeno – čeka obračun“, po komercijalisti.</li><li><b>Predato</b> – posle linije komercijalista pritisne <b>▶ Pokreni obračun</b> i preda novac.</li><li><b>Primljeno</b> – administrator pritisne <b>Novac primljen</b> i upiše koliko je primio. Komercijalista je razdužen.</li><li><b>Uplaćeno na račun</b> – kad se gotovina uplati u banku, administrator pritisne <b>Uplaćeno na račun</b> i upiše iznos, datum i izvod.</li></ol><ul><li>Zelene tačkice kod obračuna pokazuju dokle je stigao novac.</li><li>Gore piše kod koga je gotovina sada.</li><li><b>Knjiga gotovine</b>: sve promene gotovine za mesec, sa preuzimanjem u Excel.</li><li>Kod gotovine, ono što nije naplaćeno ostaje dug klijenta.</li></ul>`],
  ["Česta pitanja",`<ul><li><b>Nema interneta.</b> Sačekaj signal. Podaci se čuvaju tek kad stignu u bazu.</li><li><b>Pogrešno sam upisao.</b> Otvori porudžbinu i koristi <b>Ispravka</b> uz razlog.</li><li><b>Ko vidi šta?</b> Svi zaposleni vide porudžbine. Uz svaku piše ko ju je uneo.</li></ul>`],
+ ["Napomena posle dostave",`<p>Gore u zaglavlju, pored <b>+ Unos porudžbine</b>, je dugme <b>+ Unos napomene</b>.</p><ol><li>Upiši ime klijenta (nudi se spisak).</li><li>Izaberi porudžbinu (datum i broj).</li><li>Upiši šta je bilo i pritisni <b>Sačuvaj napomenu</b>.</li></ol><p>Napomena se posle vidi na štampanoj porudžbenici, u koloni <b>Prethodne 3 narudžbe i novac</b>.</p>`],
  ["Kanister 5 – interna dostava",`<p>Kanister 6 je za seme u višku. <b>Kanister 5 je samo za poručeno seme.</b></p><p>K5 može da bude <b>interni kanister</b>: seme koje nosimo drugom komercijalisti (ili, ako toga nema, običnu dostavu na liniji).</p><ol><li>U paking listi kod kanistera 5 označi <b>🚚 Interna dostava</b>.</li><li>Izaberi <b>komercijalistu</b> kome se K5 predaje. On se <b>automatski zadužuje</b> za seme koje je u K5 (vidi se broj doza i bikovi).</li><li>Ako posle toga promeniš seme u K5, pritisni <b>Uskladi zaduženje</b>.</li><li>Kad se seme preda, pritisni <b>✓ Dostavljeno</b>. Upisuje se ko je potvrdio i kada.</li></ol>`],
  ["Pozivi: telefon i Viber (računar, tablet)",`<p>Kad pritisneš <b>📞 Pozovi</b> ili broj telefona, otvori se prozor sa imenom i brojem klijenta. Izaberi <b>📞 Telefon – običan poziv</b> ili <b>Viber poziv</b>. Broj se uvek i kopira.</p>
 <p><b>Na mobilnom telefonu</b> sve radi odmah: „Telefon“ otvara poziv, „Viber“ otvara Viber.</p>
@@ -5332,18 +5335,20 @@ function prethodne3(k,cur){return(S.porSvi||[]).filter(p=>p.klijentId===k.id&&!p
 function prethodne3Html(k,cur){const e=esc,L=prethodne3(k,cur);if(!L.length)return'<small class="pn">nema ranijih isporuka</small>';
   return L.map(({p,n})=>{const sta=p.isporuka?sumList(p.isporuka):summary(p);let nov;
     if(n.kes){const ost=r2(n.dug-n.napl);nov="gotovina "+e(din(n.dug))+" · platio "+e(din(n.napl))+(ost>0.5?' · <b>ostalo '+e(din(ost))+'</b>':" · plaćeno sve")}else nov="na fakturu "+e(din(n.iz));
-    return '<div class="p3"><b>'+e(datC(n.dat)||e(p.mesec||""))+'</b> '+e(sta||"")+'<br><small>'+nov+'</small></div>'}).join("")}
+    const np=(p.napPosle||[]).map(x=>x.tekst).filter(Boolean);
+    return '<div class="p3"><b>'+e(datC(n.dat)||e(p.mesec||""))+'</b> '+e(sta||"")+' · <small>'+nov+'</small>'+(np.length?' · <i>'+e(np.join("; "))+'</i>':'')+'</div>'}).join("")}
+function porRedovi(p){const e=esc,a=(p.stavke||[]).filter(s=>s.bik).map(s=>e(s.bik)+" "+e(s.kol));if(p.n2)a.push(p.n2Kol?"N2 "+e(p.n2Kol)+" kg":"N2");if(p.ostalo)String(p.ostalo).split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).forEach(x=>a.push(e(x)));return a.join("<br>")}
 function papirHtml(mode){const L=linija();const ks=klijentiLinije();const pun=mode==="popunjeno";const e=esc;
 
   const datumi=(L?.dani||[]).map(d=>{const pd=planDatum(L,d);return d+(pd?" "+fmtD(pd):"")}).join(" · ");
 
-  const red=k=>{const p=porOf(k.id);const c=(k.kontakti||[]).filter(x=>x.tel).map(x=>(x.ime?x.ime+" ":"")+x.tel).join(", ");const d=dugKlijenta(k.id);const u=uslTxt(k);const z=zapList(k)[0];
+  const red=k=>{const p=porOf(k.id);const d=dugKlijenta(k.id);const us=k?.uslovi||{};
 
-    const info=["<b>Stanje duga: "+e(din(Math.max(0,d)))+"</b>",u.length?"★ "+e(u.join(", ")):"",k.podsetnik?.tekst?"Podsetnik: "+e(k.podsetnik.tekst):"",z?"Zapažanje: "+e(z.tekst):"",k.placanje?"Obično: "+e(PL[k.placanje]):""].filter(Boolean).join("<br>");
+    const info=["<b>Dug: "+e(din(Math.max(0,d)))+"</b>",us.bezN2?"0-azot":"",us.bezInsem?"0-navlake":""].filter(Boolean).join("<br>");
 
-    const por=pun&&p?e(summary(p))+(p.napomena?"<br><i>"+e(p.napomena)+"</i>":""):"";
+    const por=pun&&p?porRedovi(p):"";
 
-    return `<tr><td class="c">${e(k.red||"")}</td><td><b>${e(k.naziv)}</b>${k.nijeKlijent?'<br><b style="color:#c8102e">NIJE KLIJENT GREENLAB-a</b>':""}<br>${e(k.mesto||"")}${adresaOf(k,p)?.adresa?", "+e(adresaOf(k,p).adresa):""}<br><small>${e(c)}</small></td><td><small>${info}</small></td><td class="p3c">${prethodne3Html(k,p)}</td><td>${por}</td><td></td><td class="c">V &nbsp; G</td><td></td><td></td><td></td></tr>`};
+    return `<tr><td class="c">${e(k.red||"")}</td><td><b>${e(k.naziv)}</b>${k.nijeKlijent?'<br><b style="color:#c8102e">NIJE KLIJENT GREENLAB-a</b>':""}</td><td><small>${info}</small></td><td class="p3c">${prethodne3Html(k,p)}</td><td class="por">${por}</td><td></td><td class="c">V &nbsp; G</td><td></td><td></td></tr>`};
 
   let body="";const dani=[...(L?.dani||[]),""];
 
@@ -5353,11 +5358,11 @@ function papirHtml(mode){const L=linija();const ks=klijentiLinije();const pun=mo
 
     <div class="polja">Komercijalista: ________________ &nbsp; Datum: ________ &nbsp; Početak: ______ h &nbsp; Km početak: ________ &nbsp; Kraj: ______ h &nbsp; Km kraj: ________</div>
 
-    <table><thead><tr><th style="width:3%">#</th><th style="width:14%">Klijent, mesto, telefon</th><th style="width:10%">Važno</th><th style="width:17%">Prethodne 3 narudžbe i novac</th><th style="width:12%">Porudžbina (bik × doze, N2, ostalo)</th><th style="width:11%">Isporučeno / izmene, N2 kg</th><th style="width:5%">Plaćanje</th><th style="width:7%">Otpremnica br.</th><th style="width:7%">Naplaćeno din</th><th>Napomena</th></tr></thead><tbody>${rows.map(red).join("")}${[1,2,3].map(()=>`<tr class="nov"><td></td><td><small>Novi klijent:</small></td><td></td><td></td><td></td><td></td><td class="c">V &nbsp; G</td><td></td><td></td><td></td></tr>`).join("")}</tbody></table></section>`});
+    <table><thead><tr><th style="width:3%">#</th><th style="width:16%">Klijent</th><th style="width:8%">Važno</th><th style="width:31%">Prethodne 3 narudžbe i novac</th><th style="width:15%">Porudžbina</th><th style="width:5%">N2 kg</th><th style="width:5%">Plaćanje</th><th style="width:8%">Otpremnica br.</th><th style="width:9%">Naplaćeno din</th></tr></thead><tbody>${rows.map(red).join("")}${[1,2,3].map(()=>`<tr class="nov"><td></td><td><small>Novi klijent:</small></td><td></td><td></td><td></td><td></td><td class="c">V &nbsp; G</td><td></td><td></td></tr>`).join("")}</tbody></table></section>`});
 
   return `<!DOCTYPE html><html lang="sr-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Porudžbenica ${e(L?.naziv||"")} ${e(mLabel(S.mesec))}</title>
 
-<style>@page{size:A4 landscape;margin:10mm}body{font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;color:#111;margin:12px}h1{font-size:16pt;margin:0 0 2px}h2{font-size:12.5pt;margin:14px 0 4px;border-bottom:1.5px solid #c8102e;color:#111}.meta{margin:0 0 8px;font-size:10pt}.polja{font-size:9.5pt;margin:4px 0 6px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #555;padding:4px 5px;vertical-align:top;word-wrap:break-word}th{background:#f1f1f0;font-size:9pt;text-align:left}td{height:16mm}td.c{text-align:center}.p3{font-size:8.3pt;line-height:1.25;margin:0 0 3px;padding-bottom:2px;border-bottom:1px dotted #bbb}.p3:last-child{border-bottom:0}.p3 small{font-size:8pt}.pn{color:#777}small{font-size:8.5pt;color:#333}tr{page-break-inside:avoid}section{page-break-after:always}section:last-of-type{page-break-after:auto}.bar{position:sticky;top:0;background:#fff;padding:8px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bar button{font-size:16px;padding:12px 18px;border-radius:8px;border:none;background:#111;color:#fff;font-weight:600}@media print{.bar{display:none}}</style></head><body>
+<style>@page{size:A4 landscape;margin:10mm}body{font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;color:#111;margin:12px}h1{font-size:16pt;margin:0 0 2px}h2{font-size:12.5pt;margin:14px 0 4px;border-bottom:1.5px solid #c8102e;color:#111}.meta{margin:0 0 8px;font-size:10pt}.polja{font-size:9.5pt;margin:4px 0 6px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #555;padding:4px 5px;vertical-align:top;word-wrap:break-word}th{background:#f1f1f0;font-size:9pt;text-align:left}td{height:11mm}td.c{text-align:center}td.por{font-size:9.5pt;line-height:1.3}.p3{font-size:8pt;line-height:1.2;margin:0 0 1px;padding-bottom:1px;border-bottom:1px dotted #bbb}.p3 i{color:#444}.p3:last-child{border-bottom:0}.p3 small{font-size:8pt}.pn{color:#777}small{font-size:8.5pt;color:#333}tr{page-break-inside:avoid}section{page-break-after:always}section:last-of-type{page-break-after:auto}.bar{position:sticky;top:0;background:#fff;padding:8px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bar button{font-size:16px;padding:12px 18px;border-radius:8px;border:none;background:#111;color:#fff;font-weight:600}@media print{.bar{display:none}}</style></head><body>
 
 <div class="bar"><button onclick="window.print()">Štampaj / Sačuvaj kao PDF</button><span>${pun?"Popunjena porudžbenica: upišite olovkom šta je isporučeno.":"Prazan obrazac: upišite porudžbine i isporuke olovkom."} Kasnije sve unesite u aplikaciju.</span></div>
 
@@ -6472,6 +6477,27 @@ function glPozovi(br,ime){document.getElementById("glPoziv")?.remove();const m=g
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(!a||a.closest("#glPoziv"))return;e.preventDefault();e.stopPropagation();
   const br=decodeURIComponent(a.getAttribute("href").slice(4));if(br)glPozovi(br,a.dataset.ime||"")},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("glPoziv")?.remove()});
+
+/* ✍ Unos napomene posle dostave (6.12.2026): klijent → porudžbina → napomena; čuva se u porudzbine/{id}.napPosle */
+(function(){const c=document.createElement("style");c.textContent="#glNap{position:fixed;inset:0;z-index:9990;background:rgba(15,23,42,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:8vh}#glNap .gnb{color:#111;background:#fff;border-radius:12px;padding:14px 16px;width:min(520px,94vw);box-shadow:0 12px 40px rgba(0,0,0,.25);display:grid;gap:8px;font-size:.9rem}#glNap h4{color:#111;margin:0;font-size:1rem}#glNap label{color:#111;display:grid;gap:3px;font-weight:600;font-size:.8rem}#glNap input,#glNap select,#glNap textarea{font:inherit;padding:7px 8px;border:1px solid #94a3b8;border-radius:8px;width:100%;box-sizing:border-box}#glNap textarea{min-height:90px}#glNap .gst{font-size:.78rem;color:#475569;display:grid;gap:2px;max-height:120px;overflow:auto}#glNap .gdd{display:flex;gap:8px;justify-content:flex-end}";document.head.appendChild(c)})();
+function napKlijenti(){const ids=new Set((S.porSvi||[]).filter(p=>!p.demo&&p.klijentId).map(p=>p.klijentId));return (S.klijenti||[]).filter(k=>ids.has(k.id)).sort((a,b)=>String(a.naziv).localeCompare(String(b.naziv),"sr"))}
+function napPor(kid){return (S.porSvi||[]).filter(p=>p.klijentId===kid&&!p.demo).sort((a,b)=>String(porDat(b)).localeCompare(String(porDat(a))))}
+function napPorTxt(p){const d=porDat(p);return (d.length===10?datC(d):mLabel(p.mesec))+(p.broj?" · "+p.broj:"")+" · "+(summary(p)||"—").slice(0,60)}
+function napOtvori(){document.getElementById("glNap")?.remove();const e=esc,K=napKlijenti(),w=document.createElement("div");w.id="glNap";
+  w.innerHTML='<div class="gnb" role="dialog" aria-label="Unos napomene"><h4>✍ Napomena posle dostave</h4><label>Klijent<input id="napK" list="napKL" placeholder="Počni da kucaš ime klijenta…" autocomplete="off"><datalist id="napKL">'+K.map(k=>'<option value="'+e(k.naziv)+'">').join("")+'</datalist></label><label>Porudžbina (broj / datum)<select id="napP" disabled><option value="">Prvo izaberi klijenta</option></select></label><div class="gst" id="napS"></div><label>Napomena – šta je bilo<textarea id="napT" placeholder="npr. klijent nije bio tu, ostavljeno komšiji; vraćen 1 kanister…"></textarea></label><div class="gdd"><button type="button" class="btn" data-napx="1">Odustani</button><button type="button" class="btn pri" data-napok="1">Sačuvaj napomenu</button></div></div>';
+  document.body.appendChild(w);setTimeout(()=>w.querySelector("#napK").focus(),50);
+  const kOf=()=>{const v=w.querySelector("#napK").value.trim().toLowerCase();return K.find(k=>String(k.naziv).trim().toLowerCase()===v)};
+  const stare=()=>{const p=(S.porSvi||[]).find(x=>x.id===w.querySelector("#napP").value);w.querySelector("#napS").innerHTML=p&&(p.napPosle||[]).length?"<b>Ranije napomene:</b>"+p.napPosle.map(x=>"<span>"+e(fmtDT(x.vreme))+" "+e(x.ko||"")+": "+e(x.tekst)+"</span>").join(""):""};
+  w.querySelector("#napK").addEventListener("input",()=>{const k=kOf(),sel=w.querySelector("#napP");if(!k){sel.disabled=true;sel.innerHTML='<option value="">Prvo izaberi klijenta</option>';stare();return}
+    const L=napPor(k.id);sel.disabled=!L.length;sel.innerHTML=L.length?L.map(p=>'<option value="'+e(p.id)+'">'+e(napPorTxt(p))+'</option>').join(""):'<option value="">Nema porudžbina</option>';stare()});
+  w.querySelector("#napP").addEventListener("change",stare);
+  w.addEventListener("click",async ev=>{if(ev.target===w||ev.target.dataset.napx){w.remove();return}
+    if(ev.target.dataset.napok){const k=kOf();if(!k){toast("Izaberi klijenta sa spiska");return}const id=w.querySelector("#napP").value,p=(S.porSvi||[]).find(x=>x.id===id);if(!p){toast("Izaberi porudžbinu");return}
+      const t=w.querySelector("#napT").value.trim();if(!t){toast("Upiši napomenu");return}
+      const L=[...(p.napPosle||[]),{tekst:t,ko:S.me||"",vreme:new Date().toISOString()}];ev.target.disabled=true;
+      if(await write(db.doc("porudzbine/"+p.id),{napPosle:L},"merge")){p.napPosle=L;toast("Napomena sačuvana – "+k.naziv);w.remove()}else ev.target.disabled=false}})}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-act="napnew"]');if(!b)return;e.preventDefault();e.stopPropagation();napOtvori()},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("glNap")?.remove()});
 </script>
 
 </body>
