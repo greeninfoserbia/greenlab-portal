@@ -1619,7 +1619,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->07.12.2026 17:31<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->07.12.2026 20:25<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1808,7 +1808,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->07.12.2026 17:31<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->07.12.2026 20:25<!--/GLVER--></div>
 
  </form>
 
@@ -2086,7 +2086,7 @@ function linija(){return S.linije.find(l=>l.id===S.linijaId)}
 
 const SAMO_ADMIN=["statistika","komercijalisti","podesavanja"];
 
-const jeOffice=()=>/^office$/i.test(String(S.me||"").trim()),OFFICE_TABS=["porudzbine","radnilist","klijenti","uputstva","cenovnik","brojevi","markice"],OFFICE_NV=["kk"],GL_TEST=true/* faza testiranja: admin briše i isporučene/fakturisane porudžbine; posle testa staviti false */,KOM_TABS=["porudzbine","utovar","ruta","klijenti","beleske","uputstva","cenovnik","interno","bikovi","poruke"],jeKomerc=()=>!!S.me&&!S.admin&&!jeOffice();
+const jeOffice=()=>/^office$/i.test(String(S.me||"").trim()),OFFICE_TABS=["porudzbine","radnilist","klijenti","uputstva","cenovnik","brojevi","markice"],OFFICE_NV=["kg"],GL_TEST=true/* faza testiranja: admin briše i isporučene/fakturisane porudžbine; posle testa staviti false */,KOM_TABS=["porudzbine","utovar","ruta","klijenti","beleske","uputstva","cenovnik","interno","bikovi","poruke"],jeKomerc=()=>!!S.me&&!S.admin&&!jeOffice();
 const tabOk=t=>t!=="pozivi"&&(t!=="interno"||S.admin||(typeof intKomList==="function"&&intKomList().includes(S.me)))&&(jeOffice()?OFFICE_TABS.includes(t):true)&&(jeKomerc()?KOM_TABS.includes(t):true)&&(S.admin||!SAMO_ADMIN.includes(t)||(t==="podesavanja"&&!S.me));
 
 /* Ime komercijaliste se uzima iz mejla prijave (spisak Komercijalisti → Mejl za prijavu) */
@@ -3406,9 +3406,14 @@ async function nvCsv(){const mo=r=>S.admin||r.ko===S.me;const R=knjiga().filter(
 /* Faza 1: finansije (komercijalisti, dugovi, knjiga, početno stanje, kupci GPV) vidi samo administrator; ostali samo Obračun GreenPetVet. Za uključivanje: FIN_FAZA1=false */
 const FIN_FAZA1=true,nvSegOk=k=>jeOffice()?OFFICE_NV.includes(k):(S.admin||!FIN_FAZA1||k==="obr");
 /* 6.12.2026: Novac = samo kretanje gotovine. Dugovi klijenata i početno stanje (fakture) su u knjigovodstvu – podaci ostaju u bazi za poređenje, ali se ovde ne prikazuju. */
-const NV_SEG=[["obr","💵 Gotovina – koraci"],["kg","Klijenti za gotovinu"],["kom","Kod koga je novac"],["knj","Knjiga gotovine"],["kk","Kupci GreenPetVet"]];
-function renderNovac(){let g=S.nvSeg||"obr";if(!nvSegOk(g)||!NV_SEG.some(x=>x[0]===g))g=S.nvSeg=(NV_SEG.find(([k])=>nvSegOk(k))||["obr"])[0];let h=tip("novac")+'<div class="seg-l nv-seg">'+NV_SEG.filter(([k])=>nvSegOk(k)).map(([k,t])=>'<button type="button" data-act="nvseg" data-seg="'+k+'" aria-pressed="'+(g===k)+'">'+esc(t)+'</button>').join("")+'</div>';
-  h+=g==="obr"?tokHtml()+kesHtml()+(S.admin?'<details class="sec nv-gpv"><summary><b>Pojedinačne fakture GreenPetVet</b> <small class="note">detalj po dostavi</small></summary>'+gpvHtml()+'</details>':''):g==="kg"?kgHtml():g==="kom"?komFinHtml():g==="dug"?dugoviHtml():g==="knj"?knjHtml():g==="ps"?psHtml():kkSegHtml();$("#main").innerHTML=h}
+const NV_SEG=[["obr","💵 Obračun"],["kg","Klijenti za gotovinu"],["knj","Knjiga gotovine"]]; /* 7.12.2026: „Kod koga je novac“ izbačena (ostaje red „Kod: …“ u Obračunu), Kupci GreenPetVet spojeni sa Klijentima za gotovinu */
+const NV_LOZ="1"; /* lozinka za karticu Gotovina (Vladimir 7.12.2026) – važi dok je pregledač otvoren */
+function nvZakljucano(){if(sessionStorage.getItem("gl_nv_ok")==="1")return false;
+  $("#main").innerHTML='<div class="sec" style="max-width:380px;margin:40px auto;text-align:center"><h3 style="justify-content:center">🔒 Gotovina</h3><p class="note">Upišite lozinku za otvaranje kartice.</p><form id="nvLozF" style="display:flex;gap:8px;justify-content:center"><input id="nvLoz" type="password" inputmode="numeric" autocomplete="off" aria-label="Lozinka" style="width:140px;height:40px;text-align:center;font-size:1.1rem"><button class="btn pri" type="submit">Otvori</button></form></div>';
+  setTimeout(()=>$("#nvLoz")?.focus(),30);
+  $("#nvLozF").onsubmit=ev=>{ev.preventDefault();if($("#nvLoz").value===NV_LOZ){sessionStorage.setItem("gl_nv_ok","1");render()}else{toast("Pogrešna lozinka");$("#nvLoz").value="";$("#nvLoz").focus()}};return true}
+function renderNovac(){if(nvZakljucano())return;let g=S.nvSeg||"obr";if(!nvSegOk(g)||!NV_SEG.some(x=>x[0]===g))g=S.nvSeg=(NV_SEG.find(([k])=>nvSegOk(k))||["obr"])[0];let h=tip("novac")+'<div class="seg-l nv-seg">'+NV_SEG.filter(([k])=>nvSegOk(k)).map(([k,t])=>'<button type="button" data-act="nvseg" data-seg="'+k+'" aria-pressed="'+(g===k)+'">'+esc(t)+'</button>').join("")+'</div>';
+  h+=g==="obr"?tokHtml()+kesHtml()+(S.admin?'<details class="sec nv-gpv"><summary><b>Pojedinačne fakture GreenPetVet</b> <small class="note">detalj po dostavi</small></summary>'+gpvHtml()+'</details>':''):g==="kg"?gtKgHtml():g==="knj"?gtKnjHtml():g==="ps"?psHtml():gtKgHtml();$("#main").innerHTML=h}
 function probAuto(){const R=[],m=S.mesec,ad=(key,o)=>R.push({key,auto:true,...o});
   (S.porSvi||[]).filter(p=>!p.demo&&p.mesec===m).forEach(p=>{const V=p.ver||{},kl=verKl(p),pak=V.priprema?.ko||"",dos=V.dostava?.ko||p.isporuka?.dostavio||V.status?.ko||"";
     const st=V.status?.vrednost;if(st==="nepotpuno"||st==="nije")ad(p.id+"_st",{dat:String(V.status.vreme||"").slice(0,10),vr:st==="nije"?"Nije dostavljeno":"Nepotpuna dostava",por:p.id,kl,opis:(V.status.razlog||"razlog nije upisan")+" · poručeno: "+(stavkeTxt(p.stavke)||""),odg:[pak&&"pakovao "+pak,dos&&"dostavio "+dos].filter(Boolean).join(", "),osobe:[pak,dos]});
@@ -3520,7 +3525,7 @@ function kesHtml(){const mo=x=>S.admin||x===S.me,lin=S.obLin||"";
   const P=(S.porSvi||[]).filter(p=>obPorOk(p)&&mo(kesKo(p)||"")&&(!lin||p.linijaId===lin)),U=(S.uplateSve||[]).filter(u=>obUplOk(u)&&mo(u.uneo||"")&&(!lin||u.linijaId===lin));
   const kos=[...new Set([...P.map(p=>kesKo(p)||""),...U.map(u=>u.uneo||"")])].sort((x,y)=>x.localeCompare(y,"sr"));
   let h='<div class="sec fk-pan fk-pkes"><div class="fk-cap">Obračun gotovine</div><p class="note" style="margin:0 0 6px">Komercijalista pravi fakturu GreenPetVet, upisuje njen broj pri zatvaranju gotovine i predaje novac ovlašćenom licu GreenPetVet-a (faktura + 1% provizija banke).</p>';
-  h+='<div class="lin-tr"><select id="obLin" aria-label="Linija"><option value="">Sve linije</option>'+S.linije.map(l=>'<option value="'+esc(l.id)+'"'+(l.id===lin?" selected":"")+'>Linija '+esc(l.naziv)+'</option>').join("")+'</select></div>';
+  h+='<div class="lin-tr"><select id="obLin" aria-label="Linija"><option value="">Sve linije</option>'+S.linije.map(l=>'<option value="'+esc(l.id)+'"'+(l.id===lin?" selected":"")+'>Linija '+esc(l.naziv)+'</option>').join("")+'</select><span class="note" style="align-self:center">Mesec: <b>'+esc(mLabel(S.mesec))+'</b> <small>(menja se gore ‹ ›)</small></span></div>';
   h+=kesOdmah(P,U);h+='<h4 class="kes-h">① Naplaćeno – čeka obračun <small>'+(P.length+U.length?"zbirno, količinski i novčano":"nema")+'</small></h4>';
   if(!kos.length)h+='<p class="note" style="margin:0">Nema prodaje GreenPetVet ni naplate koja čeka obračun.</p>';
   kos.forEach(ko=>{const Pk=P.filter(p=>(kesKo(p)||"")===ko),Uk=U.filter(u=>(u.uneo||"")===ko),G=Pk.filter(jeKes);
@@ -3535,7 +3540,7 @@ function kesHtml(){const mo=x=>S.admin||x===S.me,lin=S.obLin||"";
      +Uk.map(u=>'<tr><td>'+esc(datC(String(u.datum||"").slice(0,10)))+'</td><td>'+esc(u.klijent||"")+'</td><td><small>naplata starog duga</small></td><td class="n">'+esc(din(u.iznos))+'</td></tr>').join("")
      +'</tbody></table></div></details>'
      +(S.admin||ko===S.me?obZatHtml(ko,fak,nov,lin):'')+'</div>'});
-  const O=(S.obr||[]).filter(o=>(mo(o.ko||"")||mozeFak())&&(String(o.datum||"").startsWith(S.mesec)||obStatus(o)!=="gotovo")).sort((x,y)=>String(y.broj).localeCompare(String(x.broj)));
+  const O=(S.obr||[]).filter(o=>(mo(o.ko||"")||mozeFak())&&(!lin||o.linijaId===lin)&&(String(o.datum||"").startsWith(S.mesec)||obStatus(o)!=="gotovo")).sort((x,y)=>String(y.broj).localeCompare(String(x.broj)));
   const cf=mozeFak()?O.filter(obCekaFak).length:0;h+='<h4 class="kes-h">②③④ Obračuni <small>'+O.length+' · tačkice pokazuju dokle je stigao novac</small></h4>'+(cf?'<p class="ob-pods">📄 Čeka upis fakture iz knjigovodstva: <b>'+cf+'</b> '+(cf===1?'obračun':'obračuna')+'</p>':'');
   h+=O.length?'<div style="overflow-x:auto"><table class="kes-t"><thead><tr><th>Obračun</th><th>Novac</th><th class="n">Za fakturu GPV</th><th>Faktura GPV</th><th></th></tr></thead><tbody>'
    +O.map(o=>{const doz=(o.spec||[]).filter(x=>jeSeme(x.bik)).reduce((x,y)=>x+num(y.kol),0),F=S.obForm?.id===o.id?S.obForm.tip:"";
@@ -6842,7 +6847,113 @@ function porBrisiDlg(id){const p=(S.porSvi||[]).find(x=>x.id===id);if(!p)return;
 (function(){const c=document.createElement("style");c.textContent="#glDel{position:fixed;inset:0;z-index:9990;background:rgba(15,23,42,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:10vh}#glDel .gdb{background:#fff;color:#111;border:2px solid #64748b;border-radius:12px;padding:12px 16px;width:min(520px,94vw);display:grid;gap:8px;font:14px Tahoma,Verdana,sans-serif}#glDel h4{margin:0;font-size:16px;font-weight:400}#glDel .note{margin:0}#glDel .gdw{margin:0;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;border-radius:8px;padding:6px 8px}#glDel .gdd{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}#glDel .btn{font-weight:400;font-size:14px}#glDel .gd-st{border-color:#d97706;color:#92400e}#glDel .gd-ob{border-color:#c8102e;color:#c8102e}";document.head.appendChild(c)})();
 </script>
 
-<script src="markice.js?v=1796661092"></script>
+<!-- GOTOVINA – preuređeno 7.12.2026 (Vladimir): Obračun · Klijenti za gotovinu (spojeno sa Kupcima GreenPetVet, kartica klijenta sa strane) · Knjiga gotovine po obračunima -->
+<style>
+.gt-top{display:flex;flex-wrap:wrap;gap:10px;margin:2px 0 12px}
+.gt-top button{flex:1 1 180px;text-align:left;border:2px solid #cbd5e1;background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer;font:inherit;color:#475569}
+.gt-top button b{display:block;font-size:1.35rem;color:#111;margin-top:2px}
+.gt-top button.d b{color:#c8102e}.gt-top button[aria-pressed=true]{border-color:#111;box-shadow:0 0 0 2px #111 inset}
+.gt-t{width:100%;border-collapse:collapse;font-size:.9rem}.gt-t th{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:#64748b;text-align:left;padding:6px 8px;border-bottom:1.5px solid #111}
+.gt-t td{padding:7px 8px;border-bottom:1px solid #e5e7eb;vertical-align:top}.gt-t .n{text-align:right;white-space:nowrap}.gt-t tr.gt-r{cursor:pointer}.gt-t tr.gt-r:hover td{background:#f1f5f9}
+.gt-t tr.gt-sel td{background:#fef9c3}.gt-t tfoot td{font-weight:700;border-top:1.5px solid #111;border-bottom:0}
+.gt-dug{color:#c8102e;font-weight:700}.gt-ok{color:#15803d;font-weight:600}.gt-st{font-size:.72rem;border-radius:999px;padding:1px 8px;display:inline-block;margin-left:4px}
+.gt-st.s2{background:#fef3c7;color:#92400e}.gt-st.s3{background:#fee2e2;color:#991b1b}
+.gt-pan{position:fixed;top:0;right:0;bottom:0;width:min(600px,96vw);background:#fff;z-index:30;box-shadow:-10px 0 40px rgba(15,23,42,.25);display:flex;flex-direction:column}
+.gt-pan-h{padding:12px 16px;border-bottom:1.5px solid #111;display:flex;gap:8px;align-items:flex-start}.gt-pan-h h3{margin:0;font-size:1.1rem;flex:1}.gt-pan-h small{display:block;color:#64748b;font-weight:400;font-size:.8rem;margin-top:2px}
+.gt-pan-h button{border:0;background:none;font-size:1.6rem;line-height:1;cursor:pointer}
+.gt-pan-b{padding:12px 16px;overflow-y:auto;flex:1}
+.gt-ps{border:1.5px dashed #94a3b8;border-radius:10px;padding:8px 12px;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px}
+.gt-kp{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.gt-kp span{flex:1 1 120px;border:1.5px solid #cbd5e1;border-radius:10px;padding:6px 10px;font-size:.75rem;color:#475569}.gt-kp b{display:block;font-size:1.05rem;color:#111}
+.gt-kp .d b{color:#c8102e}
+.gt-knj tr.z td{background:#f0fdf4}.gt-knj tr.c td{background:#fef2f2}
+.gt-sum{display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 12px}.gt-sum span{flex:1 1 170px;border:2px solid #cbd5e1;border-radius:12px;padding:8px 12px;color:#475569;font-size:.8rem}.gt-sum b{display:block;font-size:1.25rem;color:#111}
+.gt-sum .z{border-color:#16a34a}.gt-sum .z b{color:#15803d}.gt-sum .c{border-color:#c8102e}.gt-sum .c b{color:#c8102e}
+.gt-fil{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px}.gt-fil input,.gt-fil select{height:36px;border:1px solid #cbd5e1;border-radius:8px;padding:0 10px;font:inherit}
+</style>
+<script>
+/* ---------- zajedničko ---------- */
+const gtPre=n=>{const d=new Date();d.setMonth(d.getMonth()-n);return d.toISOString().slice(0,10)};
+// svi klijenti koji plaćaju gotovinom: kupci GreenPetVet, način plaćanja „gotovina“ ili su imali dostavu plaćenu gotovinom
+function gtKlijenti(){const kes=new Set();(S.porSvi||[]).forEach(p=>{if(p.demo||!p.klijentId)return;try{const n=dostNovac(p);if(n&&n.kes)kes.add(p.klijentId)}catch(e){}});
+  return (S.klijentiSvi||[]).filter(k=>k.kesKupac||k.placanje==="gotovina"||kes.has(k.id))}
+// kartica klijenta: početno stanje, pa kupovine i uplate; stanje duga posle svake promene; dug stariji od 2 i 3 meseca (uplate idu na najstarije)
+function gtStanje(kid){const E=[],po={};let ps=0,psDat="";
+  knjiga().filter(r=>r.kid===kid&&r.tip!=="faktura").forEach(r=>{
+    if(r.tip==="pocetno"){ps+=r.kd;psDat=psDat||r.dat;E.push({dat:r.dat,ps:true,uzeo:"Početno stanje",iznos:r.kd,upl:0});return}
+    if(r.tip==="prodaja"){const e={dat:r.dat,uzeo:r.opis||"",iznos:r.kd,upl:0,ref:r.ref,doz:r.doz};po[r.ref]=e;E.push(e);return}
+    if(r.tip==="naplata"&&po[r.ref]){po[r.ref].upl+=-r.kd;return}
+    if(r.kd<0)E.push({dat:r.dat,uzeo:r.tip==="naplataDuga"?"Uplata duga":(KNJ_TIP[r.tip]||"Uplata"),iznos:0,upl:-r.kd})});
+  let sd=0;E.forEach(e=>{sd+=e.iznos-e.upl;e.sd=r2(sd)});
+  let C=E.reduce((a,e)=>a+e.upl,0),d2=0,d3=0;const c2=gtPre(2),c3=gtPre(3);
+  E.filter(e=>e.iznos>0).forEach(e=>{const p=Math.min(C,e.iznos);C-=p;const o=e.iznos-p;if(o>0.5){if(e.dat<=c2)d2+=o;if(e.dat<=c3)d3+=o}});
+  const K=E.filter(e=>!e.ps&&e.iznos>0);
+  return{E,ps:r2(ps),psDat,dug:r2(sd),d2:r2(d2),d3:r2(d3),zad:K.length?K[K.length-1]:null,kup:K.reduce((a,e)=>a+e.iznos,0),pl:E.reduce((a,e)=>a+e.upl,0)}}
+
+/* ---------- KLIJENTI ZA GOTOVINU (sa kupcima GreenPetVet) ---------- */
+function gtKgHtml(){const e=esc,lin=S.gtLin||"",q=String(S.gtQ||"").trim().toLowerCase(),f=S.gtF||"";
+  const A=gtKlijenti().map(k=>({k,s:gtStanje(k.id),lin:S.linije.find(l=>l.id===k.linijaId)?.naziv||""}));
+  const T={dug:0,d2:0,d3:0};A.forEach(x=>{T.dug+=Math.max(0,x.s.dug);T.d2+=x.s.d2;T.d3+=x.s.d3});
+  const L=A.filter(x=>(!lin||x.k.linijaId===lin)&&(!q||[x.k.naziv,x.k.mesto,...(x.k.kontakti||[]).map(c=>c.tel)].join(" ").toLowerCase().includes(q))
+     &&(!f||(f==="dug"?x.s.dug>0.5:f==="2"?x.s.d2>0.5:x.s.d3>0.5)))
+   .sort((a,b)=>(b.s.dug>0.5)-(a.s.dug>0.5)||b.s.dug-a.s.dug||String(a.k.naziv).localeCompare(String(b.k.naziv),"sr"));
+  const grupe=[...S.linije.map(l=>[l.id,"Linija "+l.naziv]),["","Neraspoređeni"]];
+  let h='<div class="sec"><h3>Klijenti za gotovinu <small>'+A.length+' klijenata · kupci GreenPetVet i svi koji plaćaju gotovinom · dodir na klijenta otvara njegovu karticu</small></h3>';
+  h+='<div class="gt-top"><button type="button" class="d" data-gtf="dug" aria-pressed="'+(f==="dug")+'">Ukupno dugovanje<b>'+e(din(r2(T.dug)))+'</b></button><button type="button" class="d" data-gtf="2" aria-pressed="'+(f==="2")+'">Dug preko 2 meseca<b>'+e(din(r2(T.d2)))+'</b></button><button type="button" class="d" data-gtf="3" aria-pressed="'+(f==="3")+'">Dug preko 3 meseca<b>'+e(din(r2(T.d3)))+'</b></button></div>';
+  h+='<div class="gt-fil"><input id="gtQ" type="search" placeholder="🔍 Klijent, mesto, telefon" value="'+e(S.gtQ||"")+'" aria-label="Pronađi klijenta"><select id="gtLin" aria-label="Linija"><option value="">Sve linije</option>'+S.linije.map(l=>'<option value="'+e(l.id)+'"'+(l.id===lin?" selected":"")+'>Linija '+e(l.naziv)+'</option>').join("")+'</select>'
+   +(f?'<button type="button" class="btn sitno" data-gtf="">✕ Svi klijenti</button>':'')+'<span style="flex:1"></span><button type="button" class="btn sitno" data-act="kknovi">+ Novi kupac GreenPetVet</button></div>';
+  if(S.kkNovi)h+='<div class="lin-kkf"><input id="kkIme" placeholder="Ime i prezime" aria-label="Ime i prezime"><input id="kkMesto" placeholder="Mesto" aria-label="Mesto"><input id="kkTel" type="tel" placeholder="Telefon" aria-label="Telefon"><select id="kkLin" aria-label="Linija">'+grupe.map(([id,t])=>'<option value="'+e(id)+'"'+(id===S.linijaId?" selected":"")+'>'+e(t)+'</option>').join("")+'</select><span class="lin-pr"><button type="button" class="btn sitno pri" data-act="kksave">Sačuvaj</button><button type="button" class="btn sitno" data-act="kkx">Odustani</button></span></div>';
+  h+=L.length?'<div style="overflow-x:auto"><table class="gt-t"><thead><tr><th>Klijent</th><th>Linija</th><th>Poslednja kupovina</th><th class="n">Dug</th></tr></thead><tbody>'
+    +L.map(x=>{const s=x.s;return '<tr class="gt-r'+(S.gtKl===x.k.id?' gt-sel':'')+'" data-gtk="'+e(x.k.id)+'"><td><b>'+e(x.k.naziv)+'</b>'+(x.k.mesto?' <small class="note">· '+e(x.k.mesto)+'</small>':'')+(x.k.kesKupac?' <small class="note">· GPV</small>':'')+'</td><td>'+e(x.lin||"—")+'</td><td>'+(s.zad?e(datC(s.zad.dat))+' · '+e(din(s.zad.iznos))+(s.zad.upl>=s.zad.iznos-0.5?' <small class="gt-ok">plaćeno</small>':' <small class="note">platio '+e(din(s.zad.upl))+'</small>'):'<span class="note">—</span>')+'</td>'
+      +'<td class="n">'+(s.dug>0.5?'<span class="gt-dug">'+e(din(s.dug))+'</span>'+(s.d3>0.5?'<span class="gt-st s3">3+ mes.</span>':s.d2>0.5?'<span class="gt-st s2">2+ mes.</span>':''):s.dug<-0.5?'<span class="gt-ok">preplata '+e(din(-s.dug))+'</span>':'<span class="gt-ok">0</span>')+'</td></tr>'}).join("")
+    +'</tbody><tfoot><tr><td>Ukupno <small class="note">'+L.length+'</small></td><td></td><td></td><td class="n">'+e(din(r2(L.reduce((a,x)=>a+Math.max(0,x.s.dug),0))))+'</td></tr></tfoot></table></div>'
+   :'<p class="note" style="margin:0">'+(f?'Nema klijenata sa ovim dugom. ✓':'Nema klijenata za gotovinu'+(lin?' na ovoj liniji':'')+'.')+'</p>';
+  h+='</div>';
+  // porudžbine GreenPetVet za mesec – ostaju za pregled, sklopljeno
+  try{const P=verLista().filter(p=>p.mesec===S.mesec&&jeKKp(p));if(P.length)h+='<details class="sec"><summary><b>Porudžbine GreenPetVet</b> <small class="note">'+e(mLabel(S.mesec))+' · '+P.length+'</small></summary>'+P.map(p=>'<div class="por-r" style="border-left-color:'+verBoja(p)+'"><span class="por-n" data-ver="'+e(p.id)+'" role="button" tabindex="0"><b>'+e(verKl(p))+'</b> <small>'+e(verLin(p))+' · '+e(stavkeTxt(p.stavke)||"")+'</small></span><span class="pill por-p" style="background:'+verBoja(p)+';color:#fff">'+e(verTekst(p))+'</span></div>').join("")+'</details>'}catch(x){}
+  return h+(S.gtKl?gtPanHtml(S.gtKl):'')}
+function gtPanHtml(kid){const e=esc,k=(S.klijentiSvi||[]).find(x=>x.id===kid);if(!k)return"";const s=gtStanje(kid),tel=(k.kontakti||[]).map(c=>c.tel||c.tel2).find(Boolean)||"",ln=S.linije.find(l=>l.id===k.linijaId);
+  const R=s.E.filter(x=>!x.ps).slice().reverse();
+  return '<div class="gt-pan" role="dialog" aria-label="Kartica klijenta"><div class="gt-pan-h"><h3>'+e(k.naziv)+'<small>'+e([k.mesto,tel,ln?"Linija "+ln.naziv:"",k.kesKupac?"kupac GreenPetVet":""].filter(Boolean).join(" · "))+'</small></h3><button type="button" data-gtx="1" aria-label="Zatvori">×</button></div><div class="gt-pan-b">'
+   +'<div class="gt-kp"><span class="'+(s.dug>0.5?'d':'')+'">Dug sada<b>'+e(din(s.dug))+'</b></span><span class="'+(s.d2>0.5?'d':'')+'">Preko 2 meseca<b>'+e(din(s.d2))+'</b></span><span class="'+(s.d3>0.5?'d':'')+'">Preko 3 meseca<b>'+e(din(s.d3))+'</b></span></div>'
+   +'<div class="gt-ps"><span>Početno stanje'+(s.psDat?' na dan <b>'+e(datC(s.psDat))+'</b>':'')+'</span><b'+(s.ps>0.5?' class="gt-dug"':'')+'>'+e(din(s.ps))+'</b></div>'
+   +(R.length?'<table class="gt-t"><thead><tr><th>Datum</th><th>Šta je uzeo</th><th class="n">Iznos</th><th class="n">Uplatio</th><th class="n">Stanje duga</th></tr></thead><tbody>'
+     +R.map(x=>'<tr><td>'+e(datC(x.dat))+'</td><td>'+(x.ref&&!/:/.test(x.ref)?'<span class="kes-lnk" data-ver="'+e(x.ref)+'" role="button" tabindex="0">'+e(x.uzeo||"kupovina")+'</span>':e(x.uzeo))+(x.doz?' <small class="note">· '+x.doz+' doza</small>':'')+'</td><td class="n">'+(x.iznos?e(din(x.iznos)):'')+'</td><td class="n gt-ok">'+(x.upl?e(din(x.upl)):'')+'</td><td class="n'+(x.sd>0.5?' gt-dug':'')+'">'+e(din(x.sd))+'</td></tr>').join("")+'</tbody></table>'
+    :'<p class="note">Nema kupovina ni uplata.</p>')
+   +'<div class="lin-kkf" style="margin-top:12px"><label class="f" style="margin:0">Naplaćen dug (din)<input id="nvUpIz" inputmode="decimal" value="'+(s.dug>0?e(String(r2(s.dug)).replace(".",",")):"")+'"></label><label class="f" style="margin:0">Datum<input id="nvUpDat" type="date" value="'+e(danas())+'"></label><span class="lin-pr"><button class="btn sitno pri" data-act="nvupl" data-kid="'+e(kid)+'">Upiši naplatu duga</button></span></div>'
+   +'<p class="note" style="margin:8px 0 0">Najnovije je gore. Uplate se računaju na najstarije dugove – zato „preko 2/3 meseca“ pokazuje samo stare neplaćene kupovine.</p></div></div>'}
+
+/* ---------- KNJIGA GOTOVINE: po obračunima – za razduženje GreenPetVet | predato | saldo; višak pokriva stariji manjak ---------- */
+const gtPred=o=>o.predato?num(o.predato.iznos):o.primljeno?num(o.primljeno.iznos):0;
+function gtKnjHtml(){const e=esc,O=(S.obr||[]).slice().sort((a,b)=>String(a.datum||"").localeCompare(String(b.datum||""))||String(a.broj).localeCompare(String(b.broj)));
+  // FIFO: višak predatog novca ide na najstariji obračun kome fali
+  const X=O.map(o=>({o,raz:obRazd(o)||num(o.novac),pred:gtPred(o),doz:(o.spec||[]).filter(x=>jeSeme(x.bik)).reduce((a,y)=>a+num(y.kol),0)}));
+  let visak=X.reduce((a,x)=>a+Math.max(0,x.pred-x.raz),0);X.forEach(x=>{x.fali=Math.max(0,x.raz-x.pred);const p=Math.min(visak,x.fali);x.pokr=p;visak-=p;x.ost=r2(x.fali-p)});
+  const uR=X.reduce((a,x)=>a+x.raz,0),uP=X.reduce((a,x)=>a+x.pred,0),sal=r2(uP-uR),otv=X.filter(x=>x.o.primljeno&&x.ost>0.5).length,nep=X.filter(x=>!x.o.primljeno).length;
+  let h='<div class="sec"><h3>Knjiga gotovine <small>po obračunima · levo šta treba razdužiti GreenPetVet, desno šta je predato</small></h3>';
+  h+='<div class="gt-sum"><span>Za razduženje GreenPetVet<b>'+e(din(r2(uR)))+'</b></span><span>Predato GreenPetVet<b>'+e(din(r2(uP)))+'</b></span><span class="'+(sal>=-0.5&&!nep?'z':'c')+'">'+(sal>=-0.5?(nep?'Saldo (čeka predaju '+nep+')':'Sve zatvoreno ✓'):'Fali ukupno')+'<b>'+e(din(sal))+'</b></span></div>';
+  h+=X.length?'<div style="overflow-x:auto"><table class="gt-t gt-knj"><thead><tr><th>Obračun</th><th>Kupovina</th><th class="n">Za razduženje</th><th class="n">Predato</th><th class="n">Saldo</th><th>Stanje</th></tr></thead><tbody>'
+    +X.slice().reverse().map(x=>{const o=x.o,r=r2(x.pred-x.raz),zat=o.primljeno&&x.ost<=0.5;
+      return '<tr class="'+(zat?'z':'c')+'"><td><b>'+e(o.broj)+'</b><br><small class="note">'+e(datC(o.datum))+' · '+e(o.ko||"")+' · '+e(o.linija||"")+'</small></td>'
+       +'<td>'+e(din(o.iznosFak||o.novac))+(x.doz?' <small class="note">· '+x.doz+' doza</small>':'')+(o.faktura?'<br><small class="note">faktura br. '+e(o.faktura.broj)+'</small>':'')+'</td>'
+       +'<td class="n">'+e(din(x.raz))+'</td><td class="n">'+(o.primljeno?e(din(x.pred)):'<small class="note">nije predato</small>')+'</td>'
+       +'<td class="n '+(r>=-0.5?'gt-ok':'gt-dug')+'">'+(o.primljeno?(r>0?'+':'')+e(din(r)):'')+'</td>'
+       +'<td>'+(!o.primljeno?'<span class="gt-dug">čeka predaju</span>':zat?'<span class="gt-ok">✓ zatvoren</span>'+(x.pokr>0.5?'<br><small class="note">manjak '+e(din(r2(x.pokr)))+' pokriven viškom</small>':''):'<span class="gt-dug">fali '+e(din(x.ost))+'</span>')+'</td></tr>'}).join("")
+    +'</tbody></table></div>':'<p class="note" style="margin:0">Još nema obračuna.</p>';
+  h+='<p class="note" style="margin:8px 0 0">Zeleno = obračun zatvoren (predato je dovoljno za fakturu + 1% provizije banke). Crveno = fali novac ili novac još nije predat. Ako je negde predato više, višak se sam računa na stariji obračun kome fali.</p></div>';
+  h+='<details class="sec"><summary><b>Sve promene gotovine</b> <small class="note">detaljno, '+e(mLabel(S.mesec))+'</small></summary>'+knjHtml().replace(/^<div class="sec">/,'<div>')+'</details>';
+  return h}
+
+/* ---------- rukovaoci ---------- */
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-gtf],[data-gtk],[data-gtx]");if(!t||e.target.closest("[data-ver]"))return;
+  if(t.dataset.gtf!==undefined){S.gtF=S.gtF===t.dataset.gtf?"":t.dataset.gtf;render();return}
+  if(t.dataset.gtk){S.gtKl=t.dataset.gtk;render();return}
+  if(t.dataset.gtx){S.gtKl=null;render()}});
+document.addEventListener("change",e=>{if(e.target.id==="gtLin"){S.gtLin=e.target.value;render()}});
+document.addEventListener("input",e=>{if(e.target.id==="gtQ"){S.gtQ=e.target.value;clearTimeout(window._gtQt);window._gtQt=setTimeout(()=>{render();const i=$("#gtQ");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="novac"){S.gtKl=null;render()}});
+</script>
+
+<script src="markice.js?v=1796671500"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
