@@ -20,7 +20,7 @@ const MK_TIPOVI=[
   fajl:"Ovce_duplikati.xls",list:"STAMPA",po:8,pref:"M",cif:9,slovo:true,kol:["SLOVO","CEO","5","4","BAR"],vr:(b,s)=>[s,b,b.slice(0,5),b.slice(5),"173"+b]},
 ];
 const MK_KRATKO={goveda_stampa:"Goveda",ovce_stampa:"Ovce",svinje_stampa:"Svinje",goveda_duplikati:"Dupl. goveda II",goveda_duplikati_bez_II:"Selekcijske goveda",ovce_duplikati:"Dupl. ovce"};
-const MK_PO={svinje_stampa:{k:1000,max:10000,def:1000},ovce_stampa:{k:400,max:4800,def:1200},goveda_stampa:{k:100,max:2000,def:500}};
+const MK_PO={svinje_stampa:{k:1000,max:10000,def:1000,dod:[100]},ovce_stampa:{k:400,max:4800,def:1200},goveda_stampa:{k:100,max:2000,def:500}};
 const mkPoVr=t=>{let v=0;try{v=+JSON.parse(localStorage.getItem("mkPo")||"{}")[t.id]}catch(e){}return v>0?v:(MK_PO[t.id]?.def||t.poFajlu)};
 const mkPoSnimi=(t,v)=>{try{const o=JSON.parse(localStorage.getItem("mkPo")||"{}");o[t.id]=v;localStorage.setItem("mkPo",JSON.stringify(o))}catch(e){}};
 const MK_SEG=[["stanje","Stanje"],["baza","Baza brojeva"],["radni","Radni fajl"],["spremno","Pripremljeni fajlovi"],["odst","Odštampani fajlovi"],["radnilist","Radni list"],["greske","Greške"],["matrice","Matrice"]];
@@ -339,7 +339,7 @@ function mkPoBroju(t,L){if(t.kontingent||!S.mkPoBr)return L;const U=[...new Set(
 function mkRadniIzbor(el){if($("#mkPoBr"))$("#mkPoBr").onchange=e=>{S.mkPoBr=e.target.value;renderMarkice()};$("#mkUVr").onchange=e=>{S.mkUVr=e.target.value;S.mkUTip="";S.mkPoIzabr=null;S.mkPoBr="";S.mkProv=null;S.mkIzBaze=null;renderMarkice()};$("#mkUTip").onchange=e=>{S.mkUTip=e.target.value;S.mkPoIzabr=null;S.mkPoBr="";S.mkProv=null;S.mkIzBaze=null;renderMarkice()}}
 function mkKritHtml(t){const v=S.mkUVr||"",L=v?MK_UTIP[v]:[];let vel;
   if(!t)vel='<select disabled><option>— prvo izaberite tip —</option></select>';
-  else if(t.kontingent){const P=MK_PO[t.id]||{k:100,max:5000},cv=S.mkPoIzabr||0,O=[];for(let x=P.k;x<=P.max;x+=P.k)O.push(x);if(cv&&!O.includes(cv))O.push(cv);O.sort((a,b)=>a-b);
+  else if(t.kontingent){const P=MK_PO[t.id]||{k:100,max:5000},cv=S.mkPoIzabr||0,O=[...(P.dod||[])];for(let x=P.k;x<=P.max;x+=P.k)O.push(x);if(cv&&!O.includes(cv))O.push(cv);O.sort((a,b)=>a-b);
     vel='<select id="mkPo"'+(cv?"":' style="border-color:#c8102e"')+'>'+(cv?"":'<option value="" selected>— izaberite —</option>')+O.map(x=>'<option value="'+x+'"'+(x===cv?" selected":"")+'>'+mkBr(x)+' brojeva</option>').join("")+'<option value="drugo">drugo…</option></select><small class="note">po '+mkBr(P.k)+' (prošli put: '+mkBr(mkPoVr(t))+')</small>'}
   else vel='<div class="mk-t" style="padding:6px 8px">ceo spisak u jedan fajl</div>';
   const poBr=t&&!t.kontingent?'<label>4. Markica od svakog broja<select id="mkPoBr"><option value=""'+(!S.mkPoBr?" selected":"")+'>kako piše u spisku</option><option value="1"'+(S.mkPoBr==="1"?" selected":"")+'>po 1 markica</option><option value="2"'+(S.mkPoBr==="2"?" selected":"")+'>po 2 markice (obe)</option></select></label>':"";
@@ -481,7 +481,7 @@ const mkImeKont=(t,d,br,v)=>t.fajl.replace(/\.xls$/i,"")+"_br"+mkP2(br)+"_"+mkRa
 // REFORMATIRAJ (Vladimir 7.12.2026): svi NEISKORIŠĆENI (pripremljeni) fajlovi jedne vrste se spoje i ponovo podele
 // na novi broj brojeva u fajlu. Na štampi / odštampani se ne diraju. Prvo se upišu novi, tek onda brišu stari.
 const mkBRiz=f=>{const m=String(f.ime).match(/_BR(\d+)_/i);return m?+m[1]:0};
-function mkRefHtml(t,L){const P=MK_PO[t.id]||{k:100,max:5000},O=[];for(let x=P.k;x<=P.max;x+=P.k)O.push(x);
+function mkRefHtml(t,L){const P=MK_PO[t.id]||{k:100,max:5000},O=[...(P.dod||[])];for(let x=P.k;x<=P.max;x+=P.k)O.push(x);
   const sad=[...new Set(L.map(f=>num(f.n)))];
   return '<div class="mk-red" style="margin:0 0 8px;align-items:center;gap:8px;flex-wrap:wrap"><b>⟳ Reformatiraj</b> sve neiskorišćene ('+L.length+' fajlova, sada '+sad.map(mkBr).join(" / ")+' u fajlu) na '
    +'<select id="mkRefPo"><option value="">— izaberite —</option>'+O.map(x=>'<option value="'+x+'">'+mkBr(x)+' brojeva</option>').join("")+'</select> u fajlu '
