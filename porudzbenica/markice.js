@@ -62,9 +62,13 @@ function mkAnaliziraj(t,redovi){
   // Spiskovi klijenata su šaroliki (Vladimir 7.12.2026): RSH123456789, H123456789, 123456789H, „RS H 123 456 789“,
   // broj u jednoj koloni a slovo u drugoj, RS u posebnoj koloni… – sve se svodi na slovo + broj (RS se podrazumeva).
   const N=x=>String(x).replace(/\s+/g,""),N2=x=>String(x).replace(/[\s\-._\/]+/g,"");
+  // duplikati (Vladimir 7.12.2026): 1 ili 2 kao cifra više na kraju broja = broj kopija (H1234567892 → H123456789 dva puta)
+  const reK=t.kontingent?null:new RegExp("^(?:RS)?([A-Z])?(\\d{"+t.cif+"})([12])([A-Z])?$","i");
   const SL=x=>{const y=N(x).replace(/^RS(?=[A-Z]$)/i,"");return /^[A-Z]$/i.test(y)?y.toUpperCase():""};
   redovi.forEach(({izv,c,kom:kk})=>{if(!c.length)return;
-    const nadji=C=>{const B=[];C.forEach((x,i)=>{let m=N(x).match(re);if(!m){const mm=N2(x).match(re);if(mm&&mm[2].length===t.cif)m=mm}if(m)B.push(Object.assign(m,{i}))});return B};
+    const nadji=C=>{const B=[];C.forEach((x,i)=>{let m=N(x).match(re),kx=0;if(!m){const mm=N2(x).match(re);if(mm&&mm[2].length===t.cif)m=mm}
+      if(!m&&reK){const y=N2(x).match(reK);if(y){m=[y[0],y[1],y[2],y[4]];kx=+y[3]}}
+      if(m)B.push(Object.assign(m,{i,kx}))});return B};
     let brojevi=nadji(c);
     // „3 H123456789“, „H123456781 x2“ u jednom polju → razdvoji po razmaku i pokušaj ponovo
     if(!brojevi.length&&c.some(x=>/\s/.test(x))){const c2=c.flatMap(x=>String(x).split(/\s+/)).filter(Boolean),b2=nadji(c2);if(b2.length){c=c2;brojevi=b2}}
@@ -82,7 +86,9 @@ function mkAnaliziraj(t,redovi){
       if(uRedu.has(s+b))return;uRedu.add(s+b);
       if(b.length<t.cif){greske.push(izv+": broj "+b+" ima "+b.length+" cifara, a treba "+t.cif+" (možda je Excel obrisao nulu na početku). Ispravite spisak.");G.push([izv,c.join(" | "),"Broj ima "+b.length+" cifara, a treba "+t.cif,"Proveriti broj – verovatno fali nula na početku"]);return}
       if(t.slovo&&!s){greske.push(izv+": broj "+b+" nema slovo firme (I, F, K, H…).");G.push([izv,c.join(" | "),"Broj nema slovo (I, F, K, H…)","Tražiti od klijenta slovo sa markice"]);return}
-      for(let i=0;i<kom;i++)zap.push((t.slovo||t.kontingent?s:"")+b)})});
+      const desno=t.kontingent?null:c.slice(m.i+1).find(x=>/^[1-9]$/.test(String(x).trim())); // R.br je levo od broja i ne računa se
+      const k=/^[1-9]$/.test(km)?+km:oz?kom:m.kx?m.kx:desno?+desno:1;
+      for(let i=0;i<k;i++)zap.push((t.slovo||t.kontingent?s:"")+b)})});
   if(t.kontingent){const vid=new Set(),dup=[];zap.forEach(k=>{if(vid.has(k))dup.push(k);vid.add(k)});
     if(dup.length){greske.push(dup.length+" brojeva se ponavlja u spisku (npr. "+dup.slice(0,5).join(", ")+"). Kod prvog obeležavanja svaki broj sme samo jednom.");dup.forEach(k=>G.push(["",k,"Broj se ponavlja","Kod prvog obeležavanja broj sme samo jednom – štampa se jednom"]))}}
   else if(zap.length){ // duplikati (Vladimir 7.12.2026): isti broj najviše 2 puta (ispale obe markice), nikad više; oba primerka idu jedan do drugog
