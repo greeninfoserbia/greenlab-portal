@@ -392,38 +392,58 @@ async function mkNapravi(t,p,vec){
   S.mkProv=null;S.mkIzBaze=null;S.mkUVr="";S.mkUTip="";S.mkPoIzabr=null;S.mkSpTip=t.id;S.mkSeg="spremno";await mkUcitaj(true);renderMarkice()}
 
 // PRIPREMLJENI FAJLOVI: čekaju laser; preuzimanje pod stalnim imenom za EzCAD; potvrda odštampanog
+// PRIPREMLJENI FAJLOVI (Vladimir 7.12.2026): štampa STROGO PO REDU – beo je samo fajl koji je na redu, ostali sivi.
+// Na redu: „⬇ Za štampu“ (upis pod imenom koje EzCAD čita) → „✓ Odštampan“ (ide u Odštampane, sledeći postaje beo).
+const mkRedSort=(a,b)=>(a.status==="na_stampi"?0:1)-(b.status==="na_stampi"?0:1)||(mkBRiz(a)||1e9)-(mkBRiz(b)||1e9)||String(a.vreme||"").localeCompare(String(b.vreme||""))||String(a.ime).localeCompare(String(b.ime),undefined,{numeric:true});
+// Excel sa rasporedom svih brojeva u fajlu (pregled za ljude, nije za laser)
+async function mkExcelRaspored(t,f){
+  const X=await mkXlsx(),B=f.brojevi||[],pun=b=>t.kontingent?"RS"+b:String(b),zap=[];
+  B.forEach(b=>{for(let i=0;i<(t.ponovi||1);i++)zap.push(pun(b))});
+  const R=[["Red",...Array.from({length:t.po},(_,i)=>"Mesto "+(i+1))]];
+  for(let i=0,r=1;i<zap.length;i+=t.po,r++)R.push([r,...Array.from({length:t.po},(_,j)=>zap[i+j]||"")]);
+  const S2=[["R.br.","Broj"],...B.map((b,i)=>[i+1,pun(b)])];
+  const wb=X.utils.book_new(),w1=X.utils.aoa_to_sheet(R),w2=X.utils.aoa_to_sheet(S2);
+  w1["!cols"]=[{wch:6},...Array.from({length:t.po},()=>({wch:16}))];w2["!cols"]=[{wch:7},{wch:16}];
+  X.utils.book_append_sheet(wb,w1,"Raspored");X.utils.book_append_sheet(wb,w2,"Spisak");
+  X.writeFile(wb,String(f.ime).replace(/\.xls$/i,"")+"_raspored.xlsx")}
 function mkSpremno(el){
-  const t=mkT(S.mkSpTip),F=S.mk.fajlovi,ce=x=>F.filter(f=>f.tip===x.id&&f.status==="pripremljen"),ns=F.filter(f=>f.tip===t.id&&f.status==="na_stampi");
-  const dat=f=>mkDatT(f.vreme),L=ce(t).sort((a,b)=>String(b.vreme||"").slice(0,10).localeCompare(String(a.vreme||"").slice(0,10))||String(a.ime).localeCompare(String(b.ime),undefined,{numeric:true}));
+  const t=mkT(S.mkSpTip),F=S.mk.fajlovi,ce=x=>F.filter(f=>f.tip===x.id&&(f.status==="pripremljen"||f.status==="na_stampi"));
+  const L=ce(t).sort(mkRedSort),A=L[0],dat=f=>mkDatT(f.vreme);
   const datRed=i=>(i===0||dat(L[i])!==dat(L[i-1]))?'<tr class="mk-dat"><td colspan="5">'+esc(dat(L[i])||"bez datuma")+' <small>· '+L.filter(f=>dat(f)===dat(L[i])).length+' fajl(ova)</small></td></tr>':"";
+  const dug=(f,i)=>{const kop='<button class="btn sitno" data-mkkop="'+f.id+'" title="Preuzmi kopiju pod imenom '+esc(f.ime)+'">📋 Kopiraj</button> <button class="btn sitno" data-mkxl="'+f.id+'" title="Excel sa rasporedom svih brojeva u ovom fajlu">📊 Excel</button>';
+    const del=S.admin?' <button class="btn sitno" data-mkdel="'+f.id+'" title="Obriši">×</button>':"";
+    if(i>0)return kop+del;
+    const ns=f.status==="na_stampi";
+    return '<button class="btn sitno'+(ns?"":" pri")+'" data-mkstampa="'+f.id+'" title="Upisuje fajl pod imenom '+esc(t.fajl)+' koje EzCAD čita">⬇ '+(ns?"Ponovo za štampu":"Za štampu")+'</button> <button class="btn sitno'+(ns?" pri":"")+'" data-mkodst="'+f.id+'">✓ Odštampan</button> '+kop+del
+      +(ns?'<div class="note" style="margin-top:2px">na štampi od '+esc(mkVreme(f.naStampiOd))+(f.naStampiKo?" · "+esc(f.naStampiKo):"")+'</div>':"")};
   let h=mkSegHtml(MK_TIPOVI.map(x=>[x.id,MK_KRATKO[x.id]+' ('+ce(x).length+(F.some(f=>f.tip===x.id&&f.status==="na_stampi")?' · ⎙':'')+')']),t.id,"mksp","mk-mali")
-   +'<div class="sec"><h3>Na štampi – '+esc(t.naziv)+'</h3>'+(ns.length?'<div style="overflow-x:auto"><table class="mk-t"><thead><tr><th>Fajl</th><th class="n">Brojeva</th><th>Preuzeo</th><th>Kao</th><th></th></tr></thead><tbody>'+ns.map(f=>'<tr><td class="mk-mono">'+esc(f.ime)+'</td><td class="n">'+mkBr(f.n)+'</td><td>'+esc(f.naStampiKo||"")+' '+esc(mkVreme(f.naStampiOd))+'</td><td class="mk-mono">'+esc(t.fajl)+'</td><td class="n"><button class="btn sitno" data-mkdl="'+f.id+'">⬇ Preuzmi ponovo</button> <button class="btn sitno" data-mkvrati="'+f.id+'">Vrati u red</button> <button class="btn sitno pri" data-mkodst="'+f.id+'">✓ Odštampano</button></td></tr>').join("")+'</tbody></table></div>':'<p class="note" style="margin:0">Nijedna tabela nije na štampi. „Preuzmi za štampu“ preuzima tabelu pod imenom <b>'+esc(t.fajl)+'</b> koje EzCAD čita.</p>')+'</div>'
    +(t.kontingent&&L.some(f=>MK_STARO.test(f.ime))?'<div class="mk-msg warn">'+L.filter(f=>MK_STARO.test(f.ime)).length+' fajlova ima stari naziv (npr. '+esc(L.find(f=>MK_STARO.test(f.ime)).ime)+'). <button class="btn sitno pri" id="mkPreim">Preimenuj po novom pravilu</button></div>':"")
-   +'<div class="sec"><h3>Čekaju na štampu ('+L.length+')</h3>'+(t.kontingent&&L.length?mkRefHtml(t,L):"")+(L.length?'<div class="mk-sk mk-sk2"><table class="mk-t"><thead><tr><th>Fajl</th><th class="n">Brojeva</th><th>Od – do</th><th>Napravio</th><th></th></tr></thead><tbody>'+L.map((f,i)=>datRed(i)+'<tr><td class="mk-mono">'+esc(f.ime)+'</td><td class="n">'+mkBr(f.n)+'</td><td class="mk-mono">'+esc(f.prvi||"")+' – '+esc(f.poslednji||"")+'</td><td>'+esc(f.napravio||"")+' '+esc(mkVreme(f.vreme))+'</td><td class="n"><button class="btn sitno'+(i===0?" pri":"")+'" data-mkstampa="'+f.id+'" title="Preuzima pod imenom koje EzCAD čita i označava „na štampi“">⬇ Za štampu</button> <button class="btn sitno" data-mkkop="'+f.id+'" title="Preuzmi kopiju pod imenom '+esc(f.ime)+'">📋 Kopiraj</button> <button class="btn sitno" data-mkoz="'+f.id+'">Već odštampan</button>'+(S.admin?' <button class="btn sitno" data-mkdel="'+f.id+'" title="Obriši">×</button>':"")+'</td></tr>').join("")+'</tbody></table></div>':'<p class="note">Nema tabela koje čekaju. Napravite ih u kartici <b>Radni fajl</b>.</p>')
+   +'<div class="sec"><h3>Čekaju na štampu ('+L.length+') <small>štampa se po redu – beo je fajl koji je na redu</small></h3>'+(t.kontingent&&L.length>1?mkRefHtml(t,L.filter(f=>f.status==="pripremljen")):"")
+   +(L.length?'<div class="mk-sk mk-sk2"><table class="mk-t"><thead><tr><th>Fajl</th><th class="n">Brojeva</th><th>Od – do</th><th>Napravio</th><th></th></tr></thead><tbody>'
+     +L.map((f,i)=>datRed(i)+'<tr class="'+(i===0?"mk-akt":"mk-siv")+'"><td class="mk-mono">'+(i===0?"▶ ":"")+esc(f.ime)+'</td><td class="n">'+mkBr(f.n)+'</td><td class="mk-mono">'+esc(f.prvi||"")+' – '+esc(f.poslednji||"")+'</td><td>'+esc(f.napravio||"")+' '+esc(mkVreme(f.vreme))+'</td><td class="n">'+dug(f,i)+'</td></tr>').join("")+'</tbody></table></div>'
+     :'<p class="note">Nema tabela koje čekaju. Napravite ih u kartici <b>Radni fajl</b>.</p>')
    +'<div style="margin-top:10px"><label class="btn sitno">⬆ Uvezi gotove tabele (.xls) sa lasera<input type="file" id="mkUvoz" accept=".xls,.xlsx" multiple hidden></label> <small class="note">npr. iz foldera PRIPREMLJENI FAJLOVI lokalnog programa</small></div></div>';
   el.innerHTML=h;
   const fb=document.createElement("div");fb.className="sec mk-fold";el.prepend(fb);
-  const crtajF=()=>{fb.innerHTML=window.showDirectoryPicker?'Folder koji EzCAD čita: <b class="mk-mono">'+(S.mkDirIme?esc(S.mkDirIme):'nije izabran')+'</b> <button class="btn sitno'+(S.mkDirIme?"":" pri")+'" id="mkDirBtn">📁 '+(S.mkDirIme?"Promeni":"Izaberi")+' folder</button> <small class="note">'+(S.mkDirIme?'„Preuzmi za štampu“ upisuje '+esc(t.fajl)+' direktno ovde i prepisuje stari.':'Izaberite folder iz koga EzCAD čita tabele – inače fajl ide u Preuzimanja.')+'</small>':'<small class="note">Ovaj pregledač ne može da upisuje u folder – koristite Edge ili Chrome. Fajl ide u Preuzimanja.</small>';
+  const crtajF=()=>{fb.innerHTML=window.showDirectoryPicker?'Folder koji EzCAD čita: <b class="mk-mono">'+(S.mkDirIme?esc(S.mkDirIme):'nije izabran')+'</b> <button class="btn sitno'+(S.mkDirIme?"":" pri")+'" id="mkDirBtn">📁 '+(S.mkDirIme?"Promeni":"Izaberi")+' folder</button> <small class="note">'+(S.mkDirIme?'„Za štampu“ upisuje '+esc(t.fajl)+' direktno ovde i prepisuje stari.':'Izaberite folder iz koga EzCAD čita tabele – inače fajl ide u Preuzimanja.')+'</small>':'<small class="note">Ovaj pregledač ne može da upisuje u folder – koristite Edge ili Chrome. Fajl ide u Preuzimanja.</small>';
     const b=$("#mkDirBtn");if(b)b.onclick=async()=>{await mkFolder(true);crtajF()}};
   if(S.mkDirIme===undefined)mkFolderIme().then(crtajF);else crtajF();
   const nadji=id=>F.find(f=>f.id===id),azur=async(id,o,poruka)=>{try{await db.doc("markiceFajlovi/"+id).update(o);if(poruka)toast(poruka)}catch(e){toast("Nije sačuvano: "+(e.message||e))}await mkUcitaj(true);renderMarkice()};
   el.querySelectorAll("[data-mksp]").forEach(b=>b.onclick=()=>{S.mkSpTip=b.dataset.mksp;renderMarkice()});
-  el.querySelectorAll("[data-mkstampa]").forEach(b=>b.onclick=async()=>{const f=nadji(b.dataset.mkstampa);
-    if(ns.length&&!confirm("Na štampi je već „"+ns[0].ime+"“. Da li je odštampan do kraja?\n\nDA = ide u odštampane, a ova tabela se preuzima kao "+t.fajl))return;
+  // samo fajl koji je na redu sme na štampu
+  el.querySelectorAll("[data-mkstampa]").forEach(b=>b.onclick=async()=>{const f=nadji(b.dataset.mkstampa);if(!A||f.id!==A.id){toast("Štampa ide po redu – prvo "+(A?A.ime:""));return}
     try{await mkPreuzmiXls(t,f.brojevi,t.fajl)}catch(e){toast(e.message||e);return}
-    for(const x of ns)await db.doc("markiceFajlovi/"+x.id).update({status:"odstampan",odstampanVreme:new Date().toISOString(),odstampao:S.me||""});
     azur(f.id,{status:"na_stampi",naStampiOd:new Date().toISOString(),naStampiKo:S.me||""},S.mkDirIme?"Na štampi: "+f.ime:"Preuzeto kao "+t.fajl+" – sačuvajte ga u folder koji EzCAD čita")});
-  el.querySelectorAll("[data-mkdl]").forEach(b=>b.onclick=()=>{const f=nadji(b.dataset.mkdl);mkPreuzmiXls(t,f.brojevi,t.fajl).catch(e=>toast(e.message||e))});
+  el.querySelectorAll("[data-mkodst]").forEach(b=>b.onclick=()=>{const f=nadji(b.dataset.mkodst);if(!A||f.id!==A.id)return;
+    if(confirm("Da li je „"+f.ime+"“ odštampan do kraja?\n\nDA = ide u Odštampane fajlove, a sledeći fajl dolazi na red."))azur(f.id,{status:"odstampan",odstampanVreme:new Date().toISOString(),odstampao:S.me||""},"✓ "+f.ime+" → odštampani")});
   el.querySelectorAll("[data-mkkop]").forEach(b=>b.onclick=()=>{const f=nadji(b.dataset.mkkop);mkPreuzmiXls(t,f.brojevi,f.ime).catch(e=>toast(e.message||e))});
+  el.querySelectorAll("[data-mkxl]").forEach(b=>b.onclick=()=>{const f=nadji(b.dataset.mkxl);mkExcelRaspored(t,f).catch(e=>toast(e.message||e))});
   if($("#mkPreim"))$("#mkPreim").onclick=async()=>{const X=L.filter(f=>MK_STARO.test(f.ime));
     const pr=X[0],m=pr.ime.match(/_BR(\d+)_/i);if(!confirm("Preimenovati "+X.length+" fajlova?\n\nnpr. "+pr.ime+"\n→ "+mkImeKont(t,pr.brojevi,+m[1],pr.vreme)))return;
     let n=0;for(const f of X){const mm=f.ime.match(/_BR(\d+)_/i);if(!mm||!(f.brojevi||[]).length)continue;try{await db.doc("markiceFajlovi/"+f.id).update({ime:mkImeKont(t,f.brojevi,+mm[1],f.vreme),staroIme:f.ime});n++}catch(e){toast("Nije sačuvano: "+(e.message||e));break}}
     toast("✓ Preimenovano "+n+" fajlova");await mkUcitaj(true);renderMarkice()};
   if($("#mkRef"))$("#mkRef").onclick=async()=>{const po=+$("#mkRefPo").value;if(!po){toast("Prvo izaberite koliko brojeva u fajlu");$("#mkRefPo").focus();return}
-    const b=$("#mkRef");b.disabled=true;b.textContent="Radim…";await mkReformatiraj(t,L,po)};
-  el.querySelectorAll("[data-mkodst]").forEach(b=>b.onclick=()=>{const f=nadji(b.dataset.mkodst);if(confirm("Da li je „"+f.ime+"“ odštampan do kraja?"))azur(f.id,{status:"odstampan",odstampanVreme:new Date().toISOString(),odstampao:S.me||""},"✓ "+f.ime+" → odštampani")});
-  el.querySelectorAll("[data-mkvrati]").forEach(b=>b.onclick=()=>{const f=nadji(b.dataset.mkvrati);if(confirm("Vratiti „"+f.ime+"“ među tabele koje čekaju? Samo ako NIJE štampan."))azur(f.id,{status:"pripremljen",naStampiOd:"",naStampiKo:""})});
-  el.querySelectorAll("[data-mkoz]").forEach(b=>b.onclick=()=>{const f=nadji(b.dataset.mkoz);if(confirm("Označiti „"+f.ime+"“ kao već odštampan?"))azur(f.id,{status:"odstampan",odstampanVreme:new Date().toISOString(),odstampao:S.me||""},"✓ "+f.ime+" → odštampani")});
+    const b=$("#mkRef");b.disabled=true;b.textContent="Radim…";await mkReformatiraj(t,L.filter(f=>f.status==="pripremljen"),po)};
   el.querySelectorAll("[data-mkdel]").forEach(b=>b.onclick=async()=>{const f=nadji(b.dataset.mkdel);if(!confirm("Obrisati tabelu „"+f.ime+"“? Brojevi se vraćaju kao neobrađeni."))return;try{await db.doc("markiceFajlovi/"+f.id).delete();toast("Obrisano")}catch(e){toast("Nije obrisano")}await mkUcitaj(true);renderMarkice()});
   $("#mkUvoz").onchange=e=>mkUvoz([...e.target.files])}
 // uvoz gotovih tabela (npr. kontingent koji je napravio lokalni program) – vrsta po imenu fajla i zaglavlju
@@ -478,5 +498,6 @@ renderMarkice=async function(){const y=S.mkScroll;S.mkScroll=0;await _mkRender()
 // radni okvir ide od vrha do fusnote (donje trake sa karticama), sa malim razmakom
 function mkVisina(){const w=document.querySelector(".mk-wrap");if(!w)return;const n=document.querySelector("nav.tabs"),r=n&&n.getBoundingClientRect(),dno=r&&r.top>innerHeight/2?r.top:innerHeight;
   // Vladimir 7.12.2026: kad je sadržaj veći od prozora – traka za pomeranje UNUTAR programa (okvir ostaje do donje trake)
-  w.style.height=Math.max(300,dno-w.getBoundingClientRect().top-12)+"px";w.style.minHeight=""}
+  let hh=Math.max(300,dno-w.getBoundingClientRect().top-16);w.style.height=hh+"px";w.style.minHeight="";
+  const vise=document.documentElement.scrollHeight-innerHeight;if(vise>0)w.style.height=Math.max(300,hh-vise-2)+"px"}
 addEventListener("resize",()=>{if(S.tab==="markice")mkVisina()});
