@@ -1620,7 +1620,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->07.12.2026 21:05<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->07.12.2026 21:16<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -3096,7 +3096,7 @@ function rlArtOpt(sel){const RD=["Ušne markice","Selekcijske markice","Elektron
 
   A.forEach(a=>(G[rlPod(a)]=G[rlPod(a)]||[]).push(a));
 
-  return RD.filter(g=>G[g]).map(g=>`<optgroup label="${g.toUpperCase()}">${G[g].sort((a,b)=>a.naziv.localeCompare(b.naziv)).map(a=>`<option${a.naziv===sel?" selected":""}>${esc(a.naziv)}</option>`).join("")}</optgroup>`).join("")}
+  return RD.filter(g=>G[g]).map(g=>`<optgroup label="${g.toUpperCase()}">${G[g].sort((a,b)=>a.naziv.localeCompare(b.naziv)).map(a=>`<option value="${esc(a.naziv)}"${a.naziv===sel?" selected":""}>${esc(a.naziv)}</option>`).join("")}</optgroup>`).join("")}
 
 function rlCitaj(){const F=S.rlF;if(!F||!$("#rlDat"))return;F.datum=$("#rlDat").value||danas();F.st=[...document.querySelectorAll("[data-rlr]")].map(r=>({a:r.querySelector("select").value,k:r.querySelector("td.n input").value}))}
 
@@ -4140,7 +4140,7 @@ async function brKome(q){const k=brKljuc(q);if(!k)return[];const H=[];
     S._narSveSve.forEach(n=>(n.stavke||[]).forEach(x=>(x.brojevi||[]).forEach(b=>{if(brKljuc(b)===k)H.push({klijent:n.klijent||"",kid:n.klijentId,artikal:x.bik,od:b,do:"",datum:n.vreme||"",broj:"",izvor:"štampa (poslao klijent)"})})))}catch(e){}
   return H}
 function renderBrojevi(){const B=S.brBaza;if(!B){$("#main").innerHTML='<div class="sec"><p class="note">Učitavanje baze brojeva…</p></div>';brBazaUcitaj().then(()=>{if(S.tab==="brojevi")renderBrojevi()});return}
-  const F=S.brForm||{},vsel=(v,a)=>'<select '+a+'><option value="">— izaberi —</option>'+BR_VRSTE.map(x=>'<option'+(x===v?' selected':'')+'>'+x+'</option>').join("")+'</select>',lb='display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:#475569';
+  const F=S.brForm||{},vsel=(v,a)=>'<select '+a+'><option value="">— izaberi —</option>'+BR_VRSTE.map(x=>'<option value="'+x+'"'+(x===v?' selected':'')+'>'+x+'</option>').join("")+'</select>',lb='display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:#475569';
   let h='<div class="br-grid"><div class="br-lev"><div class="sec br-okv" style="--c:#0f766e;--cb:#ecfdf5"><h3>🔎 Kome je otišao broj?</h3><div style="display:flex;gap:8px"><input id="brQ" placeholder="npr. RS7179651000, barkod ili broj čipa" value="'+esc(S.brQ||"")+'" style="flex:1;min-width:0;font-family:ui-monospace,Consolas,monospace" autocomplete="off"><button class="btn pri" data-brq="1">Traži</button></div><div id="brRez" style="margin-top:8px">'+(S.brRez||"")+'</div></div>';
   h+='<div class="sec br-okv" style="--c:#1d4ed8;--cb:#eff6ff"><h3>📥 Unos naručenih brojeva</h3>'+(B.greska?'<p class="note" style="margin:0;color:#c8102e"><b>Baza brojeva nije dostupna</b></p>':'')
    +'<div class="br-unos"><label style="'+lb+'">Datum unosa<input type="date" id="brDat" value="'+esc(F.dat||danas())+'"></label><label style="'+lb+'">Za koga su brojevi'+vsel(F.vr||"",'id="brVr"')+'</label><label style="'+lb+'">Napomena<input id="brNap" value="'+esc(F.nap||"")+'" placeholder="npr. porudžbenica br. …" autocomplete="off"></label><label class="btn pri br-ubaci" title="Excel ili CSV fajl iz veterinarske baze">⬆ Ubaci fajl<input type="file" id="brFajl" accept=".xlsx,.csv,.txt,.xls" multiple hidden></label></div>'
@@ -4149,7 +4149,7 @@ function renderBrojevi(){const B=S.brBaza;if(!B){$("#main").innerHTML='<div clas
   h+=brPripHtml();
   h+='</div></div><div class="br-des">'+brListaHtml(B)+'</div></div>';
   $("#main").innerHTML=h}
-function brPripHtml(){const lb='display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:#475569',vsel=(v,a)=>'<select '+a+'><option value="">— izaberi —</option>'+BR_VRSTE.map(x=>'<option'+(x===v?' selected':'')+'>'+x+'</option>').join("")+'</select>';let h="";
+function brPripHtml(){const lb='display:flex;flex-direction:column;gap:3px;font-size:.8rem;color:#475569',vsel=(v,a)=>'<select '+a+'><option value="">— izaberi —</option>'+BR_VRSTE.map(x=>'<option value="'+x+'"'+(x===v?' selected':'')+'>'+x+'</option>').join("")+'</select>';let h="";
   (S.brPrip||[]).forEach((P,i)=>{const G=P.seg||[];h+='<div style="margin-top:10px;padding:10px 12px;border:2px solid '+(P.greska?'#fecaca':'#bbf7d0')+';border-radius:12px;background:#fff"><b>'+esc(P.naziv)+'</b><br>'+(P.greska?'<span style="color:#c8102e">'+esc(P.greska)+'</span>':P.brojevi.length?(P.upoz?'<span style="color:#b45309;font-weight:600">⚠ '+esc(P.upoz)+'</span><br>':'')+(!P.vrsta?'<span style="color:#b45309;font-weight:600">Izaberite za koga su brojevi pa sačuvajte.</span><br>':'')+(P.brojevi.some(brLosaKontrola)?'<span style="color:#c8102e;font-weight:600">⚠ '+P.brojevi.filter(brLosaKontrola).length+' brojeva ima pogrešnu kontrolnu cifru (npr. '+esc(P.brojevi.find(brLosaKontrola))+') – proverite unos</span><br>':'')+'Pronađeno <b>'+P.brojevi.length.toLocaleString("sr")+'</b> brojeva u '+G.length.toLocaleString("sr")+' '+(G.length===1?'rasponu':'raspona')+':'+G.slice(0,6).map(s=>'<div class="br-rsp"><span>OD</span><b>'+esc(s.od)+'</b><span>DO</span><b>'+esc(s.do)+'</b><em>'+num(s.n).toLocaleString("sr")+' kom</em></div>').join("")+(G.length>6?'<br><small class="note">… i još '+(G.length-6)+'</small>':'')
      +'<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px"><label style="'+lb+'">Za koga su brojevi'+vsel(P.vrsta,'data-brpv="'+i+'" data-f="vrsta"')+'</label><label style="'+lb+'">Datum unosa<input type="date" data-brpv="'+i+'" data-f="datum" value="'+esc(P.datum||"")+'"></label></div>':'<span style="color:#b45309">Nisu pronađeni brojevi markica ili čipova.</span>')+'<div style="margin-top:8px;display:flex;gap:8px">'+(P.brojevi?.length?'<button class="btn sitno pri" data-brsav="'+i+'">✓ Sačuvaj u bazu brojeva</button>':'')+'<button class="btn sitno" data-brodu="'+i+'">Odustani</button></div></div>'});
   return h}
@@ -6964,8 +6964,8 @@ document.addEventListener("input",e=>{if(e.target.id==="gtQ"){S.gtQ=e.target.val
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="novac"){S.gtKl=null;render()}});
 </script>
 
-<script src="markice.js?v=1796673912"></script>
-<script src="mk-jezik.js?v=1796673912"></script>
+<script src="markice.js?v=1796674576"></script>
+<script src="mk-jezik.js?v=1796674576"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>

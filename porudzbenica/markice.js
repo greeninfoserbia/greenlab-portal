@@ -236,7 +236,7 @@ const MK_UTIP={Goveda:[["baza","Goveda – prvo obeležavanje (Uprava)"],["goved
   Svinje:[["baza","Svinje (Uprava)"],["-","Svinje HID – matrica još nije uneta"]]};
 // Oba izbora su OBAVEZNA (Vladimir 7.12.2026) + program dodatno proveri fajl; ako se ne slaže sa izborom → staje i pita.
 const mkUIzborHtml=()=>{const v=S.mkUVr||"",L=v?MK_UTIP[v]:[];
-  return '<div class="mk-po mk-uizb"><label>1. Vrsta životinje <select id="mkUVr"><option value="">— izaberite —</option>'+Object.keys(MK_UTIP).map(k=>'<option'+(k===v?" selected":"")+'>'+k+'</option>').join("")+'</select></label>'
+  return '<div class="mk-po mk-uizb"><label>1. Vrsta životinje <select id="mkUVr"><option value="">— izaberite —</option>'+Object.keys(MK_UTIP).map(k=>'<option value="'+k+'"'+(k===v?" selected":"")+'>'+k+'</option>').join("")+'</select></label>'
    +'<label>2. Tip štampe <select id="mkUTip"'+(v?"":" disabled")+'><option value="">'+(v?"— izaberite —":"— prvo izaberite vrstu —")+'</option>'+L.map(([k,n])=>'<option value="'+k+'"'+(k==="-"?" disabled":"")+(k===S.mkUTip?" selected":"")+'>'+esc(n)+'</option>').join("")+'</select></label></div>'};
 const mkUSpreman=()=>!!(S.mkUVr&&S.mkUTip&&MK_UTIP[S.mkUVr]?.some(x=>x[0]===S.mkUTip));
 const mkUNaziv=(vr,tip)=>{const x=(MK_UTIP[vr]||[]).find(y=>y[0]===tip)||[].concat(...Object.values(MK_UTIP)).find(y=>y[0]===tip);return x?x[1]:tip};
@@ -339,14 +339,14 @@ function mkPoVeze(t){const s=$("#mkPo");if(!s)return;s.onchange=()=>{let v=s.val
 // „po 1“ = svaki broj jednom, „po 2“ = svaki broj dva puta (jedan do drugog), prazno = kako piše u spisku (Vladimir 7.12.2026)
 function mkPoBroju(t,L){if(t.kontingent||!S.mkPoBr)return L;const U=[...new Set(L)];return S.mkPoBr==="2"?U.flatMap(k=>[k,k]):U}
 function mkRadniIzbor(el){if($("#mkPoBr"))$("#mkPoBr").onchange=e=>{S.mkPoBr=e.target.value;renderMarkice()};$("#mkUVr").onchange=e=>{S.mkUVr=e.target.value;S.mkUTip="";S.mkPoIzabr=null;S.mkPoBr="";S.mkProv=null;S.mkIzBaze=null;renderMarkice()};$("#mkUTip").onchange=e=>{S.mkUTip=e.target.value;S.mkPoIzabr=null;S.mkPoBr="";S.mkProv=null;S.mkIzBaze=null;renderMarkice()}}
-function mkKritHtml(t){const v=S.mkUVr||"",L=v?MK_UTIP[v]:[];let vel;
+function mkKritHtml(t){if(S.mkUVr&&!MK_UTIP[S.mkUVr])S.mkUVr=""; /* prevedena vrednost iz menija (7.12.2026) */const v=S.mkUVr||"",L=MK_UTIP[v]||[];let vel;
   if(!t)vel='<select disabled><option>— prvo izaberite tip —</option></select>';
   else if(t.kontingent){const P=MK_PO[t.id]||{k:100,max:5000},cv=S.mkPoIzabr||0,O=[...(P.dod||[])];for(let x=P.k;x<=P.max;x+=P.k)O.push(x);if(cv&&!O.includes(cv))O.push(cv);O.sort((a,b)=>a-b);
     vel='<select id="mkPo"'+(cv?"":' style="border-color:#c8102e"')+'>'+(cv?"":'<option value="" selected>— izaberite —</option>')+O.map(x=>'<option value="'+x+'"'+(x===cv?" selected":"")+'>'+mkBr(x)+' brojeva</option>').join("")+'<option value="drugo">drugo…</option></select><small class="note">po '+mkBr(P.k)+' (prošli put: '+mkBr(mkPoVr(t))+')</small>'}
   else vel='<div class="mk-t" style="padding:6px 8px">ceo spisak u jedan fajl</div>';
   const poBr=t&&!t.kontingent?'<label>4. Markica od svakog broja<select id="mkPoBr"><option value=""'+(!S.mkPoBr?" selected":"")+'>kako piše u spisku</option><option value="1"'+(S.mkPoBr==="1"?" selected":"")+'>po 1 markica</option><option value="2"'+(S.mkPoBr==="2"?" selected":"")+'>po 2 markice (obe)</option></select></label>':"";
   return '<div class="sec mk-krit"><h3>Kriterijumi</h3>'
-   +'<label>1. Vrsta životinje<select id="mkUVr"><option value="">— izaberite —</option>'+Object.keys(MK_UTIP).map(k=>'<option'+(k===v?" selected":"")+'>'+k+'</option>').join("")+'</select></label>'
+   +'<label>1. Vrsta životinje<select id="mkUVr"><option value="">— izaberite —</option>'+Object.keys(MK_UTIP).map(k=>'<option value="'+k+'"'+(k===v?" selected":"")+'>'+k+'</option>').join("")+'</select></label>'
    +'<label>2. Tip markice<select id="mkUTip"'+(v?"":" disabled")+'><option value="">'+(v?"— izaberite —":"— prvo izaberite vrstu —")+'</option>'+L.map(([k,n])=>'<option value="'+k+'"'+(k==="-"?" disabled":"")+(k===S.mkUTip?" selected":"")+'>'+esc(n)+'</option>').join("")+'</select></label>'
    +'<label>3. Veličina fajla'+vel+'</label>'+poBr+'</div>'}
 // RADNI FAJL: izrada tabela za laser
