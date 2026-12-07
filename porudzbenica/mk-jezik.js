@@ -1,0 +1,456 @@
+"use strict";
+/* JEZIK KARTICE MARKICE (Vladimir 7.12.2026): padajući meni Srpski / English / Türkçe.
+   Program uvek crta srpski; kad je izabran drugi jezik, prevod se radi odmah posle crtanja
+   (tekst, placeholder, title) i za poruke (toast, confirm, alert).
+   Izveštaji koji idu klijentu (Excel greške, mejl, spisak za brzu poštu) ostaju na srpskom.
+   Novi tekst: dodati red  srpski|engleski|turski  u MK_REC (redosled nije bitan). */
+const MK_JEZICI=[["sr","Srpski"],["en","English"],["tr","Türkçe"]];
+const MK_REC=`Goveda – prvo obeležavanje|Cattle – first tagging|Sığır – ilk küpeleme
+Ovce – prvo obeležavanje|Sheep – first tagging|Koyun – ilk küpeleme
+Goveda – duplikati sa II|Cattle – duplicates with II|Sığır – II'li yedek küpe
+Goveda – selekcijske (bez II)|Cattle – selection (no II)|Sığır – seleksiyon (II'siz)
+Ovce – duplikati|Sheep – duplicates|Koyun – yedek küpe
+Dupl. goveda II|Cattle dupl. II|Sığır yedek II
+Dupl. ovce|Sheep dupl.|Koyun yedek
+Odštampani fajlovi|Printed files|Basılan dosyalar
+Odštampane fajlove|Printed files|Basılan dosyalar
+Greške|Errors|Hatalar
+Nije učitana Excel biblioteka (internet?)|Excel library not loaded (internet?)|Excel kütüphanesi yüklenmedi (internet?)
+Nije učitana PDF biblioteka (internet?)|PDF library not loaded (internet?)|PDF kütüphanesi yüklenmedi (internet?)
+U PDF-u nema teksta (verovatno je skeniran kao slika) – tražite od klijenta Excel.|The PDF has no text (probably scanned as an image) – ask the client for Excel.|PDF'te metin yok (muhtemelen resim olarak taranmış) – müşteriden Excel isteyin.
+: ima samo slovo „|: only the letter “|: sadece harf “
+“, a nema broja. Proverite spisak (možda je broj obrisan).|”, no number. Check the list (the number may have been deleted).|”, numara yok. Listeyi kontrol edin (numara silinmiş olabilir).
+Ima samo slovo, a nema broja|Only a letter, no number|Sadece harf var, numara yok
+Tražiti od klijenta ceo broj markice|Ask the client for the full tag number|Müşteriden tam küpe numarasını isteyin
+cifara, a treba|digits, should be|hane, olması gereken
+(možda je Excel obrisao nulu na početku). Ispravite spisak.|(Excel may have removed a leading zero). Correct the list.|(Excel baştaki sıfırı silmiş olabilir). Listeyi düzeltin.
+Proveriti broj – verovatno fali nula na početku|Check the number – probably a leading zero is missing|Numarayı kontrol edin – muhtemelen baştaki sıfır eksik
+nema slovo firme (I, F, K, H…).|has no company letter (I, F, K, H…).|firma harfi yok (I, F, K, H…).
+Broj nema slovo (I, F, K, H…)|Number has no letter (I, F, K, H…)|Numarada harf yok (I, F, K, H…)
+Tražiti od klijenta slovo sa markice|Ask the client for the letter on the tag|Müşteriden küpedeki harfi isteyin
+brojeva se ponavlja u spisku (npr.|numbers repeat in the list (e.g.|numara listede tekrar ediyor (örn.
+). Kod prvog obeležavanja svaki broj sme samo jednom.|). In first tagging each number may appear only once.|). İlk küpelemede her numara yalnızca bir kez olabilir.
+Kod prvog obeležavanja broj sme samo jednom – štampa se jednom|In first tagging a number may appear only once – printed once|İlk küpelemede numara bir kez olabilir – bir kez basılır
+brojeva se traži više od 2 puta (npr.|numbers are requested more than 2 times (e.g.|numara 2 kereden fazla isteniyor (örn.
+). Isti broj se štampa najviše dva puta – ispravite spisak.|). The same number is printed at most twice – correct the list.|). Aynı numara en fazla iki kez basılır – listeyi düzeltin.
+Broj se traži|Number requested|Numara isteniyor
+Isti broj najviše 2 puta (obe markice) – izbačen iz štampe, proveriti sa klijentom|Same number at most 2 times (both tags) – removed from print, check with the client|Aynı numara en fazla 2 kez (iki küpe) – baskıdan çıkarıldı, müşteriyle kontrol edin
+brojeva se štampa dva puta (obe markice).|numbers are printed twice (both tags).|numara iki kez basılır (iki küpe).
+Šta piše u spisku|What the list says|Listede yazan
+Greška|Error|Hata
+Šta uraditi|What to do|Yapılacak
+Ne mogu da zamenim „|Cannot replace “|Değiştirilemiyor: “
+“ u folderu|” in the folder|” klasörde
+– stari fajl je verovatno Read only (samo za čitanje). Skinite Read only (desni klik → Svojstva → odčekirajte „Samo za čitanje“) pa kliknite ponovo Za štampu.|– the old file is probably Read only. Remove Read only (right click → Properties → uncheck “Read-only”) and click To print again.|– eski dosya muhtemelen Salt okunur. Salt okunuru kaldırın (sağ tık → Özellikler → “Salt okunur” işaretini kaldırın) ve tekrar Baskıya tıklayın.
+Učitavanje…|Loading…|Yükleniyor…
+Učitavanje baze brojeva…|Loading the number base…|Numara tabanı yükleniyor…
+Kolekcija markica nije dostupna:|Tag collection not available:|Küpe koleksiyonu kullanılamıyor:
+Zaduženo|Assigned|Tahsis edilen
+Na štampi|Printing|Baskıda
+Odštampano|Printed|Basıldı
+odštampano|printed|basıldı
+fajl(ova)|file(s)|dosya
+matrica još nije uneta|template not entered yet|şablon henüz girilmedi
+Potvrda „Odštampano“ u Pripremljenim fajlovima automatski prebacuje fajl u odštampane.|Confirming “Printed” in Prepared files automatically moves the file to printed.|Hazır dosyalarda “Basıldı” onayı dosyayı otomatik olarak basılanlara taşır.
+Kome je otišao broj?|Who got this number?|Bu numara kime gitti?
+npr. RS7179651000, barkod ili broj čipa|e.g. RS7179651000, barcode or chip number|örn. RS7179651000, barkod veya çip numarası
+Traži|Search|Ara
+(Uprava)|(Directorate)|(Müdürlük)
+(klijenti)|(clients)|(müşteriler)
+Duplikati goveda sa II|Cattle duplicates with II|II'li sığır yedek küpe
+Duplikati goveda|Cattle duplicates|Sığır yedek küpe
+Duplikati ovce|Sheep duplicates|Koyun yedek küpe
+Selekcijske goveda|Selection cattle|Seleksiyon sığır
+Duplikati za goveda sa II|Duplicates for cattle with II|II'li sığır yedek küpe
+Selekcijske za goveda|Selection for cattle|Sığır seleksiyon
+Duplikati za ovce|Duplicates for sheep|Koyun yedek küpe
+nema brojeva za „|no numbers for “|numara yok: “
+grešaka – npr.|errors – e.g.|hata – örn.
+grešaka (videće se u Radnom fajlu)|errors (will show in Working file)|hata (Çalışma dosyasında görünecek)
+grešaka (npr.|errors (e.g.|hata (örn.
+grešaka|errors|hata
+upoz.|warn.|uyarı
+tabela,|tables,|tablo,
+tabela po|tables of|tablo, her biri
+brojeva|numbers|numara
+Brojeva|Numbers|Numara
+broj brojeva|count of numbers|numara sayısı
+markica|tags|küpe
+markice|tags|küpe
+Markica|Tag|Küpe
+Baza brojeva nije učitana – osvežite stranicu|Number base not loaded – refresh the page|Numara tabanı yüklenmedi – sayfayı yenileyin
+baza brojeva nije učitana – osvežite stranicu|number base not loaded – refresh the page|numara tabanı yüklenmedi – sayfayı yenileyin
+čeka potvrdu u Bazi brojeva (ispod polja za ubacivanje)|awaiting confirmation in Number base (below the upload field)|Numara tabanında onay bekliyor (yükleme alanının altında)
+(vrsta/datum ili kontrolna cifra)|(type/date or check digit)|(tür/tarih veya kontrol hanesi)
+(vrsta/datum)|(type/date)|(tür/tarih)
+baza brojeva|number base|numara tabanı
+Baza brojeva|Number base|Numara tabanı
+Bazi brojeva|Number base|Numara tabanı
+Baze brojeva|Number base|Numara tabanı
+); svi brojevi su već ranije pretvoreni|); all numbers were already converted earlier|); tüm numaralar daha önce dönüştürüldü
+Svinje HID|Pigs HID|Domuz HID
+Svinje|Pigs|Domuz
+Goveda|Cattle|Sığır
+Ovce|Sheep|Koyun
+goveda|cattle|sığır
+ovce|sheep|koyun
+1. Vrsta životinje|1. Animal species|1. Hayvan türü
+— izaberite —|— choose —|— seçin —
+— izaberi —|— choose —|— seçin —
+2. Tip štampe|2. Print type|2. Baskı türü
+— prvo izaberite vrstu —|— first choose species —|— önce türü seçin —
+Prvo izaberite 1. Vrsta životinje i 2. Tip štampe|First choose 1. Animal species and 2. Print type|Önce 1. Hayvan türü ve 2. Baskı türü seçin
+Izabrali ste „|You chose “|Seçtiğiniz: “
+“, a fajl liči na „|”, but the file looks like “|”, ama dosya şuna benziyor: “
+“. Proverite pa kliknite Sačuvaj.|”. Check and click Save.|”. Kontrol edip Kaydet'e tıklayın.
+Obrađujem|Processing|İşleniyor
+Prvo obeležavanje|First tagging|İlk küpeleme
+Ovi fajlovi NISU automatski obrađeni – proverite vrstu ili spisak:|These files were NOT processed automatically – check the type or list:|Bu dosyalar otomatik İŞLENMEDİ – türü veya listeyi kontrol edin:
+ne mogu da pročitam:|cannot read:|okunamıyor:
+Sačuvaj sve|Save all|Tümünü kaydet
+Sačuvaj|Save|Kaydet
+Ukloni|Remove|Kaldır
+“ ima|” has|” içinde
+Sačuvati ipak?|Save anyway?|Yine de kaydedilsin mi?
+Greške će se videti i pri obradi.|Errors will also show during processing.|Hatalar işleme sırasında da görünecek.
+U fajlu nema brojeva za „|The file has no numbers for “|Dosyada numara yok: “
+Čuvam|Saving|Kaydediliyor
+“ ne liči na „|” does not look like “|” şuna benzemiyor: “
+Da li ipak da ga sačuvam kao „|Save it anyway as “|Yine de şu olarak kaydedilsin mi: “
+– nije sačuvan|– not saved|– kaydedilmedi
+– nema brojeva|– no numbers|– numara yok
+Obradi|Process|İşle
+Ubaci neobrađen fajl od Uprave|Upload an unprocessed file from the Directorate|Müdürlükten işlenmemiş dosya yükle
+fajl se samo čuva – fajlove za laser pravite u|the file is only stored – make laser files in|dosya sadece saklanır – lazer dosyalarını şurada yapın:
+Prevucite ovde fajl od Uprave (Excel, CSV) ili|Drag a file from the Directorate here (Excel, CSV) or|Müdürlük dosyasını buraya sürükleyin (Excel, CSV) veya
+Prevucite ovde fajl (od Uprave ili tabelu klijenta – Excel, CSV) ili|Drag a file here (from the Directorate or a client table – Excel, CSV) or|Dosyayı buraya sürükleyin (Müdürlükten veya müşteri tablosu – Excel, CSV) veya
+kliknite da ga izaberete gde je|click to choose where it is|nerede olduğunu seçmek için tıklayın
+kliknite da izaberete|click to choose|seçmek için tıklayın
+Štampaj za registrator|Print for the binder|Klasör için yazdır
+Obriši|Delete|Sil
+brojeva · najnoviji gore|numbers · newest on top|numara · en yeni üstte
+Obrađeno|Processed|İşlendi
+Nema fajlova.|No files.|Dosya yok.
+Obrisati sirovi fajl „|Delete raw file “|Ham dosya silinsin mi: “
+Nije sačuvano:|Not saved:|Kaydedilmedi:
+Koliko brojeva u jednom fajlu?|How many numbers in one file?|Bir dosyada kaç numara?
+— prvo izaberite tip —|— first choose type —|— önce türü seçin —
+drugo…|other…|diğer…
+(prošli put:|(last time:|(geçen sefer:
+4. Markica od svakog broja|4. Tags per number|4. Numara başına küpe
+kako piše u spisku|as in the list|listedeki gibi
+po 1 markica|1 tag each|her birine 1 küpe
+po 2 markice (obe)|2 tags each (both)|her birine 2 küpe (ikisi)
+2. Tip markice|2. Tag type|2. Küpe türü
+3. Veličina fajla|3. File size|3. Dosya boyutu
+ceo spisak u jedan fajl|whole list in one file|tüm liste tek dosyada
+c) …ili više klijenata u jedan fajl:|c) …or several clients in one file:|c) …veya birden çok müşteri tek dosyada:
+Zbirni fajl|Combined file|Toplu dosya
+ubacujte jedno po jedno, na kraju „Napravi fajl“|add them one by one, then “Make file”|tek tek ekleyin, sonunda “Dosya oluştur”
+ime klijenta|client name|müşteri adı
+narudžba iz aplikacije|order from the app|uygulamadan sipariş
+Izbaci iz zbirnog|Remove from combined|Topludan çıkar
+Još ništa nije ubačeno.|Nothing added yet.|Henüz bir şey eklenmedi.
++ Ubaci tabelu klijenta|+ Add client table|+ Müşteri tablosu ekle
+ili narudžbu iz aplikacije:|or an order from the app:|veya uygulamadan sipariş:
+Napravi fajl|Make file|Dosya oluştur
+– red|– row|– satır
+Pregledač je blokirao novi prozor – dozvolite iskačuće prozore|The browser blocked the new window – allow pop-ups|Tarayıcı yeni pencereyi engelledi – açılır pencerelere izin verin
+Spisak po klijentima|List by client|Müşteriye göre liste
+Štampaj|Print|Yazdır
+klijent(a)|client(s)|müşteri
+Za slanje (brza pošta)|For shipping (courier)|Gönderim için (kargo)
+Markice br.|Tags no.|Küpe no.
+Markica br.|Tag no.|Küpe no.
+Naručio|Ordered by|Sipariş veren
+Prvo desno, u okviru|First, on the right, in the box|Önce sağdaki kutuda
+, izaberite vrstu životinje i tip markice. Zatim ovde izaberite neobrađeni fajl iz Baze brojeva ili ubacite tabelu klijenta.|, choose the animal species and tag type. Then choose an unprocessed file from the Number base here or add a client table.|, hayvan türünü ve küpe türünü seçin. Sonra burada Numara tabanından işlenmemiş bir dosya seçin veya müşteri tablosu ekleyin.
+Desno, u okviru|On the right, in the box|Sağdaki kutuda
+, izaberite još|, also choose|, ayrıca seçin:
+a) Izaberite neobrađeni fajl iz Baze brojeva|a) Choose an unprocessed file from the Number base|a) Numara tabanından işlenmemiş dosya seçin
+— izaberite fajl —|— choose file —|— dosya seçin —
+— u Bazi brojeva nema fajlova za ovaj tip —|— no files of this type in the Number base —|— Numara tabanında bu türde dosya yok —
+Učitaj|Load|Yükle
+…ili ubacite fajl direktno:|…or upload a file directly:|…veya doğrudan dosya yükleyin:
+Napomena – duplikati za ovce:|Note – sheep duplicates:|Not – koyun yedek küpe:
+broj može biti napisan na bilo koji način, program ga uvek svodi na isti broj:|the number can be written in any way, the program always reduces it to the same number:|numara herhangi bir şekilde yazılabilir, program onu her zaman aynı numaraya indirger:
+, ili broj, slovo i RS u različitim kolonama.|, or number, letter and RS in different columns.|, veya numara, harf ve RS farklı sütunlarda.
+Oznaka države RS se podrazumeva|The country code RS is assumed|Ülke kodu RS varsayılır
+– spisak može biti i bez nje. Isti broj se štampa najviše dva puta (ispale obe markice).|– the list can be without it. The same number is printed at most twice (both tags lost).|– liste onsuz da olabilir. Aynı numara en fazla iki kez basılır (iki küpe de düşmüş).
+…ili nalepite brojeve (npr. iz mejla klijenta)|…or paste numbers (e.g. from the client's email)|…veya numaraları yapıştırın (örn. müşterinin e-postasından)
+Nalepite brojeve u polje|Paste numbers into the field|Numaraları alana yapıştırın
+Proveri nalepljeno|Check pasted|Yapıştırılanı kontrol et
+Nalepljeno|Pasted|Yapıştırılan
+Odustati od zbirnog fajla?|Cancel the combined file?|Toplu dosyadan vazgeçilsin mi?
+Proveravam…|Checking…|Kontrol ediliyor…
+Učitavam brojeve iz baze…|Loading numbers from the base…|Numaralar tabandan yükleniyor…
+“, a tabela liči na „|”, but the table looks like “|”, ama tablo şuna benziyor: “
+Ne mogu da pročitam fajl:|Cannot read file:|Dosya okunamıyor:
+U spisku nije pronađen nijedan broj za „|No number found in the list for “|Listede numara bulunamadı: “
+“. Da li je izabrana prava vrsta markica?|”. Was the right tag type chosen?|”. Doğru küpe türü mü seçildi?
+3. Provera:|3. Check:|3. Kontrol:
+Različitih brojeva|Distinct numbers|Farklı numara
+⚠ Kontrola:|⚠ Check:|⚠ Kontrol:
+Proverite izbor u koraku 1.|Check the choice in step 1.|1. adımdaki seçimi kontrol edin.
+Ispravite spisak i ubacite ga ponovo –|Correct the list and upload it again –|Listeyi düzeltip tekrar yükleyin –
+Izbaci pogrešne i napravi fajl (|Remove wrong ones and make file (|Hatalıları çıkar ve dosya oluştur (
+nema ispravnih brojeva za štampu|no valid numbers to print|basılacak geçerli numara yok
+Izbačeno iz štampe:|Removed from print:|Baskıdan çıkarılan:
+(ostali brojevi idu u štampu):|(other numbers go to print):|(diğer numaralar baskıya gider):
+Izveštaj za klijenta (|Report for the client (|Müşteri raporu (
+) se preuzima sam kad kliknete „Napravi“ i čuva se u kartici|) downloads by itself when you click “Make” and is kept in the tab|) “Oluştur”a tıklayınca kendiliğinden iner ve şu sekmede saklanır:
+, odakle ga šaljete klijentu.|, from where you send it to the client.|, oradan müşteriye gönderirsiniz.
+Preuzmi izveštaj za klijenta|Download report for the client|Müşteri raporunu indir
+brojeva je već ranije pretvoreno u tabele za „|numbers were already converted to tables for “|numara daha önce tablolara dönüştürüldü: “
+Prvi red tabele za laser:|First row of the laser table:|Lazer tablosunun ilk satırı:
+preskoči već napravljene|skip already made|önceden yapılanları atla
+Prvi BR|First NO|İlk NO
+Naziv fajla|File name|Dosya adı
+u fajlu →|in file →|dosyada →
+u fajlu|in file|dosyada
+pogrešnih stavki iz štampe i napraviti fajl od ostalih?|wrong items from print and make the file from the rest?|hatalı kalem baskıdan çıkarılıp kalanlardan dosya yapılsın mı?
+Preuzeće se Excel sa spiskom grešaka (šta je izbačeno i zašto).|An Excel with the error list will download (what was removed and why).|Hata listesiyle bir Excel inecek (neyin neden çıkarıldığı).
+Spisak grešaka nije preuzet:|Error list not downloaded:|Hata listesi indirilmedi:
+Da li ste sigurni da pravite „|Are you sure you are making “|Şunu yaptığınızdan emin misiniz: “
+Izveštaj nije preuzet:|Report not downloaded:|Rapor indirilmedi:
+Reformatiraj|Reformat|Yeniden biçimlendir
+Reformatirati|Reformat|Yeniden biçimlendir
+Reformatiram…|Reformatting…|Yeniden biçimlendiriliyor…
+Reformatirano:|Reformatted:|Yeniden biçimlendirildi:
+Nema brojeva za reformatiranje|No numbers to reformat|Yeniden biçimlendirilecek numara yok
+sve neiskorišćene (|all unused (|tüm kullanılmayanlar (
+fajlova, sada|files, now|dosya, şimdi
+neiskorišćenih fajlova (|unused files (|kullanılmayan dosya (
+fajlova ima stari naziv (npr.|files have an old name (e.g.|dosyanın eski adı var (örn.
+fajlova po|files of|dosya, her biri
+fajlova|files|dosya
+Prvi:|First:|İlk:
+Stari fajlovi se brišu.|Old files are deleted.|Eski dosyalar silinir.
+Nije urađeno (ništa nije promenjeno):|Not done (nothing changed):|Yapılmadı (hiçbir şey değişmedi):
+Novi fajlovi su napravljeni, ali|New files were made, but|Yeni dosyalar yapıldı, ama
+starih nije obrisano – obrišite ih ručno|old ones not deleted – delete them manually|eski silinmedi – elle silin
+Pravim…|Making…|Oluşturuluyor…
+Svi brojevi su već ranije napravljeni – nema šta da se pravi|All numbers were already made – nothing to make|Tüm numaralar zaten yapıldı – yapılacak bir şey yok
+Napravljeno|Made|Oluşturuldu
+Izveštaj o greškama nije sačuvan u kartici Greške:|Error report not saved in the Errors tab:|Hata raporu Hatalar sekmesine kaydedilmedi:
+Upisuje čekirani fajl pod imenom|Writes the checked file under the name|İşaretli dosyayı şu adla yazar:
+koje EzCAD čita|that EzCAD reads|EzCAD'in okuduğu
+Ponovo za štampu|To print again|Tekrar baskıya
+Za štampu|To print|Baskıya
+Odštampan|Printed|Basıldı
+Preuzima fajl za laser – fajl na redu pod imenom iz matrice (|Downloads the laser file – the file in turn under the template name (|Lazer dosyasını indirir – sıradaki dosya şablon adıyla (
+), ostale pod svojim imenom|), others under their own name|), diğerleri kendi adıyla
+Kopiraj|Copy|Kopyala
+čekirano:|checked:|işaretli:
+čekirajte red|check a row|bir satır işaretleyin
+na redu:|in turn:|sırada:
+→ štampa se kao|→ printed as|→ şu olarak basılır
+· na štampi od|· printing since|· baskıda, başlangıç
+Čekaju na štampu (|Waiting to print (|Baskı bekleyenler (
+štampa se po redu – beo je fajl koji je na redu|printed in order – the white one is next|sırayla basılır – beyaz olan sıradaki dosyadır
+Čekiraj sve|Check all|Tümünü işaretle
+(na štampi)|(printing)|(baskıda)
+Nema tabela koje čekaju. Napravite ih u kartici|No tables waiting. Make them in the tab|Bekleyen tablo yok. Şu sekmede yapın:
+Folder koji EzCAD čita:|Folder EzCAD reads:|EzCAD'in okuduğu klasör:
+„Za štampu“ upisuje|“To print” writes|“Baskıya” şuraya yazar:
+direktno ovde i prepisuje stari.|directly here and overwrites the old one.|doğrudan buraya, eskisinin üzerine.
+Izaberite folder iz koga EzCAD čita tabele – inače fajl ide u Preuzimanja.|Choose the folder EzCAD reads tables from – otherwise the file goes to Downloads.|EzCAD'in tabloları okuduğu klasörü seçin – yoksa dosya İndirilenler'e gider.
+Ovaj pregledač ne može da upisuje u folder – koristite Edge ili Chrome. Fajl ide u Preuzimanja.|This browser cannot write to a folder – use Edge or Chrome. The file goes to Downloads.|Bu tarayıcı klasöre yazamıyor – Edge veya Chrome kullanın. Dosya İndirilenler'e gider.
+Čekirajte red ▶|Check row ▶|Satırı işaretleyin ▶
+Štampa ide po redu – čekirajte samo ▶|Printing goes in order – check only ▶|Baskı sırayla gider – sadece ▶ işaretleyin
+Upisano u folder|Written to folder|Klasöre yazıldı
+kao „|as “|şu adla: “
+“ (Excel 97-2003) – premestite ga u folder koji EzCAD čita.|” (Excel 97-2003) – move it to the folder EzCAD reads.|” (Excel 97-2003) – EzCAD'in okuduğu klasöre taşıyın.
+“ (Excel 97-2003).|” (Excel 97-2003).|” (Excel 97-2003).
+Preuzeto kao „|Downloaded as “|Şu adla indirildi: “
+Sada postavite Read only:|Now set Read only:|Şimdi Salt okunur yapın:
+desni klik na|right click on|sağ tık:
+→ Svojstva → čekirajte „Samo za čitanje“ → U redu.|→ Properties → check “Read-only” → OK.|→ Özellikler → “Salt okunur” işaretleyin → Tamam.
+Na redu:|In turn:|Sırada:
+Da li je „|Is “|“
+“ odštampan do kraja?|” printed completely?|” tamamen basıldı mı?
+DA = ide u Odštampane fajlove, a sledeći fajl dolazi na red.|YES = goes to Printed files, and the next file comes in turn.|EVET = Basılan dosyalara gider, sıradaki dosya gelir.
+→ odštampani|→ printed|→ basılanlar
+Čekirajte red(ove)|Check row(s)|Satır(lar)ı işaretleyin
+Čekirani fajl nije napravljen iz narudžbi klijenata|The checked file was not made from client orders|İşaretli dosya müşteri siparişlerinden yapılmadı
+tabel(a)? Brojevi se vraćaju kao neobrađeni.|table(s)? Numbers return as unprocessed.|tablo? Numaralar işlenmemiş olarak geri döner.
+Preimenovano|Renamed|Yeniden adlandırıldı
+Preimenuj po novom pravilu|Rename by the new rule|Yeni kurala göre adlandır
+Preimenovati|Rename|Yeniden adlandır
+Radim…|Working…|Çalışıyor…
+(ne znam vrstu – kolone:|(unknown type – columns:|(tür bilinmiyor – sütunlar:
+(već uvezen)|(already imported)|(zaten içe aktarıldı)
+· nije:|· not:|· değil:
+Nije uvezeno:|Not imported:|İçe aktarılmadı:
+Preuzmi|Download|İndir
+Još ništa nije odštampano.|Nothing printed yet.|Henüz bir şey basılmadı.
+Greške u spiskovima klijenata|Errors in client lists|Müşteri listelerindeki hatalar
+izveštaj(a)|report(s)|rapor
+Ispravni brojevi su otišli u štampu, a ovi su izbačeni. „📧 Pošalji“ preuzme Excel izveštaj i otvori mejl – priložite preuzeti Excel i pošaljite.|Valid numbers went to print and these were removed. “📧 Send” downloads the Excel report and opens an email – attach the downloaded Excel and send.|Geçerli numaralar baskıya gitti, bunlar çıkarıldı. “📧 Gönder” Excel raporunu indirir ve e-posta açar – inen Excel'i ekleyip gönderin.
+Štampano|Printed|Basılan
+Izbačeno|Removed|Çıkarılan
+šta je izbačeno|what was removed|ne çıkarıldı
+mejl klijenta|client email|müşteri e-postası
+Mejl klijenta|Client email|Müşteri e-postası
+Pošalji|Send|Gönder
+Označi kao poslato|Mark as sent|Gönderildi olarak işaretle
+Nema grešaka – svi spiskovi su bili ispravni.|No errors – all lists were valid.|Hata yok – tüm listeler doğruydu.
+Obrisati ovaj izveštaj o greškama?|Delete this error report?|Bu hata raporu silinsin mi?
+Da li je mejl poslat klijentu?|Was the email sent to the client?|E-posta müşteriye gönderildi mi?
+DA = izveštaj se označava kao poslat.|YES = the report is marked as sent.|EVET = rapor gönderildi olarak işaretlenir.
+tabele sa lasera po kojima se pravi svaki fajl · Excel 97-2003 · red 2 i poslednji red prazni|laser tables each file is made from · Excel 97-2003 · row 2 and last row empty|her dosyanın yapıldığı lazer tabloları · Excel 97-2003 · 2. satır ve son satır boş
+Fajl koji EzCAD čita|File EzCAD reads|EzCAD'in okuduğu dosya
+(par)|(pair)|(çift)
+Proveri matricu sa lasera (.xls)|Check laser template (.xls)|Lazer şablonunu kontrol et (.xls)
+: ne znam vrstu po imenu|: unknown type by name|: addan tür bilinmiyor
+program pravi istu tabelu|program makes the same table|program aynı tabloyu yapıyor
+– list „|– sheet “|– sayfa “
+“, a program „|”, program “|”, program “
+Zatvori|Close|Kapat
+· nazad u Markice|· back to Tags|· Küpelere dön
+Adresa|Address|Adres
+Artikal|Item|Ürün
+Broj ima|Number has|Numarada
+Broj se ponavlja|Number repeats|Numara tekrarlanıyor
+Broj|Number|Numara
+Brojevi –|Numbers –|Numaralar –
+Brojevi|Numbers|Numaralar
+Datum unosa|Entry date|Giriş tarihi
+Datum|Date|Tarih
+Elektronske markice|Electronic tags|Elektronik küpeler
+Selekcijske markice|Selection tags|Seleksiyon küpeleri
+Ušne markice|Ear tags|Kulak küpeleri
+Mikročipovi i čitači|Microchips and readers|Mikroçipler ve okuyucular
+Aplikatori|Applicators|Aplikatörler
+Fajl|File|Dosya
+HITNO|URGENT|ACİL
+Identifikacija|Identification|Kimlik
+Izaberi…|Choose…|Seç…
+Izaberi|Choose|Seç
+Izbaciti|Remove|Çıkar
+Klijent|Client|Müşteri
+Kolone jedne markice|Columns of one tag|Bir küpenin sütunları
+Komada|Pieces|Adet
+Kom.|Pcs.|Adet
+Kom|Pcs|Adet
+Kriterijumi|Criteria|Kriterler
+Matrice po vrsti markica|Templates by tag type|Küpe türüne göre şablonlar
+Matrice|Templates|Şablonlar
+Mesto|Place|Yer
+Napravi tabele|Make tables|Tabloları oluştur
+Napravi tabelu|Make table|Tablo oluştur
+Napravio|Made by|Yapan
+Napravi|Make|Oluştur
+Nije obrisano|Not deleted|Silinmedi
+Obrisati|Delete|Silinecek:
+Odakle|Source|Kaynak
+Odustani|Cancel|Vazgeç
+Poslato|Sent|Gönderildi
+nije poslato|not sent|gönderilmedi
+Poslednji|Last|Son
+Preostalo|Remaining|Kalan
+Prepoznato kao|Recognized as|Şu olarak tanındı
+Pripremljeni fajlovi|Prepared files|Hazır dosyalar
+Pripremljenim fajlovima|Prepared files|Hazır dosyalar
+Pripremljeno|Prepared|Hazırlanan
+Promeni|Change|Değiştir
+Provera|Check|Kontrol
+Prvi|First|İlk
+Prvo izaberite koliko brojeva u fajlu|First choose how many numbers per file|Önce dosya başına numara sayısını seçin
+Prvo izaberite vrstu fajla|First choose the file type|Önce dosya türünü seçin
+Radni fajl|Working file|Çalışma dosyası
+Radnom fajlu|Working file|Çalışma dosyası
+Radni list|Work log|İş kaydı
+Raspored|Layout|Düzen
+Red u spisku|Row in list|Listedeki satır
+Red u tabeli|Row in table|Tablodaki satır
+Redova u tabeli|Rows in table|Tablodaki satır
+Red|Row|Satır
+Spakovano|Packed|Paketlendi
+Spisak|List|Liste
+Stanje po vrsti markica|Status by tag type|Küpe türüne göre durum
+Stanje|Status|Durum
+broj brojeva|count of numbers|numara sayısı
+Sve markice redom|All tags in order|Tüm küpeler sırayla
+Telefon|Phone|Telefon
+U redu|OK|Tamam
+Ukupno|Total|Toplam
+Uneo|Entered by|Giren
+Uneto|Entered|Girilen
+Uvezeno|Imported|İçe aktarıldı
+Vrsta fajla|File type|Dosya türü
+Vrsta|Type|Tür
+Za koga su brojevi|Who the numbers are for|Numaralar kimin için
+Za koga|For whom|Kimin için
+bez datuma|no date|tarihsiz
+brojeva u|numbers in|numara,
+dato klijentu|given to client|müşteriye verildi
+U rasponima je|In ranges there are|Aralıklarda
+nema ga|not found|yok
+nije izabran|not chosen|seçilmedi
+proverava kartica Brojevi|checked by the Numbers tab|Numaralar sekmesi kontrol eder
+uvoz gotove tabele|import of a ready table|hazır tablo içe aktarma
+odštampane markice ·|printed tags ·|basılan küpeler ·
++ još jedan artikal|+ another item|+ bir ürün daha
+Odštampano – tekući mesec|Printed – current month|Basılan – bu ay
+Tekuća godina po mesecima|Current year by month|Bu yıl aylara göre
+po mesecima|by month|aylara göre
+Prvo izaberi svoje ime u Podešavanjima|First choose your name in Settings|Önce Ayarlar'da adınızı seçin
+Izaberite za koga su brojevi pa sačuvajte.|Choose who the numbers are for, then save.|Numaraların kimin için olduğunu seçip kaydedin.
+brojeva ima pogrešnu kontrolnu cifru (npr.|numbers have a wrong check digit (e.g.|numaranın kontrol hanesi yanlış (örn.
+) – proverite unos|) – check the entry|) – girişi kontrol edin
+Pronađeno|Found|Bulunan
+… i još|… and|… ve
+Nisu pronađeni brojevi markica ili čipova.|No tag or chip numbers found.|Küpe veya çip numarası bulunamadı.
+Sačuvaj u bazu brojeva|Save to number base|Numara tabanına kaydet
+Uneti brojevi ·|Entered numbers ·|Girilen numaralar ·
+· uneo|· entered by|· giren
+Još nema unetih brojeva.|No numbers entered yet.|Henüz numara girilmedi.
+Tražim…|Searching…|Aranıyor…
+Barkod → broj markice|Barcode → tag number|Barkod → küpe numarası
+Kontrolna cifra ne odgovara – proverite da li je broj dobro prepisan.|Check digit does not match – check that the number was copied correctly.|Kontrol hanesi uyuşmuyor – numaranın doğru yazıldığını kontrol edin.
+· raspon|· range|· aralık
+porudžbina|order|sipariş
+Otvori|Open|Aç
+nije pronađen ni u jednoj pošiljci.|was not found in any shipment.|hiçbir gönderide bulunamadı.
+U bazi naručenih brojeva:|In the base of ordered numbers:|Sipariş edilen numaralar tabanında:
+postoji|exists|var
+· uneto|· entered|· girildi
+svi brojevi su u bazi brojeva|all numbers are in the number base|tüm numaralar numara tabanında
+u bazi brojeva nema|not in the number base|numara tabanında yok
+Od|From|Başlangıç
+Do|To|Bitiş
+Pripremljeni|Prepared|Hazır
+Odštampani|Printed|Basılan
+kartici|tab|sekmesinde
+npr.|e.g.|örn.
+Uprava|Directorate|Müdürlük
+klijenti|clients|müşteriler
+brojevi su uneti kao|numbers were entered as|numaralar şu olarak girildi:
+, a artikal je za:|, but the item is for:|, ama ürün şunun için:
+Jezik|Language|Dil`.split("\n").map(l=>l.split("|"));
+
+const mkJez=()=>{try{return localStorage.getItem("mkLang")||"sr"}catch(e){return"sr"}};
+const mkJezKomp={};
+function mkJezRe(l){if(mkJezKomp[l])return mkJezKomp[l];const ix=l==="en"?1:2,M=new Map();MK_REC.forEach(r=>{if(r[0]&&r[ix])M.set(r[0],r[ix])});
+  // granica reči se proverava samo tamo gde ključ počinje/završava slovom ili cifrom („Da li je „“ sme da stoji tik ispred imena fajla)
+  const W=/[\p{L}\p{N}_]/u,K=[...M.keys()].sort((a,b)=>b.length-a.length).map(k=>(W.test(k[0])?"(?<![\\p{L}\\p{N}_])":"")+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+(W.test(k.slice(-1))?"(?![\\p{L}\\p{N}_])":""));
+  return mkJezKomp[l]={M,re:new RegExp(K.join("|"),"gu")}}
+function mkPrevedi(s,l){l=l||mkJez();if(l==="sr"||!s||!/\p{L}/u.test(s))return s;const{M,re}=mkJezRe(l);return String(s).replace(re,x=>M.get(x)??x)}
+// da li je sada otvorena kartica Markice (ili Radni list u njoj) sa stranim jezikom
+const mkJezAkt=()=>mkJez()!=="sr"&&!!document.querySelector("#main .mk-wrap");
+const MK_JEZ_ATR=["placeholder","title","aria-label"];
+function mkPrevediDom(root){if(!root||!mkJezAkt())return;const l=mkJez();
+  if(root.nodeType===3){const p=root.parentElement;if(p&&!p.closest("script,style,textarea,.mk-noi18n")){const n=mkPrevedi(root.nodeValue,l);if(n!==root.nodeValue)root.nodeValue=n}return}
+  if(root.nodeType!==1||root.closest?.(".mk-noi18n"))return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:t=>t.parentElement?.closest("script,style,textarea,.mk-noi18n")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const T=[];while(w.nextNode())T.push(w.currentNode);T.forEach(t=>{const n=mkPrevedi(t.nodeValue,l);if(n!==t.nodeValue)t.nodeValue=n});
+  [root,...root.querySelectorAll("[placeholder],[title],[aria-label]")].forEach(e=>{if(e.closest(".mk-noi18n"))return;MK_JEZ_ATR.forEach(a=>{const v=e.getAttribute&&e.getAttribute(a);if(v){const n=mkPrevedi(v,l);if(n!==v)e.setAttribute(a,n)}})})}
+// padajući meni (crta ga renderMarkice desno od podkartica)
+function mkJezHtml(){const j=mkJez();return '<label class="mk-jez mk-noi18n" title="Jezik / Language / Dil">🌐<select id="mkLang" aria-label="Jezik / Language / Dil">'+MK_JEZICI.map(([k,n])=>'<option value="'+k+'"'+(k===j?" selected":"")+'>'+n+'</option>').join("")+'</select></label>'}
+function mkJezVezi(m){const s=m.querySelector("#mkLang");if(s)s.onchange=()=>{try{localStorage.setItem("mkLang",s.value)}catch(e){}renderMarkice()};mkPrevediDom(m)}
+// posmatrač: sve što se docrta u Markicama (rezultati, poruke) prevodi se odmah
+(function(){const start=()=>{const ob=new MutationObserver(L=>{if(!mkJezAkt())return;L.forEach(x=>x.addedNodes.forEach(n=>mkPrevediDom(n)))});
+    ["#main","#toast"].forEach(s=>{const e=document.querySelector(s);if(e)ob.observe(e,{childList:true,subtree:true})})};
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+  ["confirm","alert","prompt"].forEach(f=>{const o=window[f];if(typeof o!=="function")return;window[f]=function(msg,...a){return o.call(window,mkJezAkt()?mkPrevedi(String(msg??"")):msg,...a)}})})();

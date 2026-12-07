@@ -165,9 +165,11 @@ const mkPlocice=L=>'<div class="tiles st-tiles">'+L.map(([v,n,c,sub])=>'<div cla
 async function renderMarkice(){
   const m=$("#main");if(!S.mk||!S.brBaza){m.innerHTML='<div class="sec"><p class="note">Učitavanje…</p></div>';await Promise.all([mkUcitaj(),brBazaUcitaj()]);if(S.tab!=="markice")return}
   // izgled kao ostale kartice (npr. Novac): crno-beli prekidači podkartica, pa okviri .sec
-  let h=mkSegHtml(MK_SEG,S.mkSeg,"mkseg")
+  const jz=typeof mkJezHtml==="function"; // jezik (mk-jezik.js, 7.12.2026)
+  let h='<div class="mk-jr">'+mkSegHtml(MK_SEG,S.mkSeg,"mkseg")+(jz?mkJezHtml():"")+'</div>'
    +(S.mk.greska?'<div class="sec"><p class="note" style="color:#c8102e;margin:0">Kolekcija markica nije dostupna: '+esc(S.mk.greska)+'</p></div>':"")+'<div id="mkSad"></div>';
   m.innerHTML='<div class="mk-wrap">'+h+'</div>';
+  if(jz)mkJezVezi(m);
   mkVisina();
   {const mo=document.querySelector(".top .month");if(mo)mo.style.display=S.mkSeg==="radnilist"?"":"none"} // Radni list (premešten u Markice 7.12.2026) bira mesec gore
   m.querySelectorAll("[data-mkseg]").forEach(b=>b.onclick=()=>{S.mkSeg=b.dataset.mkseg;renderMarkice()});
