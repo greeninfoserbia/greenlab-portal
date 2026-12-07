@@ -1293,6 +1293,9 @@ header.top .ctl .btn.sitno{height:26px!important;min-height:26px!important}
 .mk-drop{display:block;border:2px dashed #111;padding:12px;text-align:center;color:#475569;cursor:pointer}
 .mk-drop.on{border-color:#15803d;background:#f0fdf4}
 .mk-drop.mk-off{opacity:.45;cursor:not-allowed;border-style:dotted}
+.mk-rgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px;align-items:start}.mk-rgrid>div>.sec:first-child{margin-top:0}
+.mk-krit{margin-top:0;border:2px solid #111!important;position:sticky;top:8px}.mk-krit label{display:block;font-weight:bold;margin:0 0 10px}.mk-krit select{display:block;width:100%;margin-top:4px;font-weight:normal}.mk-krit small{display:block;font-weight:normal;margin-top:2px}
+@media(max-width:800px){.mk-rgrid{grid-template-columns:1fr}.mk-krit{position:static;order:-1}}
 .mk-msg{padding:6px 10px;margin:8px 0}
 .mk-msg ul{margin:4px 0 0 18px;padding:0}
 .mk-msg.err{background:#fef2f2;color:#b91c1c;border:1.5px solid #b91c1c}
@@ -1603,7 +1606,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->07.12.2026 08:14<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->07.12.2026 08:26<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1792,7 +1795,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->07.12.2026 08:14<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->07.12.2026 08:26<!--/GLVER--></div>
 
  </form>
 
