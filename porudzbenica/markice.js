@@ -242,7 +242,7 @@ async function mkBazaUlaz(files,izbP){
 function mkBaza(el){
   const B=(S.brBaza?.fajlovi||[]).filter(f=>MK_OKVIRI.some(o=>o[0]&&o[0]===f.vrsta)),SV=S.mk.sirovi||[];
   const obr=(t,f)=>{const ist=mkIstorija(t);if(!ist.size)return 0;let n=0;(f.segmenti||[]).forEach(s=>{const a=brDeo(s.od),b=brDeo(s.do);if(a&&b&&brIsti(a,b)){for(let x=a.n;x<=b.n;x++){const k=brSastavi(a,x).replace(/^RS(71)?/,(_m,g)=>g?"71":"");if(ist.has(k))n++}}});return n};
-  const red=(r)=>'<tr'+(r.gotov?' class="mk-gotov" title="Pretvoren u pripremljene fajlove"':'')+'><td>'+esc(r.dat)+'</td><td>'+esc(r.ime)+'</td><td class="n">'+mkBr(r.n)+'</td><td class="mk-mono">'+esc(r.od)+' – '+esc(r.do)+'</td><td class="n">'+(r.gotov?'<a href="#" class="mk-idisp">✓ Pripremljeni fajlovi</a>':r.obr)+'</td><td class="n"><button class="btn sitno'+(r.gotov?'':' pri')+'" '+r.dug+'>Obradi</button>'+(r.del||"")+'</td></tr>';
+  const red=(r)=>'<tr'+(r.gotov?' class="mk-gotov" title="Pretvoren u pripremljene fajlove"':'')+'><td>'+esc(r.dat)+'</td><td>'+esc(r.ime)+'</td><td class="n">'+mkBr(r.n)+'</td><td class="mk-mono">'+esc(r.od)+' – '+esc(r.do)+'</td><td class="n">'+(r.gotov?'<a href="#" class="mk-idisp">✓ Pripremljeni fajlovi</a>':r.obr)+'</td><td class="n">'+(r.gotov?'':'<button class="btn sitno pri" '+r.dug+'>Obradi</button>')+(r.del||"")+'</td></tr>';
   const BV=S.mkBVr||"";
   el.innerHTML='<div class="sec"><h3>Ubaci neobrađen fajl od Uprave <small>fajl se samo čuva – fajlove za laser pravite u <a href="#" id="mkIdiRadni">Radnom fajlu</a></small></h3>'
    +'<div class="mk-po mk-uizb"><label>Vrsta fajla <select id="mkBVr"><option value="">— izaberite —</option>'+MK_BVR.map(([k,n])=>'<option value="'+k+'"'+(k===BV?" selected":"")+'>'+esc(n)+'</option>').join("")+'</select></label></div>'
