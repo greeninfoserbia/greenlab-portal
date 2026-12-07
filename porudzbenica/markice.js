@@ -600,7 +600,7 @@ function mkMatrice(el){
 
 // POVRATAK U MARKICE: iz Markica otvorena druga kartica → gore „✕ Zatvori · nazad u Markice“;
 // vraća na istu podkarticu (S.mkSeg) i isto mesto na strani (Vladimir 6.12.2026)
-document.addEventListener("click",e=>{if(S.tab==="markice"&&e.target.closest?.("[data-tab]"))S.mkScroll=window.scrollY},true);
+document.addEventListener("click",e=>{if(S.tab==="markice"&&e.target.closest?.("[data-tab]"))S.mkScroll=($("#main")||{}).scrollTop||window.scrollY},true);
 const _mkNazadBar=nazadBar;
 nazadBar=function(){_mkNazadBar();const b=$("#nazadBar");if(!b||S.tab==="markice")return;
   if(S.hist?.length&&S.hist[S.hist.length-1]==="markice"){const n=b.querySelector('[data-act="nazad"]');if(n){n.classList.add("mk-zatv");n.innerHTML="✕ Zatvori<small> · nazad u Markice</small>"}}};
@@ -611,5 +611,5 @@ renderMarkice=async function(){const y=S.mkScroll;S.mkScroll=0;await _mkRender()
 function mkVisina(){const w=document.querySelector(".mk-wrap");if(!w)return;const n=document.querySelector("nav.tabs"),r=n&&n.getBoundingClientRect(),dno=r&&r.top>innerHeight/2?r.top:innerHeight;
   // Vladimir 7.12.2026: kad je sadržaj veći od prozora – traka za pomeranje UNUTAR programa (okvir ostaje do donje trake)
   let hh=Math.max(300,dno-w.getBoundingClientRect().top-16);w.style.height=hh+"px";w.style.minHeight="";
-  const vise=document.documentElement.scrollHeight-innerHeight;if(vise>0)w.style.height=Math.max(300,hh-vise-2)+"px"}
+  const M=$("#main"),vise=Math.max(document.documentElement.scrollHeight-innerHeight,M?M.scrollHeight-M.clientHeight:0);if(vise>0)w.style.height=Math.max(300,hh-vise-2)+"px"}
 addEventListener("resize",()=>{if(S.tab==="markice")mkVisina()});
