@@ -105,13 +105,13 @@ function mkRedovi(t,brojevi){
     rows.push(prazan.slice());return rows}
   for(let i=0;i<zap.length;i+=t.po){const r=[];for(let j=0;j<t.po;j++){const z=zap[i+j];r.push(...(z?t.vr(z.b,z.s):t.kol.map(()=>" ")))}rows.push(r)}
   rows.push(prazan.slice());return rows}
-async function mkPreuzmiXls(t,brojevi,ime){
+async function mkPreuzmiXls(t,brojevi,ime,samoPreuzmi){
   const X=await mkXlsx(),ws=X.utils.aoa_to_sheet(mkRedovi(t,brojevi));
   Object.keys(ws).forEach(k=>{if(k[0]!=="!"){ws[k].t="s";ws[k].v=String(ws[k].v);ws[k].z="@"}});
   const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,t.list);
   // za štampu (stalno ime koje EzCAD čita) upis direktno u izabrani folder – prepisuje stari fajl (bez „(1)“ u imenu)
   // fajl na redu: ime iz matrice, Excel 97-2003; Read only postavlja korisnik ručno (pregledač ne sme da menja atribute – Vladimir 7.12.2026)
-  if(ime===t.fajl){const d=await mkFolder(false);if(d){const buf=X.write(wb,{bookType:"biff8",type:"array"});
+  if(ime===t.fajl&&!samoPreuzmi){const d=await mkFolder(false);if(d){const buf=X.write(wb,{bookType:"biff8",type:"array"});
     try{const fh=await d.getFileHandle(ime,{create:true}),w=await fh.createWritable();await w.write(new Blob([buf]));await w.close()}
     catch(e){throw new Error("Ne mogu da zamenim „"+ime+"“ u folderu "+d.name+" – stari fajl je verovatno Read only (samo za čitanje). Skinite Read only (desni klik → Svojstva → odčekirajte „Samo za čitanje“) pa kliknite ponovo Za štampu.")}
     return"folder"}}
@@ -442,7 +442,7 @@ function mkSpremno(el){
   const traka='<tr class="mk-bar"><th colspan="5"><div class="mk-barin">'
     +'<button class="btn sitno pri" data-mkcmd="stampa" title="Upisuje čekirani fajl pod imenom '+esc(t.fajl)+' koje EzCAD čita">⬇ '+(ns?"Ponovo za štampu":"Za štampu")+'</button>'
     +'<button class="btn sitno'+(ns?" pri":"")+'" data-mkcmd="odst">✓ Odštampan</button>'
-    +'<button class="btn sitno" data-mkcmd="kop" title="Kopija fajla za laser pod njegovim imenom">📋 Kopiraj</button>'
+    +'<button class="btn sitno" data-mkcmd="kop" title="Preuzima fajl za laser – fajl na redu pod imenom iz matrice ('+esc(t.fajl)+'), ostale pod svojim imenom">📋 Kopiraj</button>'
     +'<button class="btn sitno" data-mkcmd="xl" title="Excel sa rasporedom svih brojeva">📊 Excel</button>'
     +(S.admin?'<button class="btn sitno" data-mkcmd="del">× Obriši</button>':"")
     +'<span class="note" id="mkCekN">'+(CK.size?"čekirano: "+CK.size:"čekirajte red")+'</span>'
@@ -475,7 +475,7 @@ function mkSpremno(el){
       alert((gde==="folder"?"✓ Upisano u folder "+S.mkDirIme+" kao „"+t.fajl+"“ (Excel 97-2003).":"✓ Preuzeto kao „"+t.fajl+"“ (Excel 97-2003) – premestite ga u folder koji EzCAD čita.")+"\n\nSada postavite Read only:\ndesni klik na "+t.fajl+" → Svojstva → čekirajte „Samo za čitanje“ → U redu.\n\nNa redu: "+f.ime);return}
     if(c==="odst"){const f=samoNaRedu();if(!f)return;if(confirm("Da li je „"+f.ime+"“ odštampan do kraja?\n\nDA = ide u Odštampane fajlove, a sledeći fajl dolazi na red."))azur(f.id,{status:"odstampan",odstampanVreme:new Date().toISOString(),odstampao:S.me||""},"✓ "+f.ime+" → odštampani");return}
     if(!sel.length){toast("Čekirajte red(ove)");return}
-    if(c==="kop"){for(const f of sel)await mkPreuzmiXls(t,f.brojevi,f.ime).catch(e=>toast(e.message||e));return}
+    if(c==="kop"){for(const f of sel)await mkPreuzmiXls(t,f.brojevi,A&&f.id===A.id?t.fajl:f.ime,true).catch(e=>toast(e.message||e));return}
     if(c==="xl"){for(const f of sel)await mkExcelRaspored(t,f).catch(e=>toast(e.message||e));return}
     if(c==="del"){if(!confirm("Obrisati "+sel.length+" tabel(a)? Brojevi se vraćaju kao neobrađeni.\n\n"+sel.slice(0,5).map(f=>f.ime).join("\n")+(sel.length>5?"\n…":"")))return;
       let n=0;for(const f of sel){try{await db.doc("markiceFajlovi/"+f.id).delete();n++}catch(e){}}toast("Obrisano: "+n);CK.clear();await mkUcitaj(true);renderMarkice()}});
