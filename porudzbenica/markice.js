@@ -50,7 +50,18 @@ async function mkRedoviIzFajla(file){
   const ime=file.name||"";
   if(/\.(xlsx|xls|xlsm|ods)$/i.test(ime)){const X=await mkXlsx();const wb=X.read(await file.arrayBuffer(),{type:"array",raw:false});const R=[];
     wb.SheetNames.forEach(n=>X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:""}).forEach((r,i)=>R.push({izv:(wb.SheetNames.length>1?n+" ":"")+"red "+(i+1),r:r.map(x=>String(x).trim()),c:r.map(x=>String(x).trim()).filter(Boolean)})));return mkPosleZaglavlja(R)}
+  if(/\.pdf$/i.test(ime)||file.type==="application/pdf")return mkPosleZaglavlja(await mkRedoviIzPdf(file));
   return mkRedoviIzTeksta(await file.text())}
+// PDF od klijenta (Vladimir 7.12.2026): tekst sa strane se slaže u redove po visini, a u redu u ćelije po položaju s leva na desno
+let _mkPdf=null;
+function mkPdfLib(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(_mkPdf)return _mkPdf;
+  _mkPdf=new Promise((ok,ne)=>{const s=document.createElement("script");s.src="pdf.min.js";s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc="pdf.worker.min.js";ok(window.pdfjsLib)};s.onerror=()=>{_mkPdf=null;ne(new Error("Nije učitana PDF biblioteka (internet?)"))};document.head.appendChild(s)});return _mkPdf}
+async function mkRedoviIzPdf(file){const L=await mkPdfLib(),doc=await L.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,R=[];
+  for(let s=1;s<=doc.numPages;s++){const it=(await (await doc.getPage(s)).getTextContent()).items.filter(x=>String(x.str).trim());
+    const red=[];it.forEach(x=>{const y=x.transform[5],xx=x.transform[4];let r=red.find(q=>Math.abs(q.y-y)<3);if(!r)red.push(r={y,c:[]});r.c.push({x:xx,s:String(x.str).trim()})});
+    red.sort((a,b)=>b.y-a.y).forEach((q,i)=>{const r=q.c.sort((a,b)=>a.x-b.x).map(z=>z.s);R.push({izv:(doc.numPages>1?"str. "+s+" ":"")+"red "+(i+1),r,c:r.filter(Boolean)})})}
+  if(!R.length)throw new Error("U PDF-u nema teksta (verovatno je skeniran kao slika) – tražite od klijenta Excel.");
+  return R}
 function mkRedoviIzTeksta(tx){return mkPosleZaglavlja(String(tx||"").split(/\r?\n/).map((l,i)=>{const r=l.split(/[;\t,]/).map(x=>x.trim());return{izv:"red "+(i+1),r,c:r.filter(Boolean)}}))}
 // narudžbenica: ako postoji zaglavlje tabele (R.BR / BROJ…), čita se samo ispod njega (da telefon i sl. ne uđu kao broj).
 // Količina (koliko puta se štampa isti broj) se uzima SAMO iz kolone čije zaglavlje je KOM / KOLIČINA / EARTAG_TYPE… (Vladimir 7.12.2026)
@@ -283,7 +294,7 @@ function mkBaza(el){
   const BV=S.mkBVr||"";
   el.innerHTML='<div class="sec"><h3>Ubaci neobrađen fajl od Uprave <small>fajl se samo čuva – fajlove za laser pravite u <a href="#" id="mkIdiRadni">Radnom fajlu</a></small></h3>'
    +'<div class="mk-po mk-uizb"><label>Vrsta fajla <select id="mkBVr"><option value="">— izaberite —</option>'+MK_BVR.map(([k,n])=>'<option value="'+k+'"'+(k===BV?" selected":"")+'>'+esc(n)+'</option>').join("")+'</select></label></div>'
-   +'<label class="mk-drop'+(BV?"":" mk-off")+'" id="mkBDrop">Prevucite ovde fajl od Uprave (Excel, CSV) ili <u>kliknite da izaberete</u><input type="file" id="mkBF" accept=".xlsx,.xls,.csv,.txt" multiple hidden></label>'
+   +'<label class="mk-drop'+(BV?"":" mk-off")+'" id="mkBDrop">Prevucite ovde fajl od Uprave (Excel, CSV) ili <u>kliknite da izaberete</u><input type="file" id="mkBF" accept=".xlsx,.xls,.csv,.txt,.pdf" multiple hidden></label>'
    +(S.mkBRez?.length?'<div class="mk-msg" style="background:#f0fdf4;border:1.5px solid #15803d;color:#14532d">'+S.mkBRez.map(esc).join("<br>")+'</div>':"")+(S.mkRadi?'<p class="note" style="margin:6px 0 0;color:#2563eb">⏳ '+esc(S.mkRadi)+'</p>':"")+'</div>'
    +(()=>{ // Vladimir 7.12.2026: kao ostale tabele – gore izbor vrste, ispod jedna tabela
     const OK=MK_OKVIRI.filter(([v,,tid])=>v||SV.some(f=>f.tip===tid));if(!OK.some(o=>o[2]===S.mkBTab))S.mkBTab=OK[0][2];
@@ -346,7 +357,7 @@ async function mkRadni(el){
   const LL=[...LB,...LS].sort((x,y)=>y.k.localeCompare(x.k));
   let h='<div class="sec"><h3>Brojevi – '+esc(t.naziv)+'</h3>';
   if(t.izvor==="uprava"||LL.length)h+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px"><label class="f" style="margin:0">a) Izaberite neobrađeni fajl iz Baze brojeva<select id="mkBazaSel" style="min-width:360px"><option value="">'+(LL.length?"— izaberite fajl —":"— u Bazi brojeva nema fajlova za ovaj tip —")+'</option>'+LL.map(x=>'<option value="'+esc(x.v)+'"'+(x.v===S.mkIzBaze?" selected":"")+'>'+esc(x.t)+'</option>').join("")+'</select></label><button class="btn" id="mkBazaBtn">Učitaj</button></div>';
-  h+='<p class="note" style="margin:4px 0">'+(t.izvor==="uprava"||LL.length?"b) ":"")+'…ili ubacite fajl direktno:</p>'+(t.id==="ovce_duplikati"?'<div class="mk-msg" style="background:#eff6ff;border:1.5px solid #1d4ed8;color:#1e3a8a;margin:4px 0 8px"><b>Napomena – duplikati za ovce:</b> broj može biti napisan na bilo koji način, program ga uvek svodi na isti broj: <span class="mk-mono">RSH123456789 · H123456789 · 123456789H · RS H 123 456 789</span>, ili broj, slovo i RS u različitim kolonama. <b>Oznaka države RS se podrazumeva</b> – spisak može biti i bez nje. Isti broj se štampa najviše dva puta (ispale obe markice).</div>':'')+'<label class="mk-drop" id="mkDrop">Prevucite ovde fajl (od Uprave ili tabelu klijenta – Excel, CSV) ili <u>kliknite da ga izaberete gde je</u><input type="file" id="mkFajl" accept=".xlsx,.xls,.csv,.txt" hidden></label>'
+  h+='<p class="note" style="margin:4px 0">'+(t.izvor==="uprava"||LL.length?"b) ":"")+'…ili ubacite fajl direktno:</p>'+(t.id==="ovce_duplikati"?'<div class="mk-msg" style="background:#eff6ff;border:1.5px solid #1d4ed8;color:#1e3a8a;margin:4px 0 8px"><b>Napomena – duplikati za ovce:</b> broj može biti napisan na bilo koji način, program ga uvek svodi na isti broj: <span class="mk-mono">RSH123456789 · H123456789 · 123456789H · RS H 123 456 789</span>, ili broj, slovo i RS u različitim kolonama. <b>Oznaka države RS se podrazumeva</b> – spisak može biti i bez nje. Isti broj se štampa najviše dva puta (ispale obe markice).</div>':'')+'<label class="mk-drop" id="mkDrop">Prevucite ovde fajl (od Uprave ili tabelu klijenta – Excel, CSV) ili <u>kliknite da ga izaberete gde je</u><input type="file" id="mkFajl" accept=".xlsx,.xls,.csv,.txt,.pdf" hidden></label>'
    +'<details style="margin-top:8px"><summary class="note" style="cursor:pointer">…ili nalepite brojeve (npr. iz mejla klijenta)</summary><textarea id="mkTxt" rows="4" style="width:100%;font-family:Consolas,monospace" placeholder="jedan broj po redu, može i sa slovom: 214231569 F"></textarea><button class="btn sitno" id="mkTxtBtn" style="margin-top:6px">Proveri nalepljeno</button></details>';
   h+='</div><div id="mkRez"></div>';
   el.innerHTML=omot(h,t);mkRadniIzbor(el);
