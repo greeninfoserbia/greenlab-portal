@@ -14,12 +14,12 @@ const MK_TIPOVI=[
   fajl:"Svinje_stampa.xls",list:"STAMPA",po:6,pref:"S",cif:9,kol:["5","4","BAR"],vr:b=>[b.slice(0,5),b.slice(5),b]},
  {id:"goveda_duplikati",naziv:"Goveda – duplikati sa II",vrsta:"Duplikati goveda",izvor:"uprava",
   fajl:"Goveda_duplikati.xls",list:"STAMPA",po:2,pref:"D",cif:10,kol:["DRZ","6","4","BAR","CEO"],vr:b=>["RS",b.slice(0,6),b.slice(6),"068800"+b+"02","RS"+b]},
- {id:"goveda_duplikati_bez_II",naziv:"Goveda – duplikati bez II",vrsta:"Goveda",izvor:"klijenti",
+ {id:"goveda_duplikati_bez_II",naziv:"Goveda – selekcijske (bez II)",vrsta:"Goveda",izvor:"klijenti",
   fajl:"Goveda_duplikati_bez_II.xls",list:"STAMPA",po:2,pref:"D",cif:10,kol:["DRZ","6","4","BAR","CEO"],vr:b=>["RS",b.slice(0,6),b.slice(6),"068800"+b+"07","RS"+b]},
  {id:"ovce_duplikati",naziv:"Ovce – duplikati",vrsta:"Ovce",izvor:"klijenti",
   fajl:"Ovce_duplikati.xls",list:"STAMPA",po:8,pref:"M",cif:9,slovo:true,kol:["SLOVO","CEO","5","4","BAR"],vr:(b,s)=>[s,b,b.slice(0,5),b.slice(5),"173"+b]},
 ];
-const MK_KRATKO={goveda_stampa:"Goveda",ovce_stampa:"Ovce",svinje_stampa:"Svinje",goveda_duplikati:"Dupl. goveda II",goveda_duplikati_bez_II:"Dupl. goveda bez II",ovce_duplikati:"Dupl. ovce"};
+const MK_KRATKO={goveda_stampa:"Goveda",ovce_stampa:"Ovce",svinje_stampa:"Svinje",goveda_duplikati:"Dupl. goveda II",goveda_duplikati_bez_II:"Selekcijske goveda",ovce_duplikati:"Dupl. ovce"};
 const MK_PO={svinje_stampa:{k:1000,max:10000,def:1000},ovce_stampa:{k:400,max:4800,def:1200},goveda_stampa:{k:100,max:2000,def:500}};
 const mkPoVr=t=>{let v=0;try{v=+JSON.parse(localStorage.getItem("mkPo")||"{}")[t.id]}catch(e){}return v>0?v:(MK_PO[t.id]?.def||t.poFajlu)};
 const mkPoSnimi=(t,v)=>{try{const o=JSON.parse(localStorage.getItem("mkPo")||"{}");o[t.id]=v;localStorage.setItem("mkPo",JSON.stringify(o))}catch(e){}};
@@ -175,7 +175,7 @@ async function renderMarkice(){
   try{await f($("#mkSad"))}catch(e){$("#mkSad").innerHTML='<div class="sec"><p class="note" style="color:#c8102e">'+esc(e.message||e)+'</p></div>'}}
 
 // STANJE: spisak vrsta (Vladimir 6.12.2026): Goveda, Ovce, Svinje, Svinje HID, Duplikati goveda, Duplikati ovce, Selekcijske goveda
-const MK_STANJE=[["Goveda",["goveda_stampa"]],["Ovce",["ovce_stampa"]],["Svinje",["svinje_stampa"]],["Svinje HID",[]],["Duplikati goveda",["goveda_duplikati","goveda_duplikati_bez_II"]],["Duplikati ovce",["ovce_duplikati"]],["Selekcijske goveda",[]]];
+const MK_STANJE=[["Goveda",["goveda_stampa"]],["Ovce",["ovce_stampa"]],["Svinje",["svinje_stampa"]],["Svinje HID",[]],["Duplikati goveda",["goveda_duplikati"]],["Duplikati ovce",["ovce_duplikati"]],["Selekcijske goveda",["goveda_duplikati_bez_II"]]];
 function mkStanje(el){
   const F=S.mk.fajlovi,B=S.brBaza?.fajlovi||[];
   const za=t=>{const L=F.filter(f=>f.tip===t.id),z=s=>L.filter(f=>f.status===s).reduce((a,f)=>a+num(f.n),0);
@@ -196,7 +196,7 @@ function mkStanje(el){
 //  • prvo obeležavanje od Uprave (ovce, goveda, svinje) → baza brojeva (kartica Brojevi, brUvoz)
 //  • duplikati goveda od Uprave, duplikati ovce i goveda bez II od klijenata → markiceFajlovi status „sirov“
 const MK_OKVIRI=[["Goveda","Goveda – prvo obeležavanje (Uprava)","goveda_stampa"],["Ovce","Ovce – prvo obeležavanje (Uprava)","ovce_stampa"],["Svinje","Svinje (Uprava)","svinje_stampa"],
-  ["Duplikati goveda","Duplikati goveda sa II (Uprava)","goveda_duplikati"],["","Duplikati goveda bez II (klijenti)","goveda_duplikati_bez_II"],["","Duplikati ovce (klijenti)","ovce_duplikati"]];
+  ["Duplikati goveda","Duplikati goveda sa II (Uprava)","goveda_duplikati"],["","Selekcijske goveda (klijenti)","goveda_duplikati_bez_II"],["","Duplikati ovce (klijenti)","ovce_duplikati"]];
 function mkPrepoznaj(ime,redovi){
   const N=String(ime).toUpperCase(),T=redovi.map(r=>r.c.join(" ")).join("\n").toUpperCase();
   if(/RSG\d/.test(T)||/SVINJ/.test(N))return"baza";
@@ -204,7 +204,8 @@ function mkPrepoznaj(ime,redovi){
   const o=mkAnaliziraj(mkT("ovce_duplikati"),redovi),g=mkAnaliziraj(mkT("goveda_duplikati_bez_II"),redovi);
   const ovce=/OVC|OVAC|RSI\d/.test(N+" "+T)||o.zap.length>g.zap.length;
   if(ovce)return /DUPL/.test(N)||(o.zap.length&&o.zap.length<3000&&!/RSI\d/.test(T))?"ovce_duplikati":"baza";
-  if(/DUPL/.test(N))return /SA[ _]*II/.test(N)?"goveda_duplikati":"goveda_duplikati_bez_II"; /* fajl Uprave (sa II) je BOVINE_DUPLICATE…csv – prepoznat gore; spiskovi klijenata su bez II */
+  if(/SELEK/.test(N+" "+T))return"goveda_duplikati_bez_II"; /* selekcijske goveda = matrica bez II (Vladimir 7.12.2026) */
+  if(/DUPL/.test(N))return"goveda_duplikati";
   return g.zap.length>1000?"baza":"goveda_duplikati_bez_II"}
 // AUTOMATIKA (Vladimir 6.12.2026): ubačen fajl se sam razvrsta i odmah pretvori u tabele za laser (Pripremljeni fajlovi).
 // Staje samo kad ima grešaka u spisku ili kad kartica Brojevi traži potvrdu – tada fajl ostaje u listi ispod polja.
@@ -228,7 +229,7 @@ async function mkAuto(u,rez){
     const n=await mkKreiraj(t,Z,{izvor:nf.naziv||u.f.name});
     rez.push("✓ "+u.f.name+" → baza ("+nf.vrsta+") i "+n+" tabela po "+mkBr(mkPoVr(t))+" brojeva ("+mkBr(Z.length)+" brojeva)")}
   return true}
-const MK_UTIP={Goveda:[["baza","Goveda – prvo obeležavanje (Uprava)"],["goveda_duplikati","Duplikati za goveda sa II (Uprava)"],["goveda_duplikati_bez_II","Duplikati za goveda bez II (klijenti)"],["-","Selekcijske za goveda – matrica još nije uneta"]],
+const MK_UTIP={Goveda:[["baza","Goveda – prvo obeležavanje (Uprava)"],["goveda_duplikati","Duplikati za goveda sa II (Uprava)"],["goveda_duplikati_bez_II","Selekcijske za goveda (klijenti)"]],
   Ovce:[["baza","Ovce – prvo obeležavanje (Uprava)"],["ovce_duplikati","Duplikati za ovce (klijenti)"]],
   Svinje:[["baza","Svinje (Uprava)"],["-","Svinje HID – matrica još nije uneta"]]};
 // Oba izbora su OBAVEZNA (Vladimir 7.12.2026) + program dodatno proveri fajl; ako se ne slaže sa izborom → staje i pita.
