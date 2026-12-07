@@ -454,5 +454,6 @@ renderMarkice=async function(){const y=S.mkScroll;S.mkScroll=0;await _mkRender()
 
 // radni okvir ide od vrha do fusnote (donje trake sa karticama), sa malim razmakom
 function mkVisina(){const w=document.querySelector(".mk-wrap");if(!w)return;const n=document.querySelector("nav.tabs"),r=n&&n.getBoundingClientRect(),dno=r&&r.top>innerHeight/2?r.top:innerHeight;
-  w.style.minHeight=Math.max(300,dno-w.getBoundingClientRect().top-12)+"px"}
+  // Vladimir 7.12.2026: kad je sadržaj veći od prozora – traka za pomeranje UNUTAR programa (okvir ostaje do donje trake)
+  w.style.height=Math.max(300,dno-w.getBoundingClientRect().top-12)+"px";w.style.minHeight=""}
 addEventListener("resize",()=>{if(S.tab==="markice")mkVisina()});
