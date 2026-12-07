@@ -77,7 +77,9 @@ function mkAnaliziraj(t,redovi){
       if(c.some(x=>/\d{6,}/.test(x)))upoz.push(izv+": nije prepoznat broj ("+c.join(" ")+")");
       else if(c.some(x=>/^(RS)?[A-Z]$/i.test(x.replace(/\s+/g,""))))greske.push(izv+": ima samo slovo „"+c.join(" ")+"“, a nema broja. Proverite spisak (možda je broj obrisan).");
       return}
+    const uRedu=new Set(); // isti broj napisan dva puta u istom redu (npr. „H123456789 | RSH123456789“) = jedan broj
     brojevi.forEach(m=>{const b=m[2],s=(m[1]||m[3]||slovoZa(m.i)||"").toUpperCase();
+      if(uRedu.has(s+b))return;uRedu.add(s+b);
       if(b.length<t.cif){greske.push(izv+": broj "+b+" ima "+b.length+" cifara, a treba "+t.cif+" (možda je Excel obrisao nulu na početku). Ispravite spisak.");return}
       if(t.slovo&&!s){greske.push(izv+": broj "+b+" nema slovo firme (I, F, K, H…).");return}
       for(let i=0;i<kom;i++)zap.push((t.slovo||t.kontingent?s:"")+b)})});
