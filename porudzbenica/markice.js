@@ -58,7 +58,7 @@ const MK_KOM_ZAG=/^(KOM\.?|KOMADA|BROJ KOMADA|KOL\.?|KOLI[CČ]INA|PUTA|EARTAG_TY
 function mkPosleZaglavlja(R){const h=R.findIndex(r=>r.c.some(x=>/^(R\.?\s*BR\.?|BROJ|BROJ MARKICE|EARTAG|ID_ANIMAL|SLOVO)$/i.test(x)||MK_KOM_ZAG.test(x)));if(h<0)return R;
   const H=R[h].r||R[h].c,ki=H.findIndex(x=>MK_KOM_ZAG.test(x));return R.slice(h+1).map(x=>ki>=0&&x.r?{...x,kom:x.r[ki]}:x)}
 function mkAnaliziraj(t,redovi){
-  const zap=[],upoz=[],greske=[],re=new RegExp("^(?:RS)?([A-Z])?(\\d{"+(t.cif-3)+","+t.cif+"})([A-Z])?$","i");
+  const zap=[],upoz=[],greske=[],G=[],re=new RegExp("^(?:RS)?([A-Z])?(\\d{"+(t.cif-3)+","+t.cif+"})([A-Z])?$","i");
   // Spiskovi klijenata su šaroliki (Vladimir 7.12.2026): RSH123456789, H123456789, 123456789H, „RS H 123 456 789“,
   // broj u jednoj koloni a slovo u drugoj, RS u posebnoj koloni… – sve se svodi na slovo + broj (RS se podrazumeva).
   const N=x=>String(x).replace(/\s+/g,""),N2=x=>String(x).replace(/[\s\-._\/]+/g,"");
@@ -75,22 +75,29 @@ function mkAnaliziraj(t,redovi){
     const kom=/^[1-9]$/.test(km)?+km:oz?+(oz[1]||oz[2]):1;
     if(!brojevi.length){
       if(c.some(x=>/\d{6,}/.test(x)))upoz.push(izv+": nije prepoznat broj ("+c.join(" ")+")");
-      else if(c.some(x=>/^(RS)?[A-Z]$/i.test(x.replace(/\s+/g,""))))greske.push(izv+": ima samo slovo „"+c.join(" ")+"“, a nema broja. Proverite spisak (možda je broj obrisan).");
+      else if(c.some(x=>/^(RS)?[A-Z]$/i.test(x.replace(/\s+/g,"")))){greske.push(izv+": ima samo slovo „"+c.join(" ")+"“, a nema broja. Proverite spisak (možda je broj obrisan).");G.push([izv,c.join(" | "),"Ima samo slovo, a nema broja","Tražiti od klijenta ceo broj markice"])}
       return}
     const uRedu=new Set(); // isti broj napisan dva puta u istom redu (npr. „H123456789 | RSH123456789“) = jedan broj
     brojevi.forEach(m=>{const b=m[2],s=(m[1]||m[3]||slovoZa(m.i)||"").toUpperCase();
       if(uRedu.has(s+b))return;uRedu.add(s+b);
-      if(b.length<t.cif){greske.push(izv+": broj "+b+" ima "+b.length+" cifara, a treba "+t.cif+" (možda je Excel obrisao nulu na početku). Ispravite spisak.");return}
-      if(t.slovo&&!s){greske.push(izv+": broj "+b+" nema slovo firme (I, F, K, H…).");return}
+      if(b.length<t.cif){greske.push(izv+": broj "+b+" ima "+b.length+" cifara, a treba "+t.cif+" (možda je Excel obrisao nulu na početku). Ispravite spisak.");G.push([izv,c.join(" | "),"Broj ima "+b.length+" cifara, a treba "+t.cif,"Proveriti broj – verovatno fali nula na početku"]);return}
+      if(t.slovo&&!s){greske.push(izv+": broj "+b+" nema slovo firme (I, F, K, H…).");G.push([izv,c.join(" | "),"Broj nema slovo (I, F, K, H…)","Tražiti od klijenta slovo sa markice"]);return}
       for(let i=0;i<kom;i++)zap.push((t.slovo||t.kontingent?s:"")+b)})});
   if(t.kontingent){const vid=new Set(),dup=[];zap.forEach(k=>{if(vid.has(k))dup.push(k);vid.add(k)});
-    if(dup.length)greske.push(dup.length+" brojeva se ponavlja u spisku (npr. "+dup.slice(0,5).join(", ")+"). Kod prvog obeležavanja svaki broj sme samo jednom.")}
+    if(dup.length){greske.push(dup.length+" brojeva se ponavlja u spisku (npr. "+dup.slice(0,5).join(", ")+"). Kod prvog obeležavanja svaki broj sme samo jednom.");dup.forEach(k=>G.push(["",k,"Broj se ponavlja","Kod prvog obeležavanja broj sme samo jednom – štampa se jednom"]))}}
   else if(zap.length){ // duplikati (Vladimir 7.12.2026): isti broj najviše 2 puta (ispale obe markice), nikad više; oba primerka idu jedan do drugog
     const br=new Map();zap.forEach(k=>br.set(k,(br.get(k)||0)+1));
-    const vise=[...br].filter(([,n])=>n>2);if(vise.length)greske.push(vise.length+" brojeva se traži više od 2 puta (npr. "+vise.slice(0,5).map(([k,n])=>k+" × "+n).join(", ")+"). Isti broj se štampa najviše dva puta – ispravite spisak.");
+    const vise=[...br].filter(([,n])=>n>2);if(vise.length){greske.push(vise.length+" brojeva se traži više od 2 puta (npr. "+vise.slice(0,5).map(([k,n])=>k+" × "+n).join(", ")+"). Isti broj se štampa najviše dva puta – ispravite spisak.");vise.forEach(([k,n])=>G.push(["","RS"+k,"Broj se traži "+n+" puta","Isti broj najviše 2 puta (obe markice) – izbačen iz štampe, proveriti sa klijentom"]))}
     const dva=[...br].filter(([,n])=>n===2).length;if(dva)upoz.push(dva+" brojeva se štampa dva puta (obe markice).");
     zap.length=0;br.forEach((n,k)=>{for(let i=0;i<n;i++)zap.push(k)})}
-  return{zap,upoz,greske}}
+  // spisak bez pogrešnih: kod prvog obeležavanja svaki broj jednom, kod duplikata izbačeni brojevi koji se traže više od 2 puta
+  const izb=new Set(G.filter(g=>/više|puta/.test(g[2])).map(g=>String(g[1]).replace(/^RS/,"")));
+  const zapBez=t.kontingent?[...new Set(zap)]:zap.filter(k=>!izb.has(k));
+  return{zap,upoz,greske,G,zapBez}}
+// izveštaj o greškama (Excel) – šta je izbačeno iz štampe i zašto (Vladimir 7.12.2026)
+async function mkGreskeFajl(t,p){const X=await mkXlsx(),A=[["Red u spisku","Šta piše u spisku","Greška","Šta uraditi"],...(p.G||[])];
+  const ws=X.utils.aoa_to_sheet(A);ws["!cols"]=[{wch:14},{wch:34},{wch:36},{wch:60}];const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,"Greske");
+  X.writeFile(wb,String(p.izvor||"spisak").replace(/[\\/:*?"<>|]+/g,"")+"_GRESKE_"+mkDanas()+".xlsx")}
 // zapis „I710945001“ → slovo + broj
 const mkRazdvoji=(t,k)=>{const m=String(k).match(/^([A-Z]?)(\d+)$/);return m?{s:m[1],b:m[2]}:{s:"",b:String(k)}};
 
@@ -306,16 +313,19 @@ function mkIzborIzTipa(tid){const t=mkT(tid);if(!t)return;if(t.kontingent){S.mkU
 const mkTipIzIzbora=()=>mkUSpreman()?(S.mkUTip==="baza"?mkTipZaVrstu(S.mkUVr):S.mkUTip):"";
 function mkPoVeze(t){const s=$("#mkPo");if(!s)return;s.onchange=()=>{let v=s.value;if(v==="drugo"){v=+prompt("Koliko brojeva u jednom fajlu?",S.mkPoIzabr||mkPoVr(t))||0}else v=+v;
   if(!(v>0)){s.value=S.mkPoIzabr?String(S.mkPoIzabr):"";return}S.mkPoIzabr=v;mkPoSnimi(t,v);renderMarkice()}}
-function mkRadniIzbor(el){$("#mkUVr").onchange=e=>{S.mkUVr=e.target.value;S.mkUTip="";S.mkPoIzabr=null;S.mkProv=null;S.mkIzBaze=null;renderMarkice()};$("#mkUTip").onchange=e=>{S.mkUTip=e.target.value;S.mkPoIzabr=null;S.mkProv=null;S.mkIzBaze=null;renderMarkice()}}
+// „po 1“ = svaki broj jednom, „po 2“ = svaki broj dva puta (jedan do drugog), prazno = kako piše u spisku (Vladimir 7.12.2026)
+function mkPoBroju(t,L){if(t.kontingent||!S.mkPoBr)return L;const U=[...new Set(L)];return S.mkPoBr==="2"?U.flatMap(k=>[k,k]):U}
+function mkRadniIzbor(el){if($("#mkPoBr"))$("#mkPoBr").onchange=e=>{S.mkPoBr=e.target.value;renderMarkice()};$("#mkUVr").onchange=e=>{S.mkUVr=e.target.value;S.mkUTip="";S.mkPoIzabr=null;S.mkPoBr="";S.mkProv=null;S.mkIzBaze=null;renderMarkice()};$("#mkUTip").onchange=e=>{S.mkUTip=e.target.value;S.mkPoIzabr=null;S.mkPoBr="";S.mkProv=null;S.mkIzBaze=null;renderMarkice()}}
 function mkKritHtml(t){const v=S.mkUVr||"",L=v?MK_UTIP[v]:[];let vel;
   if(!t)vel='<select disabled><option>— prvo izaberite tip —</option></select>';
   else if(t.kontingent){const P=MK_PO[t.id]||{k:100,max:5000},cv=S.mkPoIzabr||0,O=[];for(let x=P.k;x<=P.max;x+=P.k)O.push(x);if(cv&&!O.includes(cv))O.push(cv);O.sort((a,b)=>a-b);
     vel='<select id="mkPo"'+(cv?"":' style="border-color:#c8102e"')+'>'+(cv?"":'<option value="" selected>— izaberite —</option>')+O.map(x=>'<option value="'+x+'"'+(x===cv?" selected":"")+'>'+mkBr(x)+' brojeva</option>').join("")+'<option value="drugo">drugo…</option></select><small class="note">po '+mkBr(P.k)+' (prošli put: '+mkBr(mkPoVr(t))+')</small>'}
   else vel='<div class="mk-t" style="padding:6px 8px">ceo spisak u jedan fajl</div>';
+  const poBr=t&&!t.kontingent?'<label>4. Markica od svakog broja<select id="mkPoBr"><option value=""'+(!S.mkPoBr?" selected":"")+'>kako piše u spisku</option><option value="1"'+(S.mkPoBr==="1"?" selected":"")+'>po 1 markica</option><option value="2"'+(S.mkPoBr==="2"?" selected":"")+'>po 2 markice (obe)</option></select></label>':"";
   return '<div class="sec mk-krit"><h3>Kriterijumi</h3>'
    +'<label>1. Vrsta životinje<select id="mkUVr"><option value="">— izaberite —</option>'+Object.keys(MK_UTIP).map(k=>'<option'+(k===v?" selected":"")+'>'+k+'</option>').join("")+'</select></label>'
    +'<label>2. Tip markice<select id="mkUTip"'+(v?"":" disabled")+'><option value="">'+(v?"— izaberite —":"— prvo izaberite vrstu —")+'</option>'+L.map(([k,n])=>'<option value="'+k+'"'+(k==="-"?" disabled":"")+(k===S.mkUTip?" selected":"")+'>'+esc(n)+'</option>').join("")+'</select></label>'
-   +'<label>3. Veličina fajla'+vel+'</label></div>'}
+   +'<label>3. Veličina fajla'+vel+'</label>'+poBr+'</div>'}
 // RADNI FAJL: izrada tabela za laser
 async function mkRadni(el){
   const tid=mkTipIzIzbora();
@@ -351,14 +361,19 @@ async function mkRadni(el){
   if(S.mkSirov){const f=(S.mk.sirovi||[]).find(x=>x.id===S.mkSirov);S.mkSirov=null;if(f){S.mkIzBaze="s:"+f.id;if($("#mkBazaSel"))$("#mkBazaSel").value=S.mkIzBaze;await izSirovog(f);return}}
   if(S.mkIzBaze&&!S.mkProv&&$("#mkBazaBtn"))$("#mkBazaBtn").click();else if(S.mkProv&&S.mkProv.tip===t.id)mkCrtajProveru()}
 function mkCrtajProveru(){
-  const p=S.mkProv,t=mkT(p.tip),ist=mkIstorija(t),raz=[...new Set(p.zap)],vec=raz.filter(k=>ist.has(k));
+  const p=S.mkProv,t=mkT(p.tip);if(!p.zap0){p.zap0=p.zap;p.zapBez0=p.zapBez||p.zap}
+  p.zap=mkPoBroju(t,p.izbaceno?p.zapBez0:p.zap0);p.zapBez=mkPoBroju(t,p.zapBez0);
+  const ist=mkIstorija(t),raz=[...new Set(p.zap)],vec=raz.filter(k=>ist.has(k));
   if(!p.zap.length&&!p.greske.length)p.greske.push("U spisku nije pronađen nijedan broj za „"+t.naziv+"“. Da li je izabrana prava vrsta markica?");
   const H=[];for(let i=1;i<=t.po;i++)t.kol.forEach(k=>H.push(t.pref+i+"_"+k));const r1=mkRedovi(t,p.zap.slice(0,t.po))[2]||[];
   const sledBR=(()=>{let n=1;(S.mk.fajlovi||[]).filter(f=>f.tip===t.id).forEach(f=>{const m=String(f.ime).match(/_BR(\d+)_/i);if(m)n=Math.max(n,+m[1]+1)});return n})();
   const markica=p.zap.length*(t.ponovi||1);
   let h='<div class="sec"><h3>3. Provera: '+esc(p.izvor)+'</h3>'+mkPlocice([[mkBr(raz.length),"Različitih brojeva"],[mkBr(markica),"Markica"],[mkBr(Math.ceil(markica/t.po)),"Redova u tabeli"],[esc(p.zap[0]||"–"),"Prvi"],[esc(p.zap[p.zap.length-1]||"–"),"Poslednji"]]);
   if(p.nesklad)h+='<div class="mk-msg err"><b>⚠ Kontrola:</b> '+esc(p.nesklad)+' Proverite izbor u koraku 1.</div>';
-  if(p.greske.length)h+='<div class="mk-msg err"><b>Greške ('+p.greske.length+')</b> – tabela se ne može napraviti dok se spisak ne ispravi:<ul>'+p.greske.slice(0,40).map(e=>'<li>'+esc(e)+'</li>').join("")+'</ul></div>';
+  if(p.greske.length)h+='<div class="mk-msg err"><b>Greške ('+p.greske.length+')</b>:<ul>'+p.greske.slice(0,40).map(e=>'<li>'+esc(e)+'</li>').join("")+'</ul>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><span class="note" style="align-self:center">Ispravite spisak i ubacite ga ponovo – <b>ili</b></span>'
+    +(p.zapBez&&p.zapBez.length?'<button class="btn sitno pri" id="mkIzbaci">Izbaci pogrešne i napravi fajl ('+mkBr(p.zapBez.length)+' markica)</button>':'<span class="note">nema ispravnih brojeva za štampu</span>')+'</div></div>';
+  if(p.izbaceno)h+='<div class="mk-msg warn"><b>Izbačeno iz štampe: '+p.izbaceno.length+'</b> – spisak grešaka je preuzet kao Excel (<span class="mk-mono">'+esc(String(p.izvor||"spisak")+"_GRESKE_"+mkDanas()+".xlsx")+'</span>). <a href="#" id="mkGrOpet">Preuzmi ponovo</a></div>';
   if(p.upoz.length)h+='<div class="mk-msg warn"><b>Proverite:</b><ul>'+p.upoz.slice(0,30).map(e=>'<li>'+esc(e)+'</li>').join("")+'</ul></div>';
   if(vec.length)h+='<div class="mk-msg warn">'+mkBr(vec.length)+' od '+mkBr(raz.length)+' brojeva je već ranije pretvoreno u tabele za „'+esc(t.naziv)+'“ (npr. '+vec.slice(0,3).map(esc).join(", ")+').</div>';
   h+='<p class="note" style="margin:8px 0 2px">Prvi red tabele za laser:</p><div style="overflow-x:auto"><table class="mk-t mk-mono"><tr>'+H.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr><tr>'+r1.map(x=>'<td>'+esc(x)+'</td>').join("")+'</tr></table></div>';
@@ -368,6 +383,10 @@ function mkCrtajProveru(){
   $("#mkRez").innerHTML=h+'</div>';
   const kol=()=>{if(!$("#mkPo"))return;const n=($("#mkPresk")?.checked?raz.length-vec.length:raz.length);$("#mkKol").textContent=mkBr(+$("#mkPo").value)+" u fajlu → "+Math.ceil(n/Math.max(1,+$("#mkPo").value||1))+" fajlova"};
   if($("#mkPo")){$("#mkPo").oninput=kol;kol()}if($("#mkPresk"))$("#mkPresk").onchange=kol;
+  if($("#mkIzbaci"))$("#mkIzbaci").onclick=async()=>{if(!confirm("Izbaciti "+(p.G||[]).length+" pogrešnih stavki iz štampe i napraviti fajl od ostalih?\n\nPreuzeće se Excel sa spiskom grešaka (šta je izbačeno i zašto)."))return;
+    try{await mkGreskeFajl(t,p)}catch(e){toast("Spisak grešaka nije preuzet: "+(e.message||e))}
+    p.izbaceno=p.G;p.greske=[];mkCrtajProveru()};
+  if($("#mkGrOpet"))$("#mkGrOpet").onclick=e=>{e.preventDefault();mkGreskeFajl(t,{...p,G:p.izbaceno}).catch(x=>toast(x.message||x))};
   if($("#mkNapravi"))$("#mkNapravi").onclick=()=>{if(p.nesklad&&!confirm(p.nesklad+"\n\nDa li ste sigurni da pravite „"+t.naziv+"“?"))return;mkNapravi(t,p,vec)}}
 async function mkKreiraj(t,L,o){
   const v=new Date().toISOString(),delovi=[];
@@ -417,7 +436,7 @@ async function mkNapravi(t,p,vec){
   catch(e){toast("Nije sačuvano: "+(e.message||e));b.disabled=false;b.textContent="Napravi";return}
   toast("✓ Napravljeno "+delovi.length+" "+(delovi.length===1?"tabela":"tabela")+" · "+mkBr(L.length)+" brojeva");
   if(p.sirovId){try{await db.doc("markiceFajlovi/"+p.sirovId).update({obradjen:true,obradjenVreme:v})}catch(e){}}
-  S.mkProv=null;S.mkIzBaze=null;S.mkUVr="";S.mkUTip="";S.mkPoIzabr=null;S.mkSpTip=t.id;S.mkSeg="spremno";await mkUcitaj(true);renderMarkice()}
+  S.mkProv=null;S.mkIzBaze=null;S.mkUVr="";S.mkUTip="";S.mkPoIzabr=null;S.mkPoBr="";S.mkSpTip=t.id;S.mkSeg="spremno";await mkUcitaj(true);renderMarkice()}
 
 // PRIPREMLJENI FAJLOVI: čekaju laser; preuzimanje pod stalnim imenom za EzCAD; potvrda odštampanog
 // PRIPREMLJENI FAJLOVI (Vladimir 7.12.2026): štampa STROGO PO REDU – beo je samo fajl koji je na redu, ostali sivi.
