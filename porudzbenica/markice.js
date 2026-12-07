@@ -49,27 +49,45 @@ function mkIstorija(t){const s=new Set();(S.mk?.fajlovi||[]).filter(f=>f.tip===t
 async function mkRedoviIzFajla(file){
   const ime=file.name||"";
   if(/\.(xlsx|xls|xlsm|ods)$/i.test(ime)){const X=await mkXlsx();const wb=X.read(await file.arrayBuffer(),{type:"array",raw:false});const R=[];
-    wb.SheetNames.forEach(n=>X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:""}).forEach((r,i)=>R.push({izv:(wb.SheetNames.length>1?n+" ":"")+"red "+(i+1),c:r.map(x=>String(x).trim()).filter(Boolean)})));return mkPosleZaglavlja(R)}
+    wb.SheetNames.forEach(n=>X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:""}).forEach((r,i)=>R.push({izv:(wb.SheetNames.length>1?n+" ":"")+"red "+(i+1),r:r.map(x=>String(x).trim()),c:r.map(x=>String(x).trim()).filter(Boolean)})));return mkPosleZaglavlja(R)}
   return mkRedoviIzTeksta(await file.text())}
-function mkRedoviIzTeksta(tx){return mkPosleZaglavlja(String(tx||"").split(/\r?\n/).map((l,i)=>({izv:"red "+(i+1),c:l.split(/[;\t,]/).map(x=>x.trim()).filter(Boolean)})))}
-// narudžbenica: ako postoji zaglavlje tabele (R.BR / BROJ), čita se samo ispod njega (da telefon i sl. ne uđu kao broj)
-function mkPosleZaglavlja(R){const h=R.findIndex(r=>r.c.some(x=>/^(R\.?\s*BR\.?|BROJ|EARTAG)$/i.test(x)));return h>=0?R.slice(h+1):R}
+function mkRedoviIzTeksta(tx){return mkPosleZaglavlja(String(tx||"").split(/\r?\n/).map((l,i)=>{const r=l.split(/[;\t,]/).map(x=>x.trim());return{izv:"red "+(i+1),r,c:r.filter(Boolean)}}))}
+// narudžbenica: ako postoji zaglavlje tabele (R.BR / BROJ…), čita se samo ispod njega (da telefon i sl. ne uđu kao broj).
+// Količina (koliko puta se štampa isti broj) se uzima SAMO iz kolone čije zaglavlje je KOM / KOLIČINA / EARTAG_TYPE… (Vladimir 7.12.2026)
+const MK_KOM_ZAG=/^(KOM\.?|KOMADA|BROJ KOMADA|KOL\.?|KOLI[CČ]INA|PUTA|EARTAG_TYPE)$/i;
+function mkPosleZaglavlja(R){const h=R.findIndex(r=>r.c.some(x=>/^(R\.?\s*BR\.?|BROJ|BROJ MARKICE|EARTAG|ID_ANIMAL|SLOVO)$/i.test(x)||MK_KOM_ZAG.test(x)));if(h<0)return R;
+  const H=R[h].r||R[h].c,ki=H.findIndex(x=>MK_KOM_ZAG.test(x));return R.slice(h+1).map(x=>ki>=0&&x.r?{...x,kom:x.r[ki]}:x)}
 function mkAnaliziraj(t,redovi){
   const zap=[],upoz=[],greske=[],re=new RegExp("^(?:RS)?([A-Z])?(\\d{"+(t.cif-3)+","+t.cif+"})([A-Z])?$","i");
-  redovi.forEach(({izv,c})=>{if(!c.length)return;
-    const slovoRed=(c.find(x=>/^[A-Z]$/i.test(x))||"").toUpperCase();
-    const brojevi=c.map(x=>x.replace(/\s+/g,"")).map(x=>x.match(re)).filter(Boolean);
-    const q=c.find(x=>/^[1-9]$/.test(x)),kom=q?+q:1;
+  // Spiskovi klijenata su šaroliki (Vladimir 7.12.2026): RSH123456789, H123456789, 123456789H, „RS H 123 456 789“,
+  // broj u jednoj koloni a slovo u drugoj, RS u posebnoj koloni… – sve se svodi na slovo + broj (RS se podrazumeva).
+  const N=x=>String(x).replace(/\s+/g,""),N2=x=>String(x).replace(/[\s\-._\/]+/g,"");
+  const SL=x=>{const y=N(x).replace(/^RS(?=[A-Z]$)/i,"");return /^[A-Z]$/i.test(y)?y.toUpperCase():""};
+  redovi.forEach(({izv,c,kom:kk})=>{if(!c.length)return;
+    const nadji=C=>{const B=[];C.forEach((x,i)=>{let m=N(x).match(re);if(!m){const mm=N2(x).match(re);if(mm&&mm[2].length===t.cif)m=mm}if(m)B.push(Object.assign(m,{i}))});return B};
+    let brojevi=nadji(c);
+    // „3 H123456789“, „H123456781 x2“ u jednom polju → razdvoji po razmaku i pokušaj ponovo
+    if(!brojevi.length&&c.some(x=>/\s/.test(x))){const c2=c.flatMap(x=>String(x).split(/\s+/)).filter(Boolean),b2=nadji(c2);if(b2.length){c=c2;brojevi=b2}}
+    // slovo iz susedne kolone (pre ili posle broja), pa bilo gde u redu
+    const slovoZa=i=>SL(c[i-1]||"")||SL(c[i+1]||"")||SL(c[i-2]||"")||(c.map(SL).find(Boolean)||"");
+    // koliko puta: kolona KOM/KOLIČINA iz zaglavlja, ili oznaka uz broj („x2“, „2 kom“, „2 puta“)
+    const km=String(kk??"").trim(),oz=c.map(x=>String(x).match(/^(?:x|×)\s*([1-9])$|^([1-9])\s*(?:x|×|kom\.?|komada|puta)$/i)).find(Boolean);
+    const kom=/^[1-9]$/.test(km)?+km:oz?+(oz[1]||oz[2]):1;
     if(!brojevi.length){
       if(c.some(x=>/\d{6,}/.test(x)))upoz.push(izv+": nije prepoznat broj ("+c.join(" ")+")");
       else if(c.some(x=>/^(RS)?[A-Z]$/i.test(x.replace(/\s+/g,""))))greske.push(izv+": ima samo slovo „"+c.join(" ")+"“, a nema broja. Proverite spisak (možda je broj obrisan).");
       return}
-    brojevi.forEach(m=>{const b=m[2],s=(m[1]||m[3]||slovoRed||"").toUpperCase();
-      if(b.length<t.cif){greske.push(izv+": broj "+b+" ima "+b.length+" cifara, a treba "+t.cif+". Ispravite spisak.");return}
+    brojevi.forEach(m=>{const b=m[2],s=(m[1]||m[3]||slovoZa(m.i)||"").toUpperCase();
+      if(b.length<t.cif){greske.push(izv+": broj "+b+" ima "+b.length+" cifara, a treba "+t.cif+" (možda je Excel obrisao nulu na početku). Ispravite spisak.");return}
       if(t.slovo&&!s){greske.push(izv+": broj "+b+" nema slovo firme (I, F, K, H…).");return}
       for(let i=0;i<kom;i++)zap.push((t.slovo||t.kontingent?s:"")+b)})});
   if(t.kontingent){const vid=new Set(),dup=[];zap.forEach(k=>{if(vid.has(k))dup.push(k);vid.add(k)});
     if(dup.length)greske.push(dup.length+" brojeva se ponavlja u spisku (npr. "+dup.slice(0,5).join(", ")+"). Kod prvog obeležavanja svaki broj sme samo jednom.")}
+  else if(zap.length){ // duplikati (Vladimir 7.12.2026): isti broj najviše 2 puta (ispale obe markice), nikad više; oba primerka idu jedan do drugog
+    const br=new Map();zap.forEach(k=>br.set(k,(br.get(k)||0)+1));
+    const vise=[...br].filter(([,n])=>n>2);if(vise.length)greske.push(vise.length+" brojeva se traži više od 2 puta (npr. "+vise.slice(0,5).map(([k,n])=>k+" × "+n).join(", ")+"). Isti broj se štampa najviše dva puta – ispravite spisak.");
+    const dva=[...br].filter(([,n])=>n===2).length;if(dva)upoz.push(dva+" brojeva se štampa dva puta (obe markice).");
+    zap.length=0;br.forEach((n,k)=>{for(let i=0;i<n;i++)zap.push(k)})}
   return{zap,upoz,greske}}
 // zapis „I710945001“ → slovo + broj
 const mkRazdvoji=(t,k)=>{const m=String(k).match(/^([A-Z]?)(\d+)$/);return m?{s:m[1],b:m[2]}:{s:"",b:String(k)}};
