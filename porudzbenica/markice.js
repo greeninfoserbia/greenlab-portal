@@ -454,7 +454,7 @@ function mkSpremno(el){
    +(L.length?'<div class="mk-sk mk-sk2"><table class="mk-t"><thead>'+traka+'<tr><th class="mk-ck"><input type="checkbox" id="mkCkSve" title="Čekiraj sve"'+(CK.size&&CK.size===L.length?" checked":"")+'></th><th>Fajl</th><th class="n">Brojeva</th><th>Od – do</th><th>Napravio</th></tr></thead><tbody>'
      +L.map((f,i)=>datRed(i)+'<tr class="'+(i===0?"mk-akt":"mk-siv")+(CK.has(f.id)?" mk-cek":"")+'"><td class="mk-ck"><input type="checkbox" data-mkck="'+f.id+'"'+(CK.has(f.id)?" checked":"")+'></td><td class="mk-mono">'+(i===0?'▶ <b>'+esc(t.fajl)+'</b> <small class="note">('+esc(f.ime)+')</small>':esc(f.ime))+(i===0&&ns?' <small class="note">(na štampi)</small>':"")+'</td><td class="n">'+mkBr(f.n)+'</td><td class="mk-mono">'+esc(f.prvi||"")+' – '+esc(f.poslednji||"")+'</td><td>'+esc(f.napravio||"")+' '+esc(mkVreme(f.vreme))+'</td></tr>').join("")+'</tbody></table></div>'
      :'<p class="note">Nema tabela koje čekaju. Napravite ih u kartici <b>Radni fajl</b>.</p>')
-   +'<div style="margin-top:10px"><label class="btn sitno">⬆ Uvezi gotove tabele (.xls) sa lasera<input type="file" id="mkUvoz" accept=".xls,.xlsx" multiple hidden></label> <small class="note">npr. iz foldera PRIPREMLJENI FAJLOVI lokalnog programa</small></div></div>';
+   +'</div>';
   el.innerHTML=h;
   const fb=document.createElement("div");fb.className="sec mk-fold";el.prepend(fb);
   const crtajF=()=>{fb.innerHTML=window.showDirectoryPicker?'Folder koji EzCAD čita: <b class="mk-mono">'+(S.mkDirIme?esc(S.mkDirIme):'nije izabran')+'</b> <button class="btn sitno'+(S.mkDirIme?"":" pri")+'" id="mkDirBtn">📁 '+(S.mkDirIme?"Promeni":"Izaberi")+' folder</button> <small class="note">'+(S.mkDirIme?'„Za štampu“ upisuje '+esc(t.fajl)+' direktno ovde i prepisuje stari.':'Izaberite folder iz koga EzCAD čita tabele – inače fajl ide u Preuzimanja.')+'</small>':'<small class="note">Ovaj pregledač ne može da upisuje u folder – koristite Edge ili Chrome. Fajl ide u Preuzimanja.</small>';
@@ -485,7 +485,7 @@ function mkSpremno(el){
     toast("✓ Preimenovano "+n+" fajlova");await mkUcitaj(true);renderMarkice()};
   if($("#mkRef"))$("#mkRef").onclick=async()=>{const po=+$("#mkRefPo").value;if(!po){toast("Prvo izaberite koliko brojeva u fajlu");$("#mkRefPo").focus();return}
     const b=$("#mkRef");b.disabled=true;b.textContent="Radim…";await mkReformatiraj(t,L.filter(f=>f.status==="pripremljen"),po)};
-  $("#mkUvoz").onchange=e=>mkUvoz([...e.target.files])}
+}
 // uvoz gotovih tabela (npr. kontingent koji je napravio lokalni program) – vrsta po imenu fajla i zaglavlju
 async function mkUvoz(files){
   const X=await mkXlsx();let ok=0;const los=[];
