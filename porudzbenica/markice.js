@@ -23,7 +23,7 @@ const MK_KRATKO={goveda_stampa:"Goveda",ovce_stampa:"Ovce",svinje_stampa:"Svinje
 const MK_PO={svinje_stampa:{k:1000,max:10000,def:1000},ovce_stampa:{k:400,max:4800,def:1200},goveda_stampa:{k:100,max:2000,def:500}};
 const mkPoVr=t=>{let v=0;try{v=+JSON.parse(localStorage.getItem("mkPo")||"{}")[t.id]}catch(e){}return v>0?v:(MK_PO[t.id]?.def||t.poFajlu)};
 const mkPoSnimi=(t,v)=>{try{const o=JSON.parse(localStorage.getItem("mkPo")||"{}");o[t.id]=v;localStorage.setItem("mkPo",JSON.stringify(o))}catch(e){}};
-const MK_SEG=[["stanje","Stanje"],["baza","Baza brojeva"],["radni","Radni fajl"],["spremno","Pripremljeni fajlovi"],["odst","Odštampani fajlovi"],["matrice","Matrice"]];
+const MK_SEG=[["stanje","Stanje"],["baza","Baza brojeva"],["radni","Radni fajl"],["spremno","Pripremljeni fajlovi"],["odst","Odštampani fajlovi"],["greske","Greške"],["matrice","Matrice"]];
 const mkT=id=>MK_TIPOVI.find(t=>t.id===id);
 const mkBr=n=>num(n).toLocaleString("sr");
 const mkP2=n=>String(n).padStart(2,"0");
@@ -40,7 +40,7 @@ function mkXlsx(){if(window.XLSX)return Promise.resolve(window.XLSX);if(_mkX)ret
 // ---------- podaci ----------
 async function mkUcitaj(sila){
   if(S.mk&&!sila)return S.mk;
-  try{const q=await db.collection("markiceFajlovi").get();const A=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.vreme).localeCompare(String(a.vreme)));S.mk={fajlovi:A.filter(f=>f.status!=="sirov"),sirovi:A.filter(f=>f.status==="sirov")}}
+  try{const q=await db.collection("markiceFajlovi").get();const A=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.vreme).localeCompare(String(a.vreme)));S.mk={fajlovi:A.filter(f=>f.status!=="sirov"&&f.status!=="greska"),sirovi:A.filter(f=>f.status==="sirov"),greske:A.filter(f=>f.status==="greska")}}
   catch(e){console.warn(e);S.mk={fajlovi:[],sirovi:[],greska:String(e.message||e)}}
   return S.mk}
 function mkIstorija(t){const s=new Set();(S.mk?.fajlovi||[]).filter(f=>f.tip===t.id).forEach(f=>(f.brojevi||[]).forEach(b=>s.add(b)));return s}
@@ -159,7 +159,7 @@ async function renderMarkice(){
   m.innerHTML='<div class="mk-wrap">'+h+'</div>';
   mkVisina();
   m.querySelectorAll("[data-mkseg]").forEach(b=>b.onclick=()=>{S.mkSeg=b.dataset.mkseg;renderMarkice()});
-  const f={stanje:mkStanje,baza:mkBaza,radni:mkRadni,spremno:mkSpremno,odst:mkOdst,matrice:mkMatrice}[S.mkSeg]||mkStanje;
+  const f={stanje:mkStanje,baza:mkBaza,radni:mkRadni,spremno:mkSpremno,odst:mkOdst,greske:mkGreske,matrice:mkMatrice}[S.mkSeg]||mkStanje;
   try{await f($("#mkSad"))}catch(e){$("#mkSad").innerHTML='<div class="sec"><p class="note" style="color:#c8102e">'+esc(e.message||e)+'</p></div>'}}
 
 // STANJE: spisak vrsta (Vladimir 6.12.2026): Goveda, Ovce, Svinje, Svinje HID, Duplikati goveda, Duplikati ovce, Selekcijske goveda
@@ -368,6 +368,8 @@ async function mkRadni(el){
   if(S.mkIzBaze&&!S.mkProv&&$("#mkBazaBtn"))$("#mkBazaBtn").click();else if(S.mkProv&&S.mkProv.tip===t.id)mkCrtajProveru()}
 function mkCrtajProveru(){
   const p=S.mkProv,t=mkT(p.tip);if(!p.zap0){p.zap0=p.zap;p.zapBez0=p.zapBez||p.zap}
+  // duplikati (Vladimir 7.12.2026): ništa se ne ispravlja – ispravni idu u štampu, pogrešni se sami izbace i za njih ide izveštaj klijentu
+  if(!t.kontingent&&p.greske.length&&p.G&&p.G.length&&!p.izbaceno&&p.zapBez0&&p.zapBez0.length){p.izbaceno=p.G;p.greske=[]}
   p.zap=mkPoBroju(t,p.izbaceno?p.zapBez0:p.zap0);p.zapBez=mkPoBroju(t,p.zapBez0);
   const ist=mkIstorija(t),raz=[...new Set(p.zap)],vec=raz.filter(k=>ist.has(k));
   if(!p.zap.length&&!p.greske.length)p.greske.push("U spisku nije pronađen nijedan broj za „"+t.naziv+"“. Da li je izabrana prava vrsta markica?");
@@ -379,7 +381,8 @@ function mkCrtajProveru(){
   if(p.greske.length)h+='<div class="mk-msg err"><b>Greške ('+p.greske.length+')</b>:<ul>'+p.greske.slice(0,40).map(e=>'<li>'+esc(e)+'</li>').join("")+'</ul>'
     +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><span class="note" style="align-self:center">Ispravite spisak i ubacite ga ponovo – <b>ili</b></span>'
     +(p.zapBez&&p.zapBez.length?'<button class="btn sitno pri" id="mkIzbaci">Izbaci pogrešne i napravi fajl ('+mkBr(p.zapBez.length)+' markica)</button>':'<span class="note">nema ispravnih brojeva za štampu</span>')+'</div></div>';
-  if(p.izbaceno)h+='<div class="mk-msg warn"><b>Izbačeno iz štampe: '+p.izbaceno.length+'</b> – spisak grešaka je preuzet kao Excel (<span class="mk-mono">'+esc(String(p.izvor||"spisak")+"_GRESKE_"+mkDanas()+".xlsx")+'</span>). <a href="#" id="mkGrOpet">Preuzmi ponovo</a></div>';
+  if(p.izbaceno)h+='<div class="mk-msg warn"><b>Izbačeno iz štampe: '+p.izbaceno.length+'</b> (ostali brojevi idu u štampu):<ul>'+p.izbaceno.slice(0,30).map(g=>'<li>'+esc((g[0]?g[0]+": ":"")+g[1]+" – "+g[2])+'</li>').join("")+'</ul>'
+    +'Izveštaj za klijenta (<span class="mk-mono">'+esc(String(p.izvor||"spisak")+"_GRESKE_"+mkDanas()+".xlsx")+'</span>) se preuzima sam kad kliknete „Napravi“ i čuva se u kartici <b>Greške</b>, odakle ga šaljete klijentu. <button class="btn sitno" id="mkGrOpet">📧 Preuzmi izveštaj za klijenta</button></div>';
   if(p.upoz.length)h+='<div class="mk-msg warn"><b>Proverite:</b><ul>'+p.upoz.slice(0,30).map(e=>'<li>'+esc(e)+'</li>').join("")+'</ul></div>';
   if(vec.length)h+='<div class="mk-msg warn">'+mkBr(vec.length)+' od '+mkBr(raz.length)+' brojeva je već ranije pretvoreno u tabele za „'+esc(t.naziv)+'“ (npr. '+vec.slice(0,3).map(esc).join(", ")+').</div>';
   h+='<p class="note" style="margin:8px 0 2px">Prvi red tabele za laser:</p><div style="overflow-x:auto"><table class="mk-t mk-mono"><tr>'+H.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr><tr>'+r1.map(x=>'<td>'+esc(x)+'</td>').join("")+'</tr></table></div>';
@@ -393,7 +396,9 @@ function mkCrtajProveru(){
     try{await mkGreskeFajl(t,p)}catch(e){toast("Spisak grešaka nije preuzet: "+(e.message||e))}
     p.izbaceno=p.G;p.greske=[];mkCrtajProveru()};
   if($("#mkGrOpet"))$("#mkGrOpet").onclick=e=>{e.preventDefault();mkGreskeFajl(t,{...p,G:p.izbaceno}).catch(x=>toast(x.message||x))};
-  if($("#mkNapravi"))$("#mkNapravi").onclick=()=>{if(p.nesklad&&!confirm(p.nesklad+"\n\nDa li ste sigurni da pravite „"+t.naziv+"“?"))return;mkNapravi(t,p,vec)}}
+  if($("#mkNapravi"))$("#mkNapravi").onclick=()=>{if(p.nesklad&&!confirm(p.nesklad+"\n\nDa li ste sigurni da pravite „"+t.naziv+"“?"))return;
+    if(p.izbaceno&&p.izbaceno.length&&!p.izvPreuzet){p.izvPreuzet=1;mkGreskeFajl(t,{...p,G:p.izbaceno}).catch(x=>toast("Izveštaj nije preuzet: "+(x.message||x)))}
+    mkNapravi(t,p,vec)}}
 async function mkKreiraj(t,L,o){
   const v=new Date().toISOString(),delovi=[];
   if(t.kontingent){const n=Math.max(1,o.po||mkPoVr(t));let br=Math.max(1,o.br||mkSledBR(t));const naz=(o.naz||t.prefiks+"_"+new Date().getFullYear()).replace(/[\\/:*?"<>|]+/g,"").trim();
@@ -441,6 +446,7 @@ async function mkNapravi(t,p,vec){
       await db.doc("markiceFajlovi/"+id).set({tip:t.id,ime:d.ime,brojevi:d.brojevi,n:new Set(d.brojevi).size,markica:d.brojevi.length*(t.ponovi||1),prvi:d.brojevi[0],poslednji:d.brojevi[d.brojevi.length-1],status:"pripremljen",izvor:p.izvor,napravio:S.me||"",vreme:v})}}
   catch(e){toast("Nije sačuvano: "+(e.message||e));b.disabled=false;b.textContent="Napravi";return}
   toast("✓ Napravljeno "+delovi.length+" "+(delovi.length===1?"tabela":"tabela")+" · "+mkBr(L.length)+" brojeva");
+  if(p.izbaceno&&p.izbaceno.length){try{await db.doc("markiceFajlovi/g"+Date.now().toString(36)).set({status:"greska",tip:t.id,izvor:p.izvor||"",n:p.izbaceno.length,stampano:L.length,G:p.izbaceno.map(g=>({red:String(g[0]||""),pise:String(g[1]||""),greska:String(g[2]||""),uradi:String(g[3]||"")})),napravio:S.me||"",vreme:v,poslato:""})}catch(e){toast("Izveštaj o greškama nije sačuvan u kartici Greške: "+(e.message||e))}}
   if(p.sirovId){try{await db.doc("markiceFajlovi/"+p.sirovId).update({obradjen:true,obradjenVreme:v})}catch(e){}}
   S.mkProv=null;S.mkIzBaze=null;S.mkUVr="";S.mkUTip="";S.mkPoIzabr=null;S.mkPoBr="";S.mkSpTip=t.id;S.mkSeg="spremno";await mkUcitaj(true);renderMarkice()}
 
@@ -538,6 +544,33 @@ function mkOdst(el){
   el.innerHTML=MK_TIPOVI.map(t=>{const X=L.filter(f=>f.tip===t.id);if(!X.length)return"";return '<div class="sec"><h3>'+esc(t.naziv)+' <small>'+X.length+' fajl(ova) · '+mkBr(X.reduce((a,f)=>a+num(f.n),0))+' brojeva</small></h3><div class="mk-sk"><table class="mk-t"><thead><tr><th>Fajl</th><th class="n">Brojeva</th><th>Od – do</th><th>Odštampano</th><th></th></tr></thead><tbody>'
     +X.map(f=>'<tr><td class="mk-mono">'+esc(f.ime)+'</td><td class="n">'+mkBr(f.n)+'</td><td class="mk-mono">'+esc(f.prvi||"")+' – '+esc(f.poslednji||"")+'</td><td>'+esc(mkVreme(f.odstampanVreme))+' · '+esc(f.odstampao||"")+'</td><td class="n"><button class="btn sitno" data-mkdl2="'+f.id+'">⬇ Preuzmi</button></td></tr>').join("")+'</tbody></table></div></div>'}).join("")||'<div class="sec"><p class="note">Još ništa nije odštampano.</p></div>';
   el.querySelectorAll("[data-mkdl2]").forEach(b=>b.onclick=()=>{const f=S.mk.fajlovi.find(x=>x.id===b.dataset.mkdl2);mkPreuzmiXls(mkT(f.tip),f.brojevi,f.ime).catch(e=>toast(e.message||e))})}
+
+// GREŠKE (Vladimir 7.12.2026): svaki spisak iz kog su izbačeni pogrešni brojevi ostaje ovde; odavde se izveštaj šalje klijentu
+const mkGrA=f=>(f.G||[]).map(g=>[g.red,g.pise,g.greska,g.uradi]);
+function mkGreske(el){
+  const L=(S.mk.greske||[]).slice().sort((a,b)=>String(b.vreme).localeCompare(String(a.vreme)));
+  const nep=L.filter(f=>!f.poslato).length;
+  el.innerHTML='<div class="sec"><h3>Greške u spiskovima klijenata <small>'+L.length+' izveštaj(a)'+(nep?' · <b style="color:#c8102e">'+nep+' nije poslato</b>':'')+'</small></h3>'
+    +'<p class="note" style="margin:0 0 8px">Ispravni brojevi su otišli u štampu, a ovi su izbačeni. „📧 Pošalji“ preuzme Excel izveštaj i otvori mejl – priložite preuzeti Excel i pošaljite.</p>'
+    +(L.length?'<div class="mk-sk"><table class="mk-t"><thead><tr><th>Datum</th><th>Spisak</th><th>Vrsta</th><th class="n">Štampano</th><th class="n">Izbačeno</th><th>Mejl klijenta</th><th>Poslato</th><th></th></tr></thead><tbody>'
+    +L.map(f=>'<tr'+(f.poslato?' class="mk-gotov"':'')+'><td>'+esc(mkDatT(f.vreme))+'</td><td class="mk-mono">'+esc(f.izvor)+'<details><summary class="note">šta je izbačeno</summary><ul style="margin:4px 0">'+(f.G||[]).map(g=>'<li>'+esc((g.red?g.red+": ":"")+g.pise+" – "+g.greska)+'</li>').join("")+'</ul></details></td><td>'+esc(mkT(f.tip)?.naziv||f.tip)+'</td><td class="n">'+mkBr(f.stampano||0)+'</td><td class="n">'+mkBr(f.n)+'</td>'
+      +'<td><input data-mkgmail="'+f.id+'" type="email" placeholder="mejl klijenta" value="'+esc(f.mejl||"")+'" style="width:190px"></td>'
+      +'<td>'+(f.poslato?'✓ '+esc(mkDatT(f.poslato)):'<span style="color:#c8102e">nije</span>')+'</td>'
+      +'<td class="n" style="white-space:nowrap"><button class="btn sitno pri" data-mkgsend="'+f.id+'">📧 Pošalji</button> <button class="btn sitno" data-mkgxl="'+f.id+'">⬇ Excel</button>'
+      +(f.poslato?'':' <button class="btn sitno" data-mkgok="'+f.id+'" title="Označi kao poslato">✓</button>')+(S.admin?' <button class="btn sitno" data-mkgdel="'+f.id+'" title="Obriši">×</button>':'')+'</td></tr>').join("")+'</tbody></table></div>'
+    :'<p class="note">Nema grešaka – svi spiskovi su bili ispravni.</p>')+'</div>';
+  const nadji=id=>L.find(x=>x.id===id),azur=async(id,o)=>{try{await db.doc("markiceFajlovi/"+id).update(o);Object.assign(nadji(id),o)}catch(e){toast("Nije sačuvano: "+(e.message||e))}};
+  const xl=f=>mkGreskeFajl(mkT(f.tip),{izvor:f.izvor,G:mkGrA(f)});
+  el.querySelectorAll("[data-mkgmail]").forEach(i=>i.onchange=()=>azur(i.dataset.mkgmail,{mejl:i.value.trim()}));
+  el.querySelectorAll("[data-mkgxl]").forEach(b=>b.onclick=()=>xl(nadji(b.dataset.mkgxl)).catch(e=>toast(e.message||e)));
+  el.querySelectorAll("[data-mkgok]").forEach(b=>b.onclick=async()=>{await azur(b.dataset.mkgok,{poslato:new Date().toISOString()});mkGreske(el)});
+  el.querySelectorAll("[data-mkgdel]").forEach(b=>b.onclick=async()=>{if(!confirm("Obrisati ovaj izveštaj o greškama?"))return;try{await db.doc("markiceFajlovi/"+b.dataset.mkgdel).delete();S.mk.greske=S.mk.greske.filter(x=>x.id!==b.dataset.mkgdel);mkGreske(el)}catch(e){toast(e.message||e)}});
+  el.querySelectorAll("[data-mkgsend]").forEach(b=>b.onclick=async()=>{const f=nadji(b.dataset.mkgsend),mejl=(el.querySelector('[data-mkgmail="'+f.id+'"]')?.value||"").trim();
+    try{await xl(f)}catch(e){toast(e.message||e)}
+    const tel="Poštovani,\n\nu Vašem spisku za štampu markica („"+f.izvor+"“) "+mkBr(f.stampano||0)+" brojeva je ispravno i ide u štampu.\nSledeći brojevi NISU štampani jer u spisku nisu ispravni:\n\n"
+      +(f.G||[]).map(g=>"- "+(g.red?g.red+": ":"")+g.pise+" – "+g.greska+" ("+g.uradi+")").join("\n")+"\n\nMolimo Vas da nam pošaljete ispravne brojeve.\nDetaljan spisak je u prilogu (Excel).\n\nSrdačan pozdrav,\nGreenlab";
+    location.href="mailto:"+encodeURIComponent(mejl)+"?subject="+encodeURIComponent("Greške u spisku markica – "+f.izvor)+"&body="+encodeURIComponent(tel);
+    if(!f.poslato&&confirm("Da li je mejl poslat klijentu?\n\nDA = izveštaj se označava kao poslat."))await azur(f.id,{poslato:new Date().toISOString(),mejl});mkGreske(el)})}
 
 // MATRICE: raspored kolona po vrsti (po tabelama sa lasera) + provera matrice sa lasera
 function mkMatrice(el){
