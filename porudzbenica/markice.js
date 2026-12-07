@@ -273,11 +273,13 @@ function mkUlazVeze(el){
 }
 function mkIzborIzTipa(tid){const t=mkT(tid);if(!t)return;if(t.kontingent){S.mkUVr=t.vrsta;S.mkUTip="baza"}else{S.mkUTip=tid;S.mkUVr=mkVrPogodi("",[],tid)}}
 const mkTipIzIzbora=()=>mkUSpreman()?(S.mkUTip==="baza"?mkTipZaVrstu(S.mkUVr):S.mkUTip):"";
-function mkRadniIzbor(el){$("#mkUVr").onchange=e=>{S.mkUVr=e.target.value;S.mkUTip="";S.mkProv=null;S.mkIzBaze=null;renderMarkice()};$("#mkUTip").onchange=e=>{S.mkUTip=e.target.value;S.mkProv=null;S.mkIzBaze=null;renderMarkice()}}
+function mkPoVeze(t){const s=$("#mkPo");if(!s)return;s.onchange=()=>{let v=s.value;if(v==="drugo"){v=+prompt("Koliko brojeva u jednom fajlu?",S.mkPoIzabr||mkPoVr(t))||0}else v=+v;
+  if(!(v>0)){s.value=S.mkPoIzabr?String(S.mkPoIzabr):"";return}S.mkPoIzabr=v;mkPoSnimi(t,v);renderMarkice()}}
+function mkRadniIzbor(el){$("#mkUVr").onchange=e=>{S.mkUVr=e.target.value;S.mkUTip="";S.mkPoIzabr=null;S.mkProv=null;S.mkIzBaze=null;renderMarkice()};$("#mkUTip").onchange=e=>{S.mkUTip=e.target.value;S.mkPoIzabr=null;S.mkProv=null;S.mkIzBaze=null;renderMarkice()}}
 function mkKritHtml(t){const v=S.mkUVr||"",L=v?MK_UTIP[v]:[];let vel;
   if(!t)vel='<select disabled><option>— prvo izaberite tip —</option></select>';
-  else if(t.kontingent){const P=MK_PO[t.id]||{k:100,max:5000},cv=mkPoVr(t),O=[];for(let x=P.k;x<=P.max;x+=P.k)O.push(x);if(!O.includes(cv))O.push(cv);O.sort((a,b)=>a-b);
-    vel='<select id="mkPo">'+O.map(x=>'<option value="'+x+'"'+(x===cv?" selected":"")+'>'+mkBr(x)+' brojeva</option>').join("")+'<option value="drugo">drugo…</option></select><small class="note">po '+mkBr(P.k)+' · pamti se za '+esc(MK_KRATKO[t.id])+'</small>'}
+  else if(t.kontingent){const P=MK_PO[t.id]||{k:100,max:5000},cv=S.mkPoIzabr||0,O=[];for(let x=P.k;x<=P.max;x+=P.k)O.push(x);if(cv&&!O.includes(cv))O.push(cv);O.sort((a,b)=>a-b);
+    vel='<select id="mkPo"'+(cv?"":' style="border-color:#c8102e"')+'>'+(cv?"":'<option value="" selected>— izaberite —</option>')+O.map(x=>'<option value="'+x+'"'+(x===cv?" selected":"")+'>'+mkBr(x)+' brojeva</option>').join("")+'<option value="drugo">drugo…</option></select><small class="note">po '+mkBr(P.k)+' (prošli put: '+mkBr(mkPoVr(t))+')</small>'}
   else vel='<div class="mk-t" style="padding:6px 8px">ceo spisak u jedan fajl</div>';
   return '<div class="sec mk-krit"><h3>Kriterijumi</h3>'
    +'<label>1. Vrsta životinje<select id="mkUVr"><option value="">— izaberite —</option>'+Object.keys(MK_UTIP).map(k=>'<option'+(k===v?" selected":"")+'>'+k+'</option>').join("")+'</select></label>'
@@ -288,7 +290,8 @@ async function mkRadni(el){
   const tid=mkTipIzIzbora();
   const omot=(levo,t)=>'<div class="mk-rgrid"><div>'+levo+'</div>'+mkKritHtml(t)+'</div>';
   if(!tid){el.innerHTML=omot('<div class="sec"><h3>Brojevi</h3><p class="note" style="margin:0">Prvo desno, u okviru <b>Kriterijumi</b>, izaberite vrstu životinje i tip markice. Zatim ovde izaberite neobrađeni fajl iz Baze brojeva ili ubacite tabelu klijenta.</p></div>',null);mkRadniIzbor(el);return}
-  if(S.mkTip!==tid){S.mkTip=tid;S.mkIzBaze=null;S.mkProv=null}
+  if(S.mkTip!==tid){S.mkTip=tid;S.mkIzBaze=null;S.mkProv=null;S.mkPoIzabr=null}
+  if(mkT(tid).kontingent&&!S.mkPoIzabr){el.innerHTML=omot('<div class="sec"><h3>Brojevi</h3><p class="note" style="margin:0">Desno, u okviru <b>Kriterijumi</b>, izaberite još <b>3. Veličina fajla</b>.</p></div>',mkT(tid));mkRadniIzbor(el);mkPoVeze(mkT(tid));return}
   const t=mkT(tid);
   // neobrađeni fajlovi iz Baze brojeva: od Uprave (kartica Brojevi) + sačuvani sirovi fajlovi ovog tipa
   const LB=t.izvor==="uprava"?(S.brBaza?.fajlovi||[]).filter(f=>f.vrsta===t.vrsta).map(f=>({v:"b:"+f.id,k:String(f.datum||"")+String(f.vreme||""),t:(f.naziv||"")+" – "+mkBr(f.n)+" br. ("+datC(f.datum||"")+")"})):[];
@@ -300,7 +303,7 @@ async function mkRadni(el){
    +'<details style="margin-top:8px"><summary class="note" style="cursor:pointer">…ili nalepite brojeve (npr. iz mejla klijenta)</summary><textarea id="mkTxt" rows="4" style="width:100%;font-family:Consolas,monospace" placeholder="jedan broj po redu, može i sa slovom: 214231569 F"></textarea><button class="btn sitno" id="mkTxtBtn" style="margin-top:6px">Proveri nalepljeno</button></details>';
   h+='</div><div id="mkRez"></div>';
   el.innerHTML=omot(h,t);mkRadniIzbor(el);
-  if($("#mkPo"))$("#mkPo").addEventListener("change",e=>{const s=e.target;let v=s.value;if(v==="drugo"){v=+prompt("Koliko brojeva u jednom fajlu?",mkPoVr(t))||0;if(!(v>0)){s.value=String(mkPoVr(t));return}if(![...s.options].some(o=>o.value===String(v))){const o=new Option(mkBr(v),v);s.add(o,s.options[s.options.length-1])}s.value=String(v)}mkPoSnimi(t,+v);s.dispatchEvent(new Event("input"))});
+  mkPoVeze(t);
   const proveri=async(redovi,izvor,dod)=>{$("#mkRez").innerHTML='<div class="sec"><p class="note">Proveravam…</p></div>';S.mkProv={tip:t.id,izvor,...mkAnaliziraj(t,redovi),...(dod||{})};mkCrtajProveru()};
   const izSirovog=f=>proveri((f.brojevi||[]).map((b,i)=>({izv:"red "+(i+1),c:[b]})),String(f.ime).replace(/\.[^.]+$/,""),{sirovId:f.id});
   if($("#mkBazaBtn"))$("#mkBazaBtn").onclick=async()=>{const v=$("#mkBazaSel").value;if(!v)return;S.mkIzBaze=v;const id=v.slice(2);
@@ -359,7 +362,7 @@ async function mkNapravi(t,p,vec){
   catch(e){toast("Nije sačuvano: "+(e.message||e));b.disabled=false;b.textContent="Napravi";return}
   toast("✓ Napravljeno "+delovi.length+" "+(delovi.length===1?"tabela":"tabela")+" · "+mkBr(L.length)+" brojeva");
   if(p.sirovId){try{await db.doc("markiceFajlovi/"+p.sirovId).update({obradjen:true,obradjenVreme:v})}catch(e){}}
-  S.mkProv=null;S.mkIzBaze=null;S.mkUVr="";S.mkUTip="";S.mkSpTip=t.id;S.mkSeg="spremno";await mkUcitaj(true);renderMarkice()}
+  S.mkProv=null;S.mkIzBaze=null;S.mkUVr="";S.mkUTip="";S.mkPoIzabr=null;S.mkSpTip=t.id;S.mkSeg="spremno";await mkUcitaj(true);renderMarkice()}
 
 // PRIPREMLJENI FAJLOVI: čekaju laser; preuzimanje pod stalnim imenom za EzCAD; potvrda odštampanog
 function mkSpremno(el){
