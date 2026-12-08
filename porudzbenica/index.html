@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1796774263">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796774384">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -1626,7 +1626,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->09.12.2026 00:57<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->09.12.2026 00:59<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1815,7 +1815,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->09.12.2026 00:57<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->09.12.2026 00:59<!--/GLVER--></div>
 
  </form>
 
@@ -5700,7 +5700,7 @@ function linVisakSec(vis){const L=Object.keys(vis).filter(x=>vis[x]>0).sort((a,b
 /* Kanister 5 – interna dostava drugom komercijalisti (6.12.2026) */
 function k5Dat(){return S.paking[S.mesec]?.k5||{}}
 function k5Int(){return !!k5Dat().interna}
-function k5Html(u){const z=k5Dat(),e=esc,Z=verZaposleni()||[];const doza=u.reduce((a,r)=>a+r.ukupno,0);
+function k5Html(u){const z=k5Dat(),e=esc,Z=komLjudi();const doza=u.reduce((a,r)=>a+r.ukupno,0);
   let h='<div class="pk-ibox"><label class="pk-ich"><input type="checkbox" data-k5int'+(z.interna?" checked":"")+' data-gtip="Kanister 5 ide drugom komercijalisti (interna dostava). On se zadužuje za seme iz K5."> 🚚 Interna dostava – K5 se predaje drugom komercijalisti</label>';
   if(z.interna){h+='<div class="pk-irow"><span>Komercijalista:</span><select id="k5kome" data-gtip="Kome se predaje kanister 5 – on se automatski zadužuje za to seme"'+(z.dostavljeno?" disabled":"")+'><option value="">Izaberi…</option>'+Z.map(x=>'<option'+(x===z.kome?" selected":"")+'>'+e(x)+'</option>').join("")+'</select>';
     if(z.kome){const st=z.zaduzeno?.stavke||[],sd=st.reduce((a,x)=>a+num(x.kol),0);
@@ -7135,10 +7135,10 @@ document.addEventListener("input",e=>{if(e.target.id==="gtQ"){S.gtQ=e.target.val
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="novac"){S.gtKl=null;render()}});
 </script>
 
-<script src="markice.js?v=1796774263"></script>
-<script src="../zajednicko/gl-citac.js?v=1796774263"></script>
-<script src="lager-robe.js?v=1796774263"></script>
-<script src="mk-jezik.js?v=1796774263"></script>
+<script src="markice.js?v=1796774384"></script>
+<script src="../zajednicko/gl-citac.js?v=1796774384"></script>
+<script src="lager-robe.js?v=1796774384"></script>
+<script src="mk-jezik.js?v=1796774384"></script>
 <style>/* Linija – desno: kontakt u jednom širem redu, ispod šta je poručeno, ispod plavo polje za porudžbinu (8.12.2026) */
 .lin-right .lin-2{grid-template-columns:1fr!important;gap:6px!important}
 .lin-right .lin-box .lin-info{display:flex!important;flex-wrap:wrap;gap:4px 22px}
@@ -7200,7 +7200,7 @@ document.addEventListener("focusout",e=>{if(!S.rOdl||!e.target.closest||!e.targe
 document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches("#sheet [data-cg],#sheet [data-q]")||!document.querySelector("#sheet [data-cg]"))return;let uk=0;
  document.querySelectorAll("#sheet [data-cg]").forEach(c=>{const i=c.dataset.cg,q=document.querySelector('#sheet [data-q="'+i+'"]'),v=numIz(c.value)*num(q?q.value:0),b=document.querySelector('#sheet [data-cgu="'+i+'"]');uk+=v;if(b)b.textContent=v?"= "+din(v):""});
  let u=document.getElementById("cgUk");if(!u&&uk){const it=document.getElementById("items");if(it){it.insertAdjacentHTML("afterend",'<p class="note cg-uk" style="margin:0;font-weight:700">Ukupno za gotovinu (sa PDV-om): <span id="cgUk"></span></p>');u=document.getElementById("cgUk")}}if(u)u.textContent=din(uk)});</script>
-<script src="pomoc.js?v=1796774263"></script>
+<script src="pomoc.js?v=1796774384"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7221,8 +7221,8 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-prisustvo.js?v=1796774263"></script>
-<script src="../zajednicko/gl-trazi.js?v=1796774263"></script><script src="../zajednicko/gl-osvezi.js?v=1796774263"></script>
+<script src="../zajednicko/gl-prisustvo.js?v=1796774384"></script>
+<script src="../zajednicko/gl-trazi.js?v=1796774384"></script><script src="../zajednicko/gl-osvezi.js?v=1796774384"></script>
 <style>/* PRIPREMA – žuto polje kao plavo (8.12.2026) */
 .pk-sek{border:3px solid #eab308!important;background:#fde047!important;border-radius:12px!important;padding:8px 10px!important;margin:8px 0 0!important}
 .pk-sek>h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem!important;font-weight:800;color:#713f12;letter-spacing:.02em;margin:0 0 6px!important;text-transform:none}
@@ -7266,7 +7266,7 @@ new MutationObserver(()=>pkSirina()).observe(document.body,{childList:true,subtr
 <script>/* PRIPREMA – ostala roba za dostavu: unos artikla, količine i kome ide; interna dostava zadužuje interni magacin komercijaliste koji prima (8.12.2026) */
 function pkOuL(){return (S.paking[S.mesec]?.ostalo||[]).slice()}
 function pkOuArt(){return (S.art||[]).filter(a=>a.aktivan!==false&&a.naziv&&!jeSeme(a.naziv)).map(a=>a.naziv).sort((a,b)=>a.localeCompare(b,"sr"))}
-function pkOuKom(){let L=[];try{L=intKomList()||[]}catch(e){}if(!L.length)L=verZaposleni()||[];return L.filter(z=>z!==S.me).concat(L.includes(S.me)?[]:[])}
+function pkOuKom(){return komLjudi()}
 function pkOuHtml(){const L=pkOuL(),n=S.pkOuN||{art:"",kol:"",kome:"",nap:"",int:""};const e=esc;
  let h='<div class="pk-ou">';
  if(L.length)h+=L.map((r,i)=>'<div class="pk-our'+(r.interna?' pk-oui':'')+'"><b>'+e(r.kol)+'</b><span>'+e(r.art)+'</span><small>'+(r.interna?'🚚 interna → <b>'+e(r.kome||"?")+'</b>'+(r.potvrda?' · <span class="pk-ouok">✓ zadužen '+e(fmtDT(r.potvrda.vreme))+'</span>':' · <i>čeka potvrdu</i>'):'→ '+e(r.nap||"—"))+(r.interna&&r.nap?' · '+e(r.nap):'')+'</small><span class="pk-oua">'+(r.interna&&!r.potvrda?'<button type="button" class="btn sitno pri" data-act="pkoupot" data-i="'+i+'">✓ Potvrdi: zaduži '+e(r.kome||"")+'</button>':'')+(!r.potvrda?'<button type="button" class="pk-x" data-act="pkoudel" data-i="'+i+'" title="Obriši">×</button>':'')+'</span></div>').join("");
@@ -7411,7 +7411,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 <script>/* Pošalji na liniju dostave: porudžbina van linije (kurir, vanredna…) prelazi na izabranu liniju i mesec, do kupca ili interno (9.12.2026) */
 function verPoslHtml(p){if(!p||verLinSamo(p)||!p.klijentId||p.isporuka||p.ver?.dostava||p.ver?.status)return"";const o=S.poslO===p.id;
  if(!o)return'<div class="vposl"><button type="button" class="btn pri" data-act="vposlotv">🚚 Pošalji na liniju dostave</button><small>ako je kupac blizu neke linije – roba ide sa linijom umesto kurirom</small></div>';
- const k=(S.klijentiSvi||[]).find(x=>x.id===p.klijentId)||{},Z=verZaposleni()||[],m0=S.mesec,mes=[0,1,2].map(i=>{const d=new Date(+m0.slice(0,4),+m0.slice(5,7)-1+i,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}),f=S.poslF||{};
+ const k=(S.klijentiSvi||[]).find(x=>x.id===p.klijentId)||{},Z=komLjudi(),m0=S.mesec,mes=[0,1,2].map(i=>{const d=new Date(+m0.slice(0,4),+m0.slice(5,7)-1+i,1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}),f=S.poslF||{};
  return'<div class="vposl vposl-o"><div class="vposl-h">🚚 Pošalji na liniju dostave</div><div class="vposl-r"><label>Linija<select id="vpLin"><option value="">Izaberi liniju…</option>'+S.linije.map(l=>'<option value="'+esc(l.id)+'"'+((f.lin||k.linijaId)===l.id?" selected":"")+'>Linija '+esc(l.naziv)+'</option>').join("")+'</select></label><label>Mesec dostave<select id="vpMes">'+mes.map(m=>'<option value="'+m+'"'+((f.mes||m0)===m?" selected":"")+'>'+esc(mLabel(m))+'</option>').join("")+'</select></label><label>Kako<select id="vpKako"><option value="kupac"'+(f.kako!=="interna"?" selected":"")+'>Do krajnjeg kupca</option><option value="interna"'+(f.kako==="interna"?" selected":"")+'>🚚 Interna dostava – drugom komercijalisti</option></select></label>'+(f.kako==="interna"?'<label>Komercijalista<select id="vpKome"><option value="">Izaberi…</option>'+Z.map(z=>'<option'+(z===f.kome?" selected":"")+'>'+esc(z)+'</option>').join("")+'</select></label>':'')+'</div><div class="vposl-f"><button type="button" class="btn" data-act="vposlotv">Odustani</button><button type="button" class="btn pri" data-act="vposlok">✓ Pošalji na liniju</button></div></div>'}
 function vpSync(){S.poslF={lin:$("#vpLin")?.value||"",mes:$("#vpMes")?.value||"",kako:$("#vpKako")?.value||"kupac",kome:$("#vpKome")?.value||""}}
 document.addEventListener("change",e=>{if(e.target.id==="vpKako"){vpSync();if(D&&D.ver)verOpen(D.ver)}else if(/^vp(Lin|Mes|Kome)$/.test(e.target.id))vpSync()});
@@ -7435,6 +7435,10 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
 <style>tr.por-prosl td{opacity:.5;background:#e2e8f0!important}tr.por-prosl:hover td{opacity:.75}</style>
 <style>.por-r.por-prosl{opacity:.5;background:#e2e8f0!important}.por-r.por-prosl:hover{opacity:.8}</style>
 <style>.lin-por .prf-ok-gl,.vsh-por .prf-ok-gl{display:none!important}#sheet .prf-ok-gl{display:flex;justify-content:flex-end;margin-top:10px;padding-top:10px;border-top:1px dashed #93c5fd}#sheet .prf-ok-gl .lin-por-ok{background:#2563eb;border-color:#2563eb;color:#fff;font-size:1rem;padding:9px 22px}</style>
+<script>/* komercijalisti iz kartice Komercijalisti (ime i prezime), bez Office naloga (9.12.2026) */
+function komLjudi(){const off=x=>/office|^admin/i.test(String(x||""));let L=(S.komList||[]).filter(p=>p&&p.aktivan!==false).map(p=>[p.ime,p.prezime].filter(Boolean).join(" ").trim()).filter(x=>x&&!off(x));
+ if(!L.length)L=(verZaposleni()||[]).filter(x=>x&&!off(x));return [...new Set(L)].sort((a,b)=>a.localeCompare(b,"sr"))}
+</script>
 </body>
 
 </html>
