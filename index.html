@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796721503"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796721873"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab App</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111"><link rel="apple-touch-icon" href="porudzbenica/ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -76,6 +76,7 @@ h2.cap::before{display:none}
 <h1 id="hi">Dobro došli</h1><p class="sub">Greenlab App · izaberite modul.</p>
 <section id="izv" hidden style="margin:0 0 26px"><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px"><h2 class="cap">Porudžbine · <span id="izvMes"></span></h2><span class="ext"><a href="porudzbenica/">Otvori porudžbine →</a></span></div>
 <div class="stats" id="izvStat"></div><p id="izvFaze" style="margin:8px 0 0;color:var(--mut);font-size:.82rem"></p></section>
+<section id="glpS" hidden style="margin:0 0 26px"><h2 class="cap" style="margin-bottom:10px">🟢 Ko je sada u aplikaciji</h2><div id="glpU"></div></section>
 <h2 class="cap" style="margin-bottom:12px">Moduli</h2>
 <div class="grid" id="tiles"></div>
 <section class="kv" id="kv" hidden><h2 class="cap">👥 Ko šta vidi u Kretanju robe</h2><p style="margin:6px 0 4px;color:var(--mut);font-size:.8rem">Čekirajte kartice koje osoba vidi. Čuva se odmah, a važi kad ta osoba sledeći put otvori ili osveži aplikaciju. Statistika, Komercijalisti i Podešavanja su uvek samo vaši; Poslovna baza takođe.</p><div id="kvL"></div></section>
@@ -99,7 +100,7 @@ const MODULI=[
 const err=c=>({"auth/invalid-credential":"Pogrešan mejl ili šifra.","auth/too-many-requests":"Previše pokušaja. Sačekajte par minuta.","auth/network-request-failed":"Nema interneta."}[c]||"Prijava nije uspela ("+c+").");
 $("#lf").addEventListener("submit",async e=>{e.preventDefault();$("#msg").textContent="";try{await auth.signInWithEmailAndPassword($("#lm").value.trim(),$("#lp").value)}catch(x){$("#msg").textContent=err(x.code)}});
 $("#lr").addEventListener("click",async()=>{const m=$("#lm").value.trim();if(!m){$("#msg").textContent="Upišite mejl, pa kliknite ponovo.";return}try{await auth.sendPasswordResetEmail(m);$("#msg").style.color="#111";$("#msg").textContent="Poslat je mejl sa linkom za novu šifru."}catch(x){$("#msg").style.color="";$("#msg").textContent=err(x.code)}});
-$("#out").addEventListener("click",()=>auth.signOut());
+$("#out").addEventListener("click",async()=>{try{if(window.GLP)await GLP.odjava()}catch(e){}auth.signOut()});
 function tile(m){const el=document.createElement(m.uskoro?"div":"a");el.className="tile"+(m.uskoro?" soon":"");if(!m.uskoro){el.href=m.href;if(m.novi){el.target="_blank";el.rel="noopener"}}
  el.innerHTML='<div class="ico">'+ICO[m.ico]+'</div>';const h=document.createElement("h2");h.textContent=m.naziv;const p=document.createElement("p");p.textContent=m.opis;el.append(h,p);
  const t=document.createElement("span");t.className="tag"+(m.samoAdmin?" adm":"");t.textContent=m.uskoro?"Uskoro":m.samoAdmin?"Samo administrator":"Ceo tim";el.append(t);
@@ -111,7 +112,7 @@ auth.onAuthStateChanged(async u=>{if(!u){$("#lnk").hidden=true;$("#kv").hidden=t
  if(!d){T.innerHTML='<div class="empty"><b>Nemate pristup modulima.</b><br>Javite administratoru da vas doda na spisak.</div>';return}
  const _ime=d.ime||d.IME||d.Ime||"";$("#hi").textContent="Dobro došli"+(_ime?", "+_ime:"");
  const admin=d.uloga==="admin";const dozv=Array.isArray(d.moduli)?d.moduli:null;
- const vid=MODULI.filter(m=>(!m.samoAdmin||admin)&&(admin||!dozv||dozv.includes(m.id)||m.uskoro));vid.forEach(m=>T.append(tile(m)));if(admin){linkovi();koVidi()}else{$("#lnk").hidden=true;$("#kv").hidden=true}
+ const vid=MODULI.filter(m=>(!m.samoAdmin||admin)&&(admin||!dozv||dozv.includes(m.id)||m.uskoro));vid.forEach(m=>T.append(tile(m)));if(admin){linkovi();koVidi();if(window.GLP){$("#glpS").hidden=false;GLP.uzivo($("#glpU"))}}else{$("#lnk").hidden=true;$("#kv").hidden=true}
  if(vid.some(m=>m.id==="porudzbenica"))izvestaj()});
 /* 🔗 Važni linkovi – samo administrator (8.12.2026) */
 const APP="https://greeninfoserbia.github.io/greenlab-portal/",FB="https://console.firebase.google.com/project/greenlab-porudzbenica/";
@@ -167,4 +168,4 @@ function izvestaj(){const t=new Date(),mes=t.getFullYear()+"-"+String(t.getMonth
   $("#izvStat").innerHTML=[[P.length,"porudžbina ukupno","#111"],[posl,"poslato","#16a34a"],[ceka,"na čekanju","#c8102e"]].map(([n,l,b])=>`<div class="stat" style="--c:${b}"><b>${n}</b><span>${l}</span></div>`).join("");
   $("#izvFaze").textContent=ceka?`Na čekanju: ${c[0]} čeka prijem · ${c[1]} čeka pripremu · ${c[2]} čeka dostavu`:"";
   $("#izv").hidden=false},()=>{$("#izv").hidden=true})}
-</script><script src="zajednicko/gl-osvezi.js?v=1796721503"></script></body></html>
+</script><script src="zajednicko/gl-prisustvo.js?v=1796721873"></script><script src="zajednicko/gl-osvezi.js?v=1796721873"></script></body></html>
