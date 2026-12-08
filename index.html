@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796719457"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796719866"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab App</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111"><link rel="apple-touch-icon" href="porudzbenica/ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,6 +45,13 @@ h2.cap::before{display:none}
 .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:2px;position:relative;overflow:hidden}
 .stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
 .stat b{font-size:1.7rem;font-weight:400;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.stat span{color:var(--mut);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em}
+.lnk{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;max-width:720px}
+.lnk h2.cap{margin-bottom:6px}.lnk table{width:100%;border-collapse:collapse;font-size:.84rem}
+.lnk td{padding:6px 4px;border-bottom:1px solid #f0f0ee;vertical-align:middle}.lnk tr:last-child td{border-bottom:0}
+.lnk td:first-child{color:var(--mut);white-space:nowrap;width:1%;padding-right:12px}.lnk a{color:var(--ink);word-break:break-all;text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
+.lnk code{font-family:Consolas,monospace;font-size:.82rem;word-break:break-all}.lnk .kp{font:inherit;font-size:.72rem;border:1px solid #ccc;background:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;white-space:nowrap}
+.lnk .kp:hover{border-color:var(--red);color:var(--red)}.lnk .gr td{padding-top:10px;font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);border-bottom:1px solid var(--ink)}
+@media(max-width:560px){.lnk td:first-child{white-space:normal}}
 .foot{margin:40px 0 20px;text-align:center;color:var(--mut);font-size:.75rem;letter-spacing:.06em}
 @media (max-width:640px){.top .slogan{display:none}h1{font-size:1.35rem}}
 @media (max-width:520px){.stats{gap:8px}.stat{padding:10px}.stat b{font-size:1.35rem}}
@@ -65,6 +72,7 @@ h2.cap::before{display:none}
 <div class="stats" id="izvStat"></div><p id="izvFaze" style="margin:8px 0 0;color:var(--mut);font-size:.82rem"></p></section>
 <h2 class="cap" style="margin-bottom:12px">Moduli</h2>
 <div class="grid" id="tiles"></div>
+<section class="lnk" id="lnk" hidden><h2 class="cap">🔗 Važni linkovi</h2><table id="lnkT"></table></section>
 <p class="foot">GREENLAB DOO · SEDIŠTE KRALJEVO (ŽIČA 53) · PREDSTAVNIŠTVO BEOGRAD, PRERADOVIĆEVA 4</p>
 </main></div>
 <script src="brend.js"></script>
@@ -89,15 +97,39 @@ function tile(m){const el=document.createElement(m.uskoro?"div":"a");el.classNam
  el.innerHTML='<div class="ico">'+ICO[m.ico]+'</div>';const h=document.createElement("h2");h.textContent=m.naziv;const p=document.createElement("p");p.textContent=m.opis;el.append(h,p);
  const t=document.createElement("span");t.className="tag"+(m.samoAdmin?" adm":"");t.textContent=m.uskoro?"Uskoro":m.samoAdmin?"Samo administrator":"Ceo tim";el.append(t);
  const w=document.createElement("div");w.style.display="grid";w.style.gap="8px";w.append(el);if(m.dodatak){const d=document.createElement("div");d.className="ext";d.innerHTML=m.dodatak;d.style.paddingLeft="6px";w.append(d)}return w}
-auth.onAuthStateChanged(async u=>{if(!u){$("#app").hidden=true;$("#login").hidden=false;return}
+auth.onAuthStateChanged(async u=>{if(!u){$("#lnk").hidden=true;$("#app").hidden=true;$("#login").hidden=false;return}
  $("#login").hidden=true;$("#app").hidden=false;$("#who").textContent=u.email;
  let d=null;try{const s=await db.doc("dozvoljeni/"+u.email.toLowerCase()).get();d=s.exists?s.data():null}catch(e){}
  const T=$("#tiles");T.innerHTML="";
  if(!d){T.innerHTML='<div class="empty"><b>Nemate pristup modulima.</b><br>Javite administratoru da vas doda na spisak.</div>';return}
  const _ime=d.ime||d.IME||d.Ime||"";$("#hi").textContent="Dobro došli"+(_ime?", "+_ime:"");
  const admin=d.uloga==="admin";const dozv=Array.isArray(d.moduli)?d.moduli:null;
- const vid=MODULI.filter(m=>(!m.samoAdmin||admin)&&(admin||!dozv||dozv.includes(m.id)||m.uskoro));vid.forEach(m=>T.append(tile(m)));
+ const vid=MODULI.filter(m=>(!m.samoAdmin||admin)&&(admin||!dozv||dozv.includes(m.id)||m.uskoro));vid.forEach(m=>T.append(tile(m)));if(admin)linkovi();else $("#lnk").hidden=true;
  if(vid.some(m=>m.id==="porudzbenica"))izvestaj()});
+/* 🔗 Važni linkovi – samo administrator (8.12.2026) */
+const APP="https://greeninfoserbia.github.io/greenlab-portal/",FB="https://console.firebase.google.com/project/greenlab-porudzbenica/";
+const LINKOVI=[["Aplikacije"],
+ ["Greenlab App (za nas)",APP,"Instalira se odavde: Chrome/Edge → ikonica za instaliranje u adresnoj traci; telefon → ⋮ → Instaliraj aplikaciju"],
+ ["Aplikacija za klijente",APP+"narucivanje/","Ovaj link se šalje klijentu. Android: Chrome → ⋮ → Instaliraj aplikaciju · iPhone: Safari → Deli → Dodaj na početni ekran"],
+ ["Kretanje robe (direktno)",APP+"porudzbenica/"],
+ ["Poslovna baza (direktno)",APP+"poslovna/"],
+ ["Baza podataka (Firebase)"],
+ ["Baza – podaci",FB+"firestore/databases/-default-/data"],
+ ["Baza – pravila (Rules)",FB+"firestore/databases/-default-/rules"],
+ ["Korisnici i lozinke",FB+"authentication/users"],
+ ["Kod i objavljivanje"],
+ ["GitHub – kod aplikacije","https://github.com/greeninfoserbia/greenlab-portal"],
+ ["Folderi na računaru"],
+ ["Originali dokumenata",null,"C:\\GREENLAB APP"],
+ ["Fajlovi za Claude",null,"C:\\Claude\\Greenlab_Vladimir\\Greenlab_Vladimir\\ZA CLAUDE (prečica na Desktopu)"],
+ ["Program za markice",null,"Desktop\\GREENLAB PROGRAM MARKICE"]];
+function linkovi(){const T=$("#lnkT");T.innerHTML="";LINKOVI.forEach(([n,u,o])=>{const tr=document.createElement("tr");
+  if(u===undefined){tr.className="gr";const td=document.createElement("td");td.colSpan=3;td.textContent=n;tr.append(td);T.append(tr);return}
+  const a=document.createElement("td");a.textContent=n;const b=document.createElement("td"),c=document.createElement("td");c.style.width="1%";const txt=u||o;
+  if(u){const l=document.createElement("a");l.href=u;l.target="_blank";l.rel="noopener";l.textContent=u.replace(/^https:\/\//,"");b.append(l);if(o){const sm=document.createElement("div");sm.style.cssText="color:var(--mut);font-size:.74rem;margin-top:2px";sm.textContent=o;b.append(sm)}}
+  else{const cd=document.createElement("code");cd.textContent=o;b.append(cd)}
+  const k=document.createElement("button");k.className="kp";k.type="button";k.textContent="Kopiraj";k.addEventListener("click",async()=>{const v=u||o.replace(/ \(.*\)$/,"");try{await navigator.clipboard.writeText(v);k.textContent="✓ Kopirano"}catch(e){prompt("Kopirajte:",v)}setTimeout(()=>k.textContent="Kopiraj",1800)});c.append(k);
+  tr.append(a,b,c);T.append(tr)});$("#lnk").hidden=false}
 /* Izveštaj o porudžbinama za tekući mesec: ukupno, poslato (dostava potvrđena), na čekanju */
 const MES=["januar","februar","mart","april","maj","jun","jul","avgust","septembar","oktobar","novembar","decembar"];
 let izvUn=null;
@@ -110,4 +142,4 @@ function izvestaj(){const t=new Date(),mes=t.getFullYear()+"-"+String(t.getMonth
   $("#izvStat").innerHTML=[[P.length,"porudžbina ukupno","#111"],[posl,"poslato","#16a34a"],[ceka,"na čekanju","#c8102e"]].map(([n,l,b])=>`<div class="stat" style="--c:${b}"><b>${n}</b><span>${l}</span></div>`).join("");
   $("#izvFaze").textContent=ceka?`Na čekanju: ${c[0]} čeka prijem · ${c[1]} čeka pripremu · ${c[2]} čeka dostavu`:"";
   $("#izv").hidden=false},()=>{$("#izv").hidden=true})}
-</script><script src="zajednicko/gl-osvezi.js?v=1796719457"></script></body></html>
+</script><script src="zajednicko/gl-osvezi.js?v=1796719866"></script></body></html>
