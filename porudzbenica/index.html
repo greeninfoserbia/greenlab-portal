@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1796720495">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796720513">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -2093,14 +2093,14 @@ function linija(){return S.linije.find(l=>l.id===S.linijaId)}
 
 const SAMO_ADMIN=["statistika","komercijalisti","podesavanja"];
 
-const jeOffice=()=>/^(greenlabs+)?office(s*d+)?$/i.test(String(S.me||"").trim()),OFFICE_TABS=["porudzbine","radnilist","klijenti","uputstva","cenovnik","brojevi","markice"],OFFICE_NV=["kg"],GL_TEST=true/* faza testiranja: admin briše i isporučene/fakturisane porudžbine; posle testa staviti false */,KOM_TABS=["porudzbine","utovar","ruta","klijenti","beleske","uputstva","cenovnik","interno","bikovi","poruke"],jeKomerc=()=>!!S.me&&!S.admin&&!jeOffice();
+const jeOffice=()=>/^(greenlab\s+)?office(\s*\d+)?$/i.test(String(S.me||"").trim()),OFFICE_TABS=["porudzbine","radnilist","klijenti","uputstva","cenovnik","brojevi","markice"],OFFICE_NV=["kg"],GL_TEST=true/* faza testiranja: admin briše i isporučene/fakturisane porudžbine; posle testa staviti false */,KOM_TABS=["porudzbine","utovar","ruta","klijenti","beleske","uputstva","cenovnik","interno","bikovi","poruke"],jeKomerc=()=>!!S.me&&!S.admin&&!jeOffice();
 /* 8.12.2026: administrator na početnoj strani Greenlab App-a čekira kartice po osobi (dozvoljeni/{mejl}.kartice) – to važi umesto podrazumevanog */
 const tabOk=t=>(!S.admin&&Array.isArray(S.mojeKartice)&&!SAMO_ADMIN.includes(t))?(t!=="pozivi"&&S.mojeKartice.includes(t==="ruta"?"utovar":t==="cash"||t==="kartica"?"novac":t)):tabOk0(t);
 const tabOk0=t=>t!=="pozivi"&&(t!=="interno"||S.admin||(typeof intKomList==="function"&&intKomList().includes(S.me)))&&(jeOffice()?OFFICE_TABS.includes(t):true)&&(jeKomerc()?KOM_TABS.includes(t):true)&&(S.admin||!SAMO_ADMIN.includes(t)||(t==="podesavanja"&&!S.me));
 
 /* Ime komercijaliste se uzima iz mejla prijave (spisak Komercijalisti → Mejl za prijavu) */
 
-function meIzPrijave(){try{const em=String(firebase.auth().currentUser?.email||"").toLowerCase();if(!em)return;const ZZ=(S.komList||[]).filter(x=>kmMejl(x)===em||String(x.mejl1||"").toLowerCase()===em),z=ZZ.length>1?(ZZ.find(x=>!/^(greenlabs+)?office(s*d+)?$/i.test(String(x.ime||"").trim()))||ZZ[0]):ZZ[0];if(!z)return;
+function meIzPrijave(){try{const em=String(firebase.auth().currentUser?.email||"").toLowerCase();if(!em)return;const ZZ=(S.komList||[]).filter(x=>kmMejl(x)===em||String(x.mejl1||"").toLowerCase()===em),z=ZZ.length>1?(ZZ.find(x=>!/^(greenlab\s+)?office(\s*\d+)?$/i.test(String(x.ime||"").trim()))||ZZ[0]):ZZ[0];if(!z)return;
 
   const ime=(S.kom||[]).find(n=>n.toLowerCase()===String(z.ime||"").toLowerCase())||(S.kom||[]).find(n=>n.toLowerCase()===kmIme(z).toLowerCase())||z.ime||kmIme(z);
 
@@ -6735,7 +6735,7 @@ function intIzKo(p){return p.izIntKo||(p.izInt?p.kome:"")||""}
 function intPravaL(){if(Array.isArray(S.intPrava))return S.intPrava.filter(x=>x&&x.ko);const Z=verZaposleni()||[];const ko=Z.find(z=>/^aleksandar\b/i.test(String(z).trim()))||"Aleksandar Vidic";return[{ko,naziv:"Aleksandar Vidic"}]}
 function intKomList(){return intPravaL().map(x=>x.ko)}
 function intNaz(ko){const x=intPravaL().find(y=>y.ko===ko);return "Interni magacin_"+(x?.naziv||ko)}
-function intPravaHtml(){if(!S.admin)return"";const e=esc,Z=(verZaposleni()||[]).filter(z=>!/^(greenlabs+)?office(s*d+)?$/i.test(String(z).trim())),P=intPravaL();
+function intPravaHtml(){if(!S.admin)return"";const e=esc,Z=(verZaposleni()||[]).filter(z=>!/^(greenlab\s+)?office(\s*\d+)?$/i.test(String(z).trim())),P=intPravaL();
   return '<div class="sec"><h3>📁 Prava za interni magacin <small>koji komercijalista ima svoj interni magacin</small></h3>'+Z.map((z,i)=>{const x=P.find(y=>y.ko===z);return '<div class="addrow" style="align-items:center"><label style="display:flex;gap:6px;align-items:center;min-width:180px;font-weight:600"><input type="checkbox" data-ipk="'+i+'" value="'+e(z)+'"'+(x?" checked":"")+'> '+e(z)+'</label><input class="big" data-ipn="'+i+'" placeholder="ime i prezime za naziv magacina" value="'+e(x?.naziv||"")+'" aria-label="Naziv magacina"></div>'}).join("")+'<button class="btn pri" data-act="ipsave" title="Čuva ko ima interni magacin">Sačuvaj prava</button><p class="note" style="margin:0">Naziv magacina je „Interni magacin_ime i prezime“. Ko nije čekiran, nema interni magacin.</p></div>'}
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest('[data-act="ipsave"]');if(!b||!S.admin)return;
   const L=[...document.querySelectorAll("[data-ipk]")].filter(c=>c.checked).map(c=>({ko:c.value,naziv:(document.querySelector('[data-ipn="'+c.dataset.ipk+'"]')?.value||"").trim()||c.value}));
@@ -6994,10 +6994,10 @@ document.addEventListener("input",e=>{if(e.target.id==="gtQ"){S.gtQ=e.target.val
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="novac"){S.gtKl=null;render()}});
 </script>
 
-<script src="markice.js?v=1796720495"></script>
-<script src="../zajednicko/gl-citac.js?v=1796720495"></script>
-<script src="lager-robe.js?v=1796720495"></script>
-<script src="mk-jezik.js?v=1796720495"></script>
+<script src="markice.js?v=1796720513"></script>
+<script src="../zajednicko/gl-citac.js?v=1796720513"></script>
+<script src="lager-robe.js?v=1796720513"></script>
+<script src="mk-jezik.js?v=1796720513"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7018,6 +7018,6 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-osvezi.js?v=1796720495"></script></body>
+<script src="../zajednicko/gl-osvezi.js?v=1796720513"></script></body>
 
 </html>
