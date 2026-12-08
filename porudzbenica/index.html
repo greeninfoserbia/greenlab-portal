@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1796719866">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796720018">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -1626,7 +1626,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->08.12.2026 09:51<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->08.12.2026 09:53<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1815,7 +1815,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->08.12.2026 09:51<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->08.12.2026 09:53<!--/GLVER--></div>
 
  </form>
 
@@ -2094,7 +2094,9 @@ function linija(){return S.linije.find(l=>l.id===S.linijaId)}
 const SAMO_ADMIN=["statistika","komercijalisti","podesavanja"];
 
 const jeOffice=()=>/^office$/i.test(String(S.me||"").trim()),OFFICE_TABS=["porudzbine","radnilist","klijenti","uputstva","cenovnik","brojevi","markice"],OFFICE_NV=["kg"],GL_TEST=true/* faza testiranja: admin briše i isporučene/fakturisane porudžbine; posle testa staviti false */,KOM_TABS=["porudzbine","utovar","ruta","klijenti","beleske","uputstva","cenovnik","interno","bikovi","poruke"],jeKomerc=()=>!!S.me&&!S.admin&&!jeOffice();
-const tabOk=t=>t!=="pozivi"&&(t!=="interno"||S.admin||(typeof intKomList==="function"&&intKomList().includes(S.me)))&&(jeOffice()?OFFICE_TABS.includes(t):true)&&(jeKomerc()?KOM_TABS.includes(t):true)&&(S.admin||!SAMO_ADMIN.includes(t)||(t==="podesavanja"&&!S.me));
+/* 8.12.2026: administrator na početnoj strani Greenlab App-a čekira kartice po osobi (dozvoljeni/{mejl}.kartice) – to važi umesto podrazumevanog */
+const tabOk=t=>(!S.admin&&Array.isArray(S.mojeKartice)&&!SAMO_ADMIN.includes(t))?(t!=="pozivi"&&S.mojeKartice.includes(t==="ruta"?"utovar":t==="cash"||t==="kartica"?"novac":t)):tabOk0(t);
+const tabOk0=t=>t!=="pozivi"&&(t!=="interno"||S.admin||(typeof intKomList==="function"&&intKomList().includes(S.me)))&&(jeOffice()?OFFICE_TABS.includes(t):true)&&(jeKomerc()?KOM_TABS.includes(t):true)&&(S.admin||!SAMO_ADMIN.includes(t)||(t==="podesavanja"&&!S.me));
 
 /* Ime komercijaliste se uzima iz mejla prijave (spisak Komercijalisti → Mejl za prijavu) */
 
@@ -2474,7 +2476,7 @@ async function init(){
 
   db.collection("paking").onSnapshot(s=>{S.pakSvi=s.docs.map(d=>({id:d.id,...d.data()}));render()},err);
 
-  try{const em=String(firebase.auth().currentUser?.email||"").toLowerCase();if(em)db.doc("dozvoljeni/"+em).get().then(s=>{if(s.exists&&s.data().uloga==="klijent"){document.body.innerHTML='<div style="max-width:420px;margin:60px auto;font:16px system-ui;padding:20px;border:1px solid #ddd;border-radius:12px;background:#fff"><h2>Ovo je nalog klijenta</h2><p>Za poručivanje koristite aplikaciju <a href="../narucivanje/">Greenlab – Poručivanje</a>.</p></div>';firebase.auth().signOut();return}S.admin=!!(s.exists&&s.data().uloga==="admin");meIzPrijave();render();kmProveri();kmSpisak2026();kmOtvoriKartice();if(S.tab==="cenovnik"||S.tab==="komercijalisti")render()}).catch(()=>{})}catch(e){}
+  try{const em=String(firebase.auth().currentUser?.email||"").toLowerCase();if(em)db.doc("dozvoljeni/"+em).get().then(s=>{if(s.exists&&s.data().uloga==="klijent"){document.body.innerHTML='<div style="max-width:420px;margin:60px auto;font:16px system-ui;padding:20px;border:1px solid #ddd;border-radius:12px;background:#fff"><h2>Ovo je nalog klijenta</h2><p>Za poručivanje koristite aplikaciju <a href="../narucivanje/">Greenlab – Poručivanje</a>.</p></div>';firebase.auth().signOut();return}S.admin=!!(s.exists&&s.data().uloga==="admin");S.mojeKartice=(s.exists&&Array.isArray(s.data().kartice))?s.data().kartice:null;meIzPrijave();render();kmProveri();kmSpisak2026();kmOtvoriKartice();if(S.tab==="cenovnik"||S.tab==="komercijalisti")render()}).catch(()=>{})}catch(e){}
 
   db.collection("beleske").onSnapshot(s=>{S.beleske=s.docs.map(d=>({id:d.id,...d.data()}));if((S.tab==="beleske"||S.tab==="radnilist"||(S.tab==="markice"&&S.mkSeg==="radnilist"))&&!document.activeElement?.matches?.("input,textarea,select"))render()},err);
 
@@ -2552,7 +2554,7 @@ function render(){
 
   const ks=klijentiLinije();const pozvano=ks.filter(k=>porOf(k.id)?.ishod).length;
 
-  if(S.tab==="pozivi")S.tab="utovar";if(S.tab==="cash"){S.tab="novac";S.nvSeg="obr"}if(S.tab==="kartica"){S.tab="novac";S.nvSeg="kom"}if(!tabOk(S.tab))S.tab=(jeOffice()||jeKomerc())?"porudzbine":"pocetna";if(S.tab==="novac"&&jeOffice()&&!OFFICE_NV.includes(S.nvSeg))S.nvSeg="dug";
+  if(S.tab==="pozivi")S.tab="utovar";if(S.tab==="cash"){S.tab="novac";S.nvSeg="obr"}if(S.tab==="kartica"){S.tab="novac";S.nvSeg="kom"}if(!tabOk(S.tab)){const d0=(jeOffice()||jeKomerc())?"porudzbine":"pocetna";S.tab=tabOk(d0)?d0:(["pocetna","porudzbine","utovar","klijenti","poruke","uputstva","cenovnik","beleske","bikovi","pregled","novac","problemi","lager","interno","markice","radnilist","brojevi"].find(tabOk)||d0)}if(S.tab==="novac"&&jeOffice()&&!OFFICE_NV.includes(S.nvSeg))S.nvSeg="dug";
 
   try{nazadBar()}catch(e){}
 
@@ -6992,10 +6994,10 @@ document.addEventListener("input",e=>{if(e.target.id==="gtQ"){S.gtQ=e.target.val
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="novac"){S.gtKl=null;render()}});
 </script>
 
-<script src="markice.js?v=1796719866"></script>
-<script src="../zajednicko/gl-citac.js?v=1796719866"></script>
-<script src="lager-robe.js?v=1796719866"></script>
-<script src="mk-jezik.js?v=1796719866"></script>
+<script src="markice.js?v=1796720018"></script>
+<script src="../zajednicko/gl-citac.js?v=1796720018"></script>
+<script src="lager-robe.js?v=1796720018"></script>
+<script src="mk-jezik.js?v=1796720018"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7016,6 +7018,6 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-osvezi.js?v=1796719866"></script></body>
+<script src="../zajednicko/gl-osvezi.js?v=1796720018"></script></body>
 
 </html>
