@@ -1,0 +1,29 @@
+/* Greenlab App – dugme „🔄 Osveži“ u zaglavlju (8.12.2026).
+   Klik = učitava najnoviju verziju (bez Ctrl+Shift+R). Kad je objavljena nova verzija
+   (verzija.json se razlikuje od <meta name="gl-verzija"> ove strane), dugme postaje crveno:
+   „Nova verzija – osveži“. Provera na 3 minuta i kad se aplikacija vrati u prvi plan. */
+(function(){
+"use strict";
+const SRC=(document.currentScript&&document.currentScript.src)||location.href;
+const VURL=new URL("../verzija.json",SRC).href;
+const mv=document.querySelector('meta[name="gl-verzija"]');const MOJA=mv?mv.content:"";
+/* ukloni pomoćni parametar posle osvežavanja */
+try{const u=new URL(location.href);if(u.searchParams.has("osv")){u.searchParams.delete("osv");history.replaceState(history.state,"",u.pathname+(u.search||"")+u.hash)}}catch(e){}
+const st=document.createElement("style");st.textContent=`.gl-osv{font:inherit;font-size:.8rem;font-weight:600;line-height:1.2;border:1.5px solid #111;background:#fff;color:#111;border-radius:8px;padding:5px 10px;cursor:pointer;white-space:nowrap;min-height:32px}
+.gl-osv:hover{border-color:#c8102e;color:#c8102e}.gl-osv.nova{background:#c8102e;border-color:#c8102e;color:#fff;animation:glOsvP 1.6s ease-in-out infinite}
+.gl-osv.plut{position:fixed;top:8px;right:8px;z-index:50}@keyframes glOsvP{50%{box-shadow:0 0 0 6px rgba(200,16,46,.25)}}`;document.head.appendChild(st);
+function postavi(){if(document.getElementById("glOsv"))return;const b=document.createElement("button");b.id="glOsv";b.type="button";b.className="gl-osv";b.textContent="🔄 Osveži";b.title="Učitaj najnoviju verziju aplikacije";b.addEventListener("click",osvezi);
+  const ver=document.querySelector(".gl-ver-h"),sp=document.querySelector(".top .wrap .sp"),hw=document.querySelector("header .w"),tw=document.querySelector(".top .wrap");
+  if(ver)ver.after(b);else if(sp)sp.after(b);else if(hw)hw.appendChild(b);else if(tw)tw.appendChild(b);else{b.classList.add("plut");document.body.appendChild(b)}}
+async function osvezi(){const b=document.getElementById("glOsv");if(b){b.disabled=true;b.textContent="🔄 Osvežavam…"}
+  if(navigator.onLine!==false){
+    try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(r=>r.update().catch(()=>{})))}}catch(e){}
+    try{if(window.caches){const K=await caches.keys();await Promise.all(K.filter(n=>!/cdn/.test(n)).map(n=>caches.delete(n)))}}catch(e){}}
+  const u=new URL(location.href);u.searchParams.set("osv",Date.now().toString(36));location.replace(u.href)}
+async function proveri(){if(!MOJA||navigator.onLine===false)return;try{const r=await fetch(VURL+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
+  const b=document.getElementById("glOsv");if(b&&j&&j.v&&String(j.v)!==MOJA&&!b.classList.contains("nova")){b.classList.add("nova");b.textContent="🔄 Nova verzija – osveži";b.title="Objavljena je nova verzija ("+(j.vreme||"")+"). Kliknite da je učitate."}}catch(e){}}
+function start(){postavi();setTimeout(proveri,4000);setInterval(proveri,180000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)proveri()})}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+/* zaglavlje se ponekad iscrta ponovo – vrati dugme ako nestane */
+setInterval(()=>{if(!document.getElementById("glOsv"))postavi()},5000);
+})();
