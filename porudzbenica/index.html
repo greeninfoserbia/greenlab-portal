@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1796721873">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796721943">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -1626,7 +1626,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->08.12.2026 10:24<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->08.12.2026 10:25<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1815,7 +1815,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->08.12.2026 10:24<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->08.12.2026 10:25<!--/GLVER--></div>
 
  </form>
 
@@ -4544,7 +4544,7 @@ function renderKomercijalisti(){
 
   const tl=n=>n?`<a href="tel:${esc(String(n).replace(/[^0-9+]/g,""))}">${esc(n)}</a>`:"";const ml=x=>x?`<a href="mailto:${esc(x)}">${esc(x)}</a>`:"";
 
-  html+=L.length?`<div class="km-t"><table><thead><tr><th>Prezime i ime</th><th>Glavni kontakt</th><th>Mejl</th><th>Adresa</th><th>Pristup</th><th>Aktivnosti</th><th>Beleške i radnje</th>${S.admin?'<th class="km-a"><button class="btn sitno" data-act="kmnew">+ Novi</button></th>':""}</tr></thead><tbody>${L.map(p=>{const P=kmPr(p),A=p.aktivnosti||{};const ck=(n,t)=>S.admin?`<label class="km-act"><input type="checkbox" data-kmprava="${esc(p.id)}" data-kpolje="${n}"${A[n]?" checked":""}>${t}</label>`:`<span class="km-act ${A[n]?"on":""}">${A[n]?"✓ ":""}${t}</span>`;return`<tr><td><b>${esc(kmIme(p))}</b></td><td>${tl(p.mob1||p.mob2||p.fiksni)}</td><td>${ml(p.mejl1||P.m)}${P.m&&P.m!==String(p.mejl1||"").toLowerCase()?`<br><small class="note">prijava: ${esc(P.m)}</small>`:""}</td><td>${esc(p.adresa||"")}</td><td title="${esc(P.m||"")}"><span class="km-p ${P.ima?"da":"ne"}">${P.t}</span></td><td class="km-acts">${ck("noviKlijent","Novi klijent")} ${ck("priprema","Priprema")} ${ck("fakturisanje","Fakturisanje")}</td><td class="km-k">${(p.komentari||[]).length?`<button class="km-kb" data-act="kmkom" data-id="${esc(p.id)}" title="Prikaži sve beleške">${(p.komentari||[]).length} · ${esc(String(p.komentari[p.komentari.length-1].t).slice(0,28))}${String(p.komentari[p.komentari.length-1].t).length>28?"…":""}</button>`:""}${S.admin?`<button class="km-kb plus" data-act="kmkadd" data-id="${esc(p.id)}" title="Dodaj belešku">+ beleška</button>`:""}</td>${S.admin?`<td class="km-a"><button class="btn sitno" data-km="${esc(p.id)}">Izmeni</button>${P.m&&P.st==="admin"?`<button class="btn sitno" data-kmon="${esc(p.id)}" title="Napravi nalog ako ne postoji i pošalji mejl za lozinku">Mejl za lozinku</button>`:""}${P.m&&P.st!=="admin"?(P.ima?`<button class="btn sitno" data-kmoff="${esc(p.id)}">Ukini</button><button class="btn sitno" data-kmadm="${esc(p.id)}" title="Sva prava: brisanje, Reset, Podešavanja">Učini adminom</button>`:`<button class="btn sitno" style="border-color:#16a34a!important;color:#15803d!important" data-kmon="${esc(p.id)}">Daj pristup</button>`):""}</td>`:""}</tr>`}).join("")}</tbody></table></div>`+(S.kmOtv?(()=>{const p=kmNadji(S.kmOtv);return p?`<div class="sec km-kl"><h3>Beleške: ${esc(kmIme(p))} <small>${(p.komentari||[]).length}</small></h3>${(p.komentari||[]).slice().reverse().map(c=>`<div class="mrow"><span class="m">${esc(fmtDate(c.v))}</span><span>${esc(c.t)} <small class="note">${esc(c.ko||"")}</small></span></div>`).join("")||'<p class="note" style="margin:0">Nema beleški.</p>'}<button class="btn sitno" data-act="kmkx">Zatvori</button></div>`:""})():""):`<div class="empty">Još nema upisanih komercijalista.</div>`;
+  html+=L.length?`<div class="km-t"><table><thead><tr><th>Prezime i ime</th><th>Glavni kontakt</th><th>Mejl</th><th>Adresa</th><th>Pristup</th><th>Aktivnosti</th><th>Beleške i radnje</th>${S.admin?'<th class="km-a"><button class="btn sitno" data-act="kmnew">+ Novi</button></th>':""}</tr></thead><tbody>${L.map(p=>{const P=kmPr(p),A=p.aktivnosti||{};const ck=(n,t)=>S.admin?`<label class="km-act"><input type="checkbox" data-kmprava="${esc(p.id)}" data-kpolje="${n}"${A[n]?" checked":""}>${t}</label>`:`<span class="km-act ${A[n]?"on":""}">${A[n]?"✓ ":""}${t}</span>`;return`<tr><td><b>${esc(kmIme(p))}</b></td><td>${tl(p.mob1||p.mob2||p.fiksni)}</td><td>${ml(p.mejl1||P.m)}${P.m&&P.m!==String(p.mejl1||"").toLowerCase()?`<br><small class="note">prijava: ${esc(P.m)}</small>`:""}</td><td>${esc(p.adresa||"")}</td><td title="${esc(P.m||"")}"><span class="km-p ${P.ima?"da":"ne"}">${P.t}</span></td><td class="km-acts">${ck("noviKlijent","Novi klijent")} ${ck("priprema","Priprema")} ${ck("fakturisanje","Fakturisanje")}</td><td class="km-k">${(p.komentari||[]).length?`<button class="km-kb" data-act="kmkom" data-id="${esc(p.id)}" title="Prikaži sve beleške">${(p.komentari||[]).length} · ${esc(String(p.komentari[p.komentari.length-1].t).slice(0,28))}${String(p.komentari[p.komentari.length-1].t).length>28?"…":""}</button>`:""}${S.admin?`<button class="km-kb plus" data-act="kmkadd" data-id="${esc(p.id)}" title="Dodaj belešku">+ beleška</button>`:""}</td>${S.admin?`<td class="km-a"><button class="btn sitno" data-km="${esc(p.id)}">Izmeni</button>${P.m&&P.st==="admin"?`<button class="btn sitno" data-kmon="${esc(p.id)}" title="Napravi nalog ako ne postoji i pošalji mejl za lozinku">Mejl za lozinku</button>`:""}${P.m&&P.st!=="admin"?(P.ima?`<button class="btn sitno" data-kmpoz="${esc(p.id)}" title="Poruka sa linkom aplikacije i uputstvom za prijavu">📨 Poruka</button><button class="btn sitno" data-kmoff="${esc(p.id)}">Ukini</button><button class="btn sitno" data-kmadm="${esc(p.id)}" title="Sva prava: brisanje, Reset, Podešavanja">Učini adminom</button>`:`<button class="btn sitno" style="border-color:#16a34a!important;color:#15803d!important" data-kmon="${esc(p.id)}">Daj pristup</button>`):""}</td>`:""}</tr>`}).join("")}</tbody></table></div>`+(S.kmOtv?(()=>{const p=kmNadji(S.kmOtv);return p?`<div class="sec km-kl"><h3>Beleške: ${esc(kmIme(p))} <small>${(p.komentari||[]).length}</small></h3>${(p.komentari||[]).slice().reverse().map(c=>`<div class="mrow"><span class="m">${esc(fmtDate(c.v))}</span><span>${esc(c.t)} <small class="note">${esc(c.ko||"")}</small></span></div>`).join("")||'<p class="note" style="margin:0">Nema beleški.</p>'}<button class="btn sitno" data-act="kmkx">Zatvori</button></div>`:""})():""):`<div class="empty">Još nema upisanih komercijalista.</div>`;
 
   $("#main").innerHTML=html;
 
@@ -4598,15 +4598,15 @@ async function kmPrebaciMejl(p,od,na){let D=null;try{const s=await db.doc("dozvo
   catch(e){toast("Pristup nije prebačen ("+(e?.code||"greška")+")");return}
   let msg;try{const app2=firebase.apps.find(a=>a.name==="dodavanje")||firebase.initializeApp(firebase.app().options,"dodavanje");const a2=app2.auth();
     try{await a2.createUserWithEmailAndPassword(na,Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-")+"Aa!")}catch(e){if(e?.code!=="auth/email-already-in-use")throw e}
-    await a2.sendPasswordResetEmail(na);try{await a2.signOut()}catch(e){}msg="Pristup prebačen na "+na+". Tamo je stigao mejl za postavljanje lozinke."}
+    await glResetMejl(a2,na,GL_APP);try{await a2.signOut()}catch(e){}msg="Pristup prebačen na "+na+". Tamo je stigao mejl za postavljanje lozinke."}
   catch(e){msg="Pristup prebačen na "+na+", ali mejl za lozinku nije poslat ("+(e?.code||"greška")+") – kliknite „Mejl za lozinku“."}
-  toast(msg);S.kmDoz=S.kmDoz||{};delete S.kmDoz[od];kmProveri()}
+  toast(msg);S.kmDoz=S.kmDoz||{};delete S.kmDoz[od];kmProveri();kmPozivnica(p,na)}
 
 async function klAppPristup(kid){if(!S.admin)return;const k=(S.klijentiSvi||[]).find(x=>x.id===kid);if(!k)return;const m=($("#klAppMejl")?.value||"").trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){toast("Upiši ispravan mejl klijenta");$("#klAppMejl")?.focus();return}
   if(!confirm("Dati pristup aplikaciji za poručivanje: "+k.naziv+" ("+m+")?\nNa taj mejl stiže poruka za postavljanje lozinke."))return;
   try{const s=await db.doc("dozvoljeni/"+m).get();if(s.exists&&s.data().uloga&&s.data().uloga!=="klijent"){toast("Taj mejl već koristi zaposleni ("+s.data().uloga+") – upiši drugi mejl");return}
     await db.doc("dozvoljeni/"+m).set({ime:k.naziv,uloga:"klijent",klijentId:k.id},{merge:true})}catch(e){toast("Baza nije dozvolila upis prava ("+(e?.code||"greška")+")");return}
-  try{const app2=firebase.apps.find(a=>a.name==="dodavanje")||firebase.initializeApp(firebase.app().options,"dodavanje");const a2=app2.auth();try{await a2.createUserWithEmailAndPassword(m,Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-")+"Aa!")}catch(e){if(e?.code!=="auth/email-already-in-use")throw e}await a2.sendPasswordResetEmail(m);try{await a2.signOut()}catch(e){}}
+  try{const app2=firebase.apps.find(a=>a.name==="dodavanje")||firebase.initializeApp(firebase.app().options,"dodavanje");const a2=app2.auth();try{await a2.createUserWithEmailAndPassword(m,Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-")+"Aa!")}catch(e){if(e?.code!=="auth/email-already-in-use")throw e}await glResetMejl(a2,m,GL_APP+"narucivanje/");try{await a2.signOut()}catch(e){}}
   catch(e){toast("Pravo je upisano, ali mejl nije poslat ("+(e?.code||"greška")+")");return}
   await write(db.doc("klijenti/"+k.id),{appPristup:{mejl:m,ko:S.me||"",vreme:new Date().toISOString()}},"merge");toast("Pristup dat. Na "+m+" je poslat mejl za lozinku.")}
 /* Okvir „Aplikacija za poručivanje“ u prozoru klijenta (gore desno) – 8.12.2026 */
@@ -4627,6 +4627,16 @@ async function klAppUkini(kid){if(!S.admin)return;const k=(S.klijentiSvi||[]).fi
   if(!confirm("Ukinuti pristup aplikaciji za poručivanje?\n"+k.naziv+" ("+m+")\n\nKlijent od sada ne vidi ništa, čak i ako je ostao prijavljen. Pristup se kasnije može ponovo dati."))return;
   try{const s=await db.doc("dozvoljeni/"+m).get();if(s.exists&&s.data().uloga&&s.data().uloga!=="klijent"){toast("Taj mejl je nalog zaposlenog – ne diram ga");return}if(s.exists)await db.doc("dozvoljeni/"+m).delete()}catch(e){toast("Pristup nije ukinut ("+(e?.code||"greška")+")");return}
   if(await write(db.doc("klijenti/"+k.id),{appPristup:firebase.firestore.FieldValue.delete(),appUkinut:{mejl:m,ko:S.me||"",vreme:new Date().toISOString()}},"merge")){toast("Pristup ukinut: "+k.naziv);klAppOsvezi(kid)}}
+/* 8.12.2026: mejl za lozinku vodi posle postavljanja lozinke pravo u aplikaciju; posle davanja pristupa – poruka sa linkom za Viber/SMS/mejl */
+const GL_APP="https://greeninfoserbia.github.io/greenlab-portal/";
+async function glResetMejl(a2,m,url){try{await a2.sendPasswordResetEmail(m,{url})}catch(e){if(/continue|domain|uri|url/i.test(e?.code||""))await a2.sendPasswordResetEmail(m);else throw e}}
+function kmPozivTekst(p,m){const ime=String(p?.ime||kmIme(p)||"").trim();return["Zdravo"+(ime?" "+ime:"")+",","","dobio si pristup Greenlab App-u (Kretanje robe).","","1. Na mejl "+m+" stigla je poruka „Reset your password“ (pogledaj i Spam). Klikni link i postavi svoju lozinku – najmanje 6 znakova.","","2. Aplikacija je ovde:",GL_APP,"Prijavi se mejlom "+m+" i svojom lozinkom.","","3. Instaliraj je kao aplikaciju (jednom):","• računar (Chrome ili Edge) – ikonica za instaliranje desno u adresnoj traci","• Android – Chrome → ⋮ → Instaliraj aplikaciju","• iPhone / iPad – Safari → Deli → Dodaj na početni ekran","","Uputstvo: Kretanje robe → Uputstva → „Prijava: mejl i lozinka“.","","Pozdrav, Vladimir – Greenlab"].join("\n")}
+function kmPozivnica(p,m){if(!p||!m)return;const t=kmPozivTekst(p,m),tel=String(p.mob1||p.mob2||"").replace(/[^0-9+]/g,""),e=esc,enc=encodeURIComponent(t);
+  const o=document.createElement("div");o.className="kmpz-o";o.innerHTML='<div class="kmpz" role="dialog" aria-label="Poruka za zaposlenog"><h3 style="margin:0 0 4px">📨 Pošalji poruku: '+e(kmIme(p))+'</h3><p class="note" style="margin:0 0 8px">Mejl za lozinku je poslat na <b>'+e(m)+'</b>. Pošalji mu i ovu poruku sa linkom aplikacije:</p><textarea readonly rows="12">'+e(t)+'</textarea><div class="kmpz-b"><button class="btn pri" data-kpz="kop">📋 Kopiraj</button>'+(tel?'<a class="btn" href="viber://chat?number='+e(tel.replace(/^0/,"%2B381"))+'">Viber</a><a class="btn" href="sms:'+e(tel)+'?body='+enc+'">SMS</a>':'')+'<a class="btn" href="mailto:'+e(m)+'?subject='+encodeURIComponent("Greenlab App – pristup")+'&body='+enc+'">✉ Mejl</a><button class="btn" data-kpz="x">Zatvori</button></div><p class="note" style="margin:6px 0 0">Za Viber: prvo „Kopiraj“, pa u Viberu nalepi poruku.</p></div>';
+  document.body.appendChild(o);o.addEventListener("click",async ev=>{const a=ev.target.closest("[data-kpz]")?.dataset.kpz;if(ev.target===o||a==="x"){o.remove();return}
+    if(a==="kop"){try{await navigator.clipboard.writeText(t);toast("Poruka kopirana")}catch(x){const ta=o.querySelector("textarea");ta.select();document.execCommand("copy");toast("Poruka kopirana")}}})}
+(function(){const c=document.createElement("style");c.textContent=".kmpz-o{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2000;display:flex;align-items:center;justify-content:center;padding:12px}.kmpz{background:#fff;border-radius:14px;padding:16px 18px;max-width:560px;width:100%;max-height:92vh;overflow:auto;border-top:4px solid #c8102e}.kmpz textarea{width:100%;font:inherit;font-size:.85rem;border:1px solid #ccc;border-radius:8px;padding:8px;resize:vertical}.kmpz-b{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.kmpz-b a.btn{text-decoration:none;display:inline-flex;align-items:center}";document.head.appendChild(c)})();
+/* ponovo otvori poruku bez slanja mejla */
 async function kmPristupDaj(id){const p=kmNadji(id),m=kmMejl(p);if(!m)return;
 
   if(!confirm("Dati pristup Kretanju robe: "+kmIme(p)+" ("+m+")?\nNa taj mejl stiže poruka za postavljanje lozinke."))return;
@@ -4645,7 +4655,7 @@ async function kmPristupDaj(id){const p=kmNadji(id),m=kmMejl(p);if(!m)return;
 
   catch(e){msg="Pravo je upisano, ali mejl za lozinku nije poslat ("+(e?.code||"greška")+")."}
 
-  toast(msg);kmProveri()}
+  toast(msg);kmProveri();kmPozivnica(p,m)}
 
 async function kmPristupUkini(id){const p=kmNadji(id),m=kmMejl(p);if(!m)return;
 
@@ -6136,6 +6146,7 @@ document.addEventListener("click",async e=>{
   if(t.dataset.km){kmForma(t.dataset.km);return}
 
   if(t.dataset.kmon){t.disabled=true;await kmPristupDaj(t.dataset.kmon);t.disabled=false;return}
+  if(t.dataset.kmpoz){const p=kmNadji(t.dataset.kmpoz);if(p)kmPozivnica(p,kmMejl(p));return}
 
   if(t.dataset.kmoff){await kmPristupUkini(t.dataset.kmoff);return}
   if(t.dataset.kmadm){if(!S.admin)return;const p=kmNadji(t.dataset.kmadm),m=kmMejl(p);if(!m)return;if(!confirm("Dati SVA administratorska prava: "+kmIme(p)+" ("+m+")?\nAdmin može da briše, radi Reset i menja Podešavanja."))return;try{await db.doc("dozvoljeni/"+m).set({ime:kmIme(p),uloga:"admin"},{merge:true});toast(kmIme(p)+" je sada administrator ("+m+")");try{kmProveri()}catch(x){}render()}catch(e){toast("Baza nije dozvolila upis prava ("+(e?.code||"greška")+")")}return}
@@ -7021,11 +7032,11 @@ document.addEventListener("input",e=>{if(e.target.id==="gtQ"){S.gtQ=e.target.val
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="novac"){S.gtKl=null;render()}});
 </script>
 
-<script src="markice.js?v=1796721873"></script>
-<script src="../zajednicko/gl-citac.js?v=1796721873"></script>
-<script src="lager-robe.js?v=1796721873"></script>
-<script src="mk-jezik.js?v=1796721873"></script>
-<script src="pomoc.js?v=1796721873"></script>
+<script src="markice.js?v=1796721943"></script>
+<script src="../zajednicko/gl-citac.js?v=1796721943"></script>
+<script src="lager-robe.js?v=1796721943"></script>
+<script src="mk-jezik.js?v=1796721943"></script>
+<script src="pomoc.js?v=1796721943"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7046,7 +7057,7 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-prisustvo.js?v=1796721873"></script>
-<script src="../zajednicko/gl-osvezi.js?v=1796721873"></script></body>
+<script src="../zajednicko/gl-prisustvo.js?v=1796721943"></script>
+<script src="../zajednicko/gl-osvezi.js?v=1796721943"></script></body>
 
 </html>
