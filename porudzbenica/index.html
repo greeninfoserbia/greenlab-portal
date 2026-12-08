@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1796718571">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796719175">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -665,6 +665,10 @@ th{font-weight:700;color:var(--ink)}
 .kf .sec>h3,.kf .sec>p,.kf .sec>details,.kf .sec>.btn,.kf .sec>fieldset,.kf .sec>.item,.kf .sec>label:not(.f),.kf .sec>.toggle,.kf .sec>.quick{grid-column:1/-1}
 
 .kf .sec>span:empty{display:none}
+.kf .sec>.kf-app{grid-column:-3/-1;grid-row:1/span 5;border:2px solid var(--ink,#111);border-radius:12px;padding:10px 12px;background:#fff;display:flex;flex-direction:column;gap:6px;align-self:start}
+.kf-app-n{font-size:.88rem}.kf-app-st{margin:0;font-weight:700;font-size:.9rem}.kf-app-st.ok{color:#1b5e20}.kf-app-st.ceka{color:#b45309}.kf-app-b{display:flex;gap:6px;flex-wrap:wrap}.kf-app input{font:inherit;padding:7px 9px;border:1.5px solid #c8cfc6;border-radius:8px;width:100%}
+.kf-app-x{border-color:#c8102e!important;color:#c8102e!important}
+@media(max-width:700px){.kf .sec>.kf-app{grid-column:1/-1;grid-row:auto}}
 
 .kf label.f{gap:1px;font-size:.68rem;color:var(--muted)}
 
@@ -1620,7 +1624,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->08.12.2026 09:29<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->08.12.2026 09:39<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1809,7 +1813,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->08.12.2026 09:29<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->08.12.2026 09:39<!--/GLVER--></div>
 
  </form>
 
@@ -3803,7 +3807,7 @@ function zahHtml(){const Z=S.admin?(S.zah||[]):[];if(!Z.length)return"";const nz
   return '<div class="sec nar-in" style="border-left-color:#2563eb"><h3>🙋 Klijenti traže pristup aplikaciji <small>'+Z.length+' · poveži sa klijentom iz baze i odobri</small></h3><datalist id="zahKl">'+(S.klijentiSvi||[]).filter(k=>!k.nijeKlijent).map(k=>'<option value="'+esc(k.naziv)+'">'+esc(k.mesto||"")+'</option>').join("")+'</datalist>'+Z.map(z=>{
     const pred=(S.klijentiSvi||[]).find(k=>(tz(z.tel)&&(k.kontakti||[]).some(c=>tz(c.tel)===tz(z.tel)))||(String(k.mejl||"").toLowerCase()===z.mejl)||nz(k.naziv)===nz(z.naziv));
     return '<div class="nar-r"><div style="flex:1"><b>'+esc(z.naziv)+'</b> <small class="note">'+esc(z.mesto||"")+' · '+esc(z.tel||"")+' · '+esc(z.mejl||z.id)+' · '+esc(datC(String(z.vreme).slice(0,10)))+'</small><div class="lin-kkf" style="margin-top:4px"><input list="zahKl" id="zk_'+esc(z.id)+'" placeholder="Klijent iz baze (počni da kucaš)" value="'+esc(pred?.naziv||"")+'" aria-label="Klijent iz baze"></div>'+(pred?'<small class="note">Predlog: '+esc(pred.naziv)+' ('+esc(pred.mesto||"")+')</small>':'<small class="note">Nije nađen u bazi – izaberi ili ostavi prazno za novog klijenta</small>')+'</div><span class="nar-b"><button class="btn sitno pri" data-act="zahok" data-id="'+esc(z.id)+'">Odobri</button><button class="btn sitno" data-act="zahne" data-id="'+esc(z.id)+'">Odbij</button></span></div>'}).join("")+'</div>'}
-async function zahOdobri(id){if(!S.admin)return;const z=(S.zah||[]).find(x=>x.id===id);if(!z)return;const v=($("#zk_"+CSS.escape(id))?.value||"").trim();let k=v?(S.klijentiSvi||[]).find(x=>x.naziv===v):null;
+async function zahOdobri(id){if(!S.admin)return;const z=(S.zah||[]).find(x=>x.id===id);if(!z)return;const v=(($("#sheet.open #zk_"+CSS.escape(id))||$("#zk_"+CSS.escape(id)))?.value||"").trim();let k=v?(S.klijentiSvi||[]).find(x=>x.naziv===v):null;
   if(v&&!k){toast("Izaberi klijenta sa spiska (ili obriši polje za novog klijenta)");return}
   if(!k){if(!confirm("Klijent nije u bazi. Napraviti novog klijenta „"+z.naziv+"“ ("+(z.mesto||"")+")?"))return;const kid="ka-"+Date.now().toString(36);const nk={naziv:z.naziv,mesto:z.mesto||"",kontakti:[{ime:z.naziv,tel:z.tel||""}],mejl:z.mejl,izvor:"aplikacija",aktivan:true,linijaId:"",uneo:S.me||"",vreme:new Date().toISOString()};if(!await write(db.doc("klijenti/"+kid),nk))return;k={id:kid,...nk}}
   else if(!confirm("Odobriti pristup: "+z.naziv+" ("+z.mejl+")\nPovezan sa: "+k.naziv+(k.mesto?" ("+k.mesto+")":"")+"?\nVideće cene sa rabatom, svoje porudžbine i karticu tog klijenta."))return;
@@ -4570,6 +4574,24 @@ async function klAppPristup(kid){if(!S.admin)return;const k=(S.klijentiSvi||[]).
   try{const app2=firebase.apps.find(a=>a.name==="dodavanje")||firebase.initializeApp(firebase.app().options,"dodavanje");const a2=app2.auth();try{await a2.createUserWithEmailAndPassword(m,Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-")+"Aa!")}catch(e){if(e?.code!=="auth/email-already-in-use")throw e}await a2.sendPasswordResetEmail(m);try{await a2.signOut()}catch(e){}}
   catch(e){toast("Pravo je upisano, ali mejl nije poslat ("+(e?.code||"greška")+")");return}
   await write(db.doc("klijenti/"+k.id),{appPristup:{mejl:m,ko:S.me||"",vreme:new Date().toISOString()}},"merge");toast("Pristup dat. Na "+m+" je poslat mejl za lozinku.")}
+/* Okvir „Aplikacija za poručivanje“ u prozoru klijenta (gore desno) – 8.12.2026 */
+function klZahZa(k){const nz=s=>String(s||"").toUpperCase().replace(/[^A-ZČĆŠĐŽ0-9]/g,""),tz=s=>String(s||"").replace(/\D/g,"").slice(-8);
+  return (S.zah||[]).find(z=>(String(k.mejl||"").toLowerCase()&&String(k.mejl).toLowerCase()===z.mejl)||(tz(z.tel)&&(k.kontakti||[]).some(c=>tz(c.tel)===tz(z.tel)))||(nz(k.naziv)&&nz(k.naziv)===nz(z.naziv)))}
+function klAppOkvir(k){if(!S.admin||!k||!k.id||k.kesKupac)return"";const p=k.appPristup,z=klZahZa(k);
+  let h='<div class="kf-app" id="kfApp"><b class="kf-app-n">📱 Aplikacija za poručivanje</b>';
+  if(p){h+='<p class="kf-app-st ok">✅ Ima pristup</p><p class="note" style="margin:0">'+esc(p.mejl)+'<br>od '+esc(fmtD(String(p.vreme||"").slice(0,10)))+(p.ko?' · '+esc(p.ko):'')+'</p>'
+      +'<div class="kf-app-b"><a class="btn sitno" style="text-decoration:none" href="../narucivanje/?pregled='+encodeURIComponent(k.id)+'" target="_blank" rel="noopener">👁 Pogledaj kao klijent</a><button class="btn sitno kf-app-x" data-act="klappx" data-kid="'+esc(k.id)+'">🚫 Ukini pristup</button></div>'}
+  else if(z){h+='<p class="kf-app-st ceka">🙋 Zahtev čeka odobrenje</p><p class="note" style="margin:0">'+esc(z.naziv)+'<br>'+esc(z.mejl||z.id)+(z.tel?' · '+esc(z.tel):'')+'</p><input type="hidden" id="zk_'+esc(z.id)+'" value="'+esc(k.naziv)+'">'
+      +'<div class="kf-app-b"><button class="btn sitno pri" data-act="zahok" data-id="'+esc(z.id)+'">✔ Odobri</button><button class="btn sitno" data-act="zahne" data-id="'+esc(z.id)+'">Odbij</button></div>'}
+  else{h+='<p class="kf-app-st">Nema pristup</p>'+(k.appUkinut?'<p class="note" style="margin:0">ukinut '+esc(fmtD(String(k.appUkinut.vreme||"").slice(0,10)))+' ('+esc(k.appUkinut.mejl||"")+')</p>':'')
+      +'<input id="klAppMejl" type="email" placeholder="Mejl klijenta za prijavu" value="'+esc(k.mejl||(k.kontakti||[]).find(c=>c.mejl)?.mejl||"")+'" aria-label="Mejl klijenta">'
+      +'<div class="kf-app-b"><button class="btn sitno pri" data-act="klapp" data-kid="'+esc(k.id)+'">Daj pristup</button></div><p class="note" style="margin:0">Ili klijent sam pošalje zahtev iz aplikacije – pojaviće se ovde.</p>'}
+  return h+'</div>'}
+function klAppOsvezi(kid){setTimeout(()=>{const e=document.getElementById("kfApp"),k=(S.klijentiSvi||[]).find(x=>x.id===kid);if(e&&k)e.outerHTML=klAppOkvir(k)},900)}
+async function klAppUkini(kid){if(!S.admin)return;const k=(S.klijentiSvi||[]).find(x=>x.id===kid);const m=String(k?.appPristup?.mejl||"").toLowerCase();if(!k||!m)return;
+  if(!confirm("Ukinuti pristup aplikaciji za poručivanje?\n"+k.naziv+" ("+m+")\n\nKlijent od sada ne vidi ništa, čak i ako je ostao prijavljen. Pristup se kasnije može ponovo dati."))return;
+  try{const s=await db.doc("dozvoljeni/"+m).get();if(s.exists&&s.data().uloga&&s.data().uloga!=="klijent"){toast("Taj mejl je nalog zaposlenog – ne diram ga");return}if(s.exists)await db.doc("dozvoljeni/"+m).delete()}catch(e){toast("Pristup nije ukinut ("+(e?.code||"greška")+")");return}
+  if(await write(db.doc("klijenti/"+k.id),{appPristup:firebase.firestore.FieldValue.delete(),appUkinut:{mejl:m,ko:S.me||"",vreme:new Date().toISOString()}},"merge")){toast("Pristup ukinut: "+k.naziv);klAppOsvezi(kid)}}
 async function kmPristupDaj(id){const p=kmNadji(id),m=kmMejl(p);if(!m)return;
 
   if(!confirm("Dati pristup Kretanju robe: "+kmIme(p)+" ("+m+")?\nNa taj mejl stiže poruka za postavljanje lozinke."))return;
@@ -5274,7 +5296,7 @@ function drawForm(){
 
   $("#sheet").innerHTML=`<div class="sh-head"><div class="wrap"><button class="back" data-act="${D.id&&!D.izKl?"backk":"close"}">‹ Nazad</button><h2>${D.id?"Izmena klijenta":"Novi klijent"}</h2>${D.id?'<button class="kfRemove" data-act="ukloni" title="Ukloni klijenta sa linije">Ukloni klijenta</button>':""}</div></div>
 
-  <div class="wrap kf"><div class="sec">
+  <div class="wrap kf"><div class="sec">${D.id?klAppOkvir(S.klijentiSvi.find(x=>x.id===D.id)||k):""}
 
     ${D.id?"":`<details><summary class="note" style="cursor:pointer">Nalepi poruku od klijenta (mejl, Viber, WhatsApp)</summary><div style="display:grid;gap:8px;margin-top:8px"><textarea id="fPaste" rows="4" class="big" style="padding:8px 12px" placeholder="Nalepi ceo tekst poruke; aplikacija će sama popuniti polja ispod"></textarea><button class="btn" data-act="parse">Popuni polja iz poruke</button></div></details>`}
 
@@ -6445,7 +6467,7 @@ document.addEventListener("click",async e=>{
 
     case"kuok":await kuvozUpisi();break;
 
-    case"psadd":psDodaj();break;case"kappusl":{if(!S.admin)break;const tx=$("#kappUsl").value.trim();db.doc("podesavanja/uslovi").set({tekst:tx,izmenio:S.me||"",vreme:new Date().toISOString()}).then(()=>toast(tx?"Uslovi objavljeni klijentima":"Uslovi obrisani"),e=>toast("Greška: "+e.message));break}case"kappcopy":navigator.clipboard?.writeText(NAR_URL).then(()=>toast("Link kopiran – nalepi u Viber/SMS"),()=>toast(NAR_URL));break;case"kappmsg":navigator.clipboard?.writeText(NAR_PORUKA).then(()=>toast("Poruka kopirana – nalepi u Viber/SMS"),()=>toast("Kopiranje nije uspelo"));break;case"kappshare":navigator.share({title:"Greenlab – Poručivanje",text:NAR_PORUKA}).catch(()=>{});break;case"zahok":zahOdobri(t.dataset.id);break;case"zahne":zahOdbij(t.dataset.id);break;case"narok":narPrihvati(t.dataset.id);break;case"narbr":narBrStampa(t.dataset.id);break;case"narbrx":narBrExcel(t.dataset.id);break;case"narbrall":narBrExcel("");break;case"narbrc":narBrKopiraj(t.dataset.id);break;case"kllogox":if(S.admin&&confirm("Ukloniti logo klijenta?"))write(db.doc("klijenti/"+t.dataset.kid),{logo:firebase.firestore.FieldValue.delete()},"merge").then(()=>toast("Logo uklonjen"));break;case"potvslike":potvPrikazi(t.dataset.id);break;case"potvotp":potvUOtpremnicu(t.dataset.id);break;case"potvotv":verOpen(t.dataset.id);break;case"narf":S.narF=t.dataset.f||"";S.narSveOtv=true;render();break;case"narne":narOdbij(t.dataset.id);break;case"klapp":klAppPristup(t.dataset.kid);break;case"nvseg":if(jeOffice()&&!OFFICE_NV.includes(t.dataset.seg))break;S.nvSeg=t.dataset.seg;S.nvKl=null;S.finKom=null;render();window.scrollTo(0,0);break;case"nvklx":S.nvKl=null;render();break;case"kkkart":S.nvKl=t.dataset.kid;render();window.scrollTo(0,0);break;case"nvupl":nvUplata(t.dataset.kid);break;case"nvcsv":nvCsv();break;case"dostbrzo":dostaviBrzo(t.dataset.id);break;case"probnovi":S.probNovi=true;render();setTimeout(()=>$("#pbOpis")?.focus(),50);break;case"probx":S.probNovi=false;render();break;case"probsave":probSacuvaj();break;case"probres":probResi(t.dataset.id);break;case"obpok":obPokreni(t.dataset.ko||"");break;case"obzat":S.obZat=t.dataset.ko||"";render();break;case"obzatx":S.obZat=null;render();break;case"obform":S.obForm={id:t.dataset.ob,tip:t.dataset.obt};render();break;case"obformx":S.obForm=null;render();break;case"obprimi":obPrimi(t.dataset.ob);break;case"obupl":obUplati(t.dataset.ob);break;case"obfak":obFakturisi(t.dataset.ob);break;case"obponisti":obPonisti(t.dataset.ob);break;case"obprint":obStampa(t.dataset.ob);break;case"reset":doReset();break;case"delk":obrisiKlijenta(D?.id);break;case"updel":{const u=(S.uplateSve||[]).find(x=>x.id===t.dataset.id)||S.uplate.find(x=>x.id===t.dataset.id);if(!u||!S.admin)break;if(!confirm("Obrisati naplatu "+din(u.iznos)+" ("+(u.klijent||"")+")?"))break;if(await write(db.doc("uplate/"+u.id),null,"delete")){toast("Naplata obrisana");if(D?.forma)openKlijentForm(D.id);else render()}break}case"vobrisi":{const p=S.porSvi.find(x=>x.id===D?.ver);if(!p||!S.admin)break;if(!confirm("Trajno obrisati porudžbinu – "+verKl(p)+"?"+(verN(p)>=3?"\nVeć je dostavljena: nestaje i iz lagera, prodaje GreenPetVet i kartica.":"")+"\nOva radnja ne može da se opozove."))break;if(await write(db.doc("porudzbine/"+p.id),null,"delete")){$("#sheet").classList.remove("open");$("#sheet").innerHTML="";D=null;toast("Porudžbina obrisana");render()}break}case"vvrati":{const p=S.porSvi.find(x=>x.id===D?.ver);if(!p||!S.admin)break;const n=verN(p);if(!n)break;const k=VER_K[n-1][0];if(!confirm("Vratiti korak „"+VER_K[n-1][1]+"“? Upisani podaci tog koraka se brišu."))break;const V={...(p.ver||{})};delete V[k];if(k==="dostava")delete V.predaja;const up={...p,ver:V};delete up.id;if(await write(db.doc("porudzbine/"+p.id),up)){toast("Korak vraćen");setTimeout(drawVer,300)}break}case"psdel":psObrisi(t.dataset.id);break;case"finx":S.finKom=null;render();break;case"gpvpotvrdi":gpvPotvrdi([t.dataset.id]);break;case"gpvpotvrdisve":gpvPotvrdi(gpvLista().filter(p=>String(p.ver.dostava.gpvFaktura.datum||"").startsWith(S.mesec)).map(p=>p.id));break;case"gpvprint":gpvStampa(t.dataset.id);break;case"gpvkor":S.gpvKor=t.dataset.id;render();break;case"gpvkorx":S.gpvKor=null;render();break;case"gpvkorok":gpvKorekcija(t.dataset.id);break;
+    case"psadd":psDodaj();break;case"kappusl":{if(!S.admin)break;const tx=$("#kappUsl").value.trim();db.doc("podesavanja/uslovi").set({tekst:tx,izmenio:S.me||"",vreme:new Date().toISOString()}).then(()=>toast(tx?"Uslovi objavljeni klijentima":"Uslovi obrisani"),e=>toast("Greška: "+e.message));break}case"kappcopy":navigator.clipboard?.writeText(NAR_URL).then(()=>toast("Link kopiran – nalepi u Viber/SMS"),()=>toast(NAR_URL));break;case"kappmsg":navigator.clipboard?.writeText(NAR_PORUKA).then(()=>toast("Poruka kopirana – nalepi u Viber/SMS"),()=>toast("Kopiranje nije uspelo"));break;case"kappshare":navigator.share({title:"Greenlab – Poručivanje",text:NAR_PORUKA}).catch(()=>{});break;case"zahok":Promise.resolve(zahOdobri(t.dataset.id)).then(()=>{if(D?.id&&document.getElementById("kfApp"))klAppOsvezi(D.id)});break;case"zahne":zahOdbij(t.dataset.id);break;case"narok":narPrihvati(t.dataset.id);break;case"narbr":narBrStampa(t.dataset.id);break;case"narbrx":narBrExcel(t.dataset.id);break;case"narbrall":narBrExcel("");break;case"narbrc":narBrKopiraj(t.dataset.id);break;case"kllogox":if(S.admin&&confirm("Ukloniti logo klijenta?"))write(db.doc("klijenti/"+t.dataset.kid),{logo:firebase.firestore.FieldValue.delete()},"merge").then(()=>toast("Logo uklonjen"));break;case"potvslike":potvPrikazi(t.dataset.id);break;case"potvotp":potvUOtpremnicu(t.dataset.id);break;case"potvotv":verOpen(t.dataset.id);break;case"narf":S.narF=t.dataset.f||"";S.narSveOtv=true;render();break;case"narne":narOdbij(t.dataset.id);break;case"klapp":klAppPristup(t.dataset.kid).then(()=>klAppOsvezi(t.dataset.kid));break;case"klappx":klAppUkini(t.dataset.kid);break;case"nvseg":if(jeOffice()&&!OFFICE_NV.includes(t.dataset.seg))break;S.nvSeg=t.dataset.seg;S.nvKl=null;S.finKom=null;render();window.scrollTo(0,0);break;case"nvklx":S.nvKl=null;render();break;case"kkkart":S.nvKl=t.dataset.kid;render();window.scrollTo(0,0);break;case"nvupl":nvUplata(t.dataset.kid);break;case"nvcsv":nvCsv();break;case"dostbrzo":dostaviBrzo(t.dataset.id);break;case"probnovi":S.probNovi=true;render();setTimeout(()=>$("#pbOpis")?.focus(),50);break;case"probx":S.probNovi=false;render();break;case"probsave":probSacuvaj();break;case"probres":probResi(t.dataset.id);break;case"obpok":obPokreni(t.dataset.ko||"");break;case"obzat":S.obZat=t.dataset.ko||"";render();break;case"obzatx":S.obZat=null;render();break;case"obform":S.obForm={id:t.dataset.ob,tip:t.dataset.obt};render();break;case"obformx":S.obForm=null;render();break;case"obprimi":obPrimi(t.dataset.ob);break;case"obupl":obUplati(t.dataset.ob);break;case"obfak":obFakturisi(t.dataset.ob);break;case"obponisti":obPonisti(t.dataset.ob);break;case"obprint":obStampa(t.dataset.ob);break;case"reset":doReset();break;case"delk":obrisiKlijenta(D?.id);break;case"updel":{const u=(S.uplateSve||[]).find(x=>x.id===t.dataset.id)||S.uplate.find(x=>x.id===t.dataset.id);if(!u||!S.admin)break;if(!confirm("Obrisati naplatu "+din(u.iznos)+" ("+(u.klijent||"")+")?"))break;if(await write(db.doc("uplate/"+u.id),null,"delete")){toast("Naplata obrisana");if(D?.forma)openKlijentForm(D.id);else render()}break}case"vobrisi":{const p=S.porSvi.find(x=>x.id===D?.ver);if(!p||!S.admin)break;if(!confirm("Trajno obrisati porudžbinu – "+verKl(p)+"?"+(verN(p)>=3?"\nVeć je dostavljena: nestaje i iz lagera, prodaje GreenPetVet i kartica.":"")+"\nOva radnja ne može da se opozove."))break;if(await write(db.doc("porudzbine/"+p.id),null,"delete")){$("#sheet").classList.remove("open");$("#sheet").innerHTML="";D=null;toast("Porudžbina obrisana");render()}break}case"vvrati":{const p=S.porSvi.find(x=>x.id===D?.ver);if(!p||!S.admin)break;const n=verN(p);if(!n)break;const k=VER_K[n-1][0];if(!confirm("Vratiti korak „"+VER_K[n-1][1]+"“? Upisani podaci tog koraka se brišu."))break;const V={...(p.ver||{})};delete V[k];if(k==="dostava")delete V.predaja;const up={...p,ver:V};delete up.id;if(await write(db.doc("porudzbine/"+p.id),up)){toast("Korak vraćen");setTimeout(drawVer,300)}break}case"psdel":psObrisi(t.dataset.id);break;case"finx":S.finKom=null;render();break;case"gpvpotvrdi":gpvPotvrdi([t.dataset.id]);break;case"gpvpotvrdisve":gpvPotvrdi(gpvLista().filter(p=>String(p.ver.dostava.gpvFaktura.datum||"").startsWith(S.mesec)).map(p=>p.id));break;case"gpvprint":gpvStampa(t.dataset.id);break;case"gpvkor":S.gpvKor=t.dataset.id;render();break;case"gpvkorx":S.gpvKor=null;render();break;case"gpvkorok":gpvKorekcija(t.dataset.id);break;
     case"kknovi":S.kkNovi=true;render();setTimeout(()=>$("#kkIme")?.focus(),50);break;case"kkx":S.kkNovi=false;render();break;case"kksave":kkSacuvaj();break;
     case"kespred":kesPredaj(t.dataset.ktip,t.dataset.id);break;case"kesfak":S.kesForm=true;render();break;case"kesfakx":S.kesForm=false;render();break;case"kesfakok":kesFakturisi();break;case"kesprint":kesStampa();break;
     case"fktog":S["fk_"+t.dataset.fk]=!S["fk_"+t.dataset.fk];render();break;
@@ -6964,10 +6986,10 @@ document.addEventListener("input",e=>{if(e.target.id==="gtQ"){S.gtQ=e.target.val
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="novac"){S.gtKl=null;render()}});
 </script>
 
-<script src="markice.js?v=1796718571"></script>
-<script src="../zajednicko/gl-citac.js?v=1796718571"></script>
-<script src="lager-robe.js?v=1796718571"></script>
-<script src="mk-jezik.js?v=1796718571"></script>
+<script src="markice.js?v=1796719175"></script>
+<script src="../zajednicko/gl-citac.js?v=1796719175"></script>
+<script src="lager-robe.js?v=1796719175"></script>
+<script src="mk-jezik.js?v=1796719175"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -6988,6 +7010,6 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-osvezi.js?v=1796718571"></script></body>
+<script src="../zajednicko/gl-osvezi.js?v=1796719175"></script></body>
 
 </html>
