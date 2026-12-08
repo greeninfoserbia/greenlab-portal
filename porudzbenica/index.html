@@ -1620,7 +1620,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->07.12.2026 21:16<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->08.12.2026 08:51<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1809,7 +1809,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->07.12.2026 20:45<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->08.12.2026 08:51<!--/GLVER--></div>
 
  </form>
 
@@ -5725,7 +5725,7 @@ function renderLager(){const L=S.linije;const K=S.klijentiSvi.slice().sort((a,b)
 
   const R=sviRez();
 
-  $("#main").innerHTML=ukLagerHtml()+zaliheHtml()+`<div class="sec"><h3>Rezervacije <small>doze bika koje se drže samo za jednu farmu</small></h3>
+  $("#main").innerHTML=(window.LGR?LGR.html():"")+ukLagerHtml()+zaliheHtml()+`<div class="sec"><h3>Rezervacije <small>doze bika koje se drže samo za jednu farmu</small></h3>
 
   ${R.length?`<div style="overflow-x:auto"><table><thead><tr><th>Klijent</th><th>Bik</th><th class="n">Rezervisano</th><th></th></tr></thead><tbody>${R.map(r=>`<tr><td><b>${esc(r.naziv||r.klijentId)}</b><br><span class="note">${esc(fmtD(r.datum))}${r.uneo?" · "+esc(r.uneo):""}</span></td><td>${esc(r.bik)}</td><td class="n"><b>${r.ost}</b>${r.ost!==num(r.kol)?`<br><span class="note">od ${esc(r.kol)}</span>`:""}</td><td><button class="x" data-act="rezdel" data-b="${esc(r.bik)}" data-id="${esc(r.id)}" aria-label="Otkaži rezervaciju">×</button></td></tr>`).join("")}</tbody></table></div>`:'<p class="note">Još nema rezervacija.</p>'}
 
@@ -6965,6 +6965,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="no
 </script>
 
 <script src="markice.js?v=1796674576"></script>
+<script src="../zajednicko/gl-citac.js?v=1796716301"></script>
+<script src="lager-robe.js?v=1796716301"></script>
 <script src="mk-jezik.js?v=1796674576"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->

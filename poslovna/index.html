@@ -2,6 +2,7 @@
 <html lang="sr-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <title>Greenlab · Poslovna baza</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
 <style>
 :root{--g:#111;--g2:#f1f1f0;--ink:#111;--mut:#6b6b6b;--line:#e5e5e3;--red:#c8102e}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#eef1ed}
@@ -161,15 +162,16 @@ body{background:#f7f7f6;color:#111}
 <button class="btn pri" type="submit">Prijavi se</button>
 <div id="msg" role="alert"></div></form></div>
 <div id="app" hidden>
-<div class="top"><div class="wrap"><a class="logo" href="../">Greenlab</a><span class="sep">›</span><span class="ttl">Poslovna baza</span><span class="slogan" data-slogan></span>
+<div class="top"><div class="wrap"><a class="logo" href="../">Greenlab App</a><span class="sep">›</span><span class="ttl">Poslovna baza</span><span class="slogan" data-slogan></span>
 <span class="sp"></span>
 <button class="btn pri" id="pdf" hidden>Preuzmi PDF</button>
 <button class="btn" id="izvozG" type="button" hidden>Preuzmi podatke (za proveru)</button><label class="btn" id="uvozL" hidden>Uvoz podataka<input type="file" id="uvoz" accept=".json,application/json" hidden></label>
-</div><div class="wrap" style="padding-top:0"><span class="info" id="stanje"></span><div class="tabs" id="tabs" hidden><button class="tab" data-t="fin" aria-selected="true">Finansije</button><button class="tab" data-t="art" aria-selected="false">Analiza po artiklima</button><button class="tab" data-t="dev" aria-selected="false">Devizno poslovanje</button><button class="tab" data-t="kli" aria-selected="false">Analiza klijenata</button><button class="tab" data-t="zar" aria-selected="false">Zarade zaposlenih</button><button class="tab" data-t="kup" aria-selected="false">Kupci</button><button class="tab" data-t="cmp" aria-selected="false">Uporedi</button><button class="tab" data-t="izv" aria-selected="false">Izveštaj (PDF)</button></div></div></div>
+</div><div class="wrap" style="padding-top:0"><span class="info" id="stanje"></span><div class="tabs" id="tabs" hidden><button class="tab" data-t="unos" aria-selected="false">📥 Unos podataka</button><button class="tab" data-t="fin" aria-selected="true">Finansije</button><button class="tab" data-t="art" aria-selected="false">Analiza po artiklima</button><button class="tab" data-t="dev" aria-selected="false">Devizno poslovanje</button><button class="tab" data-t="kli" aria-selected="false">Analiza klijenata</button><button class="tab" data-t="zar" aria-selected="false">Zarade zaposlenih</button><button class="tab" data-t="kup" aria-selected="false">Kupci</button><button class="tab" data-t="cmp" aria-selected="false">Uporedi</button><button class="tab" data-t="izv" aria-selected="false">Izveštaj (PDF)</button></div></div></div>
 <main class="wrap">
 <div class="empty" id="poruka" hidden></div>
 <iframe id="frm" title="Izveštaj o poslovanju" hidden></iframe>
 <div id="god" hidden></div>
+<div id="unos" hidden></div>
 </main></div>
 <div id="toast" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -177,7 +179,8 @@ body{background:#f7f7f6;color:#111}
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 <script>
 firebase.initializeApp({apiKey:"AIzaSyDjWv7luSD_DvKiKS-DXdWQ8Q0rj7gB0K8",authDomain:"greenlab-porudzbenica.firebaseapp.com",projectId:"greenlab-porudzbenica",storageBucket:"greenlab-porudzbenica.firebasestorage.app",messagingSenderId:"880740970339",appId:"1:880740970339:web:ac89061c2b7d304c736d56"});
-const auth=firebase.auth(),db=firebase.firestore();
+const auth=firebase.auth(),db=firebase.firestore();try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventListener("load",()=>navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(()=>{}));
 const $=s=>document.querySelector(s);
 const toast=t=>{const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,3500)};
 const err=c=>({"auth/invalid-credential":"Pogrešan mejl ili šifra.","auth/too-many-requests":"Previše pokušaja. Sačekajte par minuta.","auth/network-request-failed":"Nema interneta."}[c]||"Prijava nije uspela ("+c+").");
@@ -200,7 +203,8 @@ const pc=(a,b)=>!b?"":(a/b-1)*100;
 const pcH=v=>v===""||v==null||!isFinite(v)?"–":'<span class="'+(v<0?"dn":"up")+'">'+(v>0?"+":"")+v.toFixed(1).replace(".",",")+"%</span>";
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function setTab(t){TAB=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
- const izv=t==="izv";$("#frm").hidden=!izv||!$("#frm").srcdoc;$("#pdf").hidden=!izv||!$("#frm").srcdoc;$("#god").hidden=izv;if(!izv){CMP=t==="cmp";renderGod()}}
+ const izv=t==="izv",un=t==="unos";$("#unos").hidden=!un;if(un){$("#frm").hidden=true;$("#pdf").hidden=true;$("#god").hidden=true;$("#poruka").hidden=true;GLU.prikazi();return}
+ $("#frm").hidden=!izv||!$("#frm").srcdoc;$("#pdf").hidden=!izv||!$("#frm").srcdoc;$("#god").hidden=izv;if(!izv){CMP=t==="cmp";renderGod()}}
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.t)));
 function renderGod(){const el=$("#god");
  if(!GOD){el.innerHTML='<div class="card">Podaci po godinama još nisu učitani. Kliknite <b>Uvoz podataka</b> i izaberite novi fajl <i>greenlab_poslovna_….json</i>.</div>';return}
@@ -558,7 +562,7 @@ auth.onAuthStateChanged(async u=>{if(!u){$("#app").hidden=true;$("#login").hidde
  $("#login").hidden=true;$("#app").hidden=false;
  let dz=null;try{const s=await db.doc("dozvoljeni/"+u.email.toLowerCase()).get();dz=s.exists?s.data():null}catch(e){}
  if(!dz||dz.uloga!=="admin"){prazno("<b>Ovaj modul je samo za administratora.</b><br><a href='../'>‹ Nazad na Greenlab</a>");return}
- $("#uvozL").hidden=false; $("#izvozG").hidden=false;
+ $("#uvozL").hidden=false; $("#izvozG").hidden=false; $("#tabs").hidden=false; GLU.init({db,auth,toast});
  try{const g=await db.doc("poslovna/godine").get();if(g.exists)GOD=JSON.parse(g.data().json)}catch(e){}
  if(GOD)Object.values(GOD).forEach(Y=>(Y.artikli||[]).forEach(r=>{if(r[0]===0&&/UŠNA MAR\.|UŠNA MARKICA|SELEK\. (UŠNA )?MAR/i.test(r[2])){r[0]=1;r[1]="";if(r[3]==="doza")r[3]="kom"}}));
  try{const r=await db.doc("poslovna/razlozi").get();if(r.exists)RAZ=JSON.parse(r.data().json||"{}")}catch(e){}
@@ -566,4 +570,4 @@ auth.onAuthStateChanged(async u=>{if(!u){$("#app").hidden=true;$("#login").hidde
   if(s.exists)prikazi(s.data());else prazno("<b>Izveštaj još nije učitan.</b><br>Kliknite <b>Uvoz podataka</b> gore desno i izaberite fajl <i>greenlab_poslovna_….json</i>.")}
  catch(x){prazno(x.code==="permission-denied"?"<b>Firebase ne dozvoljava čitanje.</b><br>Proverite da su objavljena nova pravila i da vaš nalog ima polje <b>uloga = admin</b>.":"Greška pri čitanju: "+(x.code||x.message))}
 });
-</script><script src="../brend.js"></script></body></html>
+</script><script src="../zajednicko/gl-citac.js?v=1796716301"></script><script src="unos.js?v=1796716301"></script><script src="../brend.js"></script></body></html>

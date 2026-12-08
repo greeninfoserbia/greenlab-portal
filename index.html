@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="sr-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Greenlab</title>
+<title>Greenlab App</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111"><link rel="apple-touch-icon" href="porudzbenica/ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -59,7 +60,7 @@ h2.cap::before{display:none}
 <div id="app" hidden>
 <div class="top"><div class="wrap"><span class="logo">Greenlab<i></i></span><span class="slogan" data-slogan></span><span class="who" id="who"></span><button class="btn" id="out">Odjavi se</button></div></div>
 <main class="wrap">
-<h1 id="hi">Dobro došli</h1><p class="sub">Izaberite modul.</p>
+<h1 id="hi">Dobro došli</h1><p class="sub">Greenlab App · izaberite modul.</p>
 <section id="izv" hidden style="margin:0 0 26px"><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px"><h2 class="cap">Porudžbine · <span id="izvMes"></span></h2><span class="ext"><a href="porudzbenica/">Otvori porudžbine →</a></span></div>
 <div class="stats" id="izvStat"></div><p id="izvFaze" style="margin:8px 0 0;color:var(--mut);font-size:.82rem"></p></section>
 <h2 class="cap" style="margin-bottom:12px">Moduli</h2>
@@ -67,6 +68,7 @@ h2.cap::before{display:none}
 <p class="foot">GREENLAB DOO · SEDIŠTE KRALJEVO (ŽIČA 53) · PREDSTAVNIŠTVO BEOGRAD, PRERADOVIĆEVA 4</p>
 </main></div>
 <script src="brend.js"></script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
@@ -76,9 +78,8 @@ const auth=firebase.auth(),db=firebase.firestore();
 const $=s=>document.querySelector(s);
 const ICO={chart:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',list:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.5"/><circle cx="4" cy="12" r="1.5"/><circle cx="4" cy="18" r="1.5"/></svg>',box:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>'};
 const MODULI=[
- {id:"poslovna",naziv:"Greenlab poslovna baza",opis:"Izveštaj i analiza poslovanja: promet, kupci, linije dostave, seme, zarada, kompenzacija, opasnosti i potencijali. PDF jednim klikom.",href:"poslovna/",ico:"chart",samoAdmin:true,dodatak:'<a href="https://claude.ai/artifact/1dYgciikTE35D9DJ37EkHz" target="_blank" rel="noopener">Detaljna tabela baze →</a> &nbsp; <a href="https://claude.ai/artifact/TT8xw5VWtczEKVhu4CQCmA" target="_blank" rel="noopener">Kalkulacija cene semena →</a>'},
- {id:"porudzbenica",naziv:"Greenlab kretanje robe",opis:"Pozivi, porudžbine, isporuke, paking lista i dostave po linijama.",href:"porudzbenica/",ico:"list"},
- {id:"lager",naziv:"Lager i rezervacije",opis:"Uskoro: stanje semena po biku i rezervacije za farme.",ico:"box",uskoro:true}
+ {id:"poslovna",naziv:"Poslovna baza",opis:"Unos podataka (računi, izvodi, SWIFT, KUF, KIF, promet, lager) sa podsetnikom šta fali, mesečni obračun i analiza poslovanja. PDF jednim klikom.",href:"poslovna/",ico:"chart",samoAdmin:true,dodatak:'<a href="https://claude.ai/artifact/1dYgciikTE35D9DJ37EkHz" target="_blank" rel="noopener">Detaljna tabela baze →</a> &nbsp; <a href="https://claude.ai/artifact/TT8xw5VWtczEKVhu4CQCmA" target="_blank" rel="noopener">Kalkulacija cene semena →</a>'},
+ {id:"porudzbenica",naziv:"Kretanje robe",opis:"Pozivi, porudžbine, isporuke, paking lista, dostave po linijama, gotovina, markice i lager robe.",href:"porudzbenica/",ico:"list"},
 ];
 const err=c=>({"auth/invalid-credential":"Pogrešan mejl ili šifra.","auth/too-many-requests":"Previše pokušaja. Sačekajte par minuta.","auth/network-request-failed":"Nema interneta."}[c]||"Prijava nije uspela ("+c+").");
 $("#lf").addEventListener("submit",async e=>{e.preventDefault();$("#msg").textContent="";try{await auth.signInWithEmailAndPassword($("#lm").value.trim(),$("#lp").value)}catch(x){$("#msg").textContent=err(x.code)}});
