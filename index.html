@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796721943"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796722006"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab App</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111"><link rel="apple-touch-icon" href="porudzbenica/ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,9 +69,10 @@ h2.cap::before{display:none}
 <label>Šifra<input id="lp" type="password" autocomplete="current-password" required></label>
 <button class="btn pri" type="submit">Prijavi se</button>
 <button class="link" type="button" id="lr">Zaboravljena šifra</button>
+<button class="btn gl-inst" type="button" hidden>⬇ Instaliraj aplikaciju na ovaj uređaj</button><p class="gl-ios" hidden style="margin:0;font-size:.8rem;color:#555">iPhone / iPad: dugme za deljenje (kvadrat sa strelicom) → <b>Dodaj na početni ekran</b>.</p>
 <div id="msg" role="alert"></div></form></div>
 <div id="app" hidden>
-<div class="top"><div class="wrap"><span class="logo">Greenlab<i></i></span><span class="slogan" data-slogan></span><span class="who" id="who"></span><button class="btn" id="out">Odjavi se</button></div></div>
+<div class="top"><div class="wrap"><span class="logo">Greenlab<i></i></span><span class="slogan" data-slogan></span><button class="btn gl-inst" type="button" hidden style="min-height:34px;padding:6px 12px">⬇ Instaliraj</button><span class="who" id="who"></span><button class="btn" id="out">Odjavi se</button></div></div>
 <main class="wrap">
 <h1 id="hi">Dobro došli</h1><p class="sub">Greenlab App · izaberite modul.</p>
 <section id="izv" hidden style="margin:0 0 26px"><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px"><h2 class="cap">Porudžbine · <span id="izvMes"></span></h2><span class="ext"><a href="porudzbenica/">Otvori porudžbine →</a></span></div>
@@ -84,6 +85,12 @@ h2.cap::before{display:none}
 <p class="foot">GREENLAB DOO · SEDIŠTE KRALJEVO (ŽIČA 53) · PREDSTAVNIŠTVO BEOGRAD, PRERADOVIĆEVA 4</p>
 </main></div>
 <script src="brend.js"></script>
+<script>/* ⬇ Instaliraj (8.12.2026): dugme se pojavi kad pregledač dozvoljava instaliranje (Chrome, Edge, Android); na iPhone-u uputstvo */
+(function(){let ev=null;const btns=()=>document.querySelectorAll(".gl-inst"),inst=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;if(!inst())btns().forEach(b=>b.hidden=false)});
+ addEventListener("appinstalled",()=>{btns().forEach(b=>b.hidden=true);ev=null});
+ document.addEventListener("click",async e=>{if(!e.target.closest(".gl-inst")||!ev)return;ev.prompt();try{await ev.userChoice}catch(x){}ev=null;btns().forEach(b=>b.hidden=true)});
+ if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!inst())document.addEventListener("DOMContentLoaded",()=>document.querySelectorAll(".gl-ios").forEach(p=>p.hidden=false))})();</script>
 <script>if("serviceWorker" in navigator&&location.protocol==="https:")window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
@@ -168,4 +175,4 @@ function izvestaj(){const t=new Date(),mes=t.getFullYear()+"-"+String(t.getMonth
   $("#izvStat").innerHTML=[[P.length,"porudžbina ukupno","#111"],[posl,"poslato","#16a34a"],[ceka,"na čekanju","#c8102e"]].map(([n,l,b])=>`<div class="stat" style="--c:${b}"><b>${n}</b><span>${l}</span></div>`).join("");
   $("#izvFaze").textContent=ceka?`Na čekanju: ${c[0]} čeka prijem · ${c[1]} čeka pripremu · ${c[2]} čeka dostavu`:"";
   $("#izv").hidden=false},()=>{$("#izv").hidden=true})}
-</script><script src="zajednicko/gl-prisustvo.js?v=1796721943"></script><script src="zajednicko/gl-osvezi.js?v=1796721943"></script></body></html>
+</script><script src="zajednicko/gl-prisustvo.js?v=1796722006"></script><script src="zajednicko/gl-osvezi.js?v=1796722006"></script></body></html>
