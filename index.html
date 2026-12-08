@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796724045"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796724247"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab App</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111"><link rel="apple-touch-icon" href="porudzbenica/ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -74,9 +74,6 @@ h2.cap::before{display:none}
 <div id="app" hidden>
 <div class="top"><div class="wrap"><span class="logo">Greenlab<i></i></span><span class="slogan" data-slogan></span><a class="btn" id="glClaude" hidden href="vscode://anthropic.claude-code/open" title="Otvara razgovor sa Claude-om (VS Code na ovom računaru)" style="min-height:34px;padding:6px 12px;text-decoration:none;display:inline-flex;align-items:center">🤖 Claude</a><button class="btn gl-inst" type="button" hidden style="min-height:34px;padding:6px 12px">⬇ Instaliraj</button><span class="who" id="who"></span><button class="btn" id="out">Odjavi se</button></div></div>
 <main class="wrap">
-<h1 id="hi">Dobro došli</h1><p class="sub">Greenlab App · izaberite modul.</p>
-<section id="izv" hidden style="margin:0 0 26px"><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px"><h2 class="cap">Porudžbine · <span id="izvMes"></span></h2><span class="ext"><a href="porudzbenica/">Otvori porudžbine →</a></span></div>
-<div class="stats" id="izvStat"></div><p id="izvFaze" style="margin:8px 0 0;color:var(--mut);font-size:.82rem"></p></section>
 <section id="glpS" hidden style="margin:0 0 26px"><h2 class="cap" style="margin-bottom:10px">🟢 Ko je sada u aplikaciji</h2><div id="glpU"></div></section>
 <section id="gleS" hidden style="margin:0 0 26px"></section>
 <h2 class="cap" style="margin-bottom:12px">Moduli</h2>
@@ -118,10 +115,8 @@ auth.onAuthStateChanged(async u=>{if(!u){$("#glClaude").hidden=true;$("#gleS").h
  let d=null;try{const s=await db.doc("dozvoljeni/"+u.email.toLowerCase()).get();d=s.exists?s.data():null}catch(e){}
  const T=$("#tiles");T.innerHTML="";
  if(!d){T.innerHTML='<div class="empty"><b>Nemate pristup modulima.</b><br>Javite administratoru da vas doda na spisak.</div>';return}
- const _ime=d.ime||d.IME||d.Ime||"";$("#hi").textContent="Dobro došli"+(_ime?", "+_ime:"");
  const admin=d.uloga==="admin";const dozv=Array.isArray(d.moduli)?d.moduli:null;
- const vid=MODULI.filter(m=>(!m.samoAdmin||admin)&&(admin||!dozv||dozv.includes(m.id)||m.uskoro));vid.forEach(m=>T.append(tile(m)));if(admin){if(!/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent))$("#glClaude").hidden=false;linkovi();koVidi();if(window.GLP){$("#glpS").hidden=false;GLP.uzivo($("#glpU"))}if(window.GLEks){$("#gleS").hidden=false;GLEks.postavi($("#gleS"))}}else{$("#lnk").hidden=true;$("#kv").hidden=true}
- if(vid.some(m=>m.id==="porudzbenica"))izvestaj()});
+ const vid=MODULI.filter(m=>(!m.samoAdmin||admin)&&(admin||!dozv||dozv.includes(m.id)||m.uskoro));vid.forEach(m=>T.append(tile(m)));if(admin){if(!/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent))$("#glClaude").hidden=false;linkovi();koVidi();if(window.GLP){$("#glpS").hidden=false;GLP.uzivo($("#glpU"))}if(window.GLEks){$("#gleS").hidden=false;GLEks.postavi($("#gleS"))}}else{$("#lnk").hidden=true;$("#kv").hidden=true}});
 /* 🔗 Važni linkovi – samo administrator (8.12.2026) */
 const APP="https://greeninfoserbia.github.io/greenlab-portal/",FB="https://console.firebase.google.com/project/greenlab-porudzbenica/";
 const LINKOVI=[["Aplikacije"],
@@ -167,16 +162,4 @@ async function koVidi(){const L=$("#kvL");L.innerHTML='<p style="color:var(--mut
   async function sacuvaj(v){ok.textContent="čuvam…";try{await db.doc("dozvoljeni/"+x.m).update({kartice:v===null?firebase.firestore.FieldValue.delete():v});ok.textContent="✓ sačuvano";setTimeout(()=>ok.textContent="",2000)}catch(e){ok.textContent="";alert("Nije sačuvano ("+(e.code||"greška")+")")}crtaj()}
   vr.addEventListener("click",()=>{cur=null;sacuvaj(null)});
   h.append(b,sm,st,ok,vr);box.append(h,ch);L.append(box);crtaj()})}
-/* Izveštaj o porudžbinama za tekući mesec: ukupno, poslato (dostava potvrđena), na čekanju */
-const MES=["januar","februar","mart","april","maj","jun","jul","avgust","septembar","oktobar","novembar","decembar"];
-let izvUn=null;
-function izvestaj(){const t=new Date(),mes=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0");$("#izvMes").textContent=MES[t.getMonth()]+" "+t.getFullYear()+".";
- if(izvUn)izvUn();izvUn=db.collection("porudzbine").where("mesec","==",mes).onSnapshot(s=>{
-  const P=s.docs.map(d=>d.data()).filter(p=>p.van||p.ishod==="naruceno"||p.ishod==="n2"||p.isporuka);
-  const faza=p=>{let n=0;for(const k of["prijem","priprema","dostava","status"]){if(p.ver&&p.ver[k])n++;else break}return n};
-  const posl=P.filter(p=>faza(p)>=3||p.isporuka).length,ceka=P.length-posl;
-  const c=[0,0,0];P.forEach(p=>{const f=faza(p);if(f<3&&!p.isporuka)c[f]++});
-  $("#izvStat").innerHTML=[[P.length,"porudžbina ukupno","#111"],[posl,"poslato","#16a34a"],[ceka,"na čekanju","#c8102e"]].map(([n,l,b])=>`<div class="stat" style="--c:${b}"><b>${n}</b><span>${l}</span></div>`).join("");
-  $("#izvFaze").textContent=ceka?`Na čekanju: ${c[0]} čeka prijem · ${c[1]} čeka pripremu · ${c[2]} čeka dostavu`:"";
-  $("#izv").hidden=false},()=>{$("#izv").hidden=true})}
-</script><script src="zajednicko/gl-eksterni.js?v=1796724045"></script><script src="zajednicko/gl-prisustvo.js?v=1796724045"></script><script src="zajednicko/gl-osvezi.js?v=1796724045"></script></body></html>
+</script><script src="zajednicko/gl-eksterni.js?v=1796724247"></script><script src="zajednicko/gl-prisustvo.js?v=1796724247"></script><script src="zajednicko/gl-osvezi.js?v=1796724247"></script></body></html>
