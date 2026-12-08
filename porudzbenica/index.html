@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1796721249">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796721503">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -1626,7 +1626,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->08.12.2026 10:14<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->08.12.2026 10:18<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1815,7 +1815,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->08.12.2026 10:14<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->08.12.2026 10:18<!--/GLVER--></div>
 
  </form>
 
@@ -4526,11 +4526,11 @@ function kmOtvoriKartice(){if(kmKart||!S.admin||!S.komUcitano)return;
 
 let kmRadi=false;
 
-async function kmProveri(){if(!S.admin||kmRadi)return;kmRadi=true;S.kmDoz=S.kmDoz||{};
+let kmPon=false;async function kmProveri(){if(!S.admin)return;if(kmRadi){kmPon=true;return}kmRadi=true;S.kmDoz=S.kmDoz||{};
 
   for(const p of (S.komList||[])){const m=kmMejl(p);if(!m)continue;try{const s=await db.doc("dozvoljeni/"+m).get();S.kmDoz[m]=s.exists?(s.data().uloga||"da"):"ne"}catch(e){S.kmDoz[m]="?"}}
 
-  kmRadi=false;if(S.tab==="komercijalisti"&&!$("#sheet").classList.contains("open"))render()}
+  kmRadi=false;if(kmPon){kmPon=false;setTimeout(kmProveri,50)}if(S.tab==="komercijalisti"&&!$("#sheet").classList.contains("open"))render()}
 
 function renderKomercijalisti(){
 
@@ -7021,11 +7021,11 @@ document.addEventListener("input",e=>{if(e.target.id==="gtQ"){S.gtQ=e.target.val
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="novac"){S.gtKl=null;render()}});
 </script>
 
-<script src="markice.js?v=1796721249"></script>
-<script src="../zajednicko/gl-citac.js?v=1796721249"></script>
-<script src="lager-robe.js?v=1796721249"></script>
-<script src="mk-jezik.js?v=1796721249"></script>
-<script src="pomoc.js?v=1796721249"></script>
+<script src="markice.js?v=1796721503"></script>
+<script src="../zajednicko/gl-citac.js?v=1796721503"></script>
+<script src="lager-robe.js?v=1796721503"></script>
+<script src="mk-jezik.js?v=1796721503"></script>
+<script src="pomoc.js?v=1796721503"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7046,6 +7046,6 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-osvezi.js?v=1796721249"></script></body>
+<script src="../zajednicko/gl-osvezi.js?v=1796721503"></script></body>
 
 </html>
