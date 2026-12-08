@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1796771780">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796771810">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -7137,10 +7137,10 @@ document.addEventListener("input",e=>{if(e.target.id==="gtQ"){S.gtQ=e.target.val
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="novac"){S.gtKl=null;render()}});
 </script>
 
-<script src="markice.js?v=1796771780"></script>
-<script src="../zajednicko/gl-citac.js?v=1796771780"></script>
-<script src="lager-robe.js?v=1796771780"></script>
-<script src="mk-jezik.js?v=1796771780"></script>
+<script src="markice.js?v=1796771810"></script>
+<script src="../zajednicko/gl-citac.js?v=1796771810"></script>
+<script src="lager-robe.js?v=1796771810"></script>
+<script src="mk-jezik.js?v=1796771810"></script>
 <style>/* Linija – desno: kontakt u jednom širem redu, ispod šta je poručeno, ispod plavo polje za porudžbinu (8.12.2026) */
 .lin-right .lin-2{grid-template-columns:1fr!important;gap:6px!important}
 .lin-right .lin-box .lin-info{display:flex!important;flex-wrap:wrap;gap:4px 22px}
@@ -7202,7 +7202,7 @@ document.addEventListener("focusout",e=>{if(!S.rOdl||!e.target.closest||!e.targe
 document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches("#sheet [data-cg],#sheet [data-q]")||!document.querySelector("#sheet [data-cg]"))return;let uk=0;
  document.querySelectorAll("#sheet [data-cg]").forEach(c=>{const i=c.dataset.cg,q=document.querySelector('#sheet [data-q="'+i+'"]'),v=numIz(c.value)*num(q?q.value:0),b=document.querySelector('#sheet [data-cgu="'+i+'"]');uk+=v;if(b)b.textContent=v?"= "+din(v):""});
  let u=document.getElementById("cgUk");if(!u&&uk){const it=document.getElementById("items");if(it){it.insertAdjacentHTML("afterend",'<p class="note cg-uk" style="margin:0;font-weight:700">Ukupno za gotovinu (sa PDV-om): <span id="cgUk"></span></p>');u=document.getElementById("cgUk")}}if(u)u.textContent=din(uk)});</script>
-<script src="pomoc.js?v=1796771780"></script>
+<script src="pomoc.js?v=1796771810"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7223,8 +7223,8 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-prisustvo.js?v=1796771780"></script>
-<script src="../zajednicko/gl-trazi.js?v=1796771780"></script><script src="../zajednicko/gl-osvezi.js?v=1796771780"></script>
+<script src="../zajednicko/gl-prisustvo.js?v=1796771810"></script>
+<script src="../zajednicko/gl-trazi.js?v=1796771810"></script><script src="../zajednicko/gl-osvezi.js?v=1796771810"></script>
 <style>/* PRIPREMA – žuto polje kao plavo (8.12.2026) */
 .pk-sek{border:3px solid #eab308!important;background:#fde047!important;border-radius:12px!important;padding:8px 10px!important;margin:8px 0 0!important}
 .pk-sek>h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem!important;font-weight:800;color:#713f12;letter-spacing:.02em;margin:0 0 6px!important;text-transform:none}
@@ -7341,6 +7341,19 @@ async function simUbaci(){try{if(!GL_TEST||!S.admin||S.tab!=="utovar"||!S.linija
 .lp-w2 .lin-por-f{margin-top:4px!important;padding-top:4px!important}
 .lp-w2 .lin-por-f .btn{min-height:28px!important;padding:3px 10px!important;font-size:13px!important}
 .lp-w2 .lp-izb>.note{margin:3px 0 0!important;font-size:11px!important}
+</style>
+<style>/* donji prozor sve u plavom kao Porudžbenica (9.12.2026) */
+.lp-w2 .lp-tabs button{background:#fff!important;border-color:#2563eb!important;color:#1e3a8a!important}
+.lp-w2 .lp-tabs button.on{background:#2563eb!important;color:#fff!important}
+.lp-w2 .lp-r{border-bottom-color:#bfdbfe!important}
+.lp-w2 .lp-q button,.lp-w2 .lp-q input{border-color:#93c5fd!important;background:#fff!important;color:#1e3a8a!important}
+.lp-w2 .lp-x{border-color:#93c5fd!important;color:#1d4ed8!important;background:#fff!important}
+.lp-w2 .lp-n small{color:#1d4ed8!important}
+.lp-w2 .lp-vr,.lp-w2 .lv-ost{background:#dbeafe!important;border-color:#2563eb!important;color:#1e3a8a!important}.lp-w2 .lv-ost small{color:#1e40af!important}
+.lp-w2 .lin-por-f{border-top-color:#93c5fd!important}
+.lp-w2 .lin-por-f .btn.dang{border-color:#93c5fd!important;color:#1d4ed8!important;background:#fff!important}
+.lp-w2 .lin-por-f .btn.pri,.lp-w2 .lv-r .btn.pri{background:#2563eb!important;border-color:#2563eb!important;color:#fff!important}
+.lp-w2 .lp-vnap{border-color:#2563eb!important;color:#1e3a8a!important}
 </style>
 </body>
 
