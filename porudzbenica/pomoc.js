@@ -100,6 +100,8 @@ function koraci(){const S=G();if(!S)return null;
     sad:neisp.length?"Sledeća stanica: <b>"+ESC(neisp[0].k.naziv)+"</b>. Vodi me → kod klijenta Isporučeno (količine, cena, plaćanje).":"",cilj:".next",tab:"ruta",dan,ob:"Ovo je sledeća stanica: Vodi me, pa Isporučeno."},
    {id:"kraj",t:"Gotova dostava – zaključi dan",o:d&&d.status!=="u_toku"?"dan zaključen":"završna kilometraža",ok:!!d&&d.status!=="u_toku",
     sad:"Po povratku pritisni „Gotova dostava“ i upiši završnu kilometražu.",cilj:'[data-act="enddost"]',tab:"ruta",dan,ob:"Zaključi dan i upiši kilometražu."},
+   (()=>{let L=[];try{L=linKonLista()}catch(e){}const sa=L.filter(p=>p.isporuka),po=L.filter(p=>p.konacno).length;return{id:"kon",t:"Konačan obračun porudžbina",o:L.length?po+" od "+L.length+" potvrđeno":"",ok:!!L.length&&L.every(p=>p.konacno),
+    sad:"Po povratku, u Liniji okvir „Konačan obračun – po povratku“: za svaku porudžbinu proveri šta je stvarno isporučeno (N2, inseminete, količine). Ako ne valja ✏️ Ispravi, pa ✓ Potvrdi.",cilj:".lin-kon",tab:"utovar",ob:"Proveri i potvrdi svaku porudžbinu."}})(),
    {id:"kes",t:"Zatvori gotovinu",o:kes==null?"":kes?kes+" stavki gotovine čeka":"nema otvorene gotovine",ok:kes===0||(kes==null&&sviZatv),
     sad:"Odmah po povratku: u Liniji, okvir „Obračun gotovine“ → „✔ Zatvori gotovinu i razduži seme“ (faktura GreenPetVet, predaja novca).",cilj:".lin-obr",tab:"utovar",ob:"Gotovina se zatvara odmah po povratku sa terena."},
    {id:"pov",t:"Ostatak semena vrati u depo",o:pov?"povrat upisan":"",ok:pov,
