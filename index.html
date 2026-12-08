@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796720018"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796720148"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab App</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111"><link rel="apple-touch-icon" href="porudzbenica/ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -147,9 +147,9 @@ async function koVidi(){const L=$("#kvL");L.innerHTML='<p style="color:var(--mut
  D.forEach(x=>{const off=/office/i.test(String(x.ime||"")+" "+x.m),pod=off?POD_OFF:POD_KOM;let cur=Array.isArray(x.kartice)?x.kartice.slice():null;
   const box=document.createElement("div");box.className="os";const h=document.createElement("div");h.className="ime";
   const b=document.createElement("b");b.textContent=x.ime||x.m;const sm=document.createElement("small");sm.textContent=x.m;const st=document.createElement("span");const ok=document.createElement("span");ok.className="ok";
-  const vr=document.createElement("button");vr.type="button";vr.className="vr";vr.textContent="Vrati podrazumevano";
+  const vr=document.createElement("button");vr.type="button";vr.className="vr";vr.textContent="↺ Vrati osnovna prava";vr.title="Vraća kartice kakve ima svaki komercijalista (ili Office)";
   const ch=document.createElement("div");ch.className="ch";
-  function crtaj(){const akt=cur||pod;st.className="st"+(cur?" pr":"");st.textContent=cur?"Prilagođeno":"Podrazumevano ("+(off?"Office":"komercijalista")+")";vr.hidden=!cur;
+  function crtaj(){const akt=cur||pod;st.className="st"+(cur?" pr":"");st.textContent=cur?"Ručno podešeno":"Osnovna prava – "+(off?"Office":"komercijalista");vr.hidden=!cur;
    ch.innerHTML="";KARTICE.forEach(([k,n])=>{const l=document.createElement("label"),i=document.createElement("input");i.type="checkbox";i.checked=akt.includes(k);
     i.addEventListener("change",()=>{const a=(cur||pod).filter(z=>z!==k);if(i.checked)a.push(k);cur=a;sacuvaj(cur)});l.append(i,document.createTextNode(n));ch.append(l)})}
   async function sacuvaj(v){ok.textContent="čuvam…";try{await db.doc("dozvoljeni/"+x.m).update({kartice:v===null?firebase.firestore.FieldValue.delete():v});ok.textContent="✓ sačuvano";setTimeout(()=>ok.textContent="",2000)}catch(e){ok.textContent="";alert("Nije sačuvano ("+(e.code||"greška")+")")}crtaj()}
@@ -167,4 +167,4 @@ function izvestaj(){const t=new Date(),mes=t.getFullYear()+"-"+String(t.getMonth
   $("#izvStat").innerHTML=[[P.length,"porudžbina ukupno","#111"],[posl,"poslato","#16a34a"],[ceka,"na čekanju","#c8102e"]].map(([n,l,b])=>`<div class="stat" style="--c:${b}"><b>${n}</b><span>${l}</span></div>`).join("");
   $("#izvFaze").textContent=ceka?`Na čekanju: ${c[0]} čeka prijem · ${c[1]} čeka pripremu · ${c[2]} čeka dostavu`:"";
   $("#izv").hidden=false},()=>{$("#izv").hidden=true})}
-</script><script src="zajednicko/gl-osvezi.js?v=1796720018"></script></body></html>
+</script><script src="zajednicko/gl-osvezi.js?v=1796720148"></script></body></html>
