@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1796765468">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796765487">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -7101,10 +7101,10 @@ document.addEventListener("input",e=>{if(e.target.id==="gtQ"){S.gtQ=e.target.val
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="novac"){S.gtKl=null;render()}});
 </script>
 
-<script src="markice.js?v=1796765468"></script>
-<script src="../zajednicko/gl-citac.js?v=1796765468"></script>
-<script src="lager-robe.js?v=1796765468"></script>
-<script src="mk-jezik.js?v=1796765468"></script>
+<script src="markice.js?v=1796765487"></script>
+<script src="../zajednicko/gl-citac.js?v=1796765487"></script>
+<script src="lager-robe.js?v=1796765487"></script>
+<script src="mk-jezik.js?v=1796765487"></script>
 <style>/* Linija – desno: kontakt u jednom širem redu, ispod šta je poručeno, ispod plavo polje za porudžbinu (8.12.2026) */
 .lin-right .lin-2{grid-template-columns:1fr!important;gap:6px!important}
 .lin-right .lin-box .lin-info{display:flex!important;flex-wrap:wrap;gap:4px 22px}
@@ -7113,6 +7113,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="no
 .lin-por .prf{padding:0!important;max-width:none!important;margin:0!important}.lin-por .prf2{grid-template-columns:minmax(0,1fr) 200px}@media(max-width:1100px){.lin-por .prf2{grid-template-columns:1fr}}.lin-por .prf-side{position:static!important;max-height:260px!important;overflow-y:auto!important}
 .lin-por .prf-side{display:none!important}.lin-por .prf2{grid-template-columns:1fr!important}
 .lin-right .lin-bt{font-size:.8rem!important;padding-bottom:5px!important}.lin-right .lin-st{font-size:1.02rem!important}.lin-right .lin-st li{padding:5px 0;border-bottom:1px dotted #e5e7eb;display:flex;gap:14px}.lin-right .lin-st li b{min-width:42px}.lin-right .lin-ver .pill{font-size:.85rem;padding:4px 12px}.lin-right .lin-vb i{width:22px!important;height:9px!important}
+.lin-left{max-height:none!important;overflow:visible!important}.lin-left .lin-kes,.lin-left [class*=gpv],.lin-left .kk-box{margin-bottom:6px}
 .lin-por-zak{border-color:#cbd5e1;background:#f8fafc}
 .lin-por-h{font-weight:800;font-size:.9rem;color:#1e3a8a;letter-spacing:.02em;margin-bottom:8px}.lin-por-h small{font-weight:500;color:#475569;font-size:.75rem;margin-left:6px}
 .lin-por .pf-kats{display:grid;gap:8px}.lin-por .pf-kat{background:#fff;border:1px solid #bfdbfe;border-radius:10px;padding:8px}
@@ -7148,7 +7149,7 @@ document.addEventListener("focusout",e=>{if(!S.rOdl||!e.target.closest||!e.targe
 document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches("#sheet [data-cg],#sheet [data-q]")||!document.querySelector("#sheet [data-cg]"))return;let uk=0;
  document.querySelectorAll("#sheet [data-cg]").forEach(c=>{const i=c.dataset.cg,q=document.querySelector('#sheet [data-q="'+i+'"]'),v=numIz(c.value)*num(q?q.value:0),b=document.querySelector('#sheet [data-cgu="'+i+'"]');uk+=v;if(b)b.textContent=v?"= "+din(v):""});
  let u=document.getElementById("cgUk");if(!u&&uk){const it=document.getElementById("items");if(it){it.insertAdjacentHTML("afterend",'<p class="note cg-uk" style="margin:0;font-weight:700">Ukupno za gotovinu (sa PDV-om): <span id="cgUk"></span></p>');u=document.getElementById("cgUk")}}if(u)u.textContent=din(uk)});</script>
-<script src="pomoc.js?v=1796765468"></script>
+<script src="pomoc.js?v=1796765487"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7169,7 +7170,7 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-prisustvo.js?v=1796765468"></script>
-<script src="../zajednicko/gl-trazi.js?v=1796765468"></script><script src="../zajednicko/gl-osvezi.js?v=1796765468"></script></body>
+<script src="../zajednicko/gl-prisustvo.js?v=1796765487"></script>
+<script src="../zajednicko/gl-trazi.js?v=1796765487"></script><script src="../zajednicko/gl-osvezi.js?v=1796765487"></script></body>
 
 </html>
