@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1796723516">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796723964">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -1626,7 +1626,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->08.12.2026 10:51<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->08.12.2026 10:59<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1815,7 +1815,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->08.12.2026 10:51<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->08.12.2026 10:59<!--/GLVER--></div>
 
  </form>
 
@@ -4632,9 +4632,13 @@ const GL_APP="https://greeninfoserbia.github.io/greenlab-portal/";
 async function glResetMejl(a2,m,url){try{await a2.sendPasswordResetEmail(m,{url})}catch(e){if(/continue|domain|uri|url/i.test(e?.code||""))await a2.sendPasswordResetEmail(m);else throw e}}
 function kmPozivTekst(p,m){const ime=String(p?.ime||kmIme(p)||"").trim();return["Zdravo"+(ime?" "+ime:"")+",","","dobio si pristup Greenlab App-u (Kretanje robe).","","1. Na mejl "+m+" stigla je poruka „Reset your password“ (pogledaj i Spam). Klikni link i postavi svoju lozinku – najmanje 6 znakova.","","2. Aplikacija je ovde:",GL_APP,"Prijavi se mejlom "+m+" i svojom lozinkom.","","3. Instaliraj je kao aplikaciju (jednom):","• računar (Chrome ili Edge) – ikonica za instaliranje desno u adresnoj traci","• Android – Chrome → ⋮ → Instaliraj aplikaciju","• iPhone / iPad – Safari → Deli → Dodaj na početni ekran","","Uputstvo: Kretanje robe → Uputstva → „Prijava: mejl i lozinka“.","","Pozdrav, Vladimir – Greenlab"].join("\n")}
 function kmPozivnica(p,m){if(!p||!m)return;const t=kmPozivTekst(p,m),tel=String(p.mob1||p.mob2||"").replace(/[^0-9+]/g,""),e=esc,enc=encodeURIComponent(t);
-  const o=document.createElement("div");o.className="kmpz-o";o.innerHTML='<div class="kmpz" role="dialog" aria-label="Poruka za zaposlenog"><h3 style="margin:0 0 4px">📨 Pošalji poruku: '+e(kmIme(p))+'</h3><p class="note" style="margin:0 0 8px">Mejl za lozinku je poslat na <b>'+e(m)+'</b>. Pošalji mu i ovu poruku sa linkom aplikacije:</p><textarea readonly rows="12">'+e(t)+'</textarea><div class="kmpz-b"><button class="btn pri" data-kpz="kop">📋 Kopiraj</button>'+(tel?'<a class="btn" href="viber://chat?number='+e(tel.replace(/^0/,"%2B381"))+'">Viber</a><a class="btn" href="sms:'+e(tel)+'?body='+enc+'">SMS</a>':'')+'<a class="btn" href="mailto:'+e(m)+'?subject='+encodeURIComponent("Greenlab App – pristup")+'&body='+enc+'">✉ Mejl</a><button class="btn" data-kpz="x">Zatvori</button></div><p class="note" style="margin:6px 0 0">Za Viber: prvo „Kopiraj“, pa u Viberu nalepi poruku.</p></div>';
-  document.body.appendChild(o);o.addEventListener("click",async ev=>{const a=ev.target.closest("[data-kpz]")?.dataset.kpz;if(ev.target===o||a==="x"){o.remove();return}
-    if(a==="kop"){try{await navigator.clipboard.writeText(t);toast("Poruka kopirana")}catch(x){const ta=o.querySelector("textarea");ta.select();document.execCommand("copy");toast("Poruka kopirana")}}})}
+  const o=document.createElement("div");o.className="kmpz-o";o.innerHTML='<div class="kmpz" role="dialog" aria-label="Poruka za zaposlenog"><h3 style="margin:0 0 4px">📨 Pošalji poruku: '+e(kmIme(p))+'</h3><p class="note" style="margin:0 0 8px">Mejl za lozinku je poslat na <b>'+e(m)+'</b>. Pošalji mu i ovu poruku sa linkom aplikacije:</p><textarea readonly rows="12">'+e(t)+'</textarea><div class="kmpz-b"><button type="button" class="btn pri" data-kpz="kop">📋 Kopiraj</button><a class="btn" data-kpz="vib" href="viber://forward?text='+enc+'">Viber</a>'+(tel&&navigator.maxTouchPoints>0?'<a class="btn" data-kpz="sms" href="sms:'+e(tel)+'?body='+enc+'">SMS</a>':'')+'<a class="btn" data-kpz="gm" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(m)+'&su='+encodeURIComponent("Greenlab App – pristup")+'&body='+enc+'">✉ Gmail</a><button type="button" class="btn" data-kpz="x">Zatvori</button></div><p class="note kmpz-st" style="margin:6px 0 0">Viber: otvara Viber na ovom uređaju, izaberi kome šalješ. Ako se ništa ne otvori – „Kopiraj“, pa nalepi poruku u Viber.</p></div>';
+  document.querySelectorAll(".kmpz-o").forEach(x=>x.remove());
+  const zat=()=>{o.remove();document.removeEventListener("keydown",esk)},esk=ev=>{if(ev.key==="Escape")zat()};document.addEventListener("keydown",esk);
+  document.body.appendChild(o);o.addEventListener("click",async ev=>{ev.stopPropagation();const a=ev.target.closest("[data-kpz]")?.dataset.kpz;if(ev.target===o||a==="x"){zat();return}
+    if(a==="vib"||a==="gm"||a==="sms"){const s=o.querySelector(".kmpz-st");if(s)s.innerHTML=a==="gm"?"Otvara se Gmail u novoj kartici sa gotovom porukom – samo klikni Pošalji.":a==="vib"?"Otvaram Viber… Ako se ne otvori, klikni „Kopiraj“ i nalepi poruku u Viber.":"Otvaram SMS…";return}
+    if(a==="kop"){const b=ev.target.closest("[data-kpz]");let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(x){try{const ta=o.querySelector("textarea");ta.focus();ta.select();ok=document.execCommand("copy")}catch(y){}}
+      b.textContent=ok?"✓ Kopirano":"Označi tekst i Ctrl+C";const s=o.querySelector(".kmpz-st");if(s)s.innerHTML=ok?"<b>Poruka je kopirana.</b> Otvori Viber (ili mejl), izaberi zaposlenog i nalepi: Ctrl+V.":"Kopiranje nije dozvoljeno – označi tekst gore i pritisni Ctrl+C.";setTimeout(()=>{b.textContent="📋 Kopiraj"},2500)}})}
 (function(){const c=document.createElement("style");c.textContent=".kmpz-o{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2000;display:flex;align-items:center;justify-content:center;padding:12px}.kmpz{background:#fff;border-radius:14px;padding:16px 18px;max-width:560px;width:100%;max-height:92vh;overflow:auto;border-top:4px solid #c8102e}.kmpz textarea{width:100%;font:inherit;font-size:.85rem;border:1px solid #ccc;border-radius:8px;padding:8px;resize:vertical}.kmpz-b{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.kmpz-b a.btn{text-decoration:none;display:inline-flex;align-items:center}";document.head.appendChild(c)})();
 /* ponovo otvori poruku bez slanja mejla */
 async function kmPristupDaj(id){const p=kmNadji(id),m=kmMejl(p);if(!m)return;
@@ -7036,11 +7040,11 @@ document.addEventListener("input",e=>{if(e.target.id==="gtQ"){S.gtQ=e.target.val
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="novac"){S.gtKl=null;render()}});
 </script>
 
-<script src="markice.js?v=1796723516"></script>
-<script src="../zajednicko/gl-citac.js?v=1796723516"></script>
-<script src="lager-robe.js?v=1796723516"></script>
-<script src="mk-jezik.js?v=1796723516"></script>
-<script src="pomoc.js?v=1796723516"></script>
+<script src="markice.js?v=1796723964"></script>
+<script src="../zajednicko/gl-citac.js?v=1796723964"></script>
+<script src="lager-robe.js?v=1796723964"></script>
+<script src="mk-jezik.js?v=1796723964"></script>
+<script src="pomoc.js?v=1796723964"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7061,7 +7065,7 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-prisustvo.js?v=1796723516"></script>
-<script src="../zajednicko/gl-osvezi.js?v=1796723516"></script></body>
+<script src="../zajednicko/gl-prisustvo.js?v=1796723964"></script>
+<script src="../zajednicko/gl-osvezi.js?v=1796723964"></script></body>
 
 </html>
