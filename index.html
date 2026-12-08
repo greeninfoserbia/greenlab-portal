@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796724975"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796725416"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab App</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111"><link rel="apple-touch-icon" href="porudzbenica/ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -97,9 +97,10 @@ h2.cap::before{display:none}
 firebase.initializeApp({apiKey:"AIzaSyDjWv7luSD_DvKiKS-DXdWQ8Q0rj7gB0K8",authDomain:"greenlab-porudzbenica.firebaseapp.com",projectId:"greenlab-porudzbenica",storageBucket:"greenlab-porudzbenica.firebasestorage.app",messagingSenderId:"880740970339",appId:"1:880740970339:web:ac89061c2b7d304c736d56"});
 const auth=firebase.auth(),db=firebase.firestore();
 const $=s=>document.querySelector(s);
-const ICO={chart:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',list:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.5"/><circle cx="4" cy="12" r="1.5"/><circle cx="4" cy="18" r="1.5"/></svg>',box:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>'};
+const ICO={chart:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',list:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.5"/><circle cx="4" cy="12" r="1.5"/><circle cx="4" cy="18" r="1.5"/></svg>',calc:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v4"/></svg>',box:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>'};
 const MODULI=[
  {id:"poslovna",naziv:"Poslovna baza",opis:"Unos podataka (računi, izvodi, SWIFT, KUF, KIF, promet, lager) sa podsetnikom šta fali, mesečni obračun i analiza poslovanja. PDF jednim klikom.",href:"poslovna/",ico:"chart",samoAdmin:true},
+ {id:"kalkulacije",naziv:"Kalkulacije",opis:"Kalkulacije uvoza (nabavna cena, kurs, zavisni troškovi, cena koštanja i dobit po dozi) i plate zaposlenih.",href:"kalkulacije/",ico:"calc",samoAdmin:true},
  {id:"porudzbenica",naziv:"Kretanje robe",opis:"Pozivi, porudžbine, isporuke, paking lista, dostave po linijama, gotovina, markice i lager robe.",href:"porudzbenica/",ico:"list"},
 ];
 const err=c=>({"auth/invalid-credential":"Pogrešan mejl ili šifra.","auth/too-many-requests":"Previše pokušaja. Sačekajte par minuta.","auth/network-request-failed":"Nema interneta."}[c]||"Prijava nije uspela ("+c+").");
@@ -168,4 +169,4 @@ async function koVidi(){const L=$("#kvL");L.innerHTML='<p style="color:var(--mut
   vr.addEventListener("click",()=>{cur=null;sacuvaj(null)});
   if(x.nema){st.className="st pr";st.textContent="Nema pristup – dajte ga u Kretanje robe → Komercijalisti";h.append(b,sm,st);box.append(h);L.append(box);return}
   h.append(b,sm,st,ok,vr);box.append(h,ch);L.append(box);crtaj()})}
-</script><script src="zajednicko/gl-eksterni.js?v=1796724975"></script><script src="zajednicko/gl-prisustvo.js?v=1796724975"></script><script src="zajednicko/gl-osvezi.js?v=1796724975"></script></body></html>
+</script><script src="zajednicko/gl-eksterni.js?v=1796725416"></script><script src="zajednicko/gl-prisustvo.js?v=1796725416"></script><script src="zajednicko/gl-osvezi.js?v=1796725416"></script></body></html>

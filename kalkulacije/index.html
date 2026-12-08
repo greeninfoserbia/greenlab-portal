@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796725416"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greenlab · Kalkulacije</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
+<style>
+:root{--ink:#111;--mut:#6b6b6b;--line:#e5e5e3;--red:#c8102e;--bg:#f6f6f4;--zut:#fff8d6}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.wrap{max-width:1200px;margin:0 auto;padding:12px 16px}
+.top .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.logo{font-weight:800;font-size:1.3rem;color:var(--ink);text-decoration:none}.sep{color:var(--mut)}.ttl{font-weight:600}.sp{margin-left:auto}
+.btn{font:inherit;font-weight:600;border-radius:10px;padding:8px 14px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.pri{background:var(--ink);color:#fff}.btn.sm{min-height:32px;padding:4px 10px;font-size:.85rem}.btn.del{border-color:#e3b3bb;color:var(--red)}
+.tabs{display:flex;gap:6px;margin:16px 0 0;border-bottom:2px solid var(--ink)}.tab{font:inherit;font-weight:700;padding:10px 18px;border:1.5px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;background:#ececea;color:var(--mut);cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0;overflow-x:auto}.card h3{margin:0 0 10px;font-size:1.05rem}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.kp div{background:#f1f1f0;border-radius:10px;padding:10px 12px;border-left:4px solid var(--c,#111)}.kp b{display:block;font-size:1.3rem}.kp span{font-size:.8rem;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th{background:var(--ink);color:#fff;text-align:left;padding:6px 7px;font-weight:600;white-space:nowrap}td{padding:4px 6px;border-bottom:1px solid #ecece9}.r{text-align:right;white-space:nowrap}
+tr.sum td{font-weight:700;background:#f1f1f0}tr.grp td{background:#f7e9ec;font-weight:700}
+input.u,select.u{font:inherit;font-size:.88rem;padding:5px 6px;border:1.5px solid #d9cf9a;background:var(--zut);border-radius:6px;width:100%;min-width:60px}input.u.n{text-align:right;max-width:110px}
+.par{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.par label{font-size:.8rem;color:var(--mut);display:grid;gap:3px}
+.note{font-size:.8rem;color:var(--mut)}.dn{color:var(--red);font-weight:700}.up{color:#16a34a;font-weight:700}
+.dob{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.dob h3{margin:0}.st{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#eee}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;z-index:9}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="top"><div class="wrap"><a class="logo" href="../">Greenlab</a><span class="sep">·</span><span class="ttl">Kalkulacije</span><span class="sp"></span><span class="note" id="sv"></span><a class="btn" href="../">‹ Greenlab App</a></div></div>
+<main class="wrap">
+<div class="tabs" role="tablist"><button class="tab" role="tab" data-t="uvoz" aria-selected="true">Kalkulacije uvoza</button><button class="tab" role="tab" data-t="plate" aria-selected="false">Plate</button></div>
+<div id="main"><div class="card">Učitavam…</div></div>
+</main>
+<div id="toast" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyDjWv7luSD_DvKiKS-DXdWQ8Q0rj7gB0K8",authDomain:"greenlab-porudzbenica.firebaseapp.com",projectId:"greenlab-porudzbenica",storageBucket:"greenlab-porudzbenica.firebasestorage.app",messagingSenderId:"880740970339",appId:"1:880740970339:web:ac89061c2b7d304c736d56"});
+const auth=firebase.auth(),db=firebase.firestore(),$=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const x=parseFloat(String(v??"").replace(/\s/g,"").replace(",","."));return isFinite(x)?x:0};
+const fmt=(v,d=0)=>Number(v||0).toLocaleString("sr-Latn-RS",{minimumFractionDigits:d,maximumFractionDigits:d});
+const toast=t=>{const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,2200)};
+let TAB="uvoz",U=null,P=null,ZAR=null,tm=null;
+
+/* ===== KALKULACIJE UVOZA =====
+   Pravila iz „Modul 2 – Kalkulacije uvoza“ i „osnova projekta“ (4.2):
+   ulaz po dozi = (nabavna cena + zavisni trošak) × kurs; cena koštanja = ulaz + trošak prodaje po dozi;
+   dobit = prodajna cena posle rabata − cena koštanja. U zbir ulazi samo PORUČENO i NA STANJU. */
+const UV0={"par":{"eur":118,"usd":102,"tp":281.58},"dob":[{"id":"bwn","naziv":"BWN (simentalac)","val":"EUR","zav":0.34,"st":[{"naziv":"MATERRO / ZISEK / HOECHST / SPARK – jeftini, uvoz 1","rasa":"Simentalac","status":"PLANIRANO","kol":6000,"cena":1.1,"zav":"","pc":454.55,"rab":0,"tp":""},{"naziv":"Skuplji bik – uvoz 1","rasa":"Simentalac","status":"PLANIRANO","kol":1000,"cena":2.7,"zav":"","pc":"","rab":0,"tp":""},{"naziv":"WYSON","rasa":"Simentalac","status":"PLANIRANO","kol":"","cena":2.5,"zav":"","pc":825,"rab":9,"tp":""},{"naziv":"WUPPER","rasa":"Simentalac","status":"PLANIRANO","kol":"","cena":2.18,"zav":"","pc":1080,"rab":9,"tp":""},{"naziv":"VISIO","rasa":"Simentalac","status":"PLANIRANO","kol":"","cena":2.18,"zav":"","pc":1080,"rab":9,"tp":""}]},{"id":"jet","naziv":"JET STREAM","val":"USD","zav":0.67,"st":[{"naziv":"PEAK ZOWIE","rasa":"Holštajn","status":"PLANIRANO","kol":"","cena":"","zav":"","pc":"","rab":0,"tp":""},{"naziv":"PEAK LUCRATIVE","rasa":"Holštajn","status":"PLANIRANO","kol":"","cena":"","zav":"","pc":"","rab":0,"tp":""},{"naziv":"BARROS","rasa":"Holštajn","status":"PLANIRANO","kol":"","cena":"","zav":"","pc":"","rab":0,"tp":""}]},{"id":"wws","naziv":"WWS","val":"USD","zav":0.37,"st":[]},{"id":"rbw","naziv":"RBW","val":"EUR","zav":0.34,"st":[{"naziv":"CANYON","rasa":"Tovna rasa","status":"PLANIRANO","kol":"","cena":"","zav":0.52,"pc":825,"rab":9,"tp":""}]},{"id":"bbg","naziv":"BBG (Belgija)","val":"EUR","zav":0.46,"st":[{"naziv":"SAPIN RED","rasa":"Tovna rasa","status":"PLANIRANO","kol":"","cena":1,"zav":"","pc":825,"rab":9,"tp":""},{"naziv":"ARIZONA","rasa":"Tovna rasa","status":"PLANIRANO","kol":"","cena":1,"zav":"","pc":825,"rab":9,"tp":""},{"naziv":"ROLLIE","rasa":"Tovna rasa","status":"PLANIRANO","kol":"","cena":1,"zav":"","pc":825,"rab":9,"tp":""},{"naziv":"AVENIR PP","rasa":"Tovna rasa","status":"PLANIRANO","kol":"","cena":1,"zav":"","pc":825,"rab":9,"tp":""}]},{"id":"rum","naziv":"RUMINTA","val":"EUR","zav":0,"st":[],"roba":true},{"id":"mtb","naziv":"MINITUBE","val":"EUR","zav":0,"st":[],"roba":true},{"id":"reg","naziv":"REGAGRO","val":"EUR","zav":0,"st":[],"roba":true}]};
+const STAT=["PLANIRANO","PORUČENO","NA STANJU"],uRacun=s=>s.status&&s.status!=="PLANIRANO";
+function kurs(d){return d.val==="USD"?num(U.par.usd):d.val==="RSD"?1:num(U.par.eur)}
+function red(d,s){const k=kurs(d),zav=s.zav!==""&&s.zav!=null?num(s.zav):num(d.zav),ul=(num(s.cena)+zav)*k,tp=d.roba?num(s.tp):num(U.par.tp),ck=ul+tp,pc=num(s.pc)*(1-num(s.rab)/100),q=num(s.kol);
+ return{ul,ck,pc,dob:pc-ck,q,nab:num(s.cena)*q*k,zavU:zav*q*k,dobU:(pc-ck)*q,prom:pc*q}}
+function zbir(L){return L.reduce((a,x)=>({q:a.q+x.q,nab:a.nab+x.nab,zavU:a.zavU+x.zavU,dobU:a.dobU+x.dobU,prom:a.prom+x.prom}),{q:0,nab:0,zavU:0,dobU:0,prom:0})}
+function rUvoz(){
+ const sviR=[],planR=[];U.dob.forEach(d=>d.st.forEach(s=>(uRacun(s)?sviR:planR).push(red(d,s))));const Z=zbir(sviR),ZP=zbir(planR);
+ let h=`<div class="card"><h3>Parametri</h3><div class="par">
+  <label>Kurs EUR (din)<input class="u n" data-p="eur" value="${esc(U.par.eur)}"></label>
+  <label>Kurs USD (din)<input class="u n" data-p="usd" value="${esc(U.par.usd)}"></label>
+  <label>Trošak prodaje po dozi semena (din, bez PDV)<input class="u n" data-p="tp" value="${esc(U.par.tp)}"></label></div>
+  <p class="note">Žuta polja su za unos i čuvaju se sama. Kurs po kome je seme plaćeno, ne današnji. Trošak prodaje: važeća kalkulacija iz Poslovne baze (281,58 po dozi).</p></div>
+ <div class="card"><h3>Ukupno – poručeno i na stanju</h3><div class="kp">
+  <div style="--c:#111"><b>${fmt(Z.q)}</b><span>doza / komada</span></div><div style="--c:#111"><b>${fmt(Z.nab)}</b><span>nabavna vrednost (din)</span></div>
+  <div style="--c:#c9a227"><b>${fmt(Z.zavU)}</b><span>zavisni troškovi (din)</span></div><div style="--c:#16a34a"><b>${fmt(Z.prom)}</b><span>prodajna vrednost posle rabata</span></div>
+  <div style="--c:${Z.dobU<0?"#c8102e":"#16a34a"}"><b>${fmt(Z.dobU)}</b><span>dobit (din)</span></div></div>
+  ${planR.length?`<p class="note">Planirano, još nije u zbiru: ${fmt(ZP.q)} doza/kom · nabavna ${fmt(ZP.nab)} din · dobit ${fmt(ZP.dobU)} din.</p>`:""}</div>`;
+ U.dob.forEach((d,di)=>{const R=d.st.map(s=>red(d,s)),z=zbir(R.filter((x,i)=>uRacun(d.st[i])));
+  h+=`<div class="card"><div class="dob"><h3>${esc(d.naziv)}</h3><span class="st">${d.roba?"roba":"seme"}</span>
+   <label class="note">valuta <select class="u" style="width:auto" data-d="${di}" data-df="val">${["EUR","USD","RSD"].map(v=>`<option${v===d.val?" selected":""}>${v}</option>`).join("")}</select></label>
+   ${d.roba?"":`<label class="note">zavisni trošak po dozi (${esc(d.val)}) <input class="u n" style="width:80px" data-d="${di}" data-df="zav" value="${esc(d.zav)}"></label>`}
+   <span class="sp"></span><button class="btn sm" data-add="${di}">+ ${d.roba?"artikal":"bik"}</button>${d.st.length?"":`<button class="btn sm del" data-deld="${di}" title="Ukloni dobavljača">Ukloni</button>`}</div>`;
+  if(!d.st.length){h+=`<p class="note">Još nema stavki. Kliknite „+ ${d.roba?"artikal":"bik"}“.</p></div>`;return}
+  h+=`<table><thead><tr><th>${d.roba?"Artikal":"Bik"}</th><th>${d.roba?"Kategorija":"Rasa / vrsta"}</th><th>Status</th><th class="r">Količina</th><th class="r">Cena ${esc(d.val)}</th>${d.roba?`<th class="r">Trošak prodaje/kom</th>`:`<th class="r">Zavisni ${esc(d.val)}</th>`}<th class="r">Ulaz din</th><th class="r">Cena koštanja</th><th class="r">Prodajna din</th><th class="r">Rabat %</th><th class="r">Dobit/${d.roba?"kom":"doza"}</th><th class="r">Dobit ukupno</th><th></th></tr></thead><tbody>`+
+   d.st.map((s,si)=>{const x=R[si],a=f=>`data-d="${di}" data-s="${si}" data-f="${f}"`;return`<tr><td><input class="u" ${a("naziv")} value="${esc(s.naziv)}"></td><td><input class="u" ${a("rasa")} value="${esc(s.rasa)}"></td>
+    <td><select class="u" ${a("status")}>${STAT.map(v=>`<option${v===(s.status||"PLANIRANO")?" selected":""}>${v}</option>`).join("")}</select></td>
+    <td class="r"><input class="u n" ${a("kol")} value="${esc(s.kol)}"></td><td class="r"><input class="u n" ${a("cena")} value="${esc(s.cena)}"></td>
+    <td class="r">${d.roba?`<input class="u n" ${a("tp")} value="${esc(s.tp)}">`:`<input class="u n" ${a("zav")} value="${esc(s.zav??"")}" placeholder="${esc(d.zav)}" title="Prazno = zavisni trošak dobavljača">`}</td>
+    <td class="r">${fmt(x.ul,2)}</td><td class="r">${fmt(x.ck,2)}</td><td class="r"><input class="u n" ${a("pc")} value="${esc(s.pc)}"></td><td class="r"><input class="u n" style="max-width:70px" ${a("rab")} value="${esc(s.rab)}"></td>
+    <td class="r ${x.dob<0?"dn":""}">${fmt(x.dob,2)}</td><td class="r ${x.dobU<0?"dn":""}">${fmt(x.dobU)}</td><td><button class="btn sm del" data-del="${di}:${si}" title="Obriši red">✕</button></td></tr>`}).join("")+
+   `<tr class="sum"><td colspan="3">Ukupno (poručeno i na stanju)</td><td class="r">${fmt(z.q)}</td><td class="r" colspan="5">nabavna ${fmt(z.nab)} din · zavisni ${fmt(z.zavU)} din</td><td></td><td></td><td class="r">${fmt(z.dobU)}</td><td></td></tr></tbody></table></div>`});
+ h+=`<div class="card"><div class="dob"><input class="u" id="novD" placeholder="Naziv novog dobavljača" style="max-width:260px"><label class="note"><input type="checkbox" id="novR"> roba (nije seme)</label><button class="btn sm" id="dodD">+ Dodaj dobavljača</button></div>
+  <p class="note">Zavisni troškovi po dozi (dogovoreno 15.11.2026): američko seme 0,37 $, Jet Stream 0,67 $, simentalci i evropski holštajn 0,34 €, tovne rase (SIMBA PP, MORRISON PP, TOP BEEF, HUMPHREY, CANYON) 0,52 € – upišite kod bika, BBG 0,46 €. Loyalty i Friend rabat samo za HF i RHF.</p></div>`;
+ $("#main").innerHTML=h}
+
+/* ===== PLATE =====
+   Polazno stanje: „Zarade 2027 po zaposlenom“ iz Poslovne baze (poslovna/godine → 2026.zarade.zaposleni).
+   Red: [ime, sektor, plata neto, plata trošak firme, zakup neto, zakup trošak firme, povećanje neto].
+   Promena neto plate menja trošak firme × 1,62 (kao u Poslovnoj bazi); zakup vozila po odnosu bruto/neto te osobe. */
+const KB=1.62;
+function pRed(r,o){const pn=o&&o.pn!=null&&o.pn!==""?num(o.pn):r[2],zn=o&&o.zn!=null&&o.zn!==""?num(o.zn):r[4],pov=o&&o.pov!=null&&o.pov!==""?num(o.pov):0;
+ const zk=r[4]?r[5]/r[4]:1,pb=r[3]+(pn+pov-r[2])*KB,zb=r[5]+(zn-r[4])*zk;return{pn,zn,pov,pb,zb,t:pb+zb}}
+function rPlate(){
+ if(!ZAR||!ZAR.length){$("#main").innerHTML=`<div class="card">Spisak zaposlenih nije nađen u Poslovnoj bazi (Zarade 2027 po zaposlenom). Učitajte podatke u Poslovnoj bazi, pa otvorite ponovo.</div>`;return}
+ const O=P.izmene||{},sek=[...new Set(ZAR.map(r=>r[1]))],ALL=ZAR.map(r=>[r,pRed(r,O[r[0]])]),S=(L,f)=>L.reduce((a,[r,x])=>a+f(x,r),0);
+ const t0=ZAR.reduce((a,r)=>a+r[3]+r[5],0),t1=S(ALL,x=>x.t),raz=t1-t0;
+ let h=`<div class="card"><h3>Plate zaposlenih</h3><div class="kp">
+  <div style="--c:#111"><b>${fmt(t1)}</b><span>trošak firme mesečno (din)</span></div><div style="--c:#111"><b>${fmt(t1*12)}</b><span>godišnje (din)</span></div>
+  <div style="--c:#16a34a"><b>${fmt(S(ALL,x=>x.pn+x.pov))}</b><span>neto plate mesečno</span></div><div style="--c:#c9a227"><b>${fmt(S(ALL,x=>x.zn))}</b><span>zakup vozila neto mesečno</span></div>
+  <div style="--c:${raz>0?"#c8102e":"#16a34a"}"><b>${raz?(raz>0?"+":"")+fmt(raz):"0"}</b><span>razlika prema Poslovnoj bazi, mesečno</span></div></div></div>
+ <div class="card"><table><thead><tr><th>Zaposleni</th><th class="r">Plata neto</th><th class="r">Povećanje neto</th><th class="r">Zakup vozila neto</th><th class="r">Plata – trošak firme</th><th class="r">Zakup – trošak firme</th><th class="r">Ukupno mesečno</th><th class="r">Godišnje</th></tr></thead><tbody>`;
+ sek.forEach(sc=>{const L=ALL.filter(([r])=>r[1]===sc);h+=`<tr class="grp"><td colspan="8">${esc(sc)}</td></tr>`+L.map(([r,x])=>{const a=f=>`data-z="${esc(r[0])}" data-f="${f}"`;
+   return`<tr><td><b>${esc(r[0])}</b></td><td class="r"><input class="u n" ${a("pn")} value="${esc(x.pn)}"></td><td class="r"><input class="u n" ${a("pov")} value="${esc(x.pov||"")}" placeholder="0"></td><td class="r"><input class="u n" ${a("zn")} value="${esc(x.zn)}"></td>
+    <td class="r">${fmt(x.pb)}</td><td class="r">${fmt(x.zb)}</td><td class="r"><b>${fmt(x.t)}</b></td><td class="r">${fmt(x.t*12)}</td></tr>`}).join("")+
+   `<tr class="sum"><td>Ukupno ${esc(sc.toLowerCase())}</td><td class="r">${fmt(S(L,x=>x.pn))}</td><td class="r">${fmt(S(L,x=>x.pov))}</td><td class="r">${fmt(S(L,x=>x.zn))}</td><td class="r">${fmt(S(L,x=>x.pb))}</td><td class="r">${fmt(S(L,x=>x.zb))}</td><td class="r">${fmt(S(L,x=>x.t))}</td><td class="r">${fmt(S(L,x=>x.t)*12)}</td></tr>`});
+ h+=`<tr class="sum" style="background:#111;color:#fff"><td style="background:#111;color:#fff">UKUPNO GREENLAB</td><td class="r" style="background:#111;color:#fff">${fmt(S(ALL,x=>x.pn))}</td><td class="r" style="background:#111;color:#fff">${fmt(S(ALL,x=>x.pov))}</td><td class="r" style="background:#111;color:#fff">${fmt(S(ALL,x=>x.zn))}</td><td class="r" style="background:#111;color:#fff">${fmt(S(ALL,x=>x.pb))}</td><td class="r" style="background:#111;color:#fff">${fmt(S(ALL,x=>x.zb))}</td><td class="r" style="background:#111;color:#fff">${fmt(t1)}</td><td class="r" style="background:#111;color:#fff">${fmt(t1*12)}</td></tr></tbody></table>
+ <p class="note">Polazni iznosi su iz Poslovne baze (Zarade 2027 po zaposlenom). Kad promenite neto platu ili upišete povećanje, trošak firme raste za 1,62 × razlika (porezi i doprinosi); zakup vozila po odnosu trošak/neto te osobe. Izmene se čuvaju samo ovde i ne menjaju Poslovnu bazu.</p>
+ ${Object.keys(O).length?`<button class="btn sm del" id="pRes">↺ Vrati sve na iznose iz Poslovne baze</button>`:""}</div>`;
+ $("#main").innerHTML=h}
+
+/* ===== čuvanje ===== */
+function sacuvaj(){clearTimeout(tm);$("#sv").textContent="čuvam…";tm=setTimeout(async()=>{try{
+  if(TAB==="uvoz")await db.doc("poslovna/kalk_uvoz").set({json:JSON.stringify(U),t:Date.now(),ko:auth.currentUser.email});
+  else await db.doc("poslovna/kalk_plate").set({json:JSON.stringify(P),t:Date.now(),ko:auth.currentUser.email});
+  $("#sv").textContent="✓ sačuvano"}catch(e){$("#sv").textContent="";alert("Nije sačuvano ("+(e.code||e.message)+").")}},600)}
+function render(){document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===TAB));const y=scrollY;TAB==="uvoz"?rUvoz():rPlate();scrollTo(0,y)}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{TAB=b.dataset.t;render()}));
+$("#main").addEventListener("change",e=>{const t=e.target,v=t.value;
+ if(t.dataset.p){U.par[t.dataset.p]=num(v)}
+ else if(t.dataset.df){U.dob[+t.dataset.d][t.dataset.df]=t.dataset.df==="zav"?num(v):v}
+ else if(t.dataset.s!=null&&t.dataset.d!=null){U.dob[+t.dataset.d].st[+t.dataset.s][t.dataset.f]=/^(naziv|rasa|status)$/.test(t.dataset.f)?v:(t.dataset.f==="zav"&&v.trim()===""?"":num(v))}
+ else if(t.dataset.z){const o=(P.izmene=P.izmene||{})[t.dataset.z]=P.izmene[t.dataset.z]||{};o[t.dataset.f]=v.trim()===""?"":num(v)}
+ else return;sacuvaj();render()});
+$("#main").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.add){const d=U.dob[+t.dataset.add];d.st.push({naziv:"",rasa:"",status:"PLANIRANO",kol:"",cena:"",zav:"",pc:d.roba?"":825,rab:0,tp:""});sacuvaj();render()}
+ else if(t.dataset.del){const[a,b]=t.dataset.del.split(":").map(Number),s=U.dob[a].st[b];if(!confirm("Obrisati red"+(s.naziv?" „"+s.naziv+"“":"")+"?"))return;U.dob[a].st.splice(b,1);sacuvaj();render()}
+ else if(t.dataset.deld){const d=U.dob[+t.dataset.deld];if(!confirm("Ukloniti dobavljača "+d.naziv+"?"))return;U.dob.splice(+t.dataset.deld,1);sacuvaj();render()}
+ else if(t.id==="dodD"){const n=$("#novD").value.trim();if(!n){toast("Upišite naziv dobavljača.");return}U.dob.push({id:"d"+Date.now(),naziv:n.toUpperCase(),val:"EUR",zav:0,st:[],roba:$("#novR").checked});sacuvaj();render()}
+ else if(t.id==="pRes"){if(!confirm("Vratiti sve plate na iznose iz Poslovne baze?"))return;P.izmene={};sacuvaj();render()}});
+
+auth.onAuthStateChanged(async u=>{if(!u){location.href="../";return}
+ let dz=null;try{const s=await db.doc("dozvoljeni/"+u.email.toLowerCase()).get();dz=s.exists?s.data():null}catch(e){}
+ if(!dz||dz.uloga!=="admin"){$("#main").innerHTML='<div class="card"><b>Ovaj modul je samo za administratora.</b><br><a href="../">‹ Nazad na Greenlab</a></div>';document.querySelector(".tabs").hidden=true;return}
+ try{const s=await db.doc("poslovna/kalk_uvoz").get();U=s.exists?JSON.parse(s.data().json):JSON.parse(JSON.stringify(UV0))}catch(e){$("#main").innerHTML='<div class="card dn">Podaci nisu učitani ('+esc(e.code||e.message)+').</div>';return}
+ try{const s=await db.doc("poslovna/kalk_plate").get();P=s.exists?JSON.parse(s.data().json):{izmene:{}}}catch(e){P={izmene:{}}}
+ try{const g=await db.doc("poslovna/godine").get();if(g.exists){const G=JSON.parse(g.data().json);ZAR=G["2026"]&&G["2026"].zarade&&G["2026"].zarade.zaposleni||null}}catch(e){}
+ render()});
+</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1796725416"></script><script src="../zajednicko/gl-osvezi.js?v=1796725416"></script></body></html>

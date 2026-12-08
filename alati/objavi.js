@@ -6,7 +6,7 @@
 const fs=require("fs");
 const V=String(Math.floor(Date.now()/1000)),d=new Date(),p=n=>String(n).padStart(2,"0");
 const VR=p(d.getDate())+"."+p(d.getMonth()+1)+"."+d.getFullYear()+" "+p(d.getHours())+":"+p(d.getMinutes());
-for(const f of ["index.html","poslovna/index.html","porudzbenica/index.html","narucivanje/index.html"]){
+for(const f of ["index.html","poslovna/index.html","kalkulacije/index.html","porudzbenica/index.html","narucivanje/index.html"]){
   let s=fs.readFileSync(f,"utf8");
   s=s.replace(/(<meta name="gl-verzija" content=")[^"]*(")/,"$1"+V+"$2")
      .replace(/(src="[^"]*\.js\?v=)(GLV|\d{10})"/g,"$1"+V+'"')
