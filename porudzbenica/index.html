@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1796720574">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796720619">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -1626,7 +1626,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->08.12.2026 10:02<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->08.12.2026 10:03<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1815,7 +1815,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->08.12.2026 10:02<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->08.12.2026 10:03<!--/GLVER--></div>
 
  </form>
 
@@ -2373,11 +2373,11 @@ function zavrsiTuru(){$("#tourDlg").hidden=true;ls.set("gl_tura","1");if(!S.me){
 const UPUT_NAS=[
  ["Prvi put u aplikaciji",`<ol><li>U kartici <b>Podešavanja</b> izaberi svoje ime. Pamti se na ovom telefonu ili tabletu.</li><li>Gore desno, u istom redu sa dugmadima, izaberi <b>liniju</b> i strelicama <b>mesec</b> (svetlo roze okvir).</li><li>Gore desno piše <b>verzija</b>. Ako ne vidiš najnoviju izmenu, na računaru pritisni Ctrl+F5 (ili Ctrl+Shift+R), a na telefonu zatvori i ponovo otvori aplikaciju.</li></ol>`],
  ["Prijava: mejl i lozinka",`<p><b>Svako se prijavljuje svojim mejlom i svojom lozinkom.</b> Aplikacija po mejlu zna ko radi i to ime upisuje uz svaku porudžbinu, isporuku, novac i poruku. Zato se nalog ne pozajmljuje.</p>
-<p><b>Ko ima koji nalog</b></p><ul><li><b>Komercijalisti</b> – svoj lični mejl.</li><li><b>Zajednički računari</b> – Office 1 (kancelarija), Office 2 (računar pored lasera) i tako redom. Mejl je firmin, sa dodatkom <b>+office1</b>, <b>+office2</b>… ispred @ (npr. ime<b>+office2</b>@gmail.com). Sva pošta za te naloge stiže u firmino sanduče.</li><li><b>Administrator</b> – firmin mejl, bez dodatka.</li></ul>
+<p><b>Ko ima koji nalog</b></p><ul><li><b>Svako sam bira mejl</b> kojim se prijavljuje – može i lični. Važno je samo da <b>svaki nalog ima svoj mejl</b> (dva naloga ne mogu na isti mejl) i da je to mejl koji osoba čita, jer na njega stiže link za lozinku.</li><li><b>Zajednički računari</b> – Office 1 (kancelarija), Office 2 (računar pored lasera) i tako redom. Za svaki se uzme poseban mejl, po izboru onoga ko za tim računarom radi.</li><li><b>Administratorski mejl</b> (Vladimirov) ne koristi niko drugi – sa njim se vidi i menja sve.</li></ul>
 <p><b>Prva prijava (novi zaposleni)</b></p><ol><li>Administrator: Kretanje robe → <b>Komercijalisti</b> → doda ime i <b>mejl za prijavu</b> → <b>Daj pristup</b>.</li><li>Na taj mejl stiže poruka sa linkom. Klikni link i upiši svoju lozinku – <b>najmanje 6 znakova</b> (kraću baza ne prima). Lozinku ne govori nikome.</li><li>Otvori <b>https://greeninfoserbia.github.io/greenlab-portal/</b>, upiši mejl i lozinku, pa <b>Prijavi se</b>.</li></ol>
 <p><b>Instaliranje na uređaj</b> (jednom)</p><ul><li><b>Računar</b> (Chrome ili Edge): ikonica za instaliranje desno u adresnoj traci → Instaliraj. Na radnoj površini se pojavi ikonica Greenlab App.</li><li><b>Android telefon ili tablet</b> (Chrome): ⋮ gore desno → <b>Instaliraj aplikaciju</b> (ili Dodaj na početni ekran).</li><li><b>iPhone / iPad</b> (Safari): dugme za deljenje → <b>Dodaj na početni ekran</b>.</li></ul><p>Aplikacija pamti prijavu – ne upisuje se lozinka svaki put. Ista osoba na telefonu, tabletu i računaru koristi <b>isti</b> mejl i lozinku.</p>
-<p><b>Zaboravljena lozinka</b></p><ol><li>Na ekranu za prijavu upiši mejl i klikni <b>Zaboravljena šifra</b>.</li><li>Stiže mejl sa linkom (pogledaj i Spam / Neželjeno). Postavi novu lozinku i prijavi se.</li><li>Za Office naloge mejl stiže u firmino sanduče.</li></ol>
-<p><b>Česti problemi</b></p><ul><li><b>„Pogrešan mejl ili šifra“</b> – proveri da nema razmaka i da je dobar mejl (sa +office2 ako je Office 2). Ako ne ide, Zaboravljena šifra.</li><li><b>„Nemate pristup modulima“</b> – nalog postoji, ali administrator još nije dao pristup. Javi Vladimiru.</li><li><b>Ne vidiš neku karticu</b> – administrator određuje ko vidi koju karticu (početna strana Greenlab App-a → Ko šta vidi). Posle promene klikni 🔄 Osveži.</li><li><b>Previše pokušaja</b> – sačekaj par minuta.</li></ul>
+<p><b>Zaboravljena lozinka</b></p><ol><li>Na ekranu za prijavu upiši mejl i klikni <b>Zaboravljena šifra</b>.</li><li>Stiže mejl sa linkom (pogledaj i Spam / Neželjeno). Postavi novu lozinku i prijavi se.</li><li>Link stiže na mejl tog naloga.</li></ol>
+<p><b>Česti problemi</b></p><ul><li><b>„Pogrešan mejl ili šifra“</b> – proveri da nema razmaka i da je dobar mejl (onaj koji je dat administratoru). Ako ne ide, Zaboravljena šifra.</li><li><b>„Nemate pristup modulima“</b> – nalog postoji, ali administrator još nije dao pristup. Javi Vladimiru.</li><li><b>Ne vidiš neku karticu</b> – administrator određuje ko vidi koju karticu (početna strana Greenlab App-a → Ko šta vidi). Posle promene klikni 🔄 Osveži.</li><li><b>Previše pokušaja</b> – sačekaj par minuta.</li></ul>
 <p><b>Odjava i promena radnika</b></p><ul><li>Kad uređaj prelazi drugom radniku: <b>Odjavi se</b> (početna strana Greenlab App-a, gore desno), pa se novi radnik prijavi svojim nalogom.</li><li>Kad neko ode iz firme: administrator → Komercijalisti → <b>Ukini pristup</b>. Ostali rade dalje bez promene.</li></ul>`],
  ["Zaglavlje i dugmad",`<ul><li><b>‹ Nazad</b> (crveno, levo) – vraća na prethodni ekran.</li><li><b>+ Unos porudžbine</b> – porudžbina primljena telefonom ili uživo.</li><li><b>+ Unos napomene</b> – napomena posle dostave (vidi „Napomena posle dostave“).</li><li><b>Pregled porudžbina</b> – sve porudžbine po datumima.</li><li><b>+ Novi klijent</b> – brzo dodavanje klijenta.</li><li><b>+ Novi kupac GreenPetVet</b> – pojedinac koji plaća gotovinom (vidi „Novi kupac GreenPetVet“). Vide ga samo komercijalisti i administrator.</li><li><b>HB / ID bikovi</b> – brojevi bikova.</li><li>Desno: <b>linija</b> i <b>mesec</b>.</li><li><b>💬 Poruke</b> su uvek dole desno (zeleno dugme).</li></ul>`],
  ["Ko šta vidi",`<ul><li><b>Administrator (Vladimir)</b> – sve kartice, uključujući <b>Novac</b>, Lager, Problemi, Pregled, Komercijaliste i Podešavanja (tu je i Statistika).</li><li><b>Komercijalisti</b> – Porudžbine, Linija (sa Rutom i obračunom gotovine), Klijenti, Notes, Uputstva, Cenovnik i Interno (Interno samo ko ima interni magacin).</li><li><b>Greenlab Office</b> – Porudžbine, Radni list, Klijenti, Uputstva, Cenovnik i Brojevi.</li><li><b>Fakturisanje</b> (korak 6) i upis broja fakture – samo <b>Vladimir ili Nemanja</b>.</li><li>Komercijalisti sa internim magacinom je sakriveno „+ Unos porudžbine“ – porudžbine preuzima u kartici Interno.</li></ul>`],
@@ -7001,10 +7001,10 @@ document.addEventListener("input",e=>{if(e.target.id==="gtQ"){S.gtQ=e.target.val
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="novac"){S.gtKl=null;render()}});
 </script>
 
-<script src="markice.js?v=1796720574"></script>
-<script src="../zajednicko/gl-citac.js?v=1796720574"></script>
-<script src="lager-robe.js?v=1796720574"></script>
-<script src="mk-jezik.js?v=1796720574"></script>
+<script src="markice.js?v=1796720619"></script>
+<script src="../zajednicko/gl-citac.js?v=1796720619"></script>
+<script src="lager-robe.js?v=1796720619"></script>
+<script src="mk-jezik.js?v=1796720619"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7025,6 +7025,6 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-osvezi.js?v=1796720574"></script></body>
+<script src="../zajednicko/gl-osvezi.js?v=1796720619"></script></body>
 
 </html>
