@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796724247"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796724834"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab App</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111"><link rel="apple-touch-icon" href="porudzbenica/ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -148,7 +148,12 @@ function linkovi(){const T=$("#lnkT");T.innerHTML="";LINKOVI.forEach(([n,u,o])=>
 const KARTICE=[["pocetna","Početna"],["porudzbine","Porudžbine"],["utovar","Linija i Ruta"],["klijenti","Klijenti"],["poruke","Poruke"],["beleske","Notes"],["uputstva","Uputstva"],["cenovnik","Cenovnik"],["bikovi","HB / ID bikovi"],["pregled","Pregled"],["novac","Novac"],["problemi","Problemi"],["lager","Lager"],["interno","Interno"],["markice","Markice"],["radnilist","Radni list"],["brojevi","Brojevi"]];
 const POD_KOM=["porudzbine","utovar","klijenti","beleske","uputstva","cenovnik","interno","bikovi","poruke"],POD_OFF=["porudzbine","radnilist","klijenti","uputstva","cenovnik","brojevi","markice"];
 async function koVidi(){const L=$("#kvL");L.innerHTML='<p style="color:var(--mut)">Učitavam…</p>';$("#kv").hidden=false;let D=[];
- try{const s=await db.collection("dozvoljeni").get();D=s.docs.map(d=>({m:d.id,...d.data()})).filter(x=>x.uloga!=="klijent"&&x.uloga!=="admin")}catch(e){L.innerHTML='<p style="color:var(--red)">Spisak nije učitan ('+(e.code||"greška")+').</p>';return}
+ try{const [s,k]=await Promise.all([db.collection("dozvoljeni").get(),db.doc("podesavanja/komercijalisti").get()]);
+  const Z={};s.docs.forEach(d=>Z[d.id.toLowerCase()]={m:d.id,...d.data()});
+  /* ljudi i mejlovi iz kartice Komercijalisti (mejl za prijavu, inače Mejl 1); Office nalozi ostaju iz baze pristupa */
+  const L=(k.exists?(k.data().lista||[]):[]).filter(p=>p.aktivan!==false),vid=new Set();
+  L.forEach(p=>{const m=String(p.pristupMejl||p.mejl1||"").trim().toLowerCase(),ime=[p.prezime,p.ime].filter(Boolean).join(" ")||p.naziv||m;if(!m||vid.has(m))return;vid.add(m);const z=Z[m];if(z&&(z.uloga==="admin"||z.uloga==="klijent"))return;D.push(z?{...z,ime:ime}:{m:m,ime:ime,nema:true})});
+  Object.values(Z).forEach(z=>{if(!vid.has(z.m.toLowerCase())&&z.uloga!=="admin"&&z.uloga!=="klijent"&&/office/i.test(String(z.ime||"")+" "+z.m))D.push(z)})}catch(e){L.innerHTML='<p style="color:var(--red)">Spisak nije učitan ('+(e.code||"greška")+').</p>';return}
  if(!D.length){L.innerHTML='<p style="color:var(--mut)">Nema zaposlenih sa pristupom.</p>';return}
  D.sort((a,b)=>String(a.ime||a.m).localeCompare(String(b.ime||b.m),"sr"));L.innerHTML="";
  D.forEach(x=>{const off=/office/i.test(String(x.ime||"")+" "+x.m),pod=off?POD_OFF:POD_KOM;let cur=Array.isArray(x.kartice)?x.kartice.slice():null;
@@ -161,5 +166,6 @@ async function koVidi(){const L=$("#kvL");L.innerHTML='<p style="color:var(--mut
     i.addEventListener("change",()=>{const a=(cur||pod).filter(z=>z!==k);if(i.checked)a.push(k);cur=a;sacuvaj(cur)});l.append(i,document.createTextNode(n));ch.append(l)})}
   async function sacuvaj(v){ok.textContent="čuvam…";try{await db.doc("dozvoljeni/"+x.m).update({kartice:v===null?firebase.firestore.FieldValue.delete():v});ok.textContent="✓ sačuvano";setTimeout(()=>ok.textContent="",2000)}catch(e){ok.textContent="";alert("Nije sačuvano ("+(e.code||"greška")+")")}crtaj()}
   vr.addEventListener("click",()=>{cur=null;sacuvaj(null)});
+  if(x.nema){st.className="st pr";st.textContent="Nema pristup – dajte ga u Kretanje robe → Komercijalisti";h.append(b,sm,st);box.append(h);L.append(box);return}
   h.append(b,sm,st,ok,vr);box.append(h,ch);L.append(box);crtaj()})}
-</script><script src="zajednicko/gl-eksterni.js?v=1796724247"></script><script src="zajednicko/gl-prisustvo.js?v=1796724247"></script><script src="zajednicko/gl-osvezi.js?v=1796724247"></script></body></html>
+</script><script src="zajednicko/gl-eksterni.js?v=1796724834"></script><script src="zajednicko/gl-prisustvo.js?v=1796724834"></script><script src="zajednicko/gl-osvezi.js?v=1796724834"></script></body></html>
