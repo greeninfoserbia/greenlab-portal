@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1796721025">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796721249">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -1626,7 +1626,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->08.12.2026 10:10<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->08.12.2026 10:14<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1815,7 +1815,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->08.12.2026 10:10<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->08.12.2026 10:14<!--/GLVER--></div>
 
  </form>
 
@@ -4544,7 +4544,7 @@ function renderKomercijalisti(){
 
   const tl=n=>n?`<a href="tel:${esc(String(n).replace(/[^0-9+]/g,""))}">${esc(n)}</a>`:"";const ml=x=>x?`<a href="mailto:${esc(x)}">${esc(x)}</a>`:"";
 
-  html+=L.length?`<div class="km-t"><table><thead><tr><th>Prezime i ime</th><th>Glavni kontakt</th><th>Mejl</th><th>Adresa</th><th>Pristup</th><th>Aktivnosti</th><th>Beleške i radnje</th>${S.admin?'<th class="km-a"><button class="btn sitno" data-act="kmnew">+ Novi</button></th>':""}</tr></thead><tbody>${L.map(p=>{const P=kmPr(p),A=p.aktivnosti||{};const ck=(n,t)=>S.admin?`<label class="km-act"><input type="checkbox" data-kmprava="${esc(p.id)}" data-kpolje="${n}"${A[n]?" checked":""}>${t}</label>`:`<span class="km-act ${A[n]?"on":""}">${A[n]?"✓ ":""}${t}</span>`;return`<tr><td><b>${esc(kmIme(p))}</b></td><td>${tl(p.mob1||p.mob2||p.fiksni)}</td><td>${ml(p.mejl1||P.m)}</td><td>${esc(p.adresa||"")}</td><td title="${esc(P.m||"")}"><span class="km-p ${P.ima?"da":"ne"}">${P.t}</span></td><td class="km-acts">${ck("noviKlijent","Novi klijent")} ${ck("priprema","Priprema")} ${ck("fakturisanje","Fakturisanje")}</td><td class="km-k">${(p.komentari||[]).length?`<button class="km-kb" data-act="kmkom" data-id="${esc(p.id)}" title="Prikaži sve beleške">${(p.komentari||[]).length} · ${esc(String(p.komentari[p.komentari.length-1].t).slice(0,28))}${String(p.komentari[p.komentari.length-1].t).length>28?"…":""}</button>`:""}${S.admin?`<button class="km-kb plus" data-act="kmkadd" data-id="${esc(p.id)}" title="Dodaj belešku">+ beleška</button>`:""}</td>${S.admin?`<td class="km-a"><button class="btn sitno" data-km="${esc(p.id)}">Izmeni</button>${P.m&&P.st==="admin"?`<button class="btn sitno" data-kmon="${esc(p.id)}" title="Napravi nalog ako ne postoji i pošalji mejl za lozinku">Mejl za lozinku</button>`:""}${P.m&&P.st!=="admin"?(P.ima?`<button class="btn sitno" data-kmoff="${esc(p.id)}">Ukini</button><button class="btn sitno" data-kmadm="${esc(p.id)}" title="Sva prava: brisanje, Reset, Podešavanja">Učini adminom</button>`:`<button class="btn sitno" style="border-color:#16a34a!important;color:#15803d!important" data-kmon="${esc(p.id)}">Daj pristup</button>`):""}</td>`:""}</tr>`}).join("")}</tbody></table></div>`+(S.kmOtv?(()=>{const p=kmNadji(S.kmOtv);return p?`<div class="sec km-kl"><h3>Beleške: ${esc(kmIme(p))} <small>${(p.komentari||[]).length}</small></h3>${(p.komentari||[]).slice().reverse().map(c=>`<div class="mrow"><span class="m">${esc(fmtDate(c.v))}</span><span>${esc(c.t)} <small class="note">${esc(c.ko||"")}</small></span></div>`).join("")||'<p class="note" style="margin:0">Nema beleški.</p>'}<button class="btn sitno" data-act="kmkx">Zatvori</button></div>`:""})():""):`<div class="empty">Još nema upisanih komercijalista.</div>`;
+  html+=L.length?`<div class="km-t"><table><thead><tr><th>Prezime i ime</th><th>Glavni kontakt</th><th>Mejl</th><th>Adresa</th><th>Pristup</th><th>Aktivnosti</th><th>Beleške i radnje</th>${S.admin?'<th class="km-a"><button class="btn sitno" data-act="kmnew">+ Novi</button></th>':""}</tr></thead><tbody>${L.map(p=>{const P=kmPr(p),A=p.aktivnosti||{};const ck=(n,t)=>S.admin?`<label class="km-act"><input type="checkbox" data-kmprava="${esc(p.id)}" data-kpolje="${n}"${A[n]?" checked":""}>${t}</label>`:`<span class="km-act ${A[n]?"on":""}">${A[n]?"✓ ":""}${t}</span>`;return`<tr><td><b>${esc(kmIme(p))}</b></td><td>${tl(p.mob1||p.mob2||p.fiksni)}</td><td>${ml(p.mejl1||P.m)}${P.m&&P.m!==String(p.mejl1||"").toLowerCase()?`<br><small class="note">prijava: ${esc(P.m)}</small>`:""}</td><td>${esc(p.adresa||"")}</td><td title="${esc(P.m||"")}"><span class="km-p ${P.ima?"da":"ne"}">${P.t}</span></td><td class="km-acts">${ck("noviKlijent","Novi klijent")} ${ck("priprema","Priprema")} ${ck("fakturisanje","Fakturisanje")}</td><td class="km-k">${(p.komentari||[]).length?`<button class="km-kb" data-act="kmkom" data-id="${esc(p.id)}" title="Prikaži sve beleške">${(p.komentari||[]).length} · ${esc(String(p.komentari[p.komentari.length-1].t).slice(0,28))}${String(p.komentari[p.komentari.length-1].t).length>28?"…":""}</button>`:""}${S.admin?`<button class="km-kb plus" data-act="kmkadd" data-id="${esc(p.id)}" title="Dodaj belešku">+ beleška</button>`:""}</td>${S.admin?`<td class="km-a"><button class="btn sitno" data-km="${esc(p.id)}">Izmeni</button>${P.m&&P.st==="admin"?`<button class="btn sitno" data-kmon="${esc(p.id)}" title="Napravi nalog ako ne postoji i pošalji mejl za lozinku">Mejl za lozinku</button>`:""}${P.m&&P.st!=="admin"?(P.ima?`<button class="btn sitno" data-kmoff="${esc(p.id)}">Ukini</button><button class="btn sitno" data-kmadm="${esc(p.id)}" title="Sva prava: brisanje, Reset, Podešavanja">Učini adminom</button>`:`<button class="btn sitno" style="border-color:#16a34a!important;color:#15803d!important" data-kmon="${esc(p.id)}">Daj pristup</button>`):""}</td>`:""}</tr>`}).join("")}</tbody></table></div>`+(S.kmOtv?(()=>{const p=kmNadji(S.kmOtv);return p?`<div class="sec km-kl"><h3>Beleške: ${esc(kmIme(p))} <small>${(p.komentari||[]).length}</small></h3>${(p.komentari||[]).slice().reverse().map(c=>`<div class="mrow"><span class="m">${esc(fmtDate(c.v))}</span><span>${esc(c.t)} <small class="note">${esc(c.ko||"")}</small></span></div>`).join("")||'<p class="note" style="margin:0">Nema beleški.</p>'}<button class="btn sitno" data-act="kmkx">Zatvori</button></div>`:""})():""):`<div class="empty">Još nema upisanih komercijalista.</div>`;
 
   $("#main").innerHTML=html;
 
@@ -4569,6 +4569,10 @@ async function kmSacuvaj(brisi){const p=S.kmEdit;if(!p)return;
   const stari=S.kmNov?null:kmNadji(p.id),stariM=stari?String(kmMejl(stari)||"").toLowerCase():"",stari1=String(stari?.mejl1||"").toLowerCase();
   if(!brisi){KM_POLJA.forEach(([f])=>p[f]=String($("#km_"+f)?.value||"").trim());p.pristupMejl=String($("#km_pristupMejl")?.value||"").trim().toLowerCase()||String(p.mejl1||"").toLowerCase();
     if(stari&&p.pristupMejl===stari1&&String(p.mejl1||"").toLowerCase()!==stari1&&p.mejl1)p.pristupMejl=String(p.mejl1).toLowerCase();
+    /* i obrnuto: promenjen samo mejl za prijavu, a Mejl 1 je bio isti kao stari – Mejl 1 prati */
+    else if(stari&&p.pristupMejl&&p.pristupMejl!==stariM&&String(p.mejl1||"").toLowerCase()===stari1&&(!stari1||stari1===stariM))p.mejl1=p.pristupMejl;
+    {const dup=(S.komList||[]).find(x=>x.id!==p.id&&x.aktivan!==false&&kmMejl(x)&&kmMejl(x)===p.pristupMejl);
+     if(dup&&!confirm("Mejl za prijavu "+p.pristupMejl+" već je upisan kod: "+kmIme(dup)+".\nDva naloga ne mogu da se prijavljuju istim mejlom – jedan od njih treba promeniti.\n\nSačuvati ipak?"))return}
 
     if(!p.prezime&&!p.ime){toast("Upiši ime i prezime");return}
 
@@ -4582,7 +4586,7 @@ async function kmSacuvaj(brisi){const p=S.kmEdit;if(!p)return;
 
   if(!brisi&&p.ime&&!S.kom.some(k=>String(k).toLocaleUpperCase("sr")===String(p.ime).trim().toLocaleUpperCase("sr")))await write(db.doc("podesavanja/opste"),{komercijalisti:[...S.kom,p.ime]},"merge");
 
-  S.kmEdit=null;closeSheet();render();toast(brisi?"Uklonjeno sa spiska":"Komercijalista sačuvan");
+  S.kmEdit=null;closeSheet();render();toast(brisi?"Uklonjeno sa spiska":"Sačuvano: "+kmIme(p)+(p.pristupMejl?" · mejl za prijavu "+p.pristupMejl:""));
   if(!brisi&&stariM&&p.pristupMejl&&p.pristupMejl!==stariM)await kmPrebaciMejl(p,stariM,p.pristupMejl)}
 async function kmPrebaciMejl(p,od,na){let D=null;try{const s=await db.doc("dozvoljeni/"+od).get();D=s.exists?s.data():null}catch(e){}
   if(!D){toast("Mejl za prijavu promenjen u "+na+". Kliknite „Daj pristup“ da mu stigne mejl za lozinku.");kmProveri();return}
@@ -7017,11 +7021,11 @@ document.addEventListener("input",e=>{if(e.target.id==="gtQ"){S.gtQ=e.target.val
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="novac"){S.gtKl=null;render()}});
 </script>
 
-<script src="markice.js?v=1796721025"></script>
-<script src="../zajednicko/gl-citac.js?v=1796721025"></script>
-<script src="lager-robe.js?v=1796721025"></script>
-<script src="mk-jezik.js?v=1796721025"></script>
-<script src="pomoc.js?v=1796721025"></script>
+<script src="markice.js?v=1796721249"></script>
+<script src="../zajednicko/gl-citac.js?v=1796721249"></script>
+<script src="lager-robe.js?v=1796721249"></script>
+<script src="mk-jezik.js?v=1796721249"></script>
+<script src="pomoc.js?v=1796721249"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7042,6 +7046,6 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-osvezi.js?v=1796721025"></script></body>
+<script src="../zajednicko/gl-osvezi.js?v=1796721249"></script></body>
 
 </html>
