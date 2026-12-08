@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1796720619">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796721025">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -1626,7 +1626,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->08.12.2026 10:03<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->08.12.2026 10:10<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1815,7 +1815,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->08.12.2026 10:03<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->08.12.2026 10:10<!--/GLVER--></div>
 
  </form>
 
@@ -4565,8 +4565,10 @@ function kmForma(id){const p=id?{...kmNadji(id)}:{id:"km-"+Date.now().toString(3
   $("#sheet").classList.add("open");$("#sheet").scrollTop=0}
 
 async function kmSacuvaj(brisi){const p=S.kmEdit;if(!p)return;
-
+  /* 8.12.2026: promena mejla – mejl za prijavu prati Mejl 1 ako je bio isti, a pristup se prebacuje na novi mejl */
+  const stari=S.kmNov?null:kmNadji(p.id),stariM=stari?String(kmMejl(stari)||"").toLowerCase():"",stari1=String(stari?.mejl1||"").toLowerCase();
   if(!brisi){KM_POLJA.forEach(([f])=>p[f]=String($("#km_"+f)?.value||"").trim());p.pristupMejl=String($("#km_pristupMejl")?.value||"").trim().toLowerCase()||String(p.mejl1||"").toLowerCase();
+    if(stari&&p.pristupMejl===stari1&&String(p.mejl1||"").toLowerCase()!==stari1&&p.mejl1)p.pristupMejl=String(p.mejl1).toLowerCase();
 
     if(!p.prezime&&!p.ime){toast("Upiši ime i prezime");return}
 
@@ -4580,7 +4582,21 @@ async function kmSacuvaj(brisi){const p=S.kmEdit;if(!p)return;
 
   if(!brisi&&p.ime&&!S.kom.some(k=>String(k).toLocaleUpperCase("sr")===String(p.ime).trim().toLocaleUpperCase("sr")))await write(db.doc("podesavanja/opste"),{komercijalisti:[...S.kom,p.ime]},"merge");
 
-  S.kmEdit=null;closeSheet();render();toast(brisi?"Uklonjeno sa spiska":"Komercijalista sačuvan")}
+  S.kmEdit=null;closeSheet();render();toast(brisi?"Uklonjeno sa spiska":"Komercijalista sačuvan");
+  if(!brisi&&stariM&&p.pristupMejl&&p.pristupMejl!==stariM)await kmPrebaciMejl(p,stariM,p.pristupMejl)}
+async function kmPrebaciMejl(p,od,na){let D=null;try{const s=await db.doc("dozvoljeni/"+od).get();D=s.exists?s.data():null}catch(e){}
+  if(!D){toast("Mejl za prijavu promenjen u "+na+". Kliknite „Daj pristup“ da mu stigne mejl za lozinku.");kmProveri();return}
+  if(D.uloga==="admin"){alert("Mejl za prijavu za "+kmIme(p)+" je sada "+na+".\n\nStari mejl ("+od+") je ADMINISTRATORSKI nalog – on ostaje kakav jeste, ne briše se.\n\nAko i "+kmIme(p)+" treba da se prijavljuje novim mejlom, kliknite „Daj pristup“ kod njega.");kmProveri();return}
+  if(!confirm("Prebaciti pristup Kretanju robe:\n"+kmIme(p)+"\n\nsa:  "+od+"\nna:  "+na+"\n\nStari mejl gubi pristup, a na novi stiže mejl za postavljanje lozinke."))return;
+  try{const s2=await db.doc("dozvoljeni/"+na).get();if(s2.exists&&s2.data().uloga==="admin"){await db.doc("dozvoljeni/"+od).delete();toast("Novi mejl je administratorski i ostaje administrator. Pogrešni mejl "+od+" je uklonjen.");S.kmDoz=S.kmDoz||{};delete S.kmDoz[od];kmProveri();return}
+    const nov={ime:kmIme(p),uloga:D.uloga||"komercijalista"};if(Array.isArray(D.kartice))nov.kartice=D.kartice;if(Array.isArray(D.moduli))nov.moduli=D.moduli;
+    await db.doc("dozvoljeni/"+na).set(nov,{merge:true});await db.doc("dozvoljeni/"+od).delete()}
+  catch(e){toast("Pristup nije prebačen ("+(e?.code||"greška")+")");return}
+  let msg;try{const app2=firebase.apps.find(a=>a.name==="dodavanje")||firebase.initializeApp(firebase.app().options,"dodavanje");const a2=app2.auth();
+    try{await a2.createUserWithEmailAndPassword(na,Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-")+"Aa!")}catch(e){if(e?.code!=="auth/email-already-in-use")throw e}
+    await a2.sendPasswordResetEmail(na);try{await a2.signOut()}catch(e){}msg="Pristup prebačen na "+na+". Tamo je stigao mejl za postavljanje lozinke."}
+  catch(e){msg="Pristup prebačen na "+na+", ali mejl za lozinku nije poslat ("+(e?.code||"greška")+") – kliknite „Mejl za lozinku“."}
+  toast(msg);S.kmDoz=S.kmDoz||{};delete S.kmDoz[od];kmProveri()}
 
 async function klAppPristup(kid){if(!S.admin)return;const k=(S.klijentiSvi||[]).find(x=>x.id===kid);if(!k)return;const m=($("#klAppMejl")?.value||"").trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){toast("Upiši ispravan mejl klijenta");$("#klAppMejl")?.focus();return}
   if(!confirm("Dati pristup aplikaciji za poručivanje: "+k.naziv+" ("+m+")?\nNa taj mejl stiže poruka za postavljanje lozinke."))return;
@@ -7001,10 +7017,11 @@ document.addEventListener("input",e=>{if(e.target.id==="gtQ"){S.gtQ=e.target.val
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="novac"){S.gtKl=null;render()}});
 </script>
 
-<script src="markice.js?v=1796720619"></script>
-<script src="../zajednicko/gl-citac.js?v=1796720619"></script>
-<script src="lager-robe.js?v=1796720619"></script>
-<script src="mk-jezik.js?v=1796720619"></script>
+<script src="markice.js?v=1796721025"></script>
+<script src="../zajednicko/gl-citac.js?v=1796721025"></script>
+<script src="lager-robe.js?v=1796721025"></script>
+<script src="mk-jezik.js?v=1796721025"></script>
+<script src="pomoc.js?v=1796721025"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7025,6 +7042,6 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-osvezi.js?v=1796720619"></script></body>
+<script src="../zajednicko/gl-osvezi.js?v=1796721025"></script></body>
 
 </html>
