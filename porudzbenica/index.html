@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1796806635">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796806708">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -1626,7 +1626,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->09.12.2026 09:57<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->09.12.2026 09:58<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1815,7 +1815,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->09.12.2026 09:57<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->09.12.2026 09:58<!--/GLVER--></div>
 
  </form>
 
@@ -7134,10 +7134,10 @@ document.addEventListener("input",e=>{if(e.target.id==="gtQ"){S.gtQ=e.target.val
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="novac"){S.gtKl=null;render()}});
 </script>
 
-<script src="markice.js?v=1796806635"></script>
-<script src="../zajednicko/gl-citac.js?v=1796806635"></script>
-<script src="lager-robe.js?v=1796806635"></script>
-<script src="mk-jezik.js?v=1796806635"></script>
+<script src="markice.js?v=1796806708"></script>
+<script src="../zajednicko/gl-citac.js?v=1796806708"></script>
+<script src="lager-robe.js?v=1796806708"></script>
+<script src="mk-jezik.js?v=1796806708"></script>
 <style>/* Linija – desno: kontakt u jednom širem redu, ispod šta je poručeno, ispod plavo polje za porudžbinu (8.12.2026) */
 .lin-right .lin-2{grid-template-columns:1fr!important;gap:6px!important}
 .lin-right .lin-box .lin-info{display:flex!important;flex-wrap:wrap;gap:4px 22px}
@@ -7199,7 +7199,7 @@ document.addEventListener("focusout",e=>{if(!S.rOdl||!e.target.closest||!e.targe
 document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches("#sheet [data-cg],#sheet [data-q]")||!document.querySelector("#sheet [data-cg]"))return;let uk=0;
  document.querySelectorAll("#sheet [data-cg]").forEach(c=>{const i=c.dataset.cg,q=document.querySelector('#sheet [data-q="'+i+'"]'),v=numIz(c.value)*num(q?q.value:0),b=document.querySelector('#sheet [data-cgu="'+i+'"]');uk+=v;if(b)b.textContent=v?"= "+din(v):""});
  let u=document.getElementById("cgUk");if(!u&&uk){const it=document.getElementById("items");if(it){it.insertAdjacentHTML("afterend",'<p class="note cg-uk" style="margin:0;font-weight:700">Ukupno za gotovinu (sa PDV-om): <span id="cgUk"></span></p>');u=document.getElementById("cgUk")}}if(u)u.textContent=din(uk)});</script>
-<script src="pomoc.js?v=1796806635"></script>
+<script src="pomoc.js?v=1796806708"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7220,8 +7220,8 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-prisustvo.js?v=1796806635"></script>
-<script src="../zajednicko/gl-trazi.js?v=1796806635"></script><script src="../zajednicko/gl-osvezi.js?v=1796806635"></script>
+<script src="../zajednicko/gl-prisustvo.js?v=1796806708"></script>
+<script src="../zajednicko/gl-trazi.js?v=1796806708"></script><script src="../zajednicko/gl-osvezi.js?v=1796806708"></script>
 <style>/* PRIPREMA – žuto polje kao plavo (8.12.2026) */
 .pk-sek{border:3px solid #eab308!important;background:#fde047!important;border-radius:12px!important;padding:8px 10px!important;margin:8px 0 0!important}
 .pk-sek>h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem!important;font-weight:800;color:#713f12;letter-spacing:.02em;margin:0 0 6px!important;text-transform:none}
@@ -7589,7 +7589,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
  const box=a.closest(".stop,.next")||document;const idb=box.querySelector("[data-k],[data-id],[data-isp]");const kid=idb?(idb.dataset.k||idb.dataset.id||idb.dataset.isp):"";const aidb=box.querySelector("[data-aid]");
  const k=(S.klijentiSvi||[]).find(x=>x.id===kid);mnOtvori(dst,k?.naziv,kid,aidb?.dataset.aid||"",a.href)},true);
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-mn]");if(!b)return;if(b.dataset.mn==="x"){mnZatvori();return}
- if(b.dataset.mn==="lok"){const k=(S.klijentiSvi||[]).find(x=>x.id===MN.kid);if(!k){toast("Klijent nije poznat");return}if(!confirm("Potvrđuješ da si SADA kod klijenta "+k.naziv+", na mestu istovara?\nTačka na mapi se čuva za sledeće dostave."))return;toast("Tražim GPS…");try{const p=await getGeo();LT={type:"klijent",id:k.id,adresaId:MN.aid||null};await saveLok(p);toast("Lokacija potvrđena: "+k.naziv)}catch(x){toast("Telefon ne daje GPS – lokacija nije sačuvana")}}});
+ if(b.dataset.mn==="lok"){const k=(S.klijentiSvi||[]).find(x=>x.id===MN.kid);if(!k){toast("Klijent nije poznat");return}if(!confirm("Potvrđuješ da si SADA kod klijenta "+k.naziv+", na mestu istovara?\nTačka na mapi se čuva za sledeće dostave."))return;toast("Tražim GPS…");try{const p=await getGeo();LT={type:"klijent",id:k.id,adresaId:MN.aid||null};await saveLok(p);toast("Lokacija potvrđena: "+k.naziv+" – posle „Dostavljeno“ navigacija sama prelazi na sledećeg klijenta");$("#mnI").textContent="✓ Tačka sačuvana. Posle „Dostavljeno“ ide sledeći klijent."}catch(x){toast("Telefon ne daje GPS – lokacija nije sačuvana")}}});
 </script>
 <style>#mnav{position:fixed;top:70px;left:10px;z-index:80;width:min(330px,calc(100vw - 20px));background:#fff;border:3px solid #ea580c;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.35);overflow:hidden}#mnav[hidden]{display:none}
 .mn-h{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;background:#ea580c;color:#fff}.mn-h b{flex:1;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mn-x{background:#fff;color:#ea580c;border:0;border-radius:8px;width:36px;height:36px;font-size:1.1rem;font-weight:800}
@@ -7615,6 +7615,12 @@ function rtDosSredi(p,sh,W){if(W.querySelector(".rtd-top"))return;const k=(S.kli
 .rtd-k{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#2563eb;color:#fff;font-size:.8rem}.rtd-g{background:#b45309}
 .rtd-l{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px 16px;font-size:1rem;color:#000}.rtd-n{margin:0;color:#64748b}
 #sheet.iz-rute .rt-dos .lp-w2{border:0!important;background:transparent!important;padding:0!important}</style>
+<script>/* Mala navigacija: automatski sledeći klijent (9.12.2026) */
+function mnSledeci(poruka){try{if(!S.linijaId)return false;const {order,bez}=ruta(S.rutaDan);const sve=[...order,...bez];const x=sve.find(y=>!y.p.isporuceno);if(!x){if(!$("#mnav").hidden){$("#mnT").textContent="✓ Svi klijenti su dostavljeni";$("#mnI").textContent="Vratite se i pritisnite „Vratili smo se – Potvrdi dostavu“."}return false}
+ const h=x.L?navHref(x.L):(vodiHref(x.k,x.A)||"#");mnOtvori(x.L||null,x.k.naziv,x.k.id,x.A?.id||"",h);if(poruka)toast(poruka+x.k.naziv);return true}catch(e){return false}}
+(function(){const _r=render;render=function(){const r=_r.apply(this,arguments);try{const nv=$("#mnav");if(nv&&!nv.hidden&&MN.kid&&S.tab==="ruta"){const p=porOf(MN.kid);if(p&&p.isporuceno&&MN.zadnji!==MN.kid){MN.zadnji=MN.kid;setTimeout(()=>mnSledeci("➜ Sledeći klijent: "),600)}}}catch(e){}return r}})();
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-act="rgps"],[data-act="startok"]');if(!b)return;setTimeout(()=>{if(S.tab==="ruta"&&aktivna(S.rutaDan))mnSledeci("Navigacija: ")},1500)});
+</script>
 </body>
 
 </html>
