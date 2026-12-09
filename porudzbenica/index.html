@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1796805109">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796805244">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -1626,7 +1626,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->09.12.2026 09:31<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->09.12.2026 09:34<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1815,7 +1815,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->09.12.2026 09:31<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->09.12.2026 09:34<!--/GLVER--></div>
 
  </form>
 
@@ -2269,7 +2269,7 @@ function renderRuta(){
 
   if(!sve.length){$("#main").innerHTML=html+`<div class="empty">Za ${esc(S.rutaDan.toLowerCase())} u mesecu ${esc(mLabel(S.mesec))} još nema porudžbina. U rutu ulaze samo klijenti koji su naručili seme ili N2.</div>`;return}
 
-  html+=`<div class="sec pol-t"><span class="pol-n">📍 Polazna tačka <small>${esc(S.rutaDan)}</small></span>${start?`<span class="note">Sačuvana ${esc(fmtDate(start.vreme))}${start.uneo?" · "+esc(start.uneo):""}. <a href="${esc(mapHref(start))}" target="_blank" rel="noopener">Vidi na mapi</a></span>`:'<span class="note">Nije postavljena – ruta kreće od prvog klijenta po redosledu.</span>'}<button class="btn sitno" data-act="startset">${start?"Promeni polaznu tačku":"Postavi polaznu tačku"}</button></div>`;
+  html+=`<div class="sec pol-t rt-info"><div class="rt-inf"></div><button class="btn sitno" data-act="startset" title="${start?"Sačuvana "+esc(fmtDate(start.vreme)):"Nije postavljena"}">📍 Polazna tačka</button></div>`;
   {const d=dostava(S.rutaDan);
 
    if(!d)html+=`<div class="next"><small>Tura nije započeta</small><h2>${esc(L?.naziv||"Linija")}</h2><div>Kad krećete na put: potvrdi ko vozi, vreme i početnu kilometražu. Dani su samo raspored – tura traje dok se ne vratite.</div><div class="acts"><button class="full" data-act="startdost">🚚 Krećemo na put</button></div></div>`;
@@ -2278,7 +2278,7 @@ function renderRuta(){
 
    else html+=`<div class="banner rt-dt" style="margin:10px 0;background:var(--mute-bg);color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="flex:1">✓ Dostava potvrđena · <b>${esc(d.komercijalista)}</b> · ${esc(fmtD(d.datum))} ${esc(d.vremePocetka||hm(d.pocetak))}–${esc(d.vremeKraja||hm(d.kraj))}${d.predjeno!=null?" · pređeno "+esc(d.predjeno)+" km":""}</span><button class="sm" data-act="reopendost">Ponovo otvori turu</button></div>`}
 
-  html+=`<p class="note" style="margin:0 0 10px">${sve.length} stanica · dostavljeno ${gotovo} · oko ${Math.round(ukupno)} km vazdušne linije${bez.length?` · ${bez.length} bez sačuvane lokacije`:""}</p>`;
+  html+=`<p class="note rt-st" style="margin:0 0 10px">${sve.length} stanica · dostavljeno ${gotovo} · oko ${Math.round(ukupno)} km vazdušne linije${bez.length?` · ${bez.length} bez sačuvane lokacije`:""}</p>`;
 
   const nep=sve.find(x=>x.p.isporuka&&!x.p.potvrda);
 
@@ -7134,10 +7134,10 @@ document.addEventListener("input",e=>{if(e.target.id==="gtQ"){S.gtQ=e.target.val
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="novac"){S.gtKl=null;render()}});
 </script>
 
-<script src="markice.js?v=1796805109"></script>
-<script src="../zajednicko/gl-citac.js?v=1796805109"></script>
-<script src="lager-robe.js?v=1796805109"></script>
-<script src="mk-jezik.js?v=1796805109"></script>
+<script src="markice.js?v=1796805244"></script>
+<script src="../zajednicko/gl-citac.js?v=1796805244"></script>
+<script src="lager-robe.js?v=1796805244"></script>
+<script src="mk-jezik.js?v=1796805244"></script>
 <style>/* Linija – desno: kontakt u jednom širem redu, ispod šta je poručeno, ispod plavo polje za porudžbinu (8.12.2026) */
 .lin-right .lin-2{grid-template-columns:1fr!important;gap:6px!important}
 .lin-right .lin-box .lin-info{display:flex!important;flex-wrap:wrap;gap:4px 22px}
@@ -7199,7 +7199,7 @@ document.addEventListener("focusout",e=>{if(!S.rOdl||!e.target.closest||!e.targe
 document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches("#sheet [data-cg],#sheet [data-q]")||!document.querySelector("#sheet [data-cg]"))return;let uk=0;
  document.querySelectorAll("#sheet [data-cg]").forEach(c=>{const i=c.dataset.cg,q=document.querySelector('#sheet [data-q="'+i+'"]'),v=numIz(c.value)*num(q?q.value:0),b=document.querySelector('#sheet [data-cgu="'+i+'"]');uk+=v;if(b)b.textContent=v?"= "+din(v):""});
  let u=document.getElementById("cgUk");if(!u&&uk){const it=document.getElementById("items");if(it){it.insertAdjacentHTML("afterend",'<p class="note cg-uk" style="margin:0;font-weight:700">Ukupno za gotovinu (sa PDV-om): <span id="cgUk"></span></p>');u=document.getElementById("cgUk")}}if(u)u.textContent=din(uk)});</script>
-<script src="pomoc.js?v=1796805109"></script>
+<script src="pomoc.js?v=1796805244"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7220,8 +7220,8 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-prisustvo.js?v=1796805109"></script>
-<script src="../zajednicko/gl-trazi.js?v=1796805109"></script><script src="../zajednicko/gl-osvezi.js?v=1796805109"></script>
+<script src="../zajednicko/gl-prisustvo.js?v=1796805244"></script>
+<script src="../zajednicko/gl-trazi.js?v=1796805244"></script><script src="../zajednicko/gl-osvezi.js?v=1796805244"></script>
 <style>/* PRIPREMA – žuto polje kao plavo (8.12.2026) */
 .pk-sek{border:3px solid #eab308!important;background:#fde047!important;border-radius:12px!important;padding:8px 10px!important;margin:8px 0 0!important}
 .pk-sek>h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem!important;font-weight:800;color:#713f12;letter-spacing:.02em;margin:0 0 6px!important;text-transform:none}
@@ -7521,6 +7521,10 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
 <style>.otp-tel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 8px;padding:8px 10px;border:2px solid var(--kc,#7c3aed);border-radius:10px;background:#fff}.otp-tel label{flex:1;display:flex;align-items:center;gap:8px;cursor:pointer;color:#000}.otp-tel input{width:22px;height:22px}
 .seg-l .seg-fak[aria-pressed="true"]{background:#16a34a!important;border-color:#16a34a!important;color:#fff!important}</style>
 <style>.sec.rt-red{border:3px solid #ea580c!important;background:#fff7ed!important;border-radius:14px!important}.sec.rt-red>h3{color:#9a3412;border-bottom-color:#ea580c!important}</style>
+<script>/* Ruta: info objedinjen sa polaznom tačkom (9.12.2026) */
+(function(){function mv(){const b=document.querySelector("#main .rt-info .rt-inf");if(!b)return;["#main > .rt-st","#main > .r-pol"].forEach(q=>{const e=document.querySelector(q);if(e)b.appendChild(e)})}new MutationObserver(mv).observe(document.documentElement,{childList:true,subtree:true})})();
+</script>
+<style>.rt-info{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.rt-inf{flex:1;min-width:0}.rt-inf p{margin:2px 0!important;font-size:1rem!important;color:#000!important}.rt-info [data-act="startset"]{font-size:1rem;font-weight:700}</style>
 </body>
 
 </html>
