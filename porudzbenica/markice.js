@@ -23,8 +23,8 @@ const MK_TIPOVI=[
   fajl:"STAMPA_OKRUGLA.xls",list:"STAMPA",get po(){return mkSelPo(this.id)},pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[s,b]},
  {id:"sel_c76",naziv:"Selekcijske – C-76",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,centar:true},
   fajl:"STAMPA_C76.xls",list:"STAMPA",get po(){return mkSelPo(this.id)},pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[mkSelCentar(s,10),b]},
- {id:"sel_trakaste",naziv:"Selekcijske – trakaste",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,centar:true},
-  fajl:"Selekcijske_trakaste.xls",list:"STAMPA",get po(){return mkSelPo(this.id)},pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[mkSelCentar(s,10),b]},
+ {id:"sel_trakaste",naziv:"Selekcijske – trakaste",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,centar:true,cif:6},
+  fajl:"STAMPA_TRAKASTA.xls",list:"STAMPA",get po(){return mkSelPo(this.id)},pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[mkSelCentar(s,10),b]},
 ];
 /* gornji red kraći od 10 znakova: dopuni razmacima levo i desno → tekst na sredini, slova iste širine kao kad ima svih 10 */
 function mkSelCentar(t,n){t=String(t||"");const p=Math.max(0,n-t.length),l=Math.floor(p/2);return " ".repeat(l)+t+" ".repeat(p-l)}
@@ -688,17 +688,17 @@ addEventListener("resize",()=>{if(S.tab==="markice")mkVisina()});
 // ---------- SELEKCIJSKE MARKICE: parametri u Radnom fajlu (9.12.2026) ----------
 function mkSelHtml(t){const e=esc,P=S.mkSel&&S.mkSel.tip===t.id?S.mkSel:(S.mkSel={tip:t.id,tekst:"",od:"",do:"",naz:""});const ok=t.sel.samoSlova;
   return '<div class="sec mk-sel"><h3>Parametri – '+e(t.naziv)+'</h3>'
-   +'<p class="note" style="margin:0 0 8px">Markica ima dva reda: <b>gore</b> '+(ok?'jedno ili dva slova':'tekst do 10 znakova (reč, slova i brojevi…)')+', <b>dole</b> broj od 4 cifre.'+(t.sel.centar?' Kraći tekst se stavlja na sredinu, a slova ostaju iste širine kao kada ima svih 10 znakova.':'')+'</p>'
+   +'<p class="note" style="margin:0 0 8px">Markica ima dva reda: <b>gore</b> '+(ok?'jedno ili dva slova':'tekst do 10 znakova (reč, slova i brojevi…)')+', <b>dole</b> broj '+(t.sel.cif?'do '+t.sel.cif+' cifara (broj cifara kako upišete, najmanje 4: 1 → 0001, 000001 → 000001)':'od 4 cifre')+'.'+(t.sel.centar?' Kraći tekst se stavlja na sredinu, a slova ostaju iste širine kao kada ima svih 10 znakova.':'')+'</p>'
    +'<div class="mk-self"><label class="f">Gornji red – '+(ok?'1 ili 2 slova':'do 10 znakova')+'<input id="mkSelT" maxlength="'+t.sel.max+'" value="'+e(P.tekst)+'" style="text-transform:uppercase;font-family:Consolas,monospace;font-size:1.1rem" placeholder="'+(ok?'npr. AB':'npr. FARMA ili AB 12')+'"></label>'
-   +'<label class="f">Donji red – od broja<input id="mkSelOd" inputmode="numeric" maxlength="4" value="'+e(P.od)+'" placeholder="0001"></label><label class="f">do broja<input id="mkSelDo" inputmode="numeric" maxlength="4" value="'+e(P.do)+'" placeholder="0100"></label>'
+   +'<label class="f">Donji red – od broja<input id="mkSelOd" inputmode="numeric" maxlength="'+(t.sel.cif||4)+'" value="'+e(P.od)+'" placeholder="0001"></label><label class="f">do broja<input id="mkSelDo" inputmode="numeric" maxlength="'+(t.sel.cif||4)+'" value="'+e(P.do)+'" placeholder="0100"></label>'
    +'<label class="f">Markica u jednom redu tabele<select id="mkSelPo">'+[1,2,3,4,5,6,8,10].map(n=>'<option'+(n===t.po?' selected':'')+'>'+n+'</option>').join("")+'</select></label>'
    +'<label class="f">Naziv fajla<input id="mkSelNaz" value="'+e(P.naz)+'" placeholder="'+e(t.fajl.replace(/\.xls$/,""))+'"></label></div>'
    +'<div id="mkSelPrev"></div><button class="btn pri" id="mkSelNapravi" style="margin-top:8px">Napravi tabelu za laser</button>'
    +'<p class="note" style="margin:6px 0 0">Tabela se pravi u obliku kao i do sada (Excel 97-2003, list STAMPA, kolone '+e(t.pref)+'1_TEKST, '+e(t.pref)+'1_BROJ …) i ide u Pripremljene fajlove.</p></div>'}
 function mkSelCitaj(t){const T=String($("#mkSelT")?.value||"").toUpperCase(),od=String($("#mkSelOd")?.value||"").trim(),dd=String($("#mkSelDo")?.value||"").trim();S.mkSel={tip:t.id,tekst:T,od,do:dd,naz:String($("#mkSelNaz")?.value||"").trim()};
   const G=[];const tx=t.sel.centar?T:T.trim();if(!tx.trim())G.push("Upišite gornji red.");else if(tx.length>t.sel.max)G.push("Gornji red ima najviše "+t.sel.max+" znakova.");else if(t.sel.samoSlova&&!/^[A-ZČĆŽŠĐ]{1,2}$/.test(tx))G.push("Gornji red na okruglim markicama: jedno ili dva slova (bez brojeva i razmaka).");
-  if(!/^\d{1,4}$/.test(od)||!/^\d{1,4}$/.test(dd))G.push("Upišite brojeve od i do (do 4 cifre).");else if(+dd<+od)G.push("Broj „do“ mora biti veći ili jednak broju „od“.");else if(+dd-+od+1>10000)G.push("Najviše 10.000 markica u jednom fajlu.");
-  const L=G.length?[]:Array.from({length:+dd-+od+1},(_,i)=>tx+"|"+String(+od+i).padStart(4,"0"));return{G,L,tx}}
+  const mc=t.sel.cif||4,nc=Math.max(4,od.length,dd.length),rx=new RegExp("^[0-9]{1,"+mc+"}$");if(!rx.test(od)||!rx.test(dd))G.push("Upišite brojeve od i do (do "+mc+" cifara).");else if(+dd<+od)G.push("Broj „do“ mora biti veći ili jednak broju „od“.");else if(+dd-+od+1>10000)G.push("Najviše 10.000 markica u jednom fajlu.");
+  const L=G.length?[]:Array.from({length:+dd-+od+1},(_,i)=>tx+"|"+String(+od+i).padStart(nc,"0"));return{G,L,tx}}
 function mkSelPrikaz(t){const r=mkSelCitaj(t),el=$("#mkSelPrev");if(!el)return r;if(r.G.length){el.innerHTML='<div class="mk-msg" style="color:#c8102e">'+r.G.map(esc).join("<br>")+'</div>';return r}
   const pr=[r.L[0],r.L[1],r.L[r.L.length-1]].filter((x,i,a)=>x&&a.indexOf(x)===i);const g=t.sel.centar?mkSelCentar(r.tx,10):r.tx;
   el.innerHTML='<div class="mk-selp"><b>'+mkBr(r.L.length)+' markica</b> · '+esc(r.L[0].split("|")[1])+' – '+esc(r.L[r.L.length-1].split("|")[1])+'<div class="mk-selm">'+pr.map((x,i)=>'<span class="'+(t.sel.samoSlova?'okr':'')+'"><i>'+esc(g).replace(/ /g,"&nbsp;")+'</i><i>'+esc(x.split("|")[1])+'</i></span>'+(i===pr.length-2&&r.L.length>pr.length?'<em>…</em>':'')).join('')+'</div></div>';return r}
