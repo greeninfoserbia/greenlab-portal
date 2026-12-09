@@ -24,9 +24,9 @@ const MK_TIPOVI=[
   fajl:"Ovce_duplikati.xls",list:"STAMPA",po:8,pref:"M",cif:9,slovo:true,kol:["SLOVO","CEO","5","4","BAR"],vr:(b,s)=>[s,b,b.slice(0,5),b.slice(5),"173"+b]},
  /* 9.12.2026: selekcijske markice – štampa u dva reda; parametri se zadaju u Radnom fajlu (nema unosa tabela) */
  {id:"sel_okrugle",naziv:"Selekcijske – okrugle",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:2,samoSlova:true},
-  fajl:"STAMPA_OKRUGLA.xls",list:"STAMPA",get po(){return mkSelPo(this.id)},pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[s,b]},
+  fajl:"STAMPA_OKRUGLA.xls",list:"STAMPA",po:9,poFiks:true,pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[s,b]},
  {id:"sel_c76",naziv:"Selekcijske – C-76",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,centar:true},
-  fajl:"STAMPA_C76.xls",list:"STAMPA",get po(){return mkSelPo(this.id)},pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[mkSelCentar(s,10),b]},
+  fajl:"STAMPA_C76.xls",list:"STAMPA",po:6,poFiks:true,ponovi:2,pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[mkSelCentar(s,10),b]},
  {id:"sel_trakaste",naziv:"Selekcijske – trakaste",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,centar:true,cif:6},
   fajl:"STAMPA_TRAKASTA.xls",list:"STAMPA",get po(){return mkSelPo(this.id)},pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[mkSelCentar(s,10),b]},
 ];
@@ -695,7 +695,7 @@ function mkSelHtml(t){const e=esc,P=S.mkSel&&S.mkSel.tip===t.id?S.mkSel:(S.mkSel
    +'<p class="note" style="margin:0 0 8px">Markica ima dva reda: <b>gore</b> '+(ok?'jedno ili dva slova':'tekst do 10 znakova (reč, slova i brojevi…)')+', <b>dole</b> broj '+(t.sel.cif?'do '+t.sel.cif+' cifara (broj cifara kako upišete, najmanje 4: 1 → 0001, 000001 → 000001)':'od 4 cifre')+'.'+(t.sel.centar?' Kraći tekst se stavlja na sredinu, a slova ostaju iste širine kao kada ima svih 10 znakova.':'')+'</p>'
    +'<div class="mk-self"><label class="f">Gornji red – '+(ok?'1 ili 2 slova':'do 10 znakova')+'<input id="mkSelT" maxlength="'+t.sel.max+'" value="'+e(P.tekst)+'" style="text-transform:uppercase;font-family:Consolas,monospace;font-size:1.1rem" placeholder="'+(ok?'npr. AB':'npr. FARMA ili AB 12')+'"></label>'
    +'<label class="f">Donji red – od broja<input id="mkSelOd" inputmode="numeric" maxlength="'+(t.sel.cif||4)+'" value="'+e(P.od)+'" placeholder="0001"></label><label class="f">do broja<input id="mkSelDo" inputmode="numeric" maxlength="'+(t.sel.cif||4)+'" value="'+e(P.do)+'" placeholder="0100"></label>'
-   +'<label class="f">Markica u jednom redu tabele<select id="mkSelPo">'+[1,2,3,4,5,6,8,10].map(n=>'<option'+(n===t.po?' selected':'')+'>'+n+'</option>').join("")+'</select></label>'
+   +(t.poFiks?'<label class="f">Na kalupu<div class="mk-t" style="padding:6px 8px">'+t.po+' markica u redu'+(t.ponovi?' ('+(t.po/t.ponovi)+' para muško + žensko, isti broj)':'')+' · '+(t.po*t.kol.length)+' kolona</div></label>':'<label class="f">Markica u jednom redu tabele<select id="mkSelPo">'+[1,2,3,4,5,6,8,9,10].map(n=>'<option'+(n===t.po?' selected':'')+'>'+n+'</option>').join("")+'</select></label>')
    +'<label class="f">Naziv fajla<input id="mkSelNaz" value="'+e(P.naz)+'" placeholder="'+e(t.fajl.replace(/\.xls$/,""))+'"></label></div>'
    +'<div id="mkSelPrev"></div><button class="btn pri" id="mkSelNapravi" style="margin-top:8px">Napravi tabelu za laser</button>'
    +'<p class="note" style="margin:6px 0 0">Tabela se pravi u obliku kao i do sada (Excel 97-2003, list STAMPA, kolone '+e(t.pref)+'1_TEKST, '+e(t.pref)+'1_BROJ …) i ide u Pripremljene fajlove.</p></div>'}
@@ -705,7 +705,7 @@ function mkSelCitaj(t){const T=String($("#mkSelT")?.value||"").toUpperCase(),od=
   const L=G.length?[]:Array.from({length:+dd-+od+1},(_,i)=>tx+"|"+String(+od+i).padStart(nc,"0"));return{G,L,tx}}
 function mkSelPrikaz(t){const r=mkSelCitaj(t),el=$("#mkSelPrev");if(!el)return r;if(r.G.length){el.innerHTML='<div class="mk-msg" style="color:#c8102e">'+r.G.map(esc).join("<br>")+'</div>';return r}
   const pr=[r.L[0],r.L[1],r.L[r.L.length-1]].filter((x,i,a)=>x&&a.indexOf(x)===i);const g=t.sel.centar?mkSelCentar(r.tx,10):r.tx;
-  el.innerHTML='<div class="mk-selp"><b>'+mkBr(r.L.length)+' markica</b> · '+esc(r.L[0].split("|")[1])+' – '+esc(r.L[r.L.length-1].split("|")[1])+'<div class="mk-selm">'+pr.map((x,i)=>'<span class="'+(t.sel.samoSlova?'okr':'')+'"><i>'+esc(g).replace(/ /g,"&nbsp;")+'</i><i>'+esc(x.split("|")[1])+'</i></span>'+(i===pr.length-2&&r.L.length>pr.length?'<em>…</em>':'')).join('')+'</div></div>';return r}
+  el.innerHTML='<div class="mk-selp"><b>'+mkBr(r.L.length)+' brojeva'+(t.ponovi?' · '+mkBr(r.L.length*t.ponovi)+' markica':'')+'</b> · '+esc(r.L[0].split("|")[1])+' – '+esc(r.L[r.L.length-1].split("|")[1])+'<div class="mk-selm">'+pr.map((x,i)=>'<span class="'+(t.sel.samoSlova?'okr':'')+'"><i>'+esc(g).replace(/ /g,"&nbsp;")+'</i><i>'+esc(x.split("|")[1])+'</i></span>'+(i===pr.length-2&&r.L.length>pr.length?'<em>…</em>':'')).join('')+'</div></div>';return r}
 function mkSelVeze(t){["mkSelT","mkSelOd","mkSelDo","mkSelNaz"].forEach(id=>{const i=$("#"+id);if(i)i.oninput=()=>mkSelPrikaz(t)});
   const po=$("#mkSelPo");if(po)po.onchange=()=>{try{const o=JSON.parse(localStorage.getItem("mkSelPo")||"{}");o[t.id]=+po.value;localStorage.setItem("mkSelPo",JSON.stringify(o))}catch(e){}};
   mkSelPrikaz(t);
