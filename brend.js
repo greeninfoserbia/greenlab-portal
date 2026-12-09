@@ -1032,3 +1032,13 @@
   window.GL_POZDRAV=function(ime){var h=new Date().getHours(),p=h<5?"Dobro veče":h<11?"Dobro jutro":h<18?"Dobar dan":"Dobro veče";return p+(ime?", "+ime:"")};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",postavi);else postavi();
 })();
+
+/* 9.12.2026: Greenlab App instaliran na Windows računaru – prvi klik prebacuje na ceo ekran (bez trake ⋮ − □ ×).
+   Esc ili F11 vraća prozor; sledeći klik ga ponovo stavlja na ceo ekran. Zatvaranje: Alt+F4. Ne važi za aplikaciju za klijente. */
+(function(){try{
+  var app=matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: fullscreen)").matches;
+  if(!app||/\/narucivanje\//.test(location.pathname)||!/Windows/.test(navigator.userAgent))return;
+  var go=function(){var d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen){try{var p=d.requestFullscreen({navigationUI:"hide"});if(p&&p.catch)p.catch(function(){})}catch(e){}}};
+  document.addEventListener("pointerdown",go,true);
+  document.addEventListener("keydown",function(e){if(e.key!=="Escape"&&e.key!=="F11")go()},true);
+}catch(e){}})();
