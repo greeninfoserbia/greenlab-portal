@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1796805674">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796805813">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -1626,7 +1626,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->09.12.2026 09:41<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->09.12.2026 09:43<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1815,7 +1815,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->09.12.2026 09:41<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->09.12.2026 09:43<!--/GLVER--></div>
 
  </form>
 
@@ -2263,7 +2263,7 @@ function renderRuta(){
   const {order,bez,start,ukupno,rucno}=ruta(S.rutaDan);const sve=[...order,...bez];
 
   const nxt=sve.find(x=>!x.p.isporuceno);const gotovo=sve.filter(x=>x.p.isporuceno).length;
-  const dP=dostava(S.rutaDan),pol=dP?(dP.vremePocetka||hm(dP.pocetak)):(L?.polazak||"07:00");{const mm=t=>{const[a,b]=String(t||"").split(":");return(+a||0)*60+(+b||0)},fm=m=>String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(Math.round(m)%60).padStart(2,"0");let tm=mm(pol);const nw=new Date(),nowM=nw.getHours()*60+nw.getMinutes(),uT=dP&&dP.status==="u_toku"&&String(dP.datum||"").slice(0,10)===danas();let prvi=true;const lastDel=order.filter(x=>x.p.isporuceno&&x.p.isporucenoVreme).map(x=>x.p.isporucenoVreme).sort().pop()||"";const G=S.rutaGps&&S.rutaGps.dan===S.rutaDan&&S.rutaGps.t>lastDel?S.rutaGps:null;order.forEach(x=>{let kx=x.km;if(!x.p.isporuceno&&prvi){prvi=false;if(G){const d=new Date(G.t);tm=d.getHours()*60+d.getMinutes();if(x.L&&G.lat!=null){kx=km(G,x.L);x.km=kx}x.start=true}else if(uT)tm=Math.max(tm,nowM)}if(kx!=null)tm+=kx*1.3/55*60;x.eta=fm(tm);if(x.p.isporuceno&&x.p.isporucenoVreme){const d=new Date(x.p.isporucenoVreme);if(!isNaN(d))tm=d.getHours()*60+d.getMinutes()}tm+=15})}
+  const dP=dostava(S.rutaDan),pol=dP?(dP.vremePocetka||hm(dP.pocetak)):(L?.polazak||"07:00");{const mm=t=>{const[a,b]=String(t||"").split(":");return(+a||0)*60+(+b||0)},fm=m=>String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(Math.round(m)%60).padStart(2,"0");let tm=mm(pol);const nw=new Date(),nowM=nw.getHours()*60+nw.getMinutes(),uT=dP&&dP.status==="u_toku"&&String(dP.datum||"").slice(0,10)===danas();let prvi=true;const lastDel=order.filter(x=>x.p.isporuceno&&x.p.isporucenoVreme).map(x=>x.p.isporucenoVreme).sort().pop()||"";const G=S.rutaGps&&S.rutaGps.dan===S.rutaDan&&S.rutaGps.t>lastDel?S.rutaGps:null;order.forEach((x,oi)=>{let kx=x.km;if(!x.p.isporuceno&&prvi){prvi=false;if(G){const d=new Date(G.t);tm=d.getHours()*60+d.getMinutes();if(x.L&&G.lat!=null){kx=km(G,x.L);x.km=kx}x.start=true}else if(uT)tm=Math.max(tm,nowM)}{const lg=x.start&&G?null:osrmLeg(order,start,oi);if(lg){tm+=lg.min;x.vMin=Math.round(lg.min);x.kmN=lg.km}else if(kx!=null)tm+=kx*1.3/55*60}x.eta=fm(tm);if(x.p.isporuceno&&x.p.isporucenoVreme){const d=new Date(x.p.isporucenoVreme);if(!isNaN(d))tm=d.getHours()*60+d.getMinutes()}tm+=15})}
 
   let html=tip("ruta")+segLin()+`<div class="filters">${dani.map(d=>`<button class="chip" data-rdan="${esc(d)}" aria-pressed="${d===S.rutaDan}">${esc(d)}${planDatum(L,d)?" · "+esc(kratkiD(planDatum(L,d))):""}</button>`).join("")}</div>`;
 
@@ -2296,7 +2296,7 @@ function renderRuta(){
 
   else if(!nxt)html+=`<div class="empty" style="margin-bottom:12px">Sve stanice za ${esc(S.rutaDan.toLowerCase())} su isporučene.</div>`;
 
-  const stopHtml=(x,i)=>{const k=x.k,done=x.p.isporuceno;const vise=adrese(k).length>1;return `<div class="stop${done?" done":""}${x.L?"":" r-bez"}"><span class="no">${i}</span><div>${x.eta?`<span class="r-eta" title="Orijentaciono vreme dolaska">≈ ${x.eta}</span>`:""}<b>${esc(k.naziv)}</b> <span class="km">${x.km!=null?"· "+x.km.toFixed(1)+" km":""}</span><br><span class="note r-adr">${esc([x.A?.adresa||(adrese(k).length<2?k.adresa:""),k.mesto].filter(Boolean).join(", ")||"bez adrese")}${vise?" · "+esc(x.A?.naziv||""):""}</span>${x.L?"":(x.A?.adresa||k.mesto)?' <span class="r-nl r-nl-a">nema tačke – vodi po adresi</span>':' <span class="r-nl">nema adrese ni lokacije</span>'}</div>
+  const stopHtml=(x,i)=>{const k=x.k,done=x.p.isporuceno;const vise=adrese(k).length>1;return `<div class="stop${done?" done":""}${x.L?"":" r-bez"}"><span class="no">${i}</span><div>${x.eta?`<span class="r-eta" title="Orijentaciono vreme dolaska">≈ ${x.eta}</span>`:""}<b>${esc(k.naziv)}</b> <span class="km">${x.kmN!=null?"· "+x.kmN.toFixed(1)+" km":x.km!=null?"· "+x.km.toFixed(1)+" km":""}</span>${x.vMin!=null?`<span class="r-voz">🚗 ${x.vMin} min</span>`:""}<br><span class="note r-adr">${esc([x.A?.adresa||(adrese(k).length<2?k.adresa:""),k.mesto].filter(Boolean).join(", ")||"bez adrese")}${vise?" · "+esc(x.A?.naziv||""):""}</span>${x.L?"":(x.A?.adresa||k.mesto)?' <span class="r-nl r-nl-a">nema tačke – vodi po adresi</span>':' <span class="r-nl">nema adrese ni lokacije</span>'}</div>
 
     <div class="acts">${x.L?`<a class="sm" href="${esc(navHref(x.L))}" target="_blank" rel="noopener">Vodi</a>`:`${vodiHref(k,x.A)?`<a class="sm" href="${esc(vodiHref(k,x.A))}" target="_blank" rel="noopener" title="Vodi me po adresi">Vodi</a>`:""}${(x.A?.adresa||k.mesto)?`<button class="sm" data-act="lokgeo" data-id="${esc(k.id)}" data-aid="${esc(x.A?.id||"")}" title="Odredi tačku na mapi iz adrese">Iz adrese</button>`:`<button class="sm" data-ek="${esc(k.id)}" title="Upiši adresu u kartici klijenta">Upiši adresu</button>`}<button class="sm" data-act="ovdesam" data-id="${esc(k.id)}" data-aid="${esc(x.A?.id||"")}" title="Sačuvaj lokaciju telefona – samo kad ste na mestu istovara">Ovde sam</button>`}
 
@@ -7134,10 +7134,10 @@ document.addEventListener("input",e=>{if(e.target.id==="gtQ"){S.gtQ=e.target.val
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="novac"){S.gtKl=null;render()}});
 </script>
 
-<script src="markice.js?v=1796805674"></script>
-<script src="../zajednicko/gl-citac.js?v=1796805674"></script>
-<script src="lager-robe.js?v=1796805674"></script>
-<script src="mk-jezik.js?v=1796805674"></script>
+<script src="markice.js?v=1796805813"></script>
+<script src="../zajednicko/gl-citac.js?v=1796805813"></script>
+<script src="lager-robe.js?v=1796805813"></script>
+<script src="mk-jezik.js?v=1796805813"></script>
 <style>/* Linija – desno: kontakt u jednom širem redu, ispod šta je poručeno, ispod plavo polje za porudžbinu (8.12.2026) */
 .lin-right .lin-2{grid-template-columns:1fr!important;gap:6px!important}
 .lin-right .lin-box .lin-info{display:flex!important;flex-wrap:wrap;gap:4px 22px}
@@ -7199,7 +7199,7 @@ document.addEventListener("focusout",e=>{if(!S.rOdl||!e.target.closest||!e.targe
 document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches("#sheet [data-cg],#sheet [data-q]")||!document.querySelector("#sheet [data-cg]"))return;let uk=0;
  document.querySelectorAll("#sheet [data-cg]").forEach(c=>{const i=c.dataset.cg,q=document.querySelector('#sheet [data-q="'+i+'"]'),v=numIz(c.value)*num(q?q.value:0),b=document.querySelector('#sheet [data-cgu="'+i+'"]');uk+=v;if(b)b.textContent=v?"= "+din(v):""});
  let u=document.getElementById("cgUk");if(!u&&uk){const it=document.getElementById("items");if(it){it.insertAdjacentHTML("afterend",'<p class="note cg-uk" style="margin:0;font-weight:700">Ukupno za gotovinu (sa PDV-om): <span id="cgUk"></span></p>');u=document.getElementById("cgUk")}}if(u)u.textContent=din(uk)});</script>
-<script src="pomoc.js?v=1796805674"></script>
+<script src="pomoc.js?v=1796805813"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7220,8 +7220,8 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-prisustvo.js?v=1796805674"></script>
-<script src="../zajednicko/gl-trazi.js?v=1796805674"></script><script src="../zajednicko/gl-osvezi.js?v=1796805674"></script>
+<script src="../zajednicko/gl-prisustvo.js?v=1796805813"></script>
+<script src="../zajednicko/gl-trazi.js?v=1796805813"></script><script src="../zajednicko/gl-osvezi.js?v=1796805813"></script>
 <style>/* PRIPREMA – žuto polje kao plavo (8.12.2026) */
 .pk-sek{border:3px solid #eab308!important;background:#fde047!important;border-radius:12px!important;padding:8px 10px!important;margin:8px 0 0!important}
 .pk-sek>h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem!important;font-weight:800;color:#713f12;letter-spacing:.02em;margin:0 0 6px!important;text-transform:none}
@@ -7546,6 +7546,21 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 .stop .acts [data-isp]{font-weight:800!important}
 .rt-info [data-act="startset"]{min-height:44px;padding:8px 14px}</style>
 <style>.rt-dt [data-act="enddost"],.rt-dt [data-act="reopendost"]{min-height:48px!important;height:auto!important;white-space:normal!important;font-size:1rem;max-width:100%}.rt-dt{flex-wrap:wrap}</style>
+<script>/* Ruta: vreme vožnje iz navigacije (OSRM, besplatno, bez ključa) – 9.12.2026 */
+function osrmLeg(order,start,i){try{const P=(start&&isFinite(start.lat)?[start]:[]).concat(order.map(x=>x.L).filter(Boolean));if(P.length<2||order.some(x=>!x.L))return null;
+ const key=P.map(p=>(+p.lng).toFixed(5)+","+(+p.lat).toFixed(5)).join(";");const off=start&&isFinite(start.lat)?0:-1,li=i+off;
+ if(S.osrm&&S.osrm.key===key){const l=S.osrm.legs[li];return l?{min:l.duration/60,km:l.distance/1000}:null}
+ if(S.osrmPend!==key&&!(S.osrmErr&&S.osrmErr===key)){S.osrmPend=key;fetch("https://router.project-osrm.org/route/v1/driving/"+key+"?overview=false").then(r=>r.json()).then(j=>{if(j&&j.code==="Ok"&&j.routes&&j.routes[0]){S.osrm={key,legs:j.routes[0].legs};if(S.tab==="ruta"&&!document.getElementById("sheet")?.classList.contains("open"))render()}else S.osrmErr=key}).catch(()=>{S.osrmErr=key}).finally(()=>{S.osrmPend=null})}
+ return null}catch(e){return null}}
+</script>
+<style>/* Redosled veći (9.12.2026) */
+.r-list .stop{padding:8px 10px!important;gap:8px!important}
+.r-list .stop .no{font-size:1.15rem!important}
+.r-list .stop>div:not(.acts){font-size:1rem!important;line-height:1.35!important}
+.r-list .r-adr{font-size:.88rem!important}
+.r-list .stop .km{font-size:.85rem!important}
+.r-eta{font-size:1.05rem}
+.r-voz{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#ffedd5;color:#9a3412;font-weight:700;font-size:.85rem}</style>
 </body>
 
 </html>
