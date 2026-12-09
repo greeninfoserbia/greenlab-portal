@@ -196,7 +196,7 @@ function mkStanje(el){
   const F=S.mk.fajlovi,B=S.brBaza?.fajlovi||[];
   const za=t=>{const L=F.filter(f=>f.tip===t.id),z=s=>L.filter(f=>f.status===s).reduce((a,f)=>a+num(f.n),0);
     const sir=t.kontingent?0:(S.mk.sirovi||[]).filter(f=>f.tip===t.id).reduce((a,f)=>a+num(f.n),0);
-    return{zad:((t.izvor==="uprava"?B.filter(f=>f.vrsta===t.vrsta).reduce((a,f)=>a+num(f.n),0):0)+sir)||L.reduce((a,f)=>a+num(f.n),0),pr:z("pripremljen"),ns:z("na_stampi"),od:z("odstampan"),fp:L.filter(f=>f.status==="pripremljen").length,fo:L.filter(f=>f.status==="odstampan").length}};
+    return{zad:t.boja?0:((t.izvor==="uprava"?B.filter(f=>f.vrsta===t.vrsta).reduce((a,f)=>a+num(f.n),0):0)+sir)||L.reduce((a,f)=>a+num(f.n),0),pr:z("pripremljen"),ns:z("na_stampi"),od:z("odstampan"),fp:L.filter(f=>f.status==="pripremljen").length,fo:L.filter(f=>f.status==="odstampan").length}};
   const R=MK_STANJE.map(([naz,ids])=>{const r={naz,ima:ids.length>0,zad:0,pr:0,ns:0,od:0,fp:0,fo:0};ids.forEach(id=>{const x=za(mkT(id));for(const k in x)r[k]+=x[k]});return r});
   const sum=k=>R.reduce((a,r)=>a+r[k],0),proc=r=>r.zad?Math.round(r.od/r.zad*100):0;
   const traka=r=>'<span class="mk-tr" title="odštampano '+mkBr(r.od)+' od '+mkBr(r.zad)+'"><i style="width:'+Math.min(100,proc(r))+'%;background:#16a34a"></i><i style="width:'+(r.zad?Math.min(100-proc(r),(r.pr+r.ns)/r.zad*100):0)+'%;background:#bbf7d0"></i></span>'+proc(r)+'%';
@@ -738,3 +738,6 @@ async function mkRaspodeli(){const t0=mkT("svinje_stampa"),tid=$("#mkRaspB")?.va
   S.mkRadi="";toast(ob===X.length?"✓ "+tc.naziv+": "+mkBr(d.length)+" brojeva · ostatak vraćen na po 2.000":"⚠ Fajlovi su napravljeni, ali "+(X.length-ob)+" starih nije obrisano – obrišite ih ručno");S.mkSpTip=tc.id;await mkUcitaj(true);renderMarkice()}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#mkRaspOk");if(!b)return;e.preventDefault();e.stopPropagation();b.disabled=true;b.textContent="Radim…";mkRaspodeli().finally(()=>{b.disabled=false;b.textContent="Napravi fajl"})},true);
 (function(){const st=document.createElement("style");st.textContent='.mk-rasp{margin:0 0 10px;padding:8px 10px;border:2px solid #ca8a04;border-radius:10px;background:#fefce8}';document.head.appendChild(st)})();
+
+/* 9.12.2026 (Vladimir): sve svinjske markice odštampane do sada bile su BELE → odštampani fajlovi „Svinje“ prelaze u „Svinje bele“. Jednom, automatski (admin). */
+(function(){const u0=mkUcitaj;mkUcitaj=async function(){const r=await u0.apply(this,arguments);try{if(S.admin&&!S._mkSvB){const L=(S.mk?.fajlovi||[]).filter(f=>f.tip==="svinje_stampa"&&f.status==="odstampan"&&f.id);if(L.length){S._mkSvB=true;let n=0;for(const f of L){try{await db.doc("markiceFajlovi/"+f.id).update({tip:"svinje_bele",tipRanije:"svinje_stampa"});f.tip="svinje_bele";n++}catch(e){}}if(n)toast("Odštampane svinjske markice ("+n+" fajl.) prebačene u „Svinje bele“");S._mkSvB=false}}}catch(e){}return r}})();
