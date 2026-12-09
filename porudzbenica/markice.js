@@ -24,16 +24,18 @@ const MK_TIPOVI=[
   fajl:"Ovce_duplikati.xls",list:"STAMPA",po:8,pref:"M",cif:9,slovo:true,kol:["SLOVO","CEO","5","4","BAR"],vr:(b,s)=>[s,b,b.slice(0,5),b.slice(5),"173"+b]},
  /* 9.12.2026: selekcijske markice – štampa u dva reda; parametri se zadaju u Radnom fajlu (nema unosa tabela) */
  {id:"sel_okrugle",naziv:"Selekcijske – okrugle",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:2,samoSlova:true},
-  fajl:"Okrugle.stampa.xls",list:"STAMPA",po:9,poFiks:true,pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[s,b]},
+  fajl:"Okrugle.stampa.xls",list:"STAMPA",po:9,poFiks:true,pref:"S",cif:4,kol:["2","4"],vr:(b,s)=>[s,b]},
  /* 9.12.2026: okrugle za farme – tri reda: FARMA (fiksno), naziv farme do 8 znakova, broj 4 cifre; samo muške, 9 na kalupu */
- {id:"sel_okrugle_farme",naziv:"Selekcijske – okrugle za farme",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:8,farma:"FARMA"},
-  fajl:"Okrugle_farme.stampa.xls",list:"STAMPA",po:9,poFiks:true,pref:"S",cif:4,kol:["FARMA","NAZIV","BROJ"],vr:(b,s)=>["FARMA",s,b]},
+ {id:"sel_okrugle_farme",naziv:"Selekcijske – okrugle za farme",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,farma:"FARMA",centar:true},
+  fajl:"Okrugle_farme.stampa.xls",list:"STAMPA",po:9,poFiks:true,pref:"S",cif:4,kol:["5","10","4"],vr:(b,s)=>["FARMA",mkSelCentar(s,10),b]},
  {id:"sel_c76",naziv:"Selekcijske – C-76",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,centar:true},
-  fajl:"C76_stampa.xls",list:"STAMPA",po:6,poFiks:true,ponovi:2,goreDole:true,pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[mkSelCentar(s,10),b]},
+  fajl:"C76_stampa.xls",list:"STAMPA",po:6,poFiks:true,ponovi:2,goreDole:true,pref:"S",cif:4,kol:["10","4"],vr:(b,s)=>[mkSelCentar(s,10),b]},
  {id:"sel_trakaste",naziv:"Selekcijske – trakaste",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,centar:true,cif:6},
-  fajl:"STAMPA_TRAKASTA.xls",list:"STAMPA",get po(){return mkSelPo(this.id)},pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[mkSelCentar(s,10),b]},
+  fajl:"STAMPA_TRAKASTA.xls",list:"STAMPA",get po(){return mkSelPo(this.id)},pref:"S",cif:4,kol:["10","6"],vr:(b,s)=>[mkSelCentar(s,10),b]},
 ];
 /* gornji red kraći od 10 znakova: dopuni razmacima levo i desno → tekst na sredini, slova iste širine kao kad ima svih 10 */
+/* sve kolone jednog reda tabele: S1_10, S1_4, S2_10, S2_4 … (koliko markica u redu × kolone jedne markice) */
+function mkKolSve(t){const o=[];for(let j=1;j<=t.po;j++)t.kol.forEach(k=>o.push(t.pref+j+"_"+k));return o.join(", ")}
 function mkSelCentar(t,n){t=String(t||"");const p=Math.max(0,n-t.length),l=Math.floor(p/2);return " ".repeat(l)+t+" ".repeat(p-l)}
 function mkSelPo(id){try{const v=+JSON.parse(localStorage.getItem("mkSelPo")||"{}")[id];return v>0?v:1}catch(e){return 1}}
 const MK_KRATKO={goveda_stampa:"Goveda",ovce_stampa:"Ovce",svinje_stampa:"Svinje – neraspoređene",svinje_zute:"Svinje žute",svinje_bele:"Svinje bele",goveda_duplikati:"Dupl. goveda II",goveda_duplikati_bez_II:"Selekcijske goveda",ovce_duplikati:"Dupl. ovce",sel_okrugle:"Sel. okrugle",sel_okrugle_farme:"Sel. okrugle farme",sel_c76:"Sel. C-76",sel_trakaste:"Sel. trakaste"};
@@ -671,7 +673,7 @@ function mkGreske(el){
 // MATRICE: raspored kolona po vrsti (po tabelama sa lasera) + provera matrice sa lasera
 function mkMatrice(el){
   el.innerHTML='<div class="sec"><h3>Matrice po vrsti markica <small>tabele sa lasera po kojima se pravi svaki fajl · Excel 97-2003 · red 2 i poslednji red prazni</small></h3><div style="overflow-x:auto"><table class="mk-t"><thead><tr><th>Vrsta</th><th>Fajl koji EzCAD čita</th><th>List</th><th class="n">U redu</th><th>Kolone jedne markice</th></tr></thead><tbody>'
-    +MK_TIPOVI.map(t=>'<tr><td>'+esc(t.naziv)+'</td><td class="mk-mono">'+esc(t.fajl)+'</td><td>'+esc(t.list)+'</td><td class="n">'+t.po+(t.ponovi?' <small class="note">(par)</small>':"")+'</td><td class="mk-mono">'+t.kol.map(k=>t.pref+"1_"+k).join(", ")+'</td></tr>').join("")+'</tbody></table></div>'
+    +MK_TIPOVI.map(t=>'<tr><td>'+esc(t.naziv)+'</td><td class="mk-mono">'+esc(t.fajl)+'</td><td>'+esc(t.list)+'</td><td class="n">'+t.po+(t.ponovi?' <small class="note">(par)</small>':"")+'</td><td class="mk-mono" style="white-space:normal;max-width:520px">'+mkKolSve(t)+' <small class="note">('+(t.po*t.kol.length)+' kolona)</small></td></tr>').join("")+'</tbody></table></div>'
     +'<div style="margin-top:10px"><label class="btn sitno">Proveri matricu sa lasera (.xls)<input type="file" id="mkMatF" accept=".xls,.xlsx" multiple hidden></label></div><div id="mkMatRez"></div></div>';
   $("#mkMatF").onchange=async e=>{const X=await mkXlsx(),out=[];
     for(const f of e.target.files){const wb=X.read(await f.arrayBuffer(),{type:"array"}),list=wb.SheetNames[0],rows=X.utils.sheet_to_json(wb.Sheets[list],{header:1,raw:false,defval:""});
@@ -701,14 +703,14 @@ addEventListener("resize",()=>{if(S.tab==="markice")mkVisina()});
 // ---------- SELEKCIJSKE MARKICE: parametri u Radnom fajlu (9.12.2026) ----------
 function mkSelHtml(t){const e=esc,P=S.mkSel&&S.mkSel.tip===t.id?S.mkSel:(S.mkSel={tip:t.id,tekst:"",od:"",do:"",naz:""});const ok=t.sel.samoSlova,fa=t.sel.farma;
   if(fa)return '<div class="sec mk-sel"><h3>Parametri – '+e(t.naziv)+'</h3>'
-   +'<p class="note" style="margin:0 0 8px">Markica ima tri reda: <b>gore</b> „'+e(fa)+'“ (uvek isto), <b>u sredini</b> naziv farme do '+t.sel.max+' znakova, <b>dole</b> broj od 4 cifre.</p>'
+   +'<p class="note" style="margin:0 0 8px">Markica ima tri reda: <b>gore</b> „'+e(fa)+'“ (uvek isto), <b>u sredini</b> naziv farme do '+t.sel.max+' znakova (kraći se stavlja na sredinu), <b>dole</b> broj od 4 cifre.</p>'
    +'<div class="mk-self"><label class="f">Gornji red<div class="mk-t" style="padding:6px 8px;font-family:Consolas,monospace">'+e(fa)+'</div></label>'
    +'<label class="f">Naziv farme – do '+t.sel.max+' znakova<input id="mkSelT" maxlength="'+t.sel.max+'" value="'+e(P.tekst)+'" style="text-transform:uppercase;font-family:Consolas,monospace;font-size:1.1rem" placeholder="npr. MOKRIN"></label>'
    +'<label class="f">Broj – od<input id="mkSelOd" inputmode="numeric" maxlength="4" value="'+e(P.od)+'" placeholder="0001"></label><label class="f">do<input id="mkSelDo" inputmode="numeric" maxlength="4" value="'+e(P.do)+'" placeholder="0100"></label>'
    +'<label class="f">Na kalupu<div class="mk-t" style="padding:6px 8px">'+t.po+' markica u redu · '+(t.po*t.kol.length)+' kolona</div></label>'
    +'<label class="f">Naziv fajla<input id="mkSelNaz" value="'+e(P.naz)+'" placeholder="'+e(t.fajl.replace(/.xls$/,""))+'"></label></div>'
    +'<div id="mkSelPrev"></div><button class="btn pri" id="mkSelNapravi" style="margin-top:8px">Napravi tabelu za laser</button>'
-   +'<p class="note" style="margin:6px 0 0">Excel 97-2003, list STAMPA, kolone S1_FARMA, S1_NAZIV, S1_BROJ … S9_… – ide u Pripremljene fajlove.</p></div>';
+   +'<p class="note" style="margin:6px 0 0">Excel 97-2003, list STAMPA, kolone '+mkKolSve(t)+' – ide u Pripremljene fajlove.</p></div>';
   return '<div class="sec mk-sel"><h3>Parametri – '+e(t.naziv)+'</h3>'
    +'<p class="note" style="margin:0 0 8px">Markica ima dva reda: <b>gore</b> '+(ok?'jedno ili dva slova':'tekst do 10 znakova (reč, slova i brojevi…)')+', <b>dole</b> broj '+(t.sel.cif?'do '+t.sel.cif+' cifara (broj cifara kako upišete, najmanje 4: 1 → 0001, 000001 → 000001)':'od 4 cifre')+'.'+(t.sel.centar?' Kraći tekst se stavlja na sredinu, a slova ostaju iste širine kao kada ima svih 10 znakova.':'')+'</p>'
    +'<div class="mk-self"><label class="f">Gornji red – '+(ok?'1 ili 2 slova':'do 10 znakova')+'<input id="mkSelT" maxlength="'+t.sel.max+'" value="'+e(P.tekst)+'" style="text-transform:uppercase;font-family:Consolas,monospace;font-size:1.1rem" placeholder="'+(ok?'npr. AB':'npr. FARMA ili AB 12')+'"></label>'
@@ -716,7 +718,7 @@ function mkSelHtml(t){const e=esc,P=S.mkSel&&S.mkSel.tip===t.id?S.mkSel:(S.mkSel
    +(t.poFiks?'<label class="f">Na kalupu<div class="mk-t" style="padding:6px 8px">'+t.po+' markica u redu'+(t.ponovi?' ('+(t.po/t.ponovi)+' para – gore ženske, dole muške, isti broj)':'')+' · '+(t.po*t.kol.length)+' kolona</div></label>':'<label class="f">Markica u jednom redu tabele<select id="mkSelPo">'+[1,2,3,4,5,6,8,9,10].map(n=>'<option'+(n===t.po?' selected':'')+'>'+n+'</option>').join("")+'</select></label>')
    +'<label class="f">Naziv fajla<input id="mkSelNaz" value="'+e(P.naz)+'" placeholder="'+e(t.fajl.replace(/\.xls$/,""))+'"></label></div>'
    +'<div id="mkSelPrev"></div><button class="btn pri" id="mkSelNapravi" style="margin-top:8px">Napravi tabelu za laser</button>'
-   +'<p class="note" style="margin:6px 0 0">Tabela se pravi u obliku kao i do sada (Excel 97-2003, list STAMPA, kolone '+e(t.pref)+'1_TEKST, '+e(t.pref)+'1_BROJ …) i ide u Pripremljene fajlove.</p></div>'}
+   +'<p class="note" style="margin:6px 0 0">Tabela se pravi u obliku kao i do sada (Excel 97-2003, list STAMPA, kolone '+mkKolSve(t)+') i ide u Pripremljene fajlove.</p></div>'}
 function mkSelCitaj(t){const T=String($("#mkSelT")?.value||"").toUpperCase(),od=String($("#mkSelOd")?.value||"").trim(),dd=String($("#mkSelDo")?.value||"").trim();S.mkSel={tip:t.id,tekst:T,od,do:dd,naz:String($("#mkSelNaz")?.value||"").trim()};
   const G=[];const tx=t.sel.centar?T:T.trim();if(!tx.trim())G.push("Upišite gornji red.");else if(tx.length>t.sel.max)G.push("Gornji red ima najviše "+t.sel.max+" znakova.");else if(t.sel.samoSlova&&!/^[A-ZČĆŽŠĐ]{1,2}$/.test(tx))G.push("Gornji red na okruglim markicama: jedno ili dva slova (bez brojeva i razmaka).");
   const mc=t.sel.cif||4,nc=Math.max(4,od.length,dd.length),rx=new RegExp("^[0-9]{1,"+mc+"}$");if(!rx.test(od)||!rx.test(dd))G.push("Upišite brojeve od i do (do "+mc+" cifara).");else if(+dd<+od)G.push("Broj „do“ mora biti veći ili jednak broju „od“.");else if(+dd-+od+1>10000)G.push("Najviše 10.000 markica u jednom fajlu.");
