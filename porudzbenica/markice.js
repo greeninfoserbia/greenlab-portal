@@ -352,7 +352,7 @@ function mkPoBroju(t,L){if(t.kontingent||!S.mkPoBr)return L;const U=[...new Set(
 function mkRadniIzbor(el){if($("#mkPoBr"))$("#mkPoBr").onchange=e=>{S.mkPoBr=e.target.value;renderMarkice()};$("#mkUVr").onchange=e=>{S.mkUVr=e.target.value;S.mkUTip="";S.mkPoIzabr=null;S.mkPoBr="";S.mkProv=null;S.mkIzBaze=null;renderMarkice()};$("#mkUTip").onchange=e=>{S.mkUTip=e.target.value;S.mkPoIzabr=null;S.mkPoBr="";S.mkProv=null;S.mkIzBaze=null;renderMarkice()}}
 function mkKritHtml(t){if(S.mkUVr&&!MK_UTIP[S.mkUVr])S.mkUVr=""; /* prevedena vrednost iz menija (7.12.2026) */const v=S.mkUVr||"",L=MK_UTIP[v]||[];let vel;
   if(!t)vel='<select disabled><option>— prvo izaberite tip —</option></select>';
-  else if(t.kontingent){const P=MK_PO[t.id]||{k:100,max:5000},cv=S.mkPoIzabr||0,O=[...(P.dod||[])];for(let x=P.k;x<=P.max;x+=P.k)O.push(x);if(cv&&!O.includes(cv))O.push(cv);O.sort((a,b)=>a-b);
+  else if(t.kontingent){const P=MK_PO[t.id]||{k:100,max:5000},cv=S.mkPoIzabr||0,O=[...(P.dod||[])];for(let x=P.k;x<=P.max;x+=P.k)O.push(x);mkVelike(O);if(cv&&!O.includes(cv))O.push(cv);O.sort((a,b)=>a-b);
     vel='<select id="mkPo"'+(cv?"":' style="border-color:#c8102e"')+'>'+(cv?"":'<option value="" selected>— izaberite —</option>')+O.map(x=>'<option value="'+x+'"'+(x===cv?" selected":"")+'>'+mkBr(x)+' brojeva</option>').join("")+'<option value="drugo">drugo…</option></select><small class="note">po '+mkBr(P.k)+' (prošli put: '+mkBr(mkPoVr(t))+')</small>'}
   else vel='<div class="mk-t" style="padding:6px 8px">ceo spisak u jedan fajl</div>';
   if(t&&t.sel)vel='<div class="mk-t" style="padding:6px 8px">ceo niz u jedan fajl</div>';const poBr=t&&!t.kontingent&&!t.sel?'<label>4. Markica od svakog broja<select id="mkPoBr"><option value=""'+(!S.mkPoBr?" selected":"")+'>kako piše u spisku</option><option value="1"'+(S.mkPoBr==="1"?" selected":"")+'>po 1 markica</option><option value="2"'+(S.mkPoBr==="2"?" selected":"")+'>po 2 markice (obe)</option></select></label>':"";
@@ -494,7 +494,7 @@ const mkImeKont=(t,d,br,v)=>t.fajl.replace(/\.xls$/i,"")+"_br"+mkP2(br)+"_"+mkRa
 // REFORMATIRAJ (Vladimir 7.12.2026): svi NEISKORIŠĆENI (pripremljeni) fajlovi jedne vrste se spoje i ponovo podele
 // na novi broj brojeva u fajlu. Na štampi / odštampani se ne diraju. Prvo se upišu novi, tek onda brišu stari.
 const mkBRiz=f=>{const m=String(f.ime).match(/_BR(\d+)_/i);return m?+m[1]:0};
-function mkRefHtml(t,L){const P=MK_PO[t.id]||{k:100,max:5000},O=[...(P.dod||[])];for(let x=P.k;x<=P.max;x+=P.k)O.push(x);
+function mkRefHtml(t,L){const P=MK_PO[t.id]||{k:100,max:5000},O=[...(P.dod||[])];for(let x=P.k;x<=P.max;x+=P.k)O.push(x);mkVelike(O);
   const sad=[...new Set(L.map(f=>num(f.n)))];
   return '<div class="mk-red" style="margin:0 0 8px;align-items:center;gap:8px;flex-wrap:wrap"><b>⟳ Reformatiraj</b> sve neiskorišćene ('+L.length+' fajlova, sada '+sad.map(mkBr).join(" / ")+' u fajlu) na '
    +'<select id="mkRefPo"><option value="">— izaberite —</option>'+(()=>{const uk=L.filter(f=>f.status==="pripremljen").reduce((x,f)=>x+(f.brojevi||[]).length,0);return uk?'<option value="'+uk+'">★ SVE u jedan fajl ('+mkBr(uk)+' brojeva)</option>':''})()+O.map(x=>'<option value="'+x+'">'+mkBr(x)+' brojeva</option>').join("")+'</select> u fajlu '
@@ -711,3 +711,6 @@ function mkSelVeze(t){["mkSelT","mkSelOd","mkSelDo","mkSelNaz"].forEach(id=>{con
     try{await mkKreiraj(t,r.L,{naz:S.mkSel.naz||t.fajl,izvor:"parametri: "+r.tx+" "+r.L[0].split("|")[1]+"–"+r.L[r.L.length-1].split("|")[1]})}catch(e){toast("Nije sačuvano: "+(e.message||e));b.disabled=false;b.textContent="Napravi tabelu za laser";return}
     toast("✓ Napravljena tabela · "+mkBr(r.L.length)+" markica");S.mkSel=null;S.mkUVr="";S.mkUTip="";S.mkSpTip=t.id;S.mkSeg="spremno";await mkUcitaj(true);renderMarkice()}}
 (function(){const st=document.createElement("style");st.textContent='.mk-self{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.mk-self .f{margin:0}.mk-selp{margin-top:8px;padding:8px 10px;border:1.5px solid #16a34a;border-radius:10px;background:#f0fdf4}.mk-selm{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}.mk-selm span{display:flex;flex-direction:column;align-items:center;border:2px solid #f59e0b;background:#fde047;border-radius:6px;padding:4px 8px;font-family:Consolas,monospace;font-weight:700;font-size:1rem;line-height:1.25}.mk-selm span.okr{border-radius:50%;width:64px;height:64px;justify-content:center;padding:0}.mk-selm em{font-style:normal;color:#666}';document.head.appendChild(st)})();
+
+/* 9.12.2026: veće veličine fajla u izborima (Reformatiraj i 3. Veličina fajla) */
+function mkVelike(O){[5000,10000,20000,25000,30000].forEach(x=>{if(!O.includes(x))O.push(x)});O.sort((a,b)=>a-b);return O}
