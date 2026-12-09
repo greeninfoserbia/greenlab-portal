@@ -12,6 +12,10 @@ const MK_TIPOVI=[
   fajl:"Ovce_stampa.xls",list:"Sheet1",po:4,pref:"PAR",cif:9,kol:["CEO","5","4","BAR"],vr:b=>[b,b.slice(0,5),b.slice(5),"173"+b]},
  {id:"svinje_stampa",naziv:"Svinje",vrsta:"Svinje",izvor:"uprava",kontingent:true,poFajlu:2000,prefiks:"SVINJE",
   fajl:"Svinje_stampa.xls",list:"STAMPA",po:6,pref:"S",cif:9,kol:["5","4","BAR"],vr:b=>[b.slice(0,5),b.slice(5),b]},
+ {id:"svinje_zute",naziv:"Svinje žute – privatna gazdinstva",vrsta:"Svinje",izvor:"uprava",kontingent:true,poFajlu:10000,prefiks:"SVINJE_ZUTE",boja:true,
+  fajl:"Svinje_stampa_ZUTE.xls",list:"STAMPA",po:6,pref:"S",cif:9,kol:["5","4","BAR"],vr:b=>[b.slice(0,5),b.slice(5),b]},
+ {id:"svinje_bele",naziv:"Svinje bele – farme",vrsta:"Svinje",izvor:"uprava",kontingent:true,poFajlu:10000,prefiks:"SVINJE_BELE",boja:true,
+  fajl:"Svinje_stampa_BELE.xls",list:"STAMPA",po:6,pref:"S",cif:9,kol:["5","4","BAR"],vr:b=>[b.slice(0,5),b.slice(5),b]},
  {id:"goveda_duplikati",naziv:"Goveda – duplikati sa II",vrsta:"Duplikati goveda",izvor:"uprava",
   fajl:"Goveda_duplikati.xls",list:"STAMPA",po:2,pref:"D",cif:10,kol:["DRZ","6","4","BAR","CEO"],vr:b=>["RS",b.slice(0,6),b.slice(6),"068800"+b+"02","RS"+b]},
  {id:"goveda_duplikati_bez_II",naziv:"Goveda – selekcijske (bez II)",vrsta:"Goveda",izvor:"klijenti",
@@ -29,8 +33,8 @@ const MK_TIPOVI=[
 /* gornji red kraći od 10 znakova: dopuni razmacima levo i desno → tekst na sredini, slova iste širine kao kad ima svih 10 */
 function mkSelCentar(t,n){t=String(t||"");const p=Math.max(0,n-t.length),l=Math.floor(p/2);return " ".repeat(l)+t+" ".repeat(p-l)}
 function mkSelPo(id){try{const v=+JSON.parse(localStorage.getItem("mkSelPo")||"{}")[id];return v>0?v:1}catch(e){return 1}}
-const MK_KRATKO={goveda_stampa:"Goveda",ovce_stampa:"Ovce",svinje_stampa:"Svinje",goveda_duplikati:"Dupl. goveda II",goveda_duplikati_bez_II:"Selekcijske goveda",ovce_duplikati:"Dupl. ovce",sel_okrugle:"Sel. okrugle",sel_c76:"Sel. C-76",sel_trakaste:"Sel. trakaste"};
-const MK_PO={svinje_stampa:{k:1000,max:10000,def:1000},ovce_stampa:{k:400,max:4800,def:1200},goveda_stampa:{k:100,max:2000,def:500}};
+const MK_KRATKO={goveda_stampa:"Goveda",ovce_stampa:"Ovce",svinje_stampa:"Svinje – neraspoređene",svinje_zute:"Svinje žute",svinje_bele:"Svinje bele",goveda_duplikati:"Dupl. goveda II",goveda_duplikati_bez_II:"Selekcijske goveda",ovce_duplikati:"Dupl. ovce",sel_okrugle:"Sel. okrugle",sel_c76:"Sel. C-76",sel_trakaste:"Sel. trakaste"};
+const MK_PO={svinje_stampa:{k:1000,max:10000,def:1000},svinje_zute:{k:1000,max:10000,def:10000},svinje_bele:{k:1000,max:10000,def:10000},ovce_stampa:{k:400,max:4800,def:1200},goveda_stampa:{k:100,max:2000,def:500}};
 const mkPoVr=t=>{let v=0;try{v=+JSON.parse(localStorage.getItem("mkPo")||"{}")[t.id]}catch(e){}return v>0?v:(MK_PO[t.id]?.def||t.poFajlu)};
 const mkPoSnimi=(t,v)=>{try{const o=JSON.parse(localStorage.getItem("mkPo")||"{}");o[t.id]=v;localStorage.setItem("mkPo",JSON.stringify(o))}catch(e){}};
 const MK_SEG=[["stanje","Stanje"],["baza","Baza brojeva"],["radni","Radni fajl"],["spremno","Pripremljeni fajlovi"],["odst","Odštampani fajlovi"],["radnilist","Radni list"],["greske","Greške"],["matrice","Matrice"],["uputstvo","📖 Uputstvo"]];
@@ -53,7 +57,7 @@ async function mkUcitaj(sila){
   try{const q=await db.collection("markiceFajlovi").get();const A=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.vreme).localeCompare(String(a.vreme)));S.mk={fajlovi:A.filter(f=>f.status!=="sirov"&&f.status!=="greska"),sirovi:A.filter(f=>f.status==="sirov"),greske:A.filter(f=>f.status==="greska")}}
   catch(e){console.warn(e);S.mk={fajlovi:[],sirovi:[],greska:String(e.message||e)}}
   return S.mk}
-function mkIstorija(t){const s=new Set();(S.mk?.fajlovi||[]).filter(f=>f.tip===t.id).forEach(f=>(f.brojevi||[]).forEach(b=>s.add(b)));return s}
+function mkIstorija(t){const s=new Set(),G=/^svinje_(stampa|zute|bele)$/.test(t.id)?["svinje_stampa","svinje_zute","svinje_bele"]:[t.id];(S.mk?.fajlovi||[]).filter(f=>G.includes(f.tip)).forEach(f=>(f.brojevi||[]).forEach(b=>s.add(b)));return s}
 
 // ---------- čitanje spiskova (isto kao lokalni program) ----------
 async function mkRedoviIzFajla(file){
@@ -187,7 +191,7 @@ async function renderMarkice(){
   try{await f($("#mkSad"))}catch(e){$("#mkSad").innerHTML='<div class="sec"><p class="note" style="color:#c8102e">'+esc(e.message||e)+'</p></div>'}}
 
 // STANJE: spisak vrsta (Vladimir 6.12.2026): Goveda, Ovce, Svinje, Svinje HID, Duplikati goveda, Duplikati ovce, Selekcijske goveda
-const MK_STANJE=[["Goveda",["goveda_stampa"]],["Ovce",["ovce_stampa"]],["Svinje",["svinje_stampa"]],["Svinje HID",[]],["Duplikati goveda",["goveda_duplikati"]],["Duplikati ovce",["ovce_duplikati"]],["Selekcijske goveda",["goveda_duplikati_bez_II"]],["Selekcijske markice",["sel_okrugle","sel_c76","sel_trakaste"]]];
+const MK_STANJE=[["Goveda",["goveda_stampa"]],["Ovce",["ovce_stampa"]],["Svinje",["svinje_stampa","svinje_zute","svinje_bele"]],["Svinje HID",[]],["Duplikati goveda",["goveda_duplikati"]],["Duplikati ovce",["ovce_duplikati"]],["Selekcijske goveda",["goveda_duplikati_bez_II"]],["Selekcijske markice",["sel_okrugle","sel_c76","sel_trakaste"]]];
 function mkStanje(el){
   const F=S.mk.fajlovi,B=S.brBaza?.fajlovi||[];
   const za=t=>{const L=F.filter(f=>f.tip===t.id),z=s=>L.filter(f=>f.status===s).reduce((a,f)=>a+num(f.n),0);
@@ -564,7 +568,7 @@ function mkSpremno(el){
     +'</div></th></tr>';
   let h=mkSegHtml(MK_TIPOVI.map(x=>[x.id,MK_KRATKO[x.id]+' ('+ce(x).length+(F.some(f=>f.tip===x.id&&f.status==="na_stampi")?' · ⎙':'')+')']),t.id,"mksp","mk-mali")
    +(t.kontingent&&L.some(f=>MK_STARO.test(f.ime))?'<div class="mk-msg warn">'+L.filter(f=>MK_STARO.test(f.ime)).length+' fajlova ima stari naziv (npr. '+esc(L.find(f=>MK_STARO.test(f.ime)).ime)+'). <button class="btn sitno pri" id="mkPreim">Preimenuj po novom pravilu</button></div>':"")
-   +'<div class="sec"><h3>Čekaju na štampu ('+L.length+') <small>štampa se po redu – beo je fajl koji je na redu</small></h3>'+(t.kontingent&&L.length>1?mkRefHtml(t,L.filter(f=>f.status==="pripremljen")):"")
+   +'<div class="sec"><h3>Čekaju na štampu ('+L.length+') <small>štampa se po redu – beo je fajl koji je na redu</small></h3>'+(t.id==="svinje_stampa"?mkRaspHtml(L.filter(f=>f.status==="pripremljen")):"")+(t.kontingent&&L.length>1?mkRefHtml(t,L.filter(f=>f.status==="pripremljen")):"")
    +(L.length?'<div class="mk-sk mk-sk2"><table class="mk-t"><thead>'+traka+'<tr><th class="mk-ck"><input type="checkbox" id="mkCkSve" title="Čekiraj sve"'+(CK.size&&CK.size===L.length?" checked":"")+'></th><th>Fajl</th><th class="n">Brojeva</th><th>Od – do</th><th>Napravio</th></tr></thead><tbody>'
      +L.map((f,i)=>datRed(i)+'<tr class="'+(i===0?"mk-akt":"mk-siv")+(CK.has(f.id)?" mk-cek":"")+'"><td class="mk-ck"><input type="checkbox" data-mkck="'+f.id+'"'+(CK.has(f.id)?" checked":"")+'></td><td class="mk-mono">'+(i===0?'▶ <b>'+esc(t.fajl)+'</b> <small class="note">('+esc(f.ime)+')</small>':esc(f.ime))+(i===0&&ns?' <small class="note">(na štampi)</small>':"")+'</td><td class="n">'+mkBr(f.n)+'</td><td class="mk-mono">'+esc(f.prvi||"")+' – '+esc(f.poslednji||"")+'</td><td>'+esc(f.napravio||"")+' '+esc(mkVreme(f.vreme))+'</td></tr>').join("")+'</tbody></table></div>'
      :'<p class="note">Nema tabela koje čekaju. Napravite ih u kartici <b>Radni fajl</b>.</p>')
@@ -714,3 +718,23 @@ function mkSelVeze(t){["mkSelT","mkSelOd","mkSelDo","mkSelNaz"].forEach(id=>{con
 
 /* 9.12.2026: veće veličine fajla u izborima (Reformatiraj i 3. Veličina fajla) */
 function mkVelike(O){[5000,10000,20000,25000,30000].forEach(x=>{if(!O.includes(x))O.push(x)});O.sort((a,b)=>a-b);return O}
+
+/* 9.12.2026: SVINJE – raspodela neraspoređenih brojeva na ŽUTE (privatna gazdinstva) i BELE (farme).
+   Uzima sledećih N brojeva po redu iz neraspoređenih (Svinje – Uprava), pravi fajl Svinje_stampa_ZUTE / _BELE (Excel 97-2003),
+   a ostatak neraspoređenih vraća na početno stanje (po 2.000 u fajlu). */
+function mkRaspHtml(L){const uk=L.reduce((a,f)=>a+(f.brojevi||[]).length,0);if(!uk)return"";
+  return '<div class="mk-rasp"><b>🐖 Raspodela svinja</b> <small>neraspoređeno: '+mkBr(uk)+' brojeva</small><div class="mk-red" style="margin:6px 0 0;align-items:center;gap:8px;flex-wrap:wrap">Uzmi sledećih <select id="mkRaspN">'+[1000,2000,5000,10000,20000,25000,30000].filter(x=>x<=uk).concat(uk>30000||![1000,2000,5000,10000,20000,25000,30000].includes(uk)?[uk]:[]).map(x=>'<option value="'+x+'"'+(x===Math.min(10000,uk)?' selected':'')+'>'+mkBr(x)+(x===uk?' (sve)':'')+'</option>').join("")+'</select> brojeva → '
+   +'<select id="mkRaspB"><option value="svinje_zute">🟡 ŽUTE – privatna gazdinstva</option><option value="svinje_bele">⚪ BELE – farme</option></select> <button class="btn sitno pri" id="mkRaspOk">Napravi fajl</button></div>'
+   +'<p class="note" style="margin:4px 0 0">Ostatak neraspoređenih se vraća na početno stanje – po 2.000 brojeva u fajlu.</p></div>'}
+async function mkRaspodeli(){const t0=mkT("svinje_stampa"),tid=$("#mkRaspB")?.value,tc=mkT(tid),N=+($("#mkRaspN")?.value||0);if(!tc||!N)return;
+  const X=(S.mk.fajlovi||[]).filter(f=>f.tip==="svinje_stampa"&&f.status==="pripremljen").sort((a,b)=>mkBRiz(a)-mkBRiz(b)||String(a.prvi||"").localeCompare(String(b.prvi||""))),B=[].concat(...X.map(f=>f.brojevi||[]));
+  if(!B.length){toast("Nema neraspoređenih brojeva");return}const d=B.slice(0,N),ost=B.slice(N),br=mkSledBR(tc),PO=2000;
+  if(!confirm(tc.naziv+"\n"+mkBr(d.length)+" brojeva: "+d[0]+" – "+d[d.length-1]+"\nFajl: "+mkImeKont(tc,d,br)+"\n(za štampu: "+tc.fajl+")\n\nOstatak neraspoređenih: "+mkBr(ost.length)+" brojeva → "+Math.ceil(ost.length/PO)+" fajlova po "+mkBr(PO)+".\nStari neraspoređeni fajlovi ("+X.length+") se brišu.\n\nNastaviti?"))return;
+  const v=new Date().toISOString(),nova=[],nid=()=>"m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.mkRadi="Raspoređujem…";
+  try{let id=nid();await db.doc("markiceFajlovi/"+id).set({tip:tc.id,ime:mkImeKont(tc,d,br),brojevi:d,n:new Set(d).size,markica:d.length,prvi:d[0],poslednji:d[d.length-1],status:"pripremljen",izvor:"raspodela svinja",napravio:S.me||"",vreme:v});nova.push(id);
+    const br0=Math.min(...X.map(mkBRiz).filter(x=>x>0))||1;for(let i=0,b=br0;i<ost.length;i+=PO,b++){const q=ost.slice(i,i+PO);id=nid();await db.doc("markiceFajlovi/"+id).set({tip:t0.id,ime:mkImeKont(t0,q,b),brojevi:q,n:new Set(q).size,markica:q.length,prvi:q[0],poslednji:q[q.length-1],status:"pripremljen",izvor:"raspodela svinja – ostatak",napravio:S.me||"",vreme:v});nova.push(id)}}
+  catch(e){for(const id of nova){try{await db.doc("markiceFajlovi/"+id).delete()}catch(_){}}S.mkRadi="";toast("Nije urađeno (ništa nije promenjeno): "+(e.message||e));await mkUcitaj(true);renderMarkice();return}
+  let ob=0;for(const f of X){try{await db.doc("markiceFajlovi/"+f.id).delete();ob++}catch(e){}}
+  S.mkRadi="";toast(ob===X.length?"✓ "+tc.naziv+": "+mkBr(d.length)+" brojeva · ostatak vraćen na po 2.000":"⚠ Fajlovi su napravljeni, ali "+(X.length-ob)+" starih nije obrisano – obrišite ih ručno");S.mkSpTip=tc.id;await mkUcitaj(true);renderMarkice()}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#mkRaspOk");if(!b)return;e.preventDefault();e.stopPropagation();b.disabled=true;b.textContent="Radim…";mkRaspodeli().finally(()=>{b.disabled=false;b.textContent="Napravi fajl"})},true);
+(function(){const st=document.createElement("style");st.textContent='.mk-rasp{margin:0 0 10px;padding:8px 10px;border:2px solid #ca8a04;border-radius:10px;background:#fefce8}';document.head.appendChild(st)})();
