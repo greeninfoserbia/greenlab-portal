@@ -25,6 +25,9 @@ const MK_TIPOVI=[
  /* 9.12.2026: selekcijske markice – štampa u dva reda; parametri se zadaju u Radnom fajlu (nema unosa tabela) */
  {id:"sel_okrugle",naziv:"Selekcijske – okrugle",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:2,samoSlova:true},
   fajl:"Okrugle.stampa.xls",list:"STAMPA",po:9,poFiks:true,pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[s,b]},
+ /* 9.12.2026: okrugle za farme – tri reda: FARMA (fiksno), naziv farme do 8 znakova, broj 4 cifre; samo muške, 9 na kalupu */
+ {id:"sel_okrugle_farme",naziv:"Selekcijske – okrugle za farme",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:8,farma:"FARMA"},
+  fajl:"Okrugle_farme.stampa.xls",list:"STAMPA",po:9,poFiks:true,pref:"S",cif:4,kol:["FARMA","NAZIV","BROJ"],vr:(b,s)=>["FARMA",s,b]},
  {id:"sel_c76",naziv:"Selekcijske – C-76",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,centar:true},
   fajl:"C76_stampa.xls",list:"STAMPA",po:6,poFiks:true,ponovi:2,goreDole:true,pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[mkSelCentar(s,10),b]},
  {id:"sel_trakaste",naziv:"Selekcijske – trakaste",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,centar:true,cif:6},
@@ -33,7 +36,7 @@ const MK_TIPOVI=[
 /* gornji red kraći od 10 znakova: dopuni razmacima levo i desno → tekst na sredini, slova iste širine kao kad ima svih 10 */
 function mkSelCentar(t,n){t=String(t||"");const p=Math.max(0,n-t.length),l=Math.floor(p/2);return " ".repeat(l)+t+" ".repeat(p-l)}
 function mkSelPo(id){try{const v=+JSON.parse(localStorage.getItem("mkSelPo")||"{}")[id];return v>0?v:1}catch(e){return 1}}
-const MK_KRATKO={goveda_stampa:"Goveda",ovce_stampa:"Ovce",svinje_stampa:"Svinje – neraspoređene",svinje_zute:"Svinje žute",svinje_bele:"Svinje bele",goveda_duplikati:"Dupl. goveda II",goveda_duplikati_bez_II:"Selekcijske goveda",ovce_duplikati:"Dupl. ovce",sel_okrugle:"Sel. okrugle",sel_c76:"Sel. C-76",sel_trakaste:"Sel. trakaste"};
+const MK_KRATKO={goveda_stampa:"Goveda",ovce_stampa:"Ovce",svinje_stampa:"Svinje – neraspoređene",svinje_zute:"Svinje žute",svinje_bele:"Svinje bele",goveda_duplikati:"Dupl. goveda II",goveda_duplikati_bez_II:"Selekcijske goveda",ovce_duplikati:"Dupl. ovce",sel_okrugle:"Sel. okrugle",sel_okrugle_farme:"Sel. okrugle farme",sel_c76:"Sel. C-76",sel_trakaste:"Sel. trakaste"};
 const MK_PO={svinje_stampa:{k:1000,max:10000,def:1000},svinje_zute:{k:1000,max:10000,def:10000},svinje_bele:{k:1000,max:10000,def:10000},ovce_stampa:{k:400,max:4800,def:1200},goveda_stampa:{k:100,max:2000,def:500}};
 const mkPoVr=t=>{let v=0;try{v=+JSON.parse(localStorage.getItem("mkPo")||"{}")[t.id]}catch(e){}return v>0?v:(MK_PO[t.id]?.def||t.poFajlu)};
 const mkPoSnimi=(t,v)=>{try{const o=JSON.parse(localStorage.getItem("mkPo")||"{}");o[t.id]=v;localStorage.setItem("mkPo",JSON.stringify(o))}catch(e){}};
@@ -194,7 +197,7 @@ async function renderMarkice(){
   try{await f($("#mkSad"))}catch(e){$("#mkSad").innerHTML='<div class="sec"><p class="note" style="color:#c8102e">'+esc(e.message||e)+'</p></div>'}}
 
 // STANJE: spisak vrsta (Vladimir 6.12.2026): Goveda, Ovce, Svinje, Svinje HID, Duplikati goveda, Duplikati ovce, Selekcijske goveda
-const MK_STANJE=[["Goveda",["goveda_stampa"]],["Ovce",["ovce_stampa"]],["Svinje",["svinje_stampa","svinje_zute","svinje_bele"]],["Duplikati goveda",["goveda_duplikati"]],["Duplikati ovce",["ovce_duplikati"]],["Selekcijske goveda",["goveda_duplikati_bez_II"]],["Selekcijske C-76",[],"SELEKCIJSKA C-76"],["Selekcijske okrugle",[],"SELEKCIJSKA OKRUGLA"],["Selekcijske okrugle za farme",[],"SELEKCIJSKA OKRUGLA ZA FARME"],["Selekcijske trakaste",[],"SELEKCIJSKA TRAKASTA"]];
+const MK_STANJE=[["Goveda",["goveda_stampa"]],["Ovce",["ovce_stampa"]],["Svinje",["svinje_stampa","svinje_zute","svinje_bele"]],["Duplikati goveda",["goveda_duplikati"]],["Duplikati ovce",["ovce_duplikati"]],["Selekcijske goveda",["goveda_duplikati_bez_II"]],["Selekcijske C-76",["sel_c76"],1],["Selekcijske okrugle",["sel_okrugle"],1],["Selekcijske okrugle za farme",["sel_okrugle_farme"],1],["Selekcijske trakaste",["sel_trakaste"],1]];
 /* selekcijske (9.12.2026): nema HID/zaduženja – broji se ono što je upisano u Radni list kao odštampano */
 function mkStanje(el){
   const F=S.mk.fajlovi,B=S.brBaza?.fajlovi||[];
@@ -203,12 +206,12 @@ function mkStanje(el){
     return{zad:t.boja?0:((t.izvor==="uprava"?B.filter(f=>f.vrsta===t.vrsta).reduce((a,f)=>a+num(f.n),0):0)+sir)||L.reduce((a,f)=>a+num(f.n),0),pr:z("pripremljen"),ns:z("na_stampi"),od:z("odstampan"),fp:L.filter(f=>f.status==="pripremljen").length,fo:L.filter(f=>f.status==="odstampan").length}};
   try{rlPretplati()}catch(e){}
   const rlN=n=>{try{return rlSve().reduce((a,x)=>a+(x.stavke||[]).filter(s=>s.a===n).reduce((b,s)=>b+num(s.k),0),0)}catch(e){return 0}};
-  const R=MK_STANJE.map(([naz,ids,rl])=>{const r={naz,ima:ids.length>0||!!rl,rl:!!rl,zad:0,pr:0,ns:0,od:0,fp:0,fo:0};ids.forEach(id=>{const x=za(mkT(id));for(const k in x)r[k]+=x[k]});if(rl)r.od=rlN(rl);return r});
+  const R=MK_STANJE.map(([naz,ids,rl])=>{const r={naz,ima:ids.length>0||!!rl,rl:!!rl,zad:0,pr:0,ns:0,od:0,fp:0,fo:0};ids.forEach(id=>{const x=za(mkT(id));for(const k in x)r[k]+=x[k]});return r});
   const sum=k=>R.filter(r=>!r.rl).reduce((a,r)=>a+r[k],0),proc=r=>r.zad?Math.round(r.od/r.zad*100):0;
   const traka=r=>'<span class="mk-tr" title="odštampano '+mkBr(r.od)+' od '+mkBr(r.zad)+'"><i style="width:'+Math.min(100,proc(r))+'%;background:#16a34a"></i><i style="width:'+(r.zad?Math.min(100-proc(r),(r.pr+r.ns)/r.zad*100):0)+'%;background:#bbf7d0"></i></span>'+proc(r)+'%';
   el.innerHTML=mkPlocice([[mkBr(sum("zad")),"Zaduženo","#111"],[mkBr(sum("pr")),"Pripremljeno","#2563eb"],[mkBr(sum("ns")),"Na štampi","#eab308"],[mkBr(sum("od")),"Odštampano","#16a34a"],[mkBr(Math.max(0,sum("zad")-sum("od"))),"Preostalo","#c8102e"]])
     +'<div class="sec"><h3>Stanje po vrsti markica <small>broj brojeva</small></h3><div class="mk-sk mk-sk3"><table class="mk-t mk-st"><thead><tr><th>Vrsta</th><th class="n">Zaduženo</th><th class="n">Pripremljeno</th><th class="n">Na štampi</th><th class="n">Odštampano</th><th class="n">Preostalo</th><th>Odštampano</th></tr></thead><tbody>'
-    +R.map(r=>r.rl?'<tr><td>'+esc(r.naz)+'</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n"><b>'+mkBr(r.od)+'</b></td><td class="n">—</td><td><small class="note">iz Radnog lista</small></td></tr>':r.ima?'<tr><td>'+esc(r.naz)+'</td><td class="n">'+mkBr(r.zad)+'</td><td class="n" title="'+r.fp+' fajl(ova)">'+mkBr(r.pr)+'</td><td class="n">'+mkBr(r.ns)+'</td><td class="n" title="'+r.fo+' fajl(ova)">'+mkBr(r.od)+'</td><td class="n">'+mkBr(Math.max(0,r.zad-r.od))+'</td><td>'+traka(r)+'</td></tr>'
+    +R.map(r=>r.rl?'<tr><td>'+esc(r.naz)+'</td><td class="n">—</td><td class="n" title="'+r.fp+' fajl(ova)">'+mkBr(r.pr)+'</td><td class="n">'+mkBr(r.ns)+'</td><td class="n" title="'+r.fo+' fajl(ova)"><b>'+mkBr(r.od)+'</b></td><td class="n">—</td><td><small class="note">fajlovi iz programa</small></td></tr>':r.ima?'<tr><td>'+esc(r.naz)+'</td><td class="n">'+mkBr(r.zad)+'</td><td class="n" title="'+r.fp+' fajl(ova)">'+mkBr(r.pr)+'</td><td class="n">'+mkBr(r.ns)+'</td><td class="n" title="'+r.fo+' fajl(ova)">'+mkBr(r.od)+'</td><td class="n">'+mkBr(Math.max(0,r.zad-r.od))+'</td><td>'+traka(r)+'</td></tr>'
       :'<tr class="mk-nema"><td>'+esc(r.naz)+'</td><td colspan="6">matrica još nije uneta</td></tr>').join("")+'</tbody></table></div>'
     +'<p class="note" style="margin:6px 0 0">Potvrda „Odštampano“ u Pripremljenim fajlovima automatski prebacuje fajl u odštampane.</p></div>'
     // „Kome je otišao broj?“ – premešteno iz kartice Brojevi (Vladimir 7.12.2026)
@@ -254,7 +257,7 @@ async function mkAuto(u,rez){
 const MK_UTIP={Goveda:[["baza","Goveda – prvo obeležavanje (Uprava)"],["goveda_duplikati","Duplikati za goveda sa II (Uprava)"],["goveda_duplikati_bez_II","Selekcijske za goveda (klijenti)"]],
   Ovce:[["baza","Ovce – prvo obeležavanje (Uprava)"],["ovce_duplikati","Duplikati za ovce (klijenti)"]],
   Svinje:[["baza","Svinje (Uprava)"],["-","Svinje HID – matrica još nije uneta"]],
-  "Selekcijske markice":[["sel_okrugle","Okrugle markice"],["sel_c76","C-76"],["sel_trakaste","Trakaste markice"]]};
+  "Selekcijske markice":[["sel_okrugle","Okrugle markice"],["sel_okrugle_farme","Okrugle za farme"],["sel_c76","C-76"],["sel_trakaste","Trakaste markice"]]};
 // Oba izbora su OBAVEZNA (Vladimir 7.12.2026) + program dodatno proveri fajl; ako se ne slaže sa izborom → staje i pita.
 const mkUIzborHtml=()=>{const v=S.mkUVr||"",L=v?MK_UTIP[v]:[];
   return '<div class="mk-po mk-uizb"><label>1. Vrsta životinje <select id="mkUVr"><option value="">— izaberite —</option>'+Object.keys(MK_UTIP).map(k=>'<option value="'+k+'"'+(k===v?" selected":"")+'>'+k+'</option>').join("")+'</select></label>'
@@ -696,7 +699,16 @@ function mkVisina(){const w=document.querySelector(".mk-wrap");if(!w)return;cons
 addEventListener("resize",()=>{if(S.tab==="markice")mkVisina()});
 
 // ---------- SELEKCIJSKE MARKICE: parametri u Radnom fajlu (9.12.2026) ----------
-function mkSelHtml(t){const e=esc,P=S.mkSel&&S.mkSel.tip===t.id?S.mkSel:(S.mkSel={tip:t.id,tekst:"",od:"",do:"",naz:""});const ok=t.sel.samoSlova;
+function mkSelHtml(t){const e=esc,P=S.mkSel&&S.mkSel.tip===t.id?S.mkSel:(S.mkSel={tip:t.id,tekst:"",od:"",do:"",naz:""});const ok=t.sel.samoSlova,fa=t.sel.farma;
+  if(fa)return '<div class="sec mk-sel"><h3>Parametri – '+e(t.naziv)+'</h3>'
+   +'<p class="note" style="margin:0 0 8px">Markica ima tri reda: <b>gore</b> „'+e(fa)+'“ (uvek isto), <b>u sredini</b> naziv farme do '+t.sel.max+' znakova, <b>dole</b> broj od 4 cifre.</p>'
+   +'<div class="mk-self"><label class="f">Gornji red<div class="mk-t" style="padding:6px 8px;font-family:Consolas,monospace">'+e(fa)+'</div></label>'
+   +'<label class="f">Naziv farme – do '+t.sel.max+' znakova<input id="mkSelT" maxlength="'+t.sel.max+'" value="'+e(P.tekst)+'" style="text-transform:uppercase;font-family:Consolas,monospace;font-size:1.1rem" placeholder="npr. MOKRIN"></label>'
+   +'<label class="f">Broj – od<input id="mkSelOd" inputmode="numeric" maxlength="4" value="'+e(P.od)+'" placeholder="0001"></label><label class="f">do<input id="mkSelDo" inputmode="numeric" maxlength="4" value="'+e(P.do)+'" placeholder="0100"></label>'
+   +'<label class="f">Na kalupu<div class="mk-t" style="padding:6px 8px">'+t.po+' markica u redu · '+(t.po*t.kol.length)+' kolona</div></label>'
+   +'<label class="f">Naziv fajla<input id="mkSelNaz" value="'+e(P.naz)+'" placeholder="'+e(t.fajl.replace(/.xls$/,""))+'"></label></div>'
+   +'<div id="mkSelPrev"></div><button class="btn pri" id="mkSelNapravi" style="margin-top:8px">Napravi tabelu za laser</button>'
+   +'<p class="note" style="margin:6px 0 0">Excel 97-2003, list STAMPA, kolone S1_FARMA, S1_NAZIV, S1_BROJ … S9_… – ide u Pripremljene fajlove.</p></div>';
   return '<div class="sec mk-sel"><h3>Parametri – '+e(t.naziv)+'</h3>'
    +'<p class="note" style="margin:0 0 8px">Markica ima dva reda: <b>gore</b> '+(ok?'jedno ili dva slova':'tekst do 10 znakova (reč, slova i brojevi…)')+', <b>dole</b> broj '+(t.sel.cif?'do '+t.sel.cif+' cifara (broj cifara kako upišete, najmanje 4: 1 → 0001, 000001 → 000001)':'od 4 cifre')+'.'+(t.sel.centar?' Kraći tekst se stavlja na sredinu, a slova ostaju iste širine kao kada ima svih 10 znakova.':'')+'</p>'
    +'<div class="mk-self"><label class="f">Gornji red – '+(ok?'1 ili 2 slova':'do 10 znakova')+'<input id="mkSelT" maxlength="'+t.sel.max+'" value="'+e(P.tekst)+'" style="text-transform:uppercase;font-family:Consolas,monospace;font-size:1.1rem" placeholder="'+(ok?'npr. AB':'npr. FARMA ili AB 12')+'"></label>'
