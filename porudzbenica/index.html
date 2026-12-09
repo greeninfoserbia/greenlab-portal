@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1796808063">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796808534">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -1626,7 +1626,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->09.12.2026 10:21<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->09.12.2026 10:28<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1815,7 +1815,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->09.12.2026 10:21<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->09.12.2026 10:28<!--/GLVER--></div>
 
  </form>
 
@@ -3064,7 +3064,7 @@ document.addEventListener("click",async e=>{const ad=e.target.closest("[data-kra
 function klUslHtml(k){if(S.admin)return klCeneHtml(k).replace('class="klcene" style="margin-top:8px;','class="klcene" style="margin:0 0 8px;');const R=k.rabatArt||{},L=Object.keys(R).filter(N=>R[N]&&R[N].r!==""&&R[N].r!=null).sort();return '<div class="klcene" style="margin:0 0 8px;padding:10px 12px;border:1px solid #f0d98a;border-radius:12px;background:#fffbeb"><b class="okv-n">★ Specijalni uslovi</b><div>Generalni rabat – za sve artikle: <b>'+(num(k.rabat)?num(k.rabat)+" %":"bez rabata")+'</b></div>'+(L.length?'<div style="margin-top:4px">Specijalni rabat: '+L.map(N=>esc(N)+" – "+(num(R[N].r)?num(R[N].r)+" %":"bez rabata")).join("; ")+'</div>':"")+'<p class="note" style="margin:6px 0 0">Rabat upisuje administrator.</p></div>'}
 function klCeneHtml(k){if(!S.admin)return"";const P=k.posebneCene||{},st='style="max-width:100%"';return '<div class="klcene" style="margin-top:8px;padding:10px 12px;border:1px solid #f0d98a;border-radius:12px;background:#fffbeb"><b class="okv-n">★ Specijalni uslovi</b> <small class="note">(klijent ih vidi u kartici „Uslovi“; čuva se odmah)</small>'
  +'<label class="f" style="margin:6px 0 0">Generalni rabat – za sve artikle (%)<input type="number" min="0" max="100" step="0.5" inputmode="decimal" data-klu="rabat" data-kid="'+esc(k.id)+'" value="'+esc(k.rabat??"")+'" placeholder="0" style="max-width:140px"></label>'+klRabArtHtml(k)
- +'<label class="f" style="margin:6px 0 0">Način plaćanja<select data-klu="placanje" data-kid="'+esc(k.id)+'" '+st+'><option value="">Nije određeno</option><option value="virman"'+(k.placanje==="virman"?" selected":"")+'>Faktura (virman)</option><option value="gotovina"'+(k.placanje==="gotovina"?" selected":"")+'>Gotovina</option></select></label>'
+ +klPcHtml(k)+'<label class="f" style="margin:6px 0 0">Način plaćanja<select data-klu="placanje" data-kid="'+esc(k.id)+'" '+st+'><option value="">Nije određeno</option><option value="virman"'+(k.placanje==="virman"?" selected":"")+'>Faktura (virman)</option><option value="gotovina"'+(k.placanje==="gotovina"?" selected":"")+'>Gotovina</option></select></label>'
  +'<label class="f" style="margin:6px 0 0">Poseban dogovor <small class="note">(npr. besplatna dostava, rok plaćanja)</small><textarea rows="2" data-klu="tekst" data-kid="'+esc(k.id)+'" '+st+' placeholder="prazno = nema">'+esc(k.uslovi?.tekst||"")+'</textarea></label>'+KL_CENE.map(([n,t,osn])=>{const v=num(P[n]);return '<label class="f" style="margin:6px 0 0">Cena: '+esc(t)+' <small class="note">osnovna '+osn+' din + PDV – prazno = osnovna</small><input type="number" min="0" step="1" inputmode="numeric" data-klcena="'+esc(n)+'" data-kid="'+esc(k.id)+'" value="'+(v>0?v:"")+'" placeholder="'+osn+'" style="max-width:140px"> <small class="note">din + PDV</small></label>'}).join("")+'</div>'}
 document.addEventListener("change",async e=>{const f=e.target.dataset?.klu,kid=e.target.dataset?.kid;if(!f||!kid)return;if(!S.admin){toast("Uslove menja administrator");return}
   const raw=String(e.target.value||"").trim();let d;if(f==="rabat")d={rabat:raw===""?"":num(raw)};else if(f==="placanje")d={placanje:raw};else if(f==="rabatNacin")d={rabatNacin:raw==="izbor"?"izbor":"sve"};else d={uslovi:{tekst:raw}};
@@ -4016,7 +4016,7 @@ function renderPorudzbine0(){
 
 /* Faza 1: jedan upis dostave. „✓ Dostavljeno“ = koraci 3 i 4 jednim dodirom, sve po planu.
    Upisuje ver.dostava + ver.status (glavni zapis) i isporuka (isti podaci, za stare preglede) – Linija, Ruta i porudžbina pišu isto. */
-function dostKes(p){const kk0=(S.klijentiSvi||[]).find(x=>x.id===p.klijentId)||{};return(p.stavke||[]).filter(x=>num(x.kol)>0).map(x=>{const a=artByName(x.bik);return{bik:x.bik,kol:num(x.kol),cena:x.cena??a?.cena??"",rabat:x.rabat??rabatZaPl(kk0,x.bik,"gotovina"),pdv:x.pdv??a?.pdv??pdvZa(a?.kategorija)}})}
+function dostKes(p){const kk0=(S.klijentiSvi||[]).find(x=>x.id===p.klijentId)||{};return(p.stavke||[]).filter(x=>num(x.kol)>0).map(x=>{const a=artByName(x.bik);const pc=num(kk0.posebneCene?.[x.bik]);return{bik:x.bik,kol:num(x.kol),cena:x.cena??(pc>0?pc:a?.cena??""),rabat:x.rabat??(pc>0?0:rabatZaPl(kk0,x.bik,"gotovina")),posebna:pc>0,pdv:x.pdv??a?.pdv??pdvZa(a?.kategorija)}})}
 function dostPlac(p){const V=p.ver?.dostava,k=(S.klijentiSvi||[]).find(x=>x.id===p.klijentId)||{};if(V?.placanje)return V.placanje;if(p.isporuka?.placanje)return p.isporuka.placanje==="virman"?"faktura":"gotovina";if(k.kesKupac||k.placanje==="gotovina")return"gotovina";if(k.placanje==="virman")return"faktura";return"faktura"}
 const mozeBrzo=p=>p&&!p.demo&&verN(p)<4&&(p.ishod==="naruceno"||p.ishod==="n2"||p.van)&&!(p.int2&&!p.ver?.predaja)&&(p.stavke||[]).some(x=>num(x.kol)>0);
 async function dostaviBrzo(id,izRute){const p=(S.porSvi||[]).find(x=>x.id===id);if(!p)return;if(!S.me){toast("Prvo izaberi svoje ime u Podešavanjima");return}
@@ -4028,8 +4028,8 @@ async function dostaviBrzo(id,izRute){const p=(S.porSvi||[]).find(x=>x.id===id);
   if(pl==="faktura"){const ot=prompt("Broj otpremnice (obavezno):",otpBroj(p));if(ot===null)return;if(!ot.trim()){toast("Bez broja otpremnice ne može – otvori porudžbinu");return}dost.otpremnica=ot.trim();dost.porBroj=V.dostava?.porBroj||p.broj||"";txt="Faktura · otpremnica br. "+dost.otpremnica}
   else{const kS=dostKes(p);if(kS.some(x=>String(x.cena).trim()==="")){toast("Neki artikal nema cenu u cenovniku – upiši u koraku Dostava");verOpen(id);return}
     const R=racun(kS),rd=dugSvi(p.klijentId,p.id),G0=V.dostava?.gpvFaktura;
-    Object.assign(dost,{iznos:r2(R.ukupno),iznosCenovnik:r2(R.ukupno),stavkeKes:kS,naplaceno:r2(R.ukupno),raniDug:rd,dugPosle:rd,komentar:"",gpv:V.dostava?.gpv!==false});
-    if(dost.gpv)dost.gpvFaktura={broj:G0?.broj||gpvNoviBroj(),datum:G0?.datum||danas(),kupac:verKl(p),stavke:kS,...R,naplaceno:r2(R.ukupno),korekcije:G0?.korekcije||[],napravio:G0?.napravio||S.me||"",vreme:G0?.vreme||v};
+    const NT=p.naplataTeren,naT=NT?r2(num(NT.naplaceno)):r2(R.ukupno);Object.assign(dost,{iznos:r2(R.ukupno),iznosCenovnik:r2(R.ukupno),stavkeKes:kS,naplaceno:naT,raniDug:rd,dugPosle:r2(rd+R.ukupno-naT),komentar:"",gpv:V.dostava?.gpv!==false});
+    if(dost.gpv)dost.gpvFaktura={broj:G0?.broj||gpvNoviBroj(),datum:G0?.datum||danas(),kupac:verKl(p),stavke:kS,...R,naplaceno:naT,korekcije:G0?.korekcije||[],napravio:G0?.napravio||S.me||"",vreme:G0?.vreme||v};
     txt="GreenPetVet · naplaćeno ceo iznos "+din(R.ukupno)+(rd>0.5?"\n(raniji dug "+din(rd)+" ostaje – naplata duga se upisuje posebno)":"")}
   const auto=[];const ver={dostava:dost,status:{vrednost:"celost",predlog:"celost",ko:S.me,vreme:v}};
   if(!V.prijem){ver.prijem={nacin:"komercijalista",ko:S.me,vreme:v,auto:true};auto.push("prijem")}
@@ -4295,7 +4295,7 @@ function drawVer(){const p=S.porSvi.find(x=>x.id===D.ver);if(!p){closeSheet();re
 
       const ot=o.otpremnica??I?.otpremnica??(V.otpremnicaPre?.broj||""),pb=o.porBroj||I?.porudzbenica||p.broj||"";const nap=o.naplaceno??(I?.placanje==="gotovina"?I.naplaceno:"");
 
-      const iz=verIznos(p),rd=dugSvi(p.klijentId,p.id),ruta=!!(I&&I.placanje==="gotovina");const kk0=(S.klijentiSvi||[]).find(x=>x.id===p.klijentId)||{};const kS=(o.stavkeKes&&o.stavkeKes.length?o.stavkeKes:(I?.stavke||p.stavke||[]).filter(x=>num(x.kol)>0).map(x=>{const a=artByName(x.bik);const pd=x.pdv??a?.pdv??pdvZa(a?.kategorija);if(num(x.cenaG)>0&&x.cena==null)return{bik:x.bik,kol:num(x.kol),cena:cgBez(x.cenaG,pd),rabat:0,pdv:pd};return{bik:x.bik,kol:num(x.kol),cena:x.cena??a?.cena??"",rabat:x.rabat??rabatZaPl(kk0,x.bik,"gotovina"),pdv:pd}}));const izP=racun(kS).ukupno;
+      const iz=verIznos(p),rd=dugSvi(p.klijentId,p.id),ruta=!!(I&&I.placanje==="gotovina");const kk0=(S.klijentiSvi||[]).find(x=>x.id===p.klijentId)||{};const kS=(o.stavkeKes&&o.stavkeKes.length?o.stavkeKes:(I?.stavke||p.stavke||[]).filter(x=>num(x.kol)>0).map(x=>{const a=artByName(x.bik);const pd=x.pdv??a?.pdv??pdvZa(a?.kategorija);if(num(x.cenaG)>0&&x.cena==null)return{bik:x.bik,kol:num(x.kol),cena:cgBez(x.cenaG,pd),rabat:0,pdv:pd};const pc=num(kk0.posebneCene?.[x.bik]);return{bik:x.bik,kol:num(x.kol),cena:x.cena??(pc>0?pc:a?.cena??""),rabat:x.rabat??(pc>0?0:rabatZaPl(kk0,x.bik,"gotovina")),posebna:pc>0,pdv:pd}}));const izP=racun(kS).ukupno;
 
       const vanF=!!p.van&&!kk0.kesKupac;return`${p.van?trzHtml(p,o):`<label class="f">Način dostave${sel("vDostava",VER_DOSTAVA,o.nacin||(p.int2?"vanredna":p.van?"":"linija"))}</label>`}
 
@@ -7134,10 +7134,10 @@ document.addEventListener("input",e=>{if(e.target.id==="gtQ"){S.gtQ=e.target.val
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="novac"){S.gtKl=null;render()}});
 </script>
 
-<script src="markice.js?v=1796808063"></script>
-<script src="../zajednicko/gl-citac.js?v=1796808063"></script>
-<script src="lager-robe.js?v=1796808063"></script>
-<script src="mk-jezik.js?v=1796808063"></script>
+<script src="markice.js?v=1796808534"></script>
+<script src="../zajednicko/gl-citac.js?v=1796808534"></script>
+<script src="lager-robe.js?v=1796808534"></script>
+<script src="mk-jezik.js?v=1796808534"></script>
 <style>/* Linija – desno: kontakt u jednom širem redu, ispod šta je poručeno, ispod plavo polje za porudžbinu (8.12.2026) */
 .lin-right .lin-2{grid-template-columns:1fr!important;gap:6px!important}
 .lin-right .lin-box .lin-info{display:flex!important;flex-wrap:wrap;gap:4px 22px}
@@ -7199,7 +7199,7 @@ document.addEventListener("focusout",e=>{if(!S.rOdl||!e.target.closest||!e.targe
 document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches("#sheet [data-cg],#sheet [data-q]")||!document.querySelector("#sheet [data-cg]"))return;let uk=0;
  document.querySelectorAll("#sheet [data-cg]").forEach(c=>{const i=c.dataset.cg,q=document.querySelector('#sheet [data-q="'+i+'"]'),v=numIz(c.value)*num(q?q.value:0),b=document.querySelector('#sheet [data-cgu="'+i+'"]');uk+=v;if(b)b.textContent=v?"= "+din(v):""});
  let u=document.getElementById("cgUk");if(!u&&uk){const it=document.getElementById("items");if(it){it.insertAdjacentHTML("afterend",'<p class="note cg-uk" style="margin:0;font-weight:700">Ukupno za gotovinu (sa PDV-om): <span id="cgUk"></span></p>');u=document.getElementById("cgUk")}}if(u)u.textContent=din(uk)});</script>
-<script src="pomoc.js?v=1796808063"></script>
+<script src="pomoc.js?v=1796808534"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7220,8 +7220,8 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-prisustvo.js?v=1796808063"></script>
-<script src="../zajednicko/gl-trazi.js?v=1796808063"></script><script src="../zajednicko/gl-osvezi.js?v=1796808063"></script>
+<script src="../zajednicko/gl-prisustvo.js?v=1796808534"></script>
+<script src="../zajednicko/gl-trazi.js?v=1796808534"></script><script src="../zajednicko/gl-osvezi.js?v=1796808534"></script>
 <style>/* PRIPREMA – žuto polje kao plavo (8.12.2026) */
 .pk-sek{border:3px solid #eab308!important;background:#fde047!important;border-radius:12px!important;padding:8px 10px!important;margin:8px 0 0!important}
 .pk-sek>h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem!important;font-weight:800;color:#713f12;letter-spacing:.02em;margin:0 0 6px!important;text-transform:none}
@@ -7604,7 +7604,7 @@ function rtDosSredi(p,sh,W){if(W.querySelector(".rtd-top"))return;const k=(S.kli
  const top=document.createElement("div");top.className="rtd-top";
  top.innerHTML=(typeof uslHtml==="function"?uslHtml(k,"margin:0 0 8px;font-size:.92rem"):"")
   +'<div class="rtd-box"><div class="rtd-h"><span class="rtd-k">1</span> Naručeno – na fakturu</div>'+(pl==="faktura"?rtDosLista(st.concat(n2)):'<p class="rtd-n">—</p>')+'</div>'
-  +'<div class="rtd-box"><div class="rtd-h"><span class="rtd-k rtd-g">2</span> Naručeno – za GPV</div>'+(pl==="gotovina"?rtDosLista(st.concat(n2)):'<p class="rtd-n">—</p>')+'</div>'
+  +'<div class="rtd-box"><div class="rtd-h"><span class="rtd-k rtd-g">2</span> Naručeno – za GPV'+(pl==="gotovina"?'<button type="button" class="btn pri rtd-nap" data-napl="'+esc(p.id)+'">💵 Naplata</button>':'')+'</div>'+(pl==="gotovina"?rtDosLista(st.concat(n2))+(p.naplataTeren?'<p class="rtd-npl">✓ Naplaćeno: <b>'+esc(din(p.naplataTeren.naplaceno))+'</b></p>':''):'<p class="rtd-n">—</p>')+'</div>'
   +'<div class="rtd-box"><div class="rtd-h">📦 Ostala roba u kombiju za ovog klijenta <small>markice, oprema…</small></div>'+rtDosLista(ost)+'</div>';
  {const ch=dosPromene(p);if(ch.length){const n=document.createElement("div");n.className="rtd-izm";n.innerHTML='⚠ <b>Količina je drugačija od početne porudžbine:</b> '+ch.map(esc).join(' · ');top.insertBefore(n,top.querySelector('.rtd-box'))}}
  const g=W.querySelector(".vsh-gore");if(g)g.replaceWith(top);else W.prepend(top);
@@ -7649,6 +7649,35 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
 .rtd-izm{background:#fef3c7;border:2px solid #f59e0b;border-radius:10px;padding:6px 10px;margin:0 0 8px;font-size:.92rem;color:#000}</style>
 <style>body:has(#sheet.iz-rute.open) :is(.gp-bar,.cp-bar){display:none!important}</style>
 <style>.rt-pop-b:has(>:only-child){grid-template-columns:1fr}</style>
+<script>/* Posebne cene po artiklu + Naplata GPV (9.12.2026) */
+function klPcHtml(k){const P=k.posebneCene||{},L=Object.keys(P).filter(n=>num(P[n])>0).sort((a,b)=>a.localeCompare(b,"sr"));const A=(S.art||[]).filter(a=>a.aktivan!==false&&a.naziv&&!L.includes(a.naziv)).map(a=>a.naziv).sort((a,b)=>a.localeCompare(b,"sr"));
+ return '<div class="kpc"><b style="font-size:.88rem">Posebna cena za izabrane artikle</b> <small class="note">(din bez PDV; važi umesto cene iz cenovnika i rabata za gotovinu)</small>'
+ +(L.length?'<div class="kpc-l">'+L.map(n=>'<div class="kpc-r"><span>'+esc(n)+'</span><b>'+esc(din(P[n]))+'</b><button type="button" class="sm" data-kpcdel="'+esc(n)+'" data-kid="'+esc(k.id)+'">✕</button></div>').join("")+'</div>':'<p class="note" style="margin:2px 0">Nema posebnih cena.</p>')
+ +'<div class="kpc-n"><select id="kpcA_'+esc(k.id)+'"><option value="">Izaberi artikal…</option>'+A.map(n=>'<option>'+esc(n)+'</option>').join("")+'</select><input id="kpcC_'+esc(k.id)+'" type="number" min="0" step="0.01" inputmode="decimal" placeholder="cena bez PDV"><button type="button" class="btn sitno pri" data-kpcadd="'+esc(k.id)+'">Dodaj</button></div></div>'}
+document.addEventListener("click",async e=>{const a=e.target.closest&&e.target.closest("[data-kpcadd],[data-kpcdel]");if(!a)return;e.stopPropagation();if(!S.admin){toast("Posebne cene upisuje administrator");return}
+ const kid=a.dataset.kpcadd||a.dataset.kid,k=(S.klijentiSvi||[]).find(x=>x.id===kid);if(!k)return;let n,val;
+ if(a.dataset.kpcadd){n=$("#kpcA_"+kid)?.value;const c=num($("#kpcC_"+kid)?.value);if(!n){toast("Izaberi artikal");return}if(!(c>0)){toast("Upiši cenu");return}val=c}else{n=a.dataset.kpcdel;if(!confirm("Ukloniti posebnu cenu za "+n+"?"))return;val=firebase.firestore.FieldValue.delete()}
+ if(await write(db.doc("klijenti/"+kid),{posebneCene:{[n]:val}},"merge")){const P={...(k.posebneCene||{})};if(a.dataset.kpcadd)P[n]=val;else delete P[n];k.posebneCene=P;const box=a.closest(".kpc");if(box)box.outerHTML=klPcHtml(k);toast(a.dataset.kpcadd?"Posebna cena sačuvana: "+n:"Posebna cena uklonjena")}},true);
+function naplHtml(p){const k=(S.klijentiSvi||[]).find(x=>x.id===p.klijentId)||{},kS=dostKes(p),Rr=racun(kS),rd=dugSvi(p.klijentId,p.id),NT=p.naplataTeren;
+ return '<h3 class="drz-t">💵 Naplata · GPV</h3><div class="drz-k">'+esc(verKl(p))+'</div>'
+ +'<div class="npl-st">Početno stanje (dug klijenta pre ove dostave): <b'+(rd>0.5?' style="color:#dc2626"':'')+'>'+esc(din(rd))+'</b></div>'
+ +'<table class="npl-t"><thead><tr><th>Artikal</th><th>Kol.</th><th>Cena</th><th>Rabat</th><th>Iznos</th></tr></thead><tbody>'+kS.map(x=>'<tr><td>'+esc(x.bik)+(x.posebna?' <small class="npl-pc">posebna cena</small>':'')+'</td><td>'+esc(x.kol)+'</td><td>'+esc(din(x.cena))+'</td><td>'+esc(num(x.rabat)>=99?"bez naplate":(num(x.rabat)||0)+"%")+'</td><td>'+esc(din(racun([x]).ukupno))+'</td></tr>').join("")+'</tbody></table>'
+ +'<div class="npl-sum"><div>Ova dostava (sa PDV): <b>'+esc(din(Rr.ukupno))+'</b></div><div>Ukupno za naplatu sa dugom: <b>'+esc(din(r2(rd+Rr.ukupno)))+'</b></div></div>'
+ +'<label class="f">Naplaćeno sada (din)<input id="nplIzn" inputmode="decimal" class="big" value="'+esc(NT?String(NT.naplaceno):String(r2(Rr.ukupno)))+'"></label><div class="npl-dug" id="nplDug"></div>'
+ +'<div class="drz-b"><button type="button" class="btn" data-npl="x">Zatvori</button><button type="button" class="btn pri" data-npl="ok">✓ Sačuvaj naplatu</button></div>'}
+function nplDug(p){const kS=dostKes(p),u=racun(kS).ukupno,rd=dugSvi(p.klijentId,p.id),n=numIz($("#nplIzn")?.value||"0"),d=r2(rd+u-n);const el=$("#nplDug");if(el)el.innerHTML='Dug posle ove dostave: <b style="color:'+(d>0.5?"#dc2626":"#16a34a")+'">'+esc(din(d))+'</b>'}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-napl]");if(!b)return;e.preventDefault();e.stopPropagation();const p=(S.porSvi||[]).find(x=>x.id===b.dataset.napl);if(!p)return;
+ let d=document.getElementById("drzDlg");if(!d){d=document.createElement("div");d.id="drzDlg";document.body.appendChild(d)}d.innerHTML='<div class="drz-in npl-in">'+naplHtml(p)+'</div>';d.hidden=false;d.dataset.id=p.id;nplDug(p)},true);
+document.addEventListener("input",e=>{if(e.target.id!=="nplIzn")return;const p=(S.porSvi||[]).find(x=>x.id===document.getElementById("drzDlg")?.dataset.id);if(p)nplDug(p)});
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-npl]");if(!b)return;const d=document.getElementById("drzDlg");if(b.dataset.npl!=="ok"){d.hidden=true;return}
+ const p=(S.porSvi||[]).find(x=>x.id===d.dataset.id);if(!p)return;const v=($("#nplIzn")?.value||"").trim();if(v===""||!(numIz(v)>=0)){toast("Upiši naplaćen iznos (0 ako ništa)");return}if(!S.me){toast("Prvo izaberi svoje ime u Podešavanjima");return}
+ const NT={naplaceno:r2(numIz(v)),ko:S.me,vreme:new Date().toISOString()};if(await write(db.doc("porudzbine/"+p.id),{naplataTeren:NT},"merge")){p.naplataTeren=NT;d.hidden=true;toast("Naplata sačuvana: "+din(NT.naplaceno));setTimeout(()=>{if(D?.ver)drawVer()},300)}});
+</script>
+<style>.rtd-nap{margin-left:auto;min-height:38px;padding:4px 14px;font-size:.95rem}.rtd-npl{margin:4px 0 0;color:#166534}
+.npl-in{width:min(560px,100%)}.npl-st{background:#fef3c7;border:2px solid #f59e0b;border-radius:10px;padding:6px 10px;margin:0 0 8px}
+.npl-t{width:100%;border-collapse:collapse;font-size:.92rem;margin-bottom:8px}.npl-t th,.npl-t td{border-bottom:1px solid #e5e7eb;padding:5px 4px;text-align:right}.npl-t th:first-child,.npl-t td:first-child{text-align:left}.npl-pc{color:#b45309;font-weight:700}
+.npl-sum{background:#f5f3ff;border:2px solid #7c3aed;border-radius:10px;padding:6px 10px;margin-bottom:8px;line-height:1.6}.npl-dug{margin:4px 0 10px;font-size:1.05rem}
+.kpc{margin-top:8px}.kpc-l{display:grid;gap:4px;margin:4px 0}.kpc-r{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #f0d98a;border-radius:8px;padding:4px 8px}.kpc-r span{flex:1}.kpc-n{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.kpc-n select{flex:1;min-width:160px}.kpc-n input{width:130px}</style>
 </body>
 
 </html>
