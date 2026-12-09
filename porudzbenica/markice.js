@@ -18,8 +18,18 @@ const MK_TIPOVI=[
   fajl:"Goveda_duplikati_bez_II.xls",list:"STAMPA",po:2,pref:"D",cif:10,kol:["DRZ","6","4","BAR","CEO"],vr:b=>["RS",b.slice(0,6),b.slice(6),"068800"+b+"07","RS"+b]},
  {id:"ovce_duplikati",naziv:"Ovce – duplikati",vrsta:"Ovce",izvor:"klijenti",
   fajl:"Ovce_duplikati.xls",list:"STAMPA",po:8,pref:"M",cif:9,slovo:true,kol:["SLOVO","CEO","5","4","BAR"],vr:(b,s)=>[s,b,b.slice(0,5),b.slice(5),"173"+b]},
+ /* 9.12.2026: selekcijske markice – štampa u dva reda; parametri se zadaju u Radnom fajlu (nema unosa tabela) */
+ {id:"sel_okrugle",naziv:"Selekcijske – okrugle",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:2,samoSlova:true},
+  fajl:"Selekcijske_okrugle.xls",list:"STAMPA",get po(){return mkSelPo(this.id)},pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[s,b]},
+ {id:"sel_c76",naziv:"Selekcijske – C-76",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,centar:true},
+  fajl:"Selekcijske_C76.xls",list:"STAMPA",get po(){return mkSelPo(this.id)},pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[mkSelCentar(s,10),b]},
+ {id:"sel_trakaste",naziv:"Selekcijske – trakaste",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,centar:true},
+  fajl:"Selekcijske_trakaste.xls",list:"STAMPA",get po(){return mkSelPo(this.id)},pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[mkSelCentar(s,10),b]},
 ];
-const MK_KRATKO={goveda_stampa:"Goveda",ovce_stampa:"Ovce",svinje_stampa:"Svinje",goveda_duplikati:"Dupl. goveda II",goveda_duplikati_bez_II:"Selekcijske goveda",ovce_duplikati:"Dupl. ovce"};
+/* gornji red kraći od 10 znakova: dopuni razmacima levo i desno → tekst na sredini, slova iste širine kao kad ima svih 10 */
+function mkSelCentar(t,n){t=String(t||"");const p=Math.max(0,n-t.length),l=Math.floor(p/2);return " ".repeat(l)+t+" ".repeat(p-l)}
+function mkSelPo(id){try{const v=+JSON.parse(localStorage.getItem("mkSelPo")||"{}")[id];return v>0?v:1}catch(e){return 1}}
+const MK_KRATKO={goveda_stampa:"Goveda",ovce_stampa:"Ovce",svinje_stampa:"Svinje",goveda_duplikati:"Dupl. goveda II",goveda_duplikati_bez_II:"Selekcijske goveda",ovce_duplikati:"Dupl. ovce",sel_okrugle:"Sel. okrugle",sel_c76:"Sel. C-76",sel_trakaste:"Sel. trakaste"};
 const MK_PO={svinje_stampa:{k:1000,max:10000,def:1000},ovce_stampa:{k:400,max:4800,def:1200},goveda_stampa:{k:100,max:2000,def:500}};
 const mkPoVr=t=>{let v=0;try{v=+JSON.parse(localStorage.getItem("mkPo")||"{}")[t.id]}catch(e){}return v>0?v:(MK_PO[t.id]?.def||t.poFajlu)};
 const mkPoSnimi=(t,v)=>{try{const o=JSON.parse(localStorage.getItem("mkPo")||"{}");o[t.id]=v;localStorage.setItem("mkPo",JSON.stringify(o))}catch(e){}};
@@ -116,7 +126,7 @@ async function mkGreskeFajl(t,p){const X=await mkXlsx(),A=[["Red u spisku","Šta
   const ws=X.utils.aoa_to_sheet(A);ws["!cols"]=[{wch:14},{wch:34},{wch:36},{wch:60}];const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,"Greske");
   X.writeFile(wb,String(p.izvor||"spisak").replace(/[\\/:*?"<>|]+/g,"")+"_GRESKE_"+mkDanas()+".xlsx")}
 // zapis „I710945001“ → slovo + broj
-const mkRazdvoji=(t,k)=>{const m=String(k).match(/^([A-Z]?)(\d+)$/);return m?{s:m[1],b:m[2]}:{s:"",b:String(k)}};
+const mkRazdvoji=(t,k)=>{if(t.sel){const i=String(k).lastIndexOf("|");return i<0?{s:"",b:String(k)}:{s:String(k).slice(0,i),b:String(k).slice(i+1)}}const m=String(k).match(/^([A-Z]?)(\d+)$/);return m?{s:m[1],b:m[2]}:{s:"",b:String(k)}};
 
 // ---------- tabela za laser ----------
 function mkRedovi(t,brojevi){
@@ -177,7 +187,7 @@ async function renderMarkice(){
   try{await f($("#mkSad"))}catch(e){$("#mkSad").innerHTML='<div class="sec"><p class="note" style="color:#c8102e">'+esc(e.message||e)+'</p></div>'}}
 
 // STANJE: spisak vrsta (Vladimir 6.12.2026): Goveda, Ovce, Svinje, Svinje HID, Duplikati goveda, Duplikati ovce, Selekcijske goveda
-const MK_STANJE=[["Goveda",["goveda_stampa"]],["Ovce",["ovce_stampa"]],["Svinje",["svinje_stampa"]],["Svinje HID",[]],["Duplikati goveda",["goveda_duplikati"]],["Duplikati ovce",["ovce_duplikati"]],["Selekcijske goveda",["goveda_duplikati_bez_II"]]];
+const MK_STANJE=[["Goveda",["goveda_stampa"]],["Ovce",["ovce_stampa"]],["Svinje",["svinje_stampa"]],["Svinje HID",[]],["Duplikati goveda",["goveda_duplikati"]],["Duplikati ovce",["ovce_duplikati"]],["Selekcijske goveda",["goveda_duplikati_bez_II"]],["Selekcijske markice",["sel_okrugle","sel_c76","sel_trakaste"]]];
 function mkStanje(el){
   const F=S.mk.fajlovi,B=S.brBaza?.fajlovi||[];
   const za=t=>{const L=F.filter(f=>f.tip===t.id),z=s=>L.filter(f=>f.status===s).reduce((a,f)=>a+num(f.n),0);
@@ -233,7 +243,8 @@ async function mkAuto(u,rez){
   return true}
 const MK_UTIP={Goveda:[["baza","Goveda – prvo obeležavanje (Uprava)"],["goveda_duplikati","Duplikati za goveda sa II (Uprava)"],["goveda_duplikati_bez_II","Selekcijske za goveda (klijenti)"]],
   Ovce:[["baza","Ovce – prvo obeležavanje (Uprava)"],["ovce_duplikati","Duplikati za ovce (klijenti)"]],
-  Svinje:[["baza","Svinje (Uprava)"],["-","Svinje HID – matrica još nije uneta"]]};
+  Svinje:[["baza","Svinje (Uprava)"],["-","Svinje HID – matrica još nije uneta"]],
+  "Selekcijske markice":[["sel_okrugle","Okrugle markice"],["sel_c76","C-76"],["sel_trakaste","Trakaste markice"]]};
 // Oba izbora su OBAVEZNA (Vladimir 7.12.2026) + program dodatno proveri fajl; ako se ne slaže sa izborom → staje i pita.
 const mkUIzborHtml=()=>{const v=S.mkUVr||"",L=v?MK_UTIP[v]:[];
   return '<div class="mk-po mk-uizb"><label>1. Vrsta životinje <select id="mkUVr"><option value="">— izaberite —</option>'+Object.keys(MK_UTIP).map(k=>'<option value="'+k+'"'+(k===v?" selected":"")+'>'+k+'</option>').join("")+'</select></label>'
@@ -344,7 +355,7 @@ function mkKritHtml(t){if(S.mkUVr&&!MK_UTIP[S.mkUVr])S.mkUVr=""; /* prevedena vr
   else if(t.kontingent){const P=MK_PO[t.id]||{k:100,max:5000},cv=S.mkPoIzabr||0,O=[...(P.dod||[])];for(let x=P.k;x<=P.max;x+=P.k)O.push(x);if(cv&&!O.includes(cv))O.push(cv);O.sort((a,b)=>a-b);
     vel='<select id="mkPo"'+(cv?"":' style="border-color:#c8102e"')+'>'+(cv?"":'<option value="" selected>— izaberite —</option>')+O.map(x=>'<option value="'+x+'"'+(x===cv?" selected":"")+'>'+mkBr(x)+' brojeva</option>').join("")+'<option value="drugo">drugo…</option></select><small class="note">po '+mkBr(P.k)+' (prošli put: '+mkBr(mkPoVr(t))+')</small>'}
   else vel='<div class="mk-t" style="padding:6px 8px">ceo spisak u jedan fajl</div>';
-  const poBr=t&&!t.kontingent?'<label>4. Markica od svakog broja<select id="mkPoBr"><option value=""'+(!S.mkPoBr?" selected":"")+'>kako piše u spisku</option><option value="1"'+(S.mkPoBr==="1"?" selected":"")+'>po 1 markica</option><option value="2"'+(S.mkPoBr==="2"?" selected":"")+'>po 2 markice (obe)</option></select></label>':"";
+  if(t&&t.sel)vel='<div class="mk-t" style="padding:6px 8px">ceo niz u jedan fajl</div>';const poBr=t&&!t.kontingent&&!t.sel?'<label>4. Markica od svakog broja<select id="mkPoBr"><option value=""'+(!S.mkPoBr?" selected":"")+'>kako piše u spisku</option><option value="1"'+(S.mkPoBr==="1"?" selected":"")+'>po 1 markica</option><option value="2"'+(S.mkPoBr==="2"?" selected":"")+'>po 2 markice (obe)</option></select></label>':"";
   return '<div class="sec mk-krit"><h3>Kriterijumi</h3>'
    +'<label>1. Vrsta životinje<select id="mkUVr"><option value="">— izaberite —</option>'+Object.keys(MK_UTIP).map(k=>'<option value="'+k+'"'+(k===v?" selected":"")+'>'+k+'</option>').join("")+'</select></label>'
    +'<label>2. Tip markice<select id="mkUTip"'+(v?"":" disabled")+'><option value="">'+(v?"— izaberite —":"— prvo izaberite vrstu —")+'</option>'+L.map(([k,n])=>'<option value="'+k+'"'+(k==="-"?" disabled":"")+(k===S.mkUTip?" selected":"")+'>'+esc(n)+'</option>').join("")+'</select></label>'
@@ -400,7 +411,7 @@ async function mkRadni(el){
   if(!tid){el.innerHTML=omot('<div class="sec"><h3>Brojevi</h3><p class="note" style="margin:0">Prvo desno, u okviru <b>Kriterijumi</b>, izaberite vrstu životinje i tip markice. Zatim ovde izaberite neobrađeni fajl iz Baze brojeva ili ubacite tabelu klijenta.</p></div>',null);mkRadniIzbor(el);return}
   if(S.mkTip!==tid){S.mkTip=tid;S.mkIzBaze=null;S.mkProv=null;S.mkPoIzabr=null}
   if(mkT(tid).kontingent&&!S.mkPoIzabr){el.innerHTML=omot('<div class="sec"><h3>Brojevi</h3><p class="note" style="margin:0">Desno, u okviru <b>Kriterijumi</b>, izaberite još <b>3. Veličina fajla</b>.</p></div>',mkT(tid));mkRadniIzbor(el);mkPoVeze(mkT(tid));return}
-  const t=mkT(tid);if(MK_NAR_ART[t.id])await mkNarUcitaj();
+  const t=mkT(tid);if(t.sel){el.innerHTML=omot(mkSelHtml(t),t);mkRadniIzbor(el);mkSelVeze(t);return}if(MK_NAR_ART[t.id])await mkNarUcitaj();
   // neobrađeni fajlovi iz Baze brojeva: od Uprave (kartica Brojevi) + sačuvani sirovi fajlovi ovog tipa
   const LB=t.izvor==="uprava"?(S.brBaza?.fajlovi||[]).filter(f=>f.vrsta===t.vrsta).map(f=>({v:"b:"+f.id,k:String(f.datum||"")+String(f.vreme||""),t:(f.naziv||"")+" – "+mkBr(f.n)+" br. ("+datC(f.datum||"")+")"})):[];
   const LS=(S.mk.sirovi||[]).filter(f=>f.tip===t.id).map(f=>({v:"s:"+f.id,k:String(f.vreme||""),t:(f.obradjen?"✓ ":"")+f.ime+" – "+mkBr(f.n)+" br. ("+mkDatT(f.vreme)+")"}));
@@ -673,3 +684,30 @@ function mkVisina(){const w=document.querySelector(".mk-wrap");if(!w)return;cons
   let hh=Math.max(300,dno-w.getBoundingClientRect().top-16);w.style.height=hh+"px";w.style.minHeight="";
   const M=$("#main"),vise=Math.max(document.documentElement.scrollHeight-innerHeight,M?M.scrollHeight-M.clientHeight:0);if(vise>0)w.style.height=Math.max(300,hh-vise-2)+"px"}
 addEventListener("resize",()=>{if(S.tab==="markice")mkVisina()});
+
+// ---------- SELEKCIJSKE MARKICE: parametri u Radnom fajlu (9.12.2026) ----------
+function mkSelHtml(t){const e=esc,P=S.mkSel&&S.mkSel.tip===t.id?S.mkSel:(S.mkSel={tip:t.id,tekst:"",od:"",do:"",naz:""});const ok=t.sel.samoSlova;
+  return '<div class="sec mk-sel"><h3>Parametri – '+e(t.naziv)+'</h3>'
+   +'<p class="note" style="margin:0 0 8px">Markica ima dva reda: <b>gore</b> '+(ok?'jedno ili dva slova':'tekst do 10 znakova (reč, slova i brojevi…)')+', <b>dole</b> broj od 4 cifre.'+(t.sel.centar?' Kraći tekst se stavlja na sredinu, a slova ostaju iste širine kao kada ima svih 10 znakova.':'')+'</p>'
+   +'<div class="mk-self"><label class="f">Gornji red – '+(ok?'1 ili 2 slova':'do 10 znakova')+'<input id="mkSelT" maxlength="'+t.sel.max+'" value="'+e(P.tekst)+'" style="text-transform:uppercase;font-family:Consolas,monospace;font-size:1.1rem" placeholder="'+(ok?'npr. AB':'npr. FARMA ili AB 12')+'"></label>'
+   +'<label class="f">Donji red – od broja<input id="mkSelOd" inputmode="numeric" maxlength="4" value="'+e(P.od)+'" placeholder="0001"></label><label class="f">do broja<input id="mkSelDo" inputmode="numeric" maxlength="4" value="'+e(P.do)+'" placeholder="0100"></label>'
+   +'<label class="f">Markica u jednom redu tabele<select id="mkSelPo">'+[1,2,3,4,5,6,8,10].map(n=>'<option'+(n===t.po?' selected':'')+'>'+n+'</option>').join("")+'</select></label>'
+   +'<label class="f">Naziv fajla<input id="mkSelNaz" value="'+e(P.naz)+'" placeholder="'+e(t.fajl.replace(/\.xls$/,""))+'"></label></div>'
+   +'<div id="mkSelPrev"></div><button class="btn pri" id="mkSelNapravi" style="margin-top:8px">Napravi tabelu za laser</button>'
+   +'<p class="note" style="margin:6px 0 0">Tabela se pravi u obliku kao i do sada (Excel 97-2003, list STAMPA, kolone '+e(t.pref)+'1_TEKST, '+e(t.pref)+'1_BROJ …) i ide u Pripremljene fajlove.</p></div>'}
+function mkSelCitaj(t){const T=String($("#mkSelT")?.value||"").toUpperCase(),od=String($("#mkSelOd")?.value||"").trim(),dd=String($("#mkSelDo")?.value||"").trim();S.mkSel={tip:t.id,tekst:T,od,do:dd,naz:String($("#mkSelNaz")?.value||"").trim()};
+  const G=[];const tx=t.sel.centar?T:T.trim();if(!tx.trim())G.push("Upišite gornji red.");else if(tx.length>t.sel.max)G.push("Gornji red ima najviše "+t.sel.max+" znakova.");else if(t.sel.samoSlova&&!/^[A-ZČĆŽŠĐ]{1,2}$/.test(tx))G.push("Gornji red na okruglim markicama: jedno ili dva slova (bez brojeva i razmaka).");
+  if(!/^\d{1,4}$/.test(od)||!/^\d{1,4}$/.test(dd))G.push("Upišite brojeve od i do (do 4 cifre).");else if(+dd<+od)G.push("Broj „do“ mora biti veći ili jednak broju „od“.");else if(+dd-+od+1>10000)G.push("Najviše 10.000 markica u jednom fajlu.");
+  const L=G.length?[]:Array.from({length:+dd-+od+1},(_,i)=>tx+"|"+String(+od+i).padStart(4,"0"));return{G,L,tx}}
+function mkSelPrikaz(t){const r=mkSelCitaj(t),el=$("#mkSelPrev");if(!el)return r;if(r.G.length){el.innerHTML='<div class="mk-msg" style="color:#c8102e">'+r.G.map(esc).join("<br>")+'</div>';return r}
+  const pr=[r.L[0],r.L[1],r.L[r.L.length-1]].filter((x,i,a)=>x&&a.indexOf(x)===i);const g=t.sel.centar?mkSelCentar(r.tx,10):r.tx;
+  el.innerHTML='<div class="mk-selp"><b>'+mkBr(r.L.length)+' markica</b> · '+esc(r.L[0].split("|")[1])+' – '+esc(r.L[r.L.length-1].split("|")[1])+'<div class="mk-selm">'+pr.map((x,i)=>'<span class="'+(t.sel.samoSlova?'okr':'')+'"><i>'+esc(g).replace(/ /g,"&nbsp;")+'</i><i>'+esc(x.split("|")[1])+'</i></span>'+(i===pr.length-2&&r.L.length>pr.length?'<em>…</em>':'')).join('')+'</div></div>';return r}
+function mkSelVeze(t){["mkSelT","mkSelOd","mkSelDo","mkSelNaz"].forEach(id=>{const i=$("#"+id);if(i)i.oninput=()=>mkSelPrikaz(t)});
+  const po=$("#mkSelPo");if(po)po.onchange=()=>{try{const o=JSON.parse(localStorage.getItem("mkSelPo")||"{}");o[t.id]=+po.value;localStorage.setItem("mkSelPo",JSON.stringify(o))}catch(e){}};
+  mkSelPrikaz(t);
+  $("#mkSelNapravi").onclick=async()=>{const r=mkSelPrikaz(t);if(r.G.length){toast(r.G[0]);return}
+    if(!confirm(t.naziv+"\nGornji red: „"+r.tx+"“\nBrojevi: "+r.L[0].split("|")[1]+" – "+r.L[r.L.length-1].split("|")[1]+" ("+r.L.length+" markica)\n\nNapraviti tabelu za laser?"))return;
+    const b=$("#mkSelNapravi");b.disabled=true;b.textContent="Pravim…";
+    try{await mkKreiraj(t,r.L,{naz:S.mkSel.naz||t.fajl,izvor:"parametri: "+r.tx+" "+r.L[0].split("|")[1]+"–"+r.L[r.L.length-1].split("|")[1]})}catch(e){toast("Nije sačuvano: "+(e.message||e));b.disabled=false;b.textContent="Napravi tabelu za laser";return}
+    toast("✓ Napravljena tabela · "+mkBr(r.L.length)+" markica");S.mkSel=null;S.mkUVr="";S.mkUTip="";S.mkSpTip=t.id;S.mkSeg="spremno";await mkUcitaj(true);renderMarkice()}}
+(function(){const st=document.createElement("style");st.textContent='.mk-self{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.mk-self .f{margin:0}.mk-selp{margin-top:8px;padding:8px 10px;border:1.5px solid #16a34a;border-radius:10px;background:#f0fdf4}.mk-selm{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}.mk-selm span{display:flex;flex-direction:column;align-items:center;border:2px solid #f59e0b;background:#fde047;border-radius:6px;padding:4px 8px;font-family:Consolas,monospace;font-weight:700;font-size:1rem;line-height:1.25}.mk-selm span.okr{border-radius:50%;width:64px;height:64px;justify-content:center;padding:0}.mk-selm em{font-style:normal;color:#666}';document.head.appendChild(st)})();
