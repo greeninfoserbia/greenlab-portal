@@ -497,7 +497,7 @@ const mkBRiz=f=>{const m=String(f.ime).match(/_BR(\d+)_/i);return m?+m[1]:0};
 function mkRefHtml(t,L){const P=MK_PO[t.id]||{k:100,max:5000},O=[...(P.dod||[])];for(let x=P.k;x<=P.max;x+=P.k)O.push(x);
   const sad=[...new Set(L.map(f=>num(f.n)))];
   return '<div class="mk-red" style="margin:0 0 8px;align-items:center;gap:8px;flex-wrap:wrap"><b>⟳ Reformatiraj</b> sve neiskorišćene ('+L.length+' fajlova, sada '+sad.map(mkBr).join(" / ")+' u fajlu) na '
-   +'<select id="mkRefPo"><option value="">— izaberite —</option>'+O.map(x=>'<option value="'+x+'">'+mkBr(x)+' brojeva</option>').join("")+'</select> u fajlu '
+   +'<select id="mkRefPo"><option value="">— izaberite —</option>'+(()=>{const uk=L.filter(f=>f.status==="pripremljen").reduce((x,f)=>x+(f.brojevi||[]).length,0);return uk?'<option value="'+uk+'">★ SVE u jedan fajl ('+mkBr(uk)+' brojeva)</option>':''})()+O.map(x=>'<option value="'+x+'">'+mkBr(x)+' brojeva</option>').join("")+'</select> u fajlu '
    +'<button class="btn sitno pri" id="mkRef">Reformatiraj</button></div>'}
 async function mkReformatiraj(t,L,po){
   const X=[...L].sort((a,b)=>mkBRiz(a)-mkBRiz(b)||String(a.prvi||"").localeCompare(String(b.prvi||""))),B=[].concat(...X.map(f=>f.brojevi||[]));
