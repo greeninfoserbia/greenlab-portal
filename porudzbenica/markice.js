@@ -26,7 +26,7 @@ const MK_TIPOVI=[
  {id:"sel_okrugle",naziv:"Selekcijske – okrugle",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:2,samoSlova:true},
   fajl:"Okrugle.stampa.xls",list:"STAMPA",po:9,poFiks:true,pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[s,b]},
  {id:"sel_c76",naziv:"Selekcijske – C-76",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,centar:true},
-  fajl:"C'76_stampa.xls",list:"STAMPA",po:6,poFiks:true,ponovi:2,goreDole:true,pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[mkSelCentar(s,10),b]},
+  fajl:"C76_stampa.xls",list:"STAMPA",po:6,poFiks:true,ponovi:2,goreDole:true,pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[mkSelCentar(s,10),b]},
  {id:"sel_trakaste",naziv:"Selekcijske – trakaste",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,centar:true,cif:6},
   fajl:"STAMPA_TRAKASTA.xls",list:"STAMPA",get po(){return mkSelPo(this.id)},pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[mkSelCentar(s,10),b]},
 ];
