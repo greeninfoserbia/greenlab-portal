@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1796850619">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796850848">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -1626,7 +1626,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->09.12.2026 22:10<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->09.12.2026 22:14<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1815,7 +1815,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->09.12.2026 22:10<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->09.12.2026 22:14<!--/GLVER--></div>
 
  </form>
 
@@ -7134,10 +7134,10 @@ document.addEventListener("input",e=>{if(e.target.id==="gtQ"){S.gtQ=e.target.val
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="novac"){S.gtKl=null;render()}});
 </script>
 
-<script src="markice.js?v=1796850619"></script>
-<script src="../zajednicko/gl-citac.js?v=1796850619"></script>
-<script src="lager-robe.js?v=1796850619"></script>
-<script src="mk-jezik.js?v=1796850619"></script>
+<script src="markice.js?v=1796850848"></script>
+<script src="../zajednicko/gl-citac.js?v=1796850848"></script>
+<script src="lager-robe.js?v=1796850848"></script>
+<script src="mk-jezik.js?v=1796850848"></script>
 <style>/* Linija – desno: kontakt u jednom širem redu, ispod šta je poručeno, ispod plavo polje za porudžbinu (8.12.2026) */
 .lin-right .lin-2{grid-template-columns:1fr!important;gap:6px!important}
 .lin-right .lin-box .lin-info{display:flex!important;flex-wrap:wrap;gap:4px 22px}
@@ -7199,7 +7199,7 @@ document.addEventListener("focusout",e=>{if(!S.rOdl||!e.target.closest||!e.targe
 document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches("#sheet [data-cg],#sheet [data-q]")||!document.querySelector("#sheet [data-cg]"))return;let uk=0;
  document.querySelectorAll("#sheet [data-cg]").forEach(c=>{const i=c.dataset.cg,q=document.querySelector('#sheet [data-q="'+i+'"]'),v=numIz(c.value)*num(q?q.value:0),b=document.querySelector('#sheet [data-cgu="'+i+'"]');uk+=v;if(b)b.textContent=v?"= "+din(v):""});
  let u=document.getElementById("cgUk");if(!u&&uk){const it=document.getElementById("items");if(it){it.insertAdjacentHTML("afterend",'<p class="note cg-uk" style="margin:0;font-weight:700">Ukupno za gotovinu (sa PDV-om): <span id="cgUk"></span></p>');u=document.getElementById("cgUk")}}if(u)u.textContent=din(uk)});</script>
-<script src="pomoc.js?v=1796850619"></script>
+<script src="pomoc.js?v=1796850848"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7220,8 +7220,8 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-prisustvo.js?v=1796850619"></script>
-<script src="../zajednicko/gl-trazi.js?v=1796850619"></script><script src="../zajednicko/gl-osvezi.js?v=1796850619"></script>
+<script src="../zajednicko/gl-prisustvo.js?v=1796850848"></script>
+<script src="../zajednicko/gl-trazi.js?v=1796850848"></script><script src="../zajednicko/gl-osvezi.js?v=1796850848"></script>
 <style>/* PRIPREMA – žuto polje kao plavo (8.12.2026) */
 .pk-sek{border:3px solid #eab308!important;background:#fde047!important;border-radius:12px!important;padding:8px 10px!important;margin:8px 0 0!important}
 .pk-sek>h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem!important;font-weight:800;color:#713f12;letter-spacing:.02em;margin:0 0 6px!important;text-transform:none}
@@ -7852,6 +7852,34 @@ body.lm-priprema .lin-layout>.pov-sek{grid-column:1/-1}body.lm-priprema .ut-k{di
 .lin-kon .lk-a .btn{padding:2px 8px!important;min-height:0!important;font-size:.75rem}
 .lin-kon .lk-t td:first-child small{display:block;line-height:1.1}
 .lin-kon .lk-t td:nth-child(2),.lin-kon .lk-t td:nth-child(3){white-space:normal!important}</style>
+<style>/* prozori unutar aplikacije (9.12.2026) */
+.gl-ukl{overflow-y:auto!important;overscroll-behavior:contain;scrollbar-gutter:stable}</style>
+<script>
+/* Prozori unutar aplikacije (Vladimir, 9.12.2026): poslednji veliki prozor na strani ne ide ispod donje trake –
+   donja ivica mu je malo iznad trake, a sadržaj se pomera unutrašnjim klizačem. */
+(function(){
+function nav(){const n=document.querySelector("nav.tabs");return n&&getComputedStyle(n).display!=="none"?n.getBoundingClientRect().height:0}
+function uklopi(){const M=document.getElementById("main");if(!M)return;
+  M.querySelectorAll(".gl-ukl").forEach(e=>{e.classList.remove("gl-ukl");e.style.maxHeight=""});
+  const kljuc=(window.S&&S.tab||"")+"|"+(window.S&&S.linMod||"");
+  if(innerWidth<560)return;
+  const vid=P=>[...P.children].filter(e=>e.offsetHeight>0&&getComputedStyle(e).position!=="fixed");
+  let K=vid(M);
+  /* jedan omotač (npr. kartica Fakturisanje) – spusti se u njegovu decu */
+  for(let i=0;i<3&&K.length===1||i<3&&K.length&&K[K.length-1].matches(".ut-k,.gpv-tab");i++){const d=vid(K[K.length-1]);if(!d.length)break;K=d}
+  let e=null;for(let i=K.length-1;i>=0;i--)if(K[i].offsetHeight>300){e=K[i];break}
+  if(!e||e.matches(".lin-layout"))return;
+  const zad=K[K.length-1],ispod=zad===e?0:Math.max(0,zad.getBoundingClientRect().bottom-e.getBoundingClientRect().bottom);
+  const top=e.getBoundingClientRect().top+scrollY,dost=innerHeight-nav()-12-top-ispod;
+  if(e.scrollHeight<=dost+4||dost<220)return;
+  e.classList.add("gl-ukl");e.style.maxHeight=dost+"px";
+  if(POZ[kljuc])e.scrollTop=POZ[kljuc];e.addEventListener("scroll",()=>{POZ[kljuc]=e.scrollTop},{passive:true})}
+const POZ={};
+let t=0;const kasni=()=>{clearTimeout(t);t=setTimeout(uklopi,60)};
+addEventListener("resize",kasni);
+const go=()=>{const M=document.getElementById("main");if(!M)return setTimeout(go,300);new MutationObserver(m=>{if(m.some(x=>x.target===M||x.type==="childList"&&[...x.addedNodes].some(n=>n.parentElement===M)))kasni()}).observe(M,{childList:true});kasni()};go();
+window.glUklopi=uklopi})();
+</script>
 </body>
 
 </html>
