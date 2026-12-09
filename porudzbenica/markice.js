@@ -26,7 +26,7 @@ const MK_TIPOVI=[
  {id:"sel_okrugle",naziv:"Selekcijske – okrugle",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:2,samoSlova:true},
   fajl:"STAMPA_OKRUGLA.xls",list:"STAMPA",po:9,poFiks:true,pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[s,b]},
  {id:"sel_c76",naziv:"Selekcijske – C-76",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,centar:true},
-  fajl:"STAMPA_C76.xls",list:"STAMPA",po:6,poFiks:true,ponovi:2,pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[mkSelCentar(s,10),b]},
+  fajl:"STAMPA_C76.xls",list:"STAMPA",po:6,poFiks:true,ponovi:2,goreDole:true,pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[mkSelCentar(s,10),b]},
  {id:"sel_trakaste",naziv:"Selekcijske – trakaste",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,centar:true,cif:6},
   fajl:"STAMPA_TRAKASTA.xls",list:"STAMPA",get po(){return mkSelPo(this.id)},pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[mkSelCentar(s,10),b]},
 ];
@@ -134,6 +134,9 @@ const mkRazdvoji=(t,k)=>{if(t.sel){const i=String(k).lastIndexOf("|");return i<0
 
 // ---------- tabela za laser ----------
 function mkRedovi(t,brojevi){
+  /* C-76: 3 para na kalupu – gore ženske (pozicije 1–3), dole muške (4–6), isti broj iznad i ispod */
+  if(t.goreDole){const H=[];for(let i=1;i<=t.po;i++)t.kol.forEach(k=>H.push(t.pref+i+"_"+k));const pr=H.map(()=>" "),rows=[H,pr.slice()],n=t.po/2,Z=brojevi.map(k=>mkRazdvoji(t,k));
+    for(let i=0;i<Z.length;i+=n){const g=[];for(let j=0;j<n;j++){const z=Z[i+j];g.push(...(z?t.vr(z.b,z.s):t.kol.map(()=>" ")))}rows.push([...g,...g])}rows.push(pr.slice());return rows}
   const zap=[];brojevi.forEach(k=>{for(let i=0;i<(t.ponovi||1);i++)zap.push(mkRazdvoji(t,k))});
   const H=[];for(let i=1;i<=t.po;i++)t.kol.forEach(k=>H.push(t.pref+i+"_"+k));
   const prazan=H.map(()=>" "),rows=[H,prazan.slice()];
@@ -695,7 +698,7 @@ function mkSelHtml(t){const e=esc,P=S.mkSel&&S.mkSel.tip===t.id?S.mkSel:(S.mkSel
    +'<p class="note" style="margin:0 0 8px">Markica ima dva reda: <b>gore</b> '+(ok?'jedno ili dva slova':'tekst do 10 znakova (reč, slova i brojevi…)')+', <b>dole</b> broj '+(t.sel.cif?'do '+t.sel.cif+' cifara (broj cifara kako upišete, najmanje 4: 1 → 0001, 000001 → 000001)':'od 4 cifre')+'.'+(t.sel.centar?' Kraći tekst se stavlja na sredinu, a slova ostaju iste širine kao kada ima svih 10 znakova.':'')+'</p>'
    +'<div class="mk-self"><label class="f">Gornji red – '+(ok?'1 ili 2 slova':'do 10 znakova')+'<input id="mkSelT" maxlength="'+t.sel.max+'" value="'+e(P.tekst)+'" style="text-transform:uppercase;font-family:Consolas,monospace;font-size:1.1rem" placeholder="'+(ok?'npr. AB':'npr. FARMA ili AB 12')+'"></label>'
    +'<label class="f">Donji red – od broja<input id="mkSelOd" inputmode="numeric" maxlength="'+(t.sel.cif||4)+'" value="'+e(P.od)+'" placeholder="0001"></label><label class="f">do broja<input id="mkSelDo" inputmode="numeric" maxlength="'+(t.sel.cif||4)+'" value="'+e(P.do)+'" placeholder="0100"></label>'
-   +(t.poFiks?'<label class="f">Na kalupu<div class="mk-t" style="padding:6px 8px">'+t.po+' markica u redu'+(t.ponovi?' ('+(t.po/t.ponovi)+' para muško + žensko, isti broj)':'')+' · '+(t.po*t.kol.length)+' kolona</div></label>':'<label class="f">Markica u jednom redu tabele<select id="mkSelPo">'+[1,2,3,4,5,6,8,9,10].map(n=>'<option'+(n===t.po?' selected':'')+'>'+n+'</option>').join("")+'</select></label>')
+   +(t.poFiks?'<label class="f">Na kalupu<div class="mk-t" style="padding:6px 8px">'+t.po+' markica u redu'+(t.ponovi?' ('+(t.po/t.ponovi)+' para – gore ženske, dole muške, isti broj)':'')+' · '+(t.po*t.kol.length)+' kolona</div></label>':'<label class="f">Markica u jednom redu tabele<select id="mkSelPo">'+[1,2,3,4,5,6,8,9,10].map(n=>'<option'+(n===t.po?' selected':'')+'>'+n+'</option>').join("")+'</select></label>')
    +'<label class="f">Naziv fajla<input id="mkSelNaz" value="'+e(P.naz)+'" placeholder="'+e(t.fajl.replace(/\.xls$/,""))+'"></label></div>'
    +'<div id="mkSelPrev"></div><button class="btn pri" id="mkSelNapravi" style="margin-top:8px">Napravi tabelu za laser</button>'
    +'<p class="note" style="margin:6px 0 0">Tabela se pravi u obliku kao i do sada (Excel 97-2003, list STAMPA, kolone '+e(t.pref)+'1_TEKST, '+e(t.pref)+'1_BROJ …) i ide u Pripremljene fajlove.</p></div>'}
