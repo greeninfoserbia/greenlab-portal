@@ -20,9 +20,9 @@ const MK_TIPOVI=[
   fajl:"Ovce_duplikati.xls",list:"STAMPA",po:8,pref:"M",cif:9,slovo:true,kol:["SLOVO","CEO","5","4","BAR"],vr:(b,s)=>[s,b,b.slice(0,5),b.slice(5),"173"+b]},
  /* 9.12.2026: selekcijske markice – štampa u dva reda; parametri se zadaju u Radnom fajlu (nema unosa tabela) */
  {id:"sel_okrugle",naziv:"Selekcijske – okrugle",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:2,samoSlova:true},
-  fajl:"Selekcijske_okrugle.xls",list:"STAMPA",get po(){return mkSelPo(this.id)},pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[s,b]},
+  fajl:"STAMPA_OKRUGLA.xls",list:"STAMPA",get po(){return mkSelPo(this.id)},pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[s,b]},
  {id:"sel_c76",naziv:"Selekcijske – C-76",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,centar:true},
-  fajl:"Selekcijske_C76.xls",list:"STAMPA",get po(){return mkSelPo(this.id)},pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[mkSelCentar(s,10),b]},
+  fajl:"STAMPA_C76.xls",list:"STAMPA",get po(){return mkSelPo(this.id)},pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[mkSelCentar(s,10),b]},
  {id:"sel_trakaste",naziv:"Selekcijske – trakaste",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,centar:true},
   fajl:"Selekcijske_trakaste.xls",list:"STAMPA",get po(){return mkSelPo(this.id)},pref:"S",cif:4,kol:["TEKST","BROJ"],vr:(b,s)=>[mkSelCentar(s,10),b]},
 ];
