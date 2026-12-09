@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796850255"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796850619"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <title>Greenlab · Poslovna baza</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
@@ -553,7 +553,7 @@ $("#uvoz").addEventListener("change",async e=>{const fl=e.target.files[0];e.targ
   if(bezR.length&&!confirm("Ovi artikli nisu nađeni u ranijim podacima; rasa je predlog iz cenovnika ili po ceni ("+bezR.length+"):\n"+bezR.slice(0,40).join(", ")+(bezR.length>40?" …":"")+"\n\nNastaviti dopunu?"))return;
   G=st;for(const y in d.godine)G[y]=Object.assign({},G[y]||{},d.godine[y])}
   try{await db.doc("poslovna/godine").set({json:JSON.stringify(G),stanje:d.stanje||"",uvezeno:Date.now()});GOD=G;GY=null}catch(x){alert("Podaci po godinama NISU sačuvani: "+(x.code||x.message)+"\nJavite ovu poruku.");return}}
- if(dop&&typeof d.html!=="string"){toast("Podaci su dopunjeni.");setTimeout(()=>location.reload(),900);return}
+ if(dop&&typeof d.html!=="string"){toast("Podaci su dopunjeni.");setTimeout(()=>{window.__glIzlaz=true;location.reload()},900);return}
  const zapis={tip:d.tip,verzija:d.verzija||1,naslov:d.naslov||"",stanje:d.stanje||"",html:d.html,uvezeno:Date.now(),uvezao:auth.currentUser.email};
  try{await db.doc("poslovna/izvestaj").set(zapis);await db.doc("poslovna/arhiva_"+((d.stanje||"").replace(/\D/g,"")||Date.now())).set(zapis);prikazi(zapis);toast("Izveštaj je ažuriran.")}
  catch(x){toast(x.code==="permission-denied"?"Nemate pravo upisa (samo administrator).":"Upis nije uspeo: "+(x.code||x.message))}
@@ -570,4 +570,4 @@ auth.onAuthStateChanged(async u=>{if(!u){$("#app").hidden=true;$("#login").hidde
   if(s.exists)prikazi(s.data());else prazno("<b>Izveštaj još nije učitan.</b><br>Kliknite <b>Uvoz podataka</b> gore desno i izaberite fajl <i>greenlab_poslovna_….json</i>.")}
  catch(x){prazno(x.code==="permission-denied"?"<b>Firebase ne dozvoljava čitanje.</b><br>Proverite da su objavljena nova pravila i da vaš nalog ima polje <b>uloga = admin</b>.":"Greška pri čitanju: "+(x.code||x.message))}
 });
-</script><script src="../zajednicko/gl-citac.js?v=1796850255"></script><script src="unos.js?v=1796850255"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1796850255"></script><script src="../zajednicko/gl-trazi.js?v=1796850255"></script><script src="../zajednicko/gl-osvezi.js?v=1796850255"></script></body></html>
+</script><script src="../zajednicko/gl-citac.js?v=1796850619"></script><script src="unos.js?v=1796850619"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1796850619"></script><script src="../zajednicko/gl-trazi.js?v=1796850619"></script><script src="../zajednicko/gl-osvezi.js?v=1796850619"></script></body></html>

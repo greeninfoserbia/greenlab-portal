@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="sr">
 <head>
-<meta charset="utf-8"><meta name="gl-verzija" content="1796850255">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796850619">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Greenlab – Poručivanje</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="apple-touch-icon" href="ikona-192.png">
@@ -474,7 +474,7 @@ function pokaziLogin(m){$("#nav").hidden=true;$("#kbar").hidden=true;$("#odj").h
   $("#lf").addEventListener("submit",async e=>{e.preventDefault();$("#lmsg").textContent="";const m=$("#lm").value.trim();ls.set("glNarMejl",m);try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithEmailAndPassword(m,$("#lp").value)}catch(x){$("#lmsg").textContent=aErr(x.code)}});
   $("#lnovi").addEventListener("click",()=>pokaziReg());
   $("#lr").addEventListener("click",async()=>{const m=$("#lm").value.trim();if(!m){$("#lmsg").textContent="Upišite mejl, pa kliknite ponovo.";return}try{await auth.sendPasswordResetEmail(m);$("#lmsg").style.color="#14532d";$("#lmsg").textContent="Poslat je mejl sa linkom za novu lozinku."}catch(x){$("#lmsg").textContent=aErr(x.code)}})}
-$("#odj").addEventListener("click",()=>{if(confirm("Odjaviti se?"))auth.signOut().then(()=>location.reload())});
+$("#odj").addEventListener("click",()=>{if(confirm("Odjaviti se?"))auth.signOut().then(()=>{window.__glIzlaz=true;location.reload()})});
 
 let unsub=[];
 auth.onAuthStateChanged(async u=>{unsub.forEach(f=>{try{f()}catch(e){}});unsub=[];if(!u){pokaziLogin();return}
@@ -482,7 +482,7 @@ auth.onAuthStateChanged(async u=>{unsub.forEach(f=>{try{f()}catch(e){}});unsub=[
   try{const s=await db.doc("dozvoljeni/"+em).get();d=s.exists?s.data():null}catch(e){d=null}
   if(!d||!d.uloga){let z=null;try{if(S.regZ){await db.doc("zahtevi/"+em).set({...S.regZ,uid:u.uid});S.regZ=null}const zs=await db.doc("zahtevi/"+em).get();z=zs.exists?zs.data():null}catch(e){}
     if(z){$("#odj").hidden=false;$("#main").innerHTML='<div class="login">'+loginBrend()+'<h2>'+(z.status==="odbijeno"?"Zahtev nije odobren":"Zahtev je poslat ✓")+'</h2><p><b>'+esc(z.naziv)+'</b>, '+esc(z.mesto)+'<br>'+esc(z.tel)+' · '+esc(em)+'</p><p class="note">'+(z.status==="odbijeno"?esc(z.razlog||"Pozovite Greenlab."):"Greenlab će odobriti pristup – obično isti dan. Tada se ovde, posle osvežavanja, otvara poručivanje.")+'</p><button class="btn pri w" onclick="location.reload()">Osveži</button><button class="btn w" style="margin-top:8px" onclick="firebase.auth().signOut().then(()=>location.reload())">Odjava</button></div>';
-      unsub.push(db.doc("dozvoljeni/"+em).onSnapshot(s=>{if(s.exists&&s.data().uloga==="klijent")location.reload()},()=>{}));return}}
+      unsub.push(db.doc("dozvoljeni/"+em).onSnapshot(s=>{if(s.exists&&s.data().uloga==="klijent"){window.__glIzlaz=true;location.reload()}},()=>{}));return}}
   if(!d||d.uloga!=="klijent"||!d.klijentId){const pq=new URLSearchParams(location.search).get("pregled");if(d&&d.uloga&&d.uloga!=="klijent"&&pq){S.pregled=true;pokreni(pq);return}
     $("#main").innerHTML='<div class="login">'+loginBrend()+'<h2>Nema pristupa</h2><p>Nalog <b>'+esc(em)+'</b> nema pristup aplikaciji za poručivanje.</p><p class="note">'+(d&&d.uloga?'Ovo je nalog zaposlenog – koristite aplikaciju Kretanje robe.':'Pozovite Greenlab da vam odobri pristup.')+'</p>'+(d&&d.uloga?'<div style="border-top:1px solid #e5e7eb;margin-top:12px;padding-top:12px"><b>👁 Pregled kao klijent</b><p class="note" style="margin:4px 0 8px">Vidite aplikaciju tačno kao izabrani klijent. Ništa se ne šalje.</p><input id="pkl" list="pkll" placeholder="Počni da kucaš naziv klijenta" style="width:100%;height:44px;border:1px solid #cbd5e1;border-radius:10px;padding:0 10px"><datalist id="pkll"></datalist><button class="btn pri w" id="pkb" style="margin-top:8px">Otvori pregled</button></div>':'')+'<button class="btn w" style="margin-top:8px" onclick="firebase.auth().signOut().then(()=>location.reload())">Odjava</button></div>';
     if(d&&d.uloga){db.collection("klijenti").get().then(q=>{const K=q.docs.map(x=>({id:x.id,...x.data()})).filter(k=>!k.nijeKlijent&&k.aktivan!==false).sort((a,b)=>String(a.naziv).localeCompare(String(b.naziv),"sr"));S.svi=K;$("#pkll").innerHTML=K.map(k=>'<option value="'+esc(k.naziv)+'">'+esc(k.mesto||"")+'</option>').join("")}).catch(()=>{});
@@ -794,5 +794,5 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
   const br=decodeURIComponent(a.getAttribute("href").slice(4));if(br)glPozovi(br,a.dataset.ime||"")},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("glPoziv")?.remove()});
 </script>
-<script src="../zajednicko/gl-trazi.js?v=1796850255"></script><script src="../zajednicko/gl-osvezi.js?v=1796850255"></script></body>
+<script src="../zajednicko/gl-trazi.js?v=1796850619"></script><script src="../zajednicko/gl-osvezi.js?v=1796850619"></script></body>
 </html>

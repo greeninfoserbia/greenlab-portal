@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796850255"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796850619"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab · Kalkulacije</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
 <style>
@@ -125,11 +125,11 @@ $("#main").addEventListener("click",e=>{const t=e.target.closest("button");if(!t
  else if(t.id==="dodD"){const n=$("#novD").value.trim();if(!n){toast("Upišite naziv dobavljača.");return}U.dob.push({id:"d"+Date.now(),naziv:n.toUpperCase(),val:"EUR",zav:0,st:[],roba:$("#novR").checked});sacuvaj();render()}
  else if(t.id==="pRes"){if(!confirm("Vratiti sve plate na iznose iz Poslovne baze?"))return;P.izmene={};sacuvaj();render()}});
 
-auth.onAuthStateChanged(async u=>{if(!u){location.href="../";return}
+auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;location.href="../";return}
  let dz=null;try{const s=await db.doc("dozvoljeni/"+u.email.toLowerCase()).get();dz=s.exists?s.data():null}catch(e){}
  if(!dz||dz.uloga!=="admin"){$("#main").innerHTML='<div class="card"><b>Ovaj modul je samo za administratora.</b><br><a href="../">‹ Nazad na Greenlab</a></div>';document.querySelector(".tabs").hidden=true;return}
  try{const s=await db.doc("poslovna/kalk_uvoz").get();U=s.exists?JSON.parse(s.data().json):JSON.parse(JSON.stringify(UV0))}catch(e){$("#main").innerHTML='<div class="card dn">Podaci nisu učitani ('+esc(e.code||e.message)+').</div>';return}
  try{const s=await db.doc("poslovna/kalk_plate").get();P=s.exists?JSON.parse(s.data().json):{izmene:{}}}catch(e){P={izmene:{}}}
  try{const g=await db.doc("poslovna/godine").get();if(g.exists){const G=JSON.parse(g.data().json);ZAR=G["2026"]&&G["2026"].zarade&&G["2026"].zarade.zaposleni||null}}catch(e){}
  render()});
-</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1796850255"></script><script src="../zajednicko/gl-trazi.js?v=1796850255"></script><script src="../zajednicko/gl-osvezi.js?v=1796850255"></script></body></html>
+</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1796850619"></script><script src="../zajednicko/gl-trazi.js?v=1796850619"></script><script src="../zajednicko/gl-osvezi.js?v=1796850619"></script></body></html>

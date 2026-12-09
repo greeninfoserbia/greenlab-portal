@@ -19,11 +19,16 @@ async function osvezi(){const b=document.getElementById("glOsv");if(b){b.disable
   if(navigator.onLine!==false){
     try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();await Promise.all(R.map(r=>r.update().catch(()=>{})))}}catch(e){}
     try{if(window.caches){const K=await caches.keys();await Promise.all(K.filter(n=>!/cdn/.test(n)).map(n=>caches.delete(n)))}}catch(e){}}
-  const u=new URL(location.href);u.searchParams.set("osv",Date.now().toString(36));location.replace(u.href)}
+  window.__glIzlaz=true;const u=new URL(location.href);u.searchParams.set("osv",Date.now().toString(36));location.replace(u.href)}
 async function proveri(){if(!MOJA||navigator.onLine===false)return;try{const r=await fetch(VURL+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
   const b=document.getElementById("glOsv");if(b&&j&&j.v&&String(j.v)!==MOJA&&!b.classList.contains("nova")){b.classList.add("nova");b.textContent="🔄 Nova verzija – osveži";b.title="Objavljena je nova verzija ("+(j.vreme||"")+"). Kliknite da je učitate."}}catch(e){}}
 function start(){postavi();setTimeout(proveri,4000);setInterval(proveri,180000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)proveri()})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 /* zaglavlje se ponekad iscrta ponovo – vrati dugme ako nestane */
 setInterval(()=>{if(!document.getElementById("glOsv"))postavi()},5000);
+/* Zaštita od slučajnog zatvaranja (9.12.2026): u instaliranoj aplikaciji ✕ u naslovnoj traci prvo pita.
+   Prelazak na drugu stranu aplikacije (linkovi, Osveži, odjava) ne pita – postavlja window.__glIzlaz. */
+const app=()=>{try{return matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: minimal-ui)").matches||matchMedia("(display-mode: window-controls-overlay)").matches}catch(e){return false}};
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");if(!a)return;try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&a.target!=="_blank")window.__glIzlaz=true;setTimeout(()=>{window.__glIzlaz=false},3000)}catch(x){}},true);
+window.addEventListener("beforeunload",e=>{if(window.__glIzlaz||!app())return;e.preventDefault();e.returnValue="";return ""});
 })();
