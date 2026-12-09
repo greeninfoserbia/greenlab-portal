@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1796807710">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796807749">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -7134,10 +7134,10 @@ document.addEventListener("input",e=>{if(e.target.id==="gtQ"){S.gtQ=e.target.val
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.gtKl&&S.tab==="novac"){S.gtKl=null;render()}});
 </script>
 
-<script src="markice.js?v=1796807710"></script>
-<script src="../zajednicko/gl-citac.js?v=1796807710"></script>
-<script src="lager-robe.js?v=1796807710"></script>
-<script src="mk-jezik.js?v=1796807710"></script>
+<script src="markice.js?v=1796807749"></script>
+<script src="../zajednicko/gl-citac.js?v=1796807749"></script>
+<script src="lager-robe.js?v=1796807749"></script>
+<script src="mk-jezik.js?v=1796807749"></script>
 <style>/* Linija – desno: kontakt u jednom širem redu, ispod šta je poručeno, ispod plavo polje za porudžbinu (8.12.2026) */
 .lin-right .lin-2{grid-template-columns:1fr!important;gap:6px!important}
 .lin-right .lin-box .lin-info{display:flex!important;flex-wrap:wrap;gap:4px 22px}
@@ -7199,7 +7199,7 @@ document.addEventListener("focusout",e=>{if(!S.rOdl||!e.target.closest||!e.targe
 document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches("#sheet [data-cg],#sheet [data-q]")||!document.querySelector("#sheet [data-cg]"))return;let uk=0;
  document.querySelectorAll("#sheet [data-cg]").forEach(c=>{const i=c.dataset.cg,q=document.querySelector('#sheet [data-q="'+i+'"]'),v=numIz(c.value)*num(q?q.value:0),b=document.querySelector('#sheet [data-cgu="'+i+'"]');uk+=v;if(b)b.textContent=v?"= "+din(v):""});
  let u=document.getElementById("cgUk");if(!u&&uk){const it=document.getElementById("items");if(it){it.insertAdjacentHTML("afterend",'<p class="note cg-uk" style="margin:0;font-weight:700">Ukupno za gotovinu (sa PDV-om): <span id="cgUk"></span></p>');u=document.getElementById("cgUk")}}if(u)u.textContent=din(uk)});</script>
-<script src="pomoc.js?v=1796807710"></script>
+<script src="pomoc.js?v=1796807749"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7220,8 +7220,8 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-prisustvo.js?v=1796807710"></script>
-<script src="../zajednicko/gl-trazi.js?v=1796807710"></script><script src="../zajednicko/gl-osvezi.js?v=1796807710"></script>
+<script src="../zajednicko/gl-prisustvo.js?v=1796807749"></script>
+<script src="../zajednicko/gl-trazi.js?v=1796807749"></script><script src="../zajednicko/gl-osvezi.js?v=1796807749"></script>
 <style>/* PRIPREMA – žuto polje kao plavo (8.12.2026) */
 .pk-sek{border:3px solid #eab308!important;background:#fde047!important;border-radius:12px!important;padding:8px 10px!important;margin:8px 0 0!important}
 .pk-sek>h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem!important;font-weight:800;color:#713f12;letter-spacing:.02em;margin:0 0 6px!important;text-transform:none}
@@ -7527,7 +7527,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
 <style>.rt-info{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.rt-inf{flex:1;min-width:0}.rt-inf p{margin:2px 0!important;font-size:1rem!important;color:#000!important}.rt-info [data-act="startset"]{font-size:1rem;font-weight:700}</style>
 <script>/* Ruta: Porudžbina – na terenu samo dodaj iz viška / izbaci (9.12.2026) */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-rpor]");if(!b)return;e.stopPropagation();e.preventDefault();const id=porId(b.dataset.rpor);if(!(S.porSvi||[]).some(x=>x.id===id)){toast("Porudžbina nije nađena");return}verOpen(id)},true);
-(function(){const _d=drawVer;drawVer=function(){const r=_d.apply(this,arguments);try{const sh=$("#sheet");sh.classList.toggle("iz-rute",S.tab==="ruta");if(S.tab==="ruta"){const p=(S.porSvi||[]).find(x=>x.id===D?.ver),W=sh.querySelector(".wrap.vsh");if(p&&W&&!W.querySelector(".rt-pop-f")){const k=p.klijentId,f=document.createElement("div");f.className="rt-pop-f";f.innerHTML=p.isporuka?'<p class="note" style="margin:0">✓ Dostavljeno'+(p.isporuka.datum?" · "+esc(fmtD(p.isporuka.datum)):"")+'</p>':'<p class="rt-pop-n">Na kraju kod klijenta: sve po planu → <b>✓ Dostavljeno</b>. Manje robe, zaboravljeno, drugačija naplata → <b>Nije sve po planu</b>.</p><div class="rt-pop-b"><button class="btn pri" data-isp="'+esc(k)+'">✓ Dostavljeno</button><button class="btn" data-ispf="'+esc(k)+'">Nije sve po planu</button></div>';W.appendChild(f)}if(p&&W)rtDosSredi(p,sh,W)}}catch(e){console.error(e)}return r}})();
+(function(){const _d=drawVer;drawVer=function(){const r=_d.apply(this,arguments);try{const sh=$("#sheet");sh.classList.toggle("iz-rute",S.tab==="ruta");if(S.tab==="ruta"){const p=(S.porSvi||[]).find(x=>x.id===D?.ver),W=sh.querySelector(".wrap.vsh");if(p&&W&&!W.querySelector(".rt-pop-f")){const k=p.klijentId,f=document.createElement("div");f.className="rt-pop-f";f.innerHTML=p.isporuka?'<p class="note" style="margin:0">✓ Dostavljeno'+(p.isporuka.datum?" · "+esc(fmtD(p.isporuka.datum)):"")+'</p>':'<p class="rt-pop-n">Promene (dodavanje iz viška, izbacivanje) upiši gore, pa na kraju kod klijenta pritisni <b>✓ Dostavljeno</b>.</p><div class="rt-pop-b"><button class="btn pri" data-isp="'+esc(k)+'">✓ Dostavljeno</button></div>';W.appendChild(f)}if(p&&W)rtDosSredi(p,sh,W)}}catch(e){console.error(e)}return r}})();
 </script>
 <style>#sheet.iz-rute .lp-w1{display:none!important}</style>
 
@@ -7648,6 +7648,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
 .drz-b{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}.drz-b .btn{min-height:46px;font-size:1rem}
 .rtd-izm{background:#fef3c7;border:2px solid #f59e0b;border-radius:10px;padding:6px 10px;margin:0 0 8px;font-size:.92rem;color:#000}</style>
 <style>body:has(#sheet.iz-rute.open) :is(.gp-bar,.cp-bar){display:none!important}</style>
+<style>.rt-pop-b:has(>:only-child){grid-template-columns:1fr}</style>
 </body>
 
 </html>
