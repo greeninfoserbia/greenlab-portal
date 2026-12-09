@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796775729"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796775756"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab · Kalkulacije</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
 <style>
@@ -132,4 +132,4 @@ auth.onAuthStateChanged(async u=>{if(!u){location.href="../";return}
  try{const s=await db.doc("poslovna/kalk_plate").get();P=s.exists?JSON.parse(s.data().json):{izmene:{}}}catch(e){P={izmene:{}}}
  try{const g=await db.doc("poslovna/godine").get();if(g.exists){const G=JSON.parse(g.data().json);ZAR=G["2026"]&&G["2026"].zarade&&G["2026"].zarade.zaposleni||null}}catch(e){}
  render()});
-</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1796775729"></script><script src="../zajednicko/gl-trazi.js?v=1796775729"></script><script src="../zajednicko/gl-osvezi.js?v=1796775729"></script></body></html>
+</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1796775756"></script><script src="../zajednicko/gl-trazi.js?v=1796775756"></script><script src="../zajednicko/gl-osvezi.js?v=1796775756"></script></body></html>
