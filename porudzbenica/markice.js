@@ -838,7 +838,7 @@ function mkZaduz(el){const e=esc,P=S.mkZ=S.mkZ||{kl:"",mejl:"",tip:"",fajl:"",od
     try{await db.doc("klijenti/"+k.id).update({markiceZad:firebase.firestore.FieldValue.arrayRemove(z)})}catch(x){toast("Nije obrisano: "+(x.message||x));return}
     k.markiceZad=(k.markiceZad||[]).filter(x=>x.id!==z.id);toast("Obrisano");mkZaduz(el)})}
 /* fajl sa brojevima za klijenta (Excel 97-2003: Rb, Broj markice) → Gmail/deljenje kao kod dugmeta 📧 Mejl */
-async function mkZMejl(k,z){const f=z.fajlId?(S.mk.fajlovi||[]).find(x=>x.id===z.fajlId):null,L=f?(f.brojevi||[]):mkZNiz(z.od,z.do,z.tip);
+async function mkZMejl(k,z){const f=z.fajlId?(S.mk.fajlovi||[]).find(x=>x.id===z.fajlId):null,L=f?(f.brojevi||[]):mkZIzFajlova(z);
   if(!L.length){toast("Raspon je prevelik ili neispravan za fajl");return}
   const X=await mkXlsx(),ws=X.utils.aoa_to_sheet([["Rb","Broj markice"],...L.map((b,i)=>[String(i+1),String(b)])]);Object.keys(ws).forEach(c=>{if(c[0]!=="!"){ws[c].t="s";ws[c].v=String(ws[c].v);ws[c].z="@"}});
   const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,"BROJEVI");const ime=("Brojevi_"+String(k.naziv).replace(/[^A-Za-z0-9ČĆŽŠĐčćžšđ]+/g,"_")+"_"+(z.vrsta||"")+"_"+mkZCif(z.od)+"-"+mkZCif(z.do)).replace(/[^A-Za-z0-9ČĆŽŠĐčćžšđ_-]+/g,"_")+".xls";
@@ -858,21 +858,21 @@ function mkZPop(nasl,html){let d=document.getElementById("mkzPop");if(d)d.remove
 function mkZKlijent(id){const k=mkZK().find(x=>x.id===id);if(!k)return;const Z=(k.markiceZad||[]).slice().sort((a,b)=>String(b.vreme||b.datum).localeCompare(String(a.vreme||a.datum)));const e=esc,T={};Z.forEach(z=>T[z.vrsta]=(T[z.vrsta]||0)+num(z.n));
   mkZPop("👤 "+e(k.naziv),'<p class="note" style="margin:0 0 6px">Mejl za slanje brojeva: <b>'+e(mkZMejlOd(k)||"—")+'</b> · ukupno '+mkBr(Z.reduce((a,z)=>a+num(z.n),0))+' kom · '+Object.entries(T).map(([v,n])=>e(v)+' '+mkBr(n)).join(" · ")+'</p>'
    +(Z.length?'<div class="gpv-skr"><table class="gt-t gpv-t1"><thead><tr><th>Datum</th><th>Vrsta</th><th>Od – do</th><th class="n">Kom</th><th>Mejl</th><th>Napomena</th></tr></thead><tbody>'+Z.map(z=>'<tr><td>'+e(datC(z.datum))+'</td><td>'+e(z.vrsta||"")+'</td><td class="mk-mono">'+e(z.od)+' – '+e(z.do)+'</td><td class="n">'+mkBr(z.n||0)+'</td><td>'+(z.poslato?'✓ '+e(datC(String(z.poslato).slice(0,10))):'—')+'</td><td><small>'+e(z.napomena||"")+'</small></td></tr>').join("")+'</tbody></table></div>':'<p class="note">Nema zaduženja.</p>'))}
-function mkZGod(){const g=String(S.mkZGod||new Date().getFullYear()),Z=mkZSvi().filter(z=>String(z.datum||"").startsWith(g)),V=[...new Set(Z.map(z=>z.vrsta))].sort(),M={},e=esc;
-  Z.forEach(z=>{const m=String(z.datum).slice(5,7);(M[m]=M[m]||{});M[m][z.vrsta]=(M[m][z.vrsta]||0)+num(z.n)});
-  const MS=["januar","februar","mart","april","maj","jun","jul","avgust","septembar","oktobar","novembar","decembar"],sum=v=>Object.values(M).reduce((a,o)=>a+(o[v]||0),0);
+function mkZGod(){const g=String(S.mkZGod||new Date().getFullYear()),Z=mkZSvi().filter(z=>String(z.datum||"").startsWith(g)),V=[...new Set(Z.map(z=>z.vrsta||""))].sort((x,y)=>x.localeCompare(y,"sr")),e=esc,T={};
+  Z.forEach(z=>{const mm=+String(z.datum).slice(5,7);T[z.vrsta||""]=T[z.vrsta||""]||Array(13).fill(0);T[z.vrsta||""][mm]+=num(z.n)});
+  const MS=["","jan","feb","mar","apr","maj","jun","jul","avg","sep","okt","nov","dec"],kol=m=>V.reduce((a,v)=>a+T[v][m],0),uk=v=>T[v].reduce((a,b)=>a+b,0),c=x=>x?mkBr(x):"";
   mkZPop("📊 Zaduženo brojeva – "+e(g)+'. <button class="btn sitno" onclick="S.mkZGod='+(+g-1)+';mkZGod()">‹ '+(+g-1)+'</button> <button class="btn sitno" onclick="S.mkZGod='+(+g+1)+';mkZGod()">'+(+g+1)+' ›</button>',
-   Z.length?'<div class="gpv-skr"><table class="gt-t gpv-t1"><thead><tr><th>Mesec</th>'+V.map(v=>'<th class="n">'+e(v)+'</th>').join("")+'<th class="n">Ukupno</th></tr></thead><tbody>'
-    +MS.map((n,i)=>{const o=M[String(i+1).padStart(2,"0")];if(!o)return"";return'<tr><td>'+n+'</td>'+V.map(v=>'<td class="n">'+(o[v]?mkBr(o[v]):"")+'</td>').join("")+'<td class="n"><b>'+mkBr(Object.values(o).reduce((a,b)=>a+b,0))+'</b></td></tr>'}).join("")
-    +'</tbody><tfoot><tr><td>Ukupno</td>'+V.map(v=>'<td class="n">'+mkBr(sum(v))+'</td>').join("")+'<td class="n">'+mkBr(Z.reduce((a,z)=>a+num(z.n),0))+'</td></tr></tfoot></table></div><p class="note" style="margin:6px 0 0">Klijenata: '+new Set(Z.map(z=>z.k.id)).size+' · zaduženja: '+Z.length+'</p>':'<p class="note">Za '+e(g)+'. nema zaduženja.</p>')}
-(function(){const st=document.createElement("style");st.textContent=".mkz-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.mkz-g .f{margin:0}.mkz-kl{grid-column:span 2}.mkz-a{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.mkz-skr{max-height:max(240px,calc(100vh - 520px))}#mkzPop{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:60;display:flex;justify-content:flex-end}.mkz-pb{background:#fff;width:min(720px,96vw);height:100%;display:flex;flex-direction:column;box-shadow:-6px 0 24px rgba(0,0,0,.2)}.mkz-ph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:2px solid #111}.mkz-pc{padding:10px 14px;overflow:auto;flex:1}.mkz-pc .gpv-skr{max-height:none}";document.head.appendChild(st)})();
+   Z.length?'<div class="gpv-skr"><table class="gt-t gpv-t1 mkz-god"><thead><tr><th>Artikal</th>'+MS.slice(1).map(x=>'<th class="n">'+x+'</th>').join("")+'<th class="n">Zbir</th></tr></thead><tbody>'
+    +V.map(v=>'<tr><td>'+e(v)+'</td>'+MS.slice(1).map((x,i)=>'<td class="n">'+c(T[v][i+1])+'</td>').join("")+'<td class="n"><b>'+mkBr(uk(v))+'</b></td></tr>').join("")
+    +'</tbody><tfoot><tr><td>Ukupno</td>'+MS.slice(1).map((x,i)=>'<td class="n">'+c(kol(i+1))+'</td>').join("")+'<td class="n">'+mkBr(Z.reduce((a,z)=>a+num(z.n),0))+'</td></tr></tfoot></table></div><p class="note" style="margin:6px 0 0">Klijenata: '+new Set(Z.map(z=>z.k.id)).size+' · zaduženja: '+Z.length+'</p>':'<p class="note">Za '+e(g)+'. nema zaduženja.</p>')}
+(function(){const st=document.createElement("style");st.textContent=".mkz-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.mkz-g .f{margin:0}.mkz-kl{grid-column:span 2}.mkz-a{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.mkz-skr{max-height:max(240px,calc(100vh - 520px))}#mkzPop{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:60;display:flex;justify-content:flex-end}.mkz-pb{background:#fff;width:min(980px,98vw);height:100%;display:flex;flex-direction:column;box-shadow:-6px 0 24px rgba(0,0,0,.2)}.mkz-ph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-bottom:2px solid #111}.mkz-pc{padding:10px 14px;overflow:auto;flex:1}.mkz-pc .gpv-skr{max-height:none}";document.head.appendChild(st)})();
 /* „Kome je otišao broj?“ nalazi i zaduženja (raspon od–do) */
 addEventListener("load",()=>{const b0=window.brKome;if(typeof b0!=="function")return;window.brKome=async function(q){const H=await b0(q);try{mkZSvi().forEach(z=>{if(mkZSadrzi(z,q))H.push({klijent:z.k.naziv,izvor:"zaduživanje brojeva"+(z.poslato?" · poslato mejlom":""),artikal:z.vrsta||"",od:z.od,do:z.do,datum:z.datum||""})})}catch(e){}return H}});
 /* 10.12.2026: brojevi sa kontrolnom cifrom (ovce RS+slovo+K+8 cifara, goveda RS71+K+8, ili samo K+8 cifara za ovce):
    redni broj = poslednjih 8 cifara, kontrolna cifra se ne broji i računa se za svaki broj (brKontrola). */
 function mkZP(x,tip,obican){const s=(typeof brNorm==="function"?brNorm(x):String(x||"").toUpperCase().replace(/\s+/g,""));
   const r=!obican&&typeof brRS==="function"?brRS(s):null;if(r)return{pre:r.p,ser:BigInt(r.n),w:r.w,kon:1};
-  if(!obican&&/^\d{9}$/.test(s)&&/ovce/.test(tip||""))return{pre:"",ser:BigInt(s.slice(1)),w:8,kon:1};
+  if(!obican&&/^\d{9}$/.test(s)&&/ovce|svinje/.test(tip||""))return{pre:"",ser:BigInt(s.slice(1)),w:8,kon:1};
   const m=s.match(/^([A-Z]*)(\d+)$/);return m?{pre:m[1],ser:BigInt(m[2]),w:m[2].length,kon:0}:null}
 const mkZIsti=(a,b)=>a&&b&&a.pre===b.pre&&a.w===b.w&&a.kon===b.kon;
 function mkZPar(od,dd,tip){let a=mkZP(od,tip),b=mkZP(dd,tip);if(!mkZIsti(a,b)){a=mkZP(od,tip,1);b=mkZP(dd,tip,1)}return[a,b]}
@@ -881,3 +881,12 @@ function mkZNiz(od,dd,tip){const a=mkZPar(od,dd,tip)[0],n=mkZBroj(od,dd,tip);if(
   for(let i=0;i<n;i++){const ser=String(a.ser+BigInt(i)).padStart(a.w,"0");L.push(a.kon?a.pre+brKontrola(ser)+ser:a.pre+ser)}return L}
 function mkZPreklop(x,y){const[a1,a2]=mkZPar(x.od,x.do,x.tip),[b1,b2]=mkZPar(y.od,y.do,y.tip);if(!mkZIsti(a1,b1)||!a2||!b2)return false;return a1.ser<=b2.ser&&b1.ser<=a2.ser}
 function mkZSadrzi(z,q){const[a,b]=mkZPar(z.od,z.do,z.tip),c=mkZP(q,z.tip,a&&!a.kon);if(!a||!b||!c||c.w!==a.w||c.kon!==a.kon||(c.pre&&a.pre&&c.pre!==a.pre))return false;return a.ser<=c.ser&&c.ser<=b.ser}
+
+/* brojevi raspona iz postojećih fajlova iste vrste (goveda/ovce/svinje) – „brojevi se ne računaju, nego prenose“;
+   ako ih nema dovoljno: ovce/goveda se računaju (kontrolna cifra), svinje ostaju kako su nađene */
+function mkZIzFajlova(z){const fam=String(z.tip||"").split("_")[0],n=num(z.n)||mkZBroj(z.od,z.do,z.tip),S1=new Set(),L=[];
+  (S.mk.fajlovi||[]).filter(f=>String(f.tip||"").split("_")[0]===fam).forEach(f=>(f.brojevi||[]).forEach(b=>{if(!S1.has(b)&&mkZSadrzi(z,b)){S1.add(b);L.push(b)}}));
+  L.sort((a,b)=>{const x=mkZP(a,z.tip),y=mkZP(b,z.tip);return x&&y?(x.ser<y.ser?-1:x.ser>y.ser?1:0):0});
+  if(L.length>=n)return L;if(fam!=="svinje")return mkZNiz(z.od,z.do,z.tip);
+  if(!L.length){toast("Brojevi ovog raspona nisu nađeni u fajlovima – za svinje ih program ne računa");return[]}
+  toast("U fajlovima je nađeno "+mkBr(L.length)+" od "+mkBr(n)+" brojeva – šalje se ono što je nađeno");return L}
