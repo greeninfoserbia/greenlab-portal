@@ -28,7 +28,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 setInterval(()=>{if(!document.getElementById("glOsv"))postavi()},5000);
 /* Zaštita od slučajnog zatvaranja (9.12.2026): u instaliranoj aplikaciji ✕ u naslovnoj traci prvo pita.
    Prelazak na drugu stranu aplikacije (linkovi, Osveži, odjava) ne pita – postavlja window.__glIzlaz. */
-const app=()=>{try{return matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: minimal-ui)").matches||matchMedia("(display-mode: window-controls-overlay)").matches}catch(e){return false}};
+const app=()=>{try{return matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: minimal-ui)").matches||matchMedia("(display-mode: window-controls-overlay)").matches||matchMedia("(display-mode: fullscreen)").matches}catch(e){return false}};
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");if(!a)return;try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&a.target!=="_blank")window.__glIzlaz=true;setTimeout(()=>{window.__glIzlaz=false},3000)}catch(x){}},true);
 window.addEventListener("beforeunload",e=>{if(window.__glIzlaz||!app())return;e.preventDefault();e.returnValue="";return ""});
 })();
