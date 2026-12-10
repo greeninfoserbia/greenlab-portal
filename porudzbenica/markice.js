@@ -9,7 +9,7 @@ const MK_TIPOVI=[
  {id:"goveda_stampa",naziv:"Goveda – prvo obeležavanje",vrsta:"Goveda",izvor:"uprava",kontingent:true,poFajlu:500,prefiks:"GOVEDA",ponovi:2,
   fajl:"Goveda_stampa.xls",list:"STAMPA",po:2,pref:"D",cif:10,kol:["DRZ","6","4","BAR","CEO"],vr:b=>["RS",b.slice(0,6),b.slice(6),"068800"+b+"07","RS"+b]},
  {id:"ovce_stampa",naziv:"Ovce – prvo obeležavanje",vrsta:"Ovce",izvor:"uprava",kontingent:true,poFajlu:1200,prefiks:"OVCE",
-  fajl:"Ovce_stampa.xls",list:"Sheet1",po:4,pref:"M",kolPref:{CEO:"PAR"},cif:9,kol:["CEO","5","4","BAR"],vr:b=>[b,b.slice(0,5),b.slice(5),"173"+b]}, /* 10.12.2026 Vladimirova tabela koja radi: 4 broja u redu, svaki broj jednom; kolone PAR1_CEO, M1_5, M1_4, M1_BAR … PAR4_CEO, M4_5, M4_4, M4_BAR; slovo I je u kalupu */
+  fajl:"Ovce_stampa.xls",list:"Sheet1",po:4,mpb:2,pref:"M",kolPref:{CEO:"PAR"},cif:9,kol:["CEO","5","4","BAR"],vr:b=>[b,b.slice(0,5),b.slice(5),"173"+b]}, /* 10.12.2026 Vladimirova tabela koja radi: 4 broja u redu, svaki broj jednom; kolone PAR1_CEO, M1_5, M1_4, M1_BAR … PAR4_CEO, M4_5, M4_4, M4_BAR; slovo I je u kalupu */
  {id:"svinje_stampa",naziv:"Svinje",vrsta:"Svinje",izvor:"uprava",kontingent:true,poFajlu:2000,prefiks:"SVINJE",
   fajl:"Svinje_stampa.xls",list:"STAMPA",po:6,pref:"S",cif:9,kol:["5","4","BAR"],vr:b=>[b.slice(0,5),b.slice(5),b]},
  {id:"svinje_zute",naziv:"Svinje žute – privatna gazdinstva",vrsta:"Svinje",izvor:"uprava",kontingent:true,poFajlu:10000,prefiks:"SVINJE_ZUTE",boja:true,
@@ -244,9 +244,9 @@ async function mkAuto(u,rez){
     if(!a.zap.length){u.razlog="nema brojeva za „"+t.naziv+"“";return false}
     if(a.greske.length){u.razlog=a.greske.length+" grešaka – npr. "+a.greske[0];return false}
     const id="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),baz=u.f.name.replace(/\.[^.]+$/,"");
-    await db.doc("markiceFajlovi/"+id).set({status:"sirov",tip:t.id,ime:u.f.name,brojevi:a.zap,n:new Set(a.zap).size,markica:a.zap.length*(t.ponovi||1),prvi:a.zap[0],poslednji:a.zap[a.zap.length-1],greske:0,uvezao:S.me||"",vreme:new Date().toISOString(),obradjen:false});
+    await db.doc("markiceFajlovi/"+id).set({status:"sirov",tip:t.id,ime:u.f.name,brojevi:a.zap,n:new Set(a.zap).size,markica:a.zap.length*(t.ponovi||t.mpb||1),prvi:a.zap[0],poslednji:a.zap[a.zap.length-1],greske:0,uvezao:S.me||"",vreme:new Date().toISOString(),obradjen:false});
     const n=await mkKreiraj(t,a.zap,{naz:mkImeDupl(t,baz),izvor:baz,sirovId:id});
-    rez.push("✓ "+u.f.name+" → "+t.naziv+": "+n+" tabela, "+mkBr(new Set(a.zap).size)+" brojeva ("+mkBr(a.zap.length*(t.ponovi||1))+" markica)"+(a.upoz.length?" · "+a.upoz.length+" upozorenja":""));return true}
+    rez.push("✓ "+u.f.name+" → "+t.naziv+": "+n+" tabela, "+mkBr(new Set(a.zap).size)+" brojeva ("+mkBr(a.zap.length*(t.ponovi||t.mpb||1))+" markica)"+(a.upoz.length?" · "+a.upoz.length+" upozorenja":""));return true}
   if(typeof brUvoz!=="function"){u.razlog="baza brojeva nije učitana – osvežite stranicu";return false}
   await brBazaUcitaj(true);const pre=new Set((S.brBaza?.fajlovi||[]).map(f=>f.id));
   const fv=S.brForm,uvr=u.vr||S.mkUVr;if(uvr)S.brForm={...(S.brForm||{}),vr:uvr};
@@ -301,7 +301,7 @@ async function mkUlazSacuvaj(i){const u=S.mkUlaz[i];if(!u||u.greska)return false
   if(a.greske.length&&!confirm("„"+u.f.name+"“ ima "+a.greske.length+" grešaka (npr. "+a.greske[0]+").\n\nSačuvati ipak? Greške će se videti i pri obradi."))return false;
   if(!a.zap.length){toast("U fajlu nema brojeva za „"+t.naziv+"“");return false}
   const id="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  await db.doc("markiceFajlovi/"+id).set({status:"sirov",tip:t.id,ime:u.f.name,brojevi:a.zap,n:new Set(a.zap).size,markica:a.zap.length*(t.ponovi||1),prvi:a.zap[0],poslednji:a.zap[a.zap.length-1],greske:a.greske.length,uvezao:S.me||"",vreme:new Date().toISOString(),obradjen:false});
+  await db.doc("markiceFajlovi/"+id).set({status:"sirov",tip:t.id,ime:u.f.name,brojevi:a.zap,n:new Set(a.zap).size,markica:a.zap.length*(t.ponovi||t.mpb||1),prvi:a.zap[0],poslednji:a.zap[a.zap.length-1],greske:a.greske.length,uvezao:S.me||"",vreme:new Date().toISOString(),obradjen:false});
   toast("✓ "+u.f.name+" → "+t.naziv);return true}
 // BAZA BROJEVA – ubacivanje neobrađenih fajlova od Uprave: samo se čuvaju (Vladimir 7.12.2026); izrada je u Radnom fajlu
 const MK_BVR=[["Goveda","Goveda – prvo obeležavanje"],["Ovce","Ovce – prvo obeležavanje"],["Svinje","Svinje"],["goveda_duplikati","Duplikati goveda sa II"]];
@@ -312,7 +312,7 @@ async function mkBazaUlaz(files,izbP){
       if(((gv&&gv!==ovr)||g!==ocek)&&!confirm("„"+f.name+"“ ne liči na „"+naz+"“ ("+(gv||"?")+", "+mkUNaziv(gv||ovr,g)+").\n\nDa li ipak da ga sačuvam kao „"+naz+"“?")){rez.push("✕ "+f.name+" – nije sačuvan");continue}
       if(izb==="goveda_duplikati"){const t=mkT(izb),a=mkAnaliziraj(t,R);if(!a.zap.length){rez.push("✕ "+f.name+" – nema brojeva");continue}
         const id="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-        await db.doc("markiceFajlovi/"+id).set({status:"sirov",tip:t.id,ime:f.name,brojevi:a.zap,n:new Set(a.zap).size,markica:a.zap.length*(t.ponovi||1),prvi:a.zap[0],poslednji:a.zap[a.zap.length-1],greske:a.greske.length,uvezao:S.me||"",vreme:new Date().toISOString(),obradjen:false});nov.push("s:"+id);
+        await db.doc("markiceFajlovi/"+id).set({status:"sirov",tip:t.id,ime:f.name,brojevi:a.zap,n:new Set(a.zap).size,markica:a.zap.length*(t.ponovi||t.mpb||1),prvi:a.zap[0],poslednji:a.zap[a.zap.length-1],greske:a.greske.length,uvezao:S.me||"",vreme:new Date().toISOString(),obradjen:false});nov.push("s:"+id);
         rez.push("✓ "+f.name+" → "+naz+": "+mkBr(new Set(a.zap).size)+" brojeva"+(a.greske.length?" · "+a.greske.length+" grešaka (videće se u Radnom fajlu)":""));continue}
       if(typeof brUvoz!=="function"){rez.push("✕ "+f.name+" – baza brojeva nije učitana – osvežite stranicu");continue}
       await brBazaUcitaj(true);const pre=new Set((S.brBaza?.fajlovi||[]).map(x=>x.id)),fv=S.brForm;S.brForm={...(S.brForm||{}),vr:izb};
@@ -473,7 +473,7 @@ function mkCrtajProveru(){
   if(!p.zap.length&&!p.greske.length)p.greske.push("U spisku nije pronađen nijedan broj za „"+t.naziv+"“. Da li je izabrana prava vrsta markica?");
   const H=[];for(let i=1;i<=t.po;i++)t.kol.forEach(k=>H.push(mkKolIme(t,i,k)));const r1=mkRedovi(t,p.zap.slice(0,t.po))[2]||[];
   const sledBR=(()=>{let n=1;(S.mk.fajlovi||[]).filter(f=>f.tip===t.id).forEach(f=>{const m=String(f.ime).match(/_BR(\d+)_/i);if(m)n=Math.max(n,+m[1]+1)});return n})();
-  const markica=p.zap.length*(t.ponovi||1);
+  const markica=p.zap.length*(t.ponovi||t.mpb||1);
   let h='<div class="sec"><h3>3. Provera: '+esc(p.izvor)+'</h3>'+mkPlocice([[mkBr(raz.length),"Različitih brojeva"],[mkBr(markica),"Markica"],[mkBr(Math.ceil(markica/t.po)),"Redova u tabeli"],[esc(p.zap[0]||"–"),"Prvi"],[esc(p.zap[p.zap.length-1]||"–"),"Poslednji"]]);
   if(p.nesklad)h+='<div class="mk-msg err"><b>⚠ Kontrola:</b> '+esc(p.nesklad)+' Proverite izbor u koraku 1.</div>';
   if(p.greske.length)h+='<div class="mk-msg err"><b>Greške ('+p.greske.length+')</b>:<ul>'+p.greske.slice(0,40).map(e=>'<li>'+esc(e)+'</li>').join("")+'</ul>'
@@ -503,7 +503,7 @@ async function mkKreiraj(t,L,o){
     for(let i=0;i<L.length;i+=n,br++){const d=L.slice(i,i+n);delovi.push({ime:mkImeKont(t,d,br),brojevi:d})}}
   else delovi.push({ime:(o.naz||t.fajl).replace(/[\\/:*?"<>|]+/g,"").replace(/\.xls$/i,"").trim()+".xls",brojevi:L});
   for(const d of delovi){const id="m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    await db.doc("markiceFajlovi/"+id).set({tip:t.id,ime:d.ime,brojevi:d.brojevi,n:new Set(d.brojevi).size,markica:d.brojevi.length*(t.ponovi||1),prvi:d.brojevi[0],poslednji:d.brojevi[d.brojevi.length-1],status:"pripremljen",izvor:o.izvor||"",napravio:S.me||"",vreme:v});
+    await db.doc("markiceFajlovi/"+id).set({tip:t.id,ime:d.ime,brojevi:d.brojevi,n:new Set(d.brojevi).size,markica:d.brojevi.length*(t.ponovi||t.mpb||1),prvi:d.brojevi[0],poslednji:d.brojevi[d.brojevi.length-1],status:"pripremljen",izvor:o.izvor||"",napravio:S.me||"",vreme:v});
     S.mk.fajlovi.push({tip:t.id,ime:d.ime,brojevi:d.brojevi,status:"pripremljen"})}
   if(o.sirovId){try{await db.doc("markiceFajlovi/"+o.sirovId).update({obradjen:true,obradjenVreme:v})}catch(e){}}
   return delovi.length}
@@ -525,7 +525,7 @@ async function mkReformatiraj(t,L,po){
   if(!confirm("Reformatirati "+X.length+" neiskorišćenih fajlova ("+mkBr(B.length)+" brojeva)\nu "+nn+" fajlova po "+mkBr(po)+" brojeva?\n\nPrvi: "+mkImeKont(t,B.slice(0,po),br0)+"\n\nStari fajlovi se brišu."))return;
   const v=new Date().toISOString(),nova=[];S.mkRadi="Reformatiram…";
   try{for(let i=0,br=br0;i<B.length;i+=po,br++){const d=B.slice(i,i+po),id="m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-      await db.doc("markiceFajlovi/"+id).set({tip:t.id,ime:mkImeKont(t,d,br),brojevi:d,n:new Set(d).size,markica:d.length*(t.ponovi||1),prvi:d[0],poslednji:d[d.length-1],status:"pripremljen",izvor:"reformatirano",napravio:S.me||"",vreme:v});nova.push(id)}}
+      await db.doc("markiceFajlovi/"+id).set({tip:t.id,ime:mkImeKont(t,d,br),brojevi:d,n:new Set(d).size,markica:d.length*(t.ponovi||t.mpb||1),prvi:d[0],poslednji:d[d.length-1],status:"pripremljen",izvor:"reformatirano",napravio:S.me||"",vreme:v});nova.push(id)}}
   catch(e){for(const id of nova){try{await db.doc("markiceFajlovi/"+id).delete()}catch(_){}}S.mkRadi="";toast("Nije urađeno (ništa nije promenjeno): "+(e.message||e));await mkUcitaj(true);renderMarkice();return}
   let ob=0;for(const f of X){try{await db.doc("markiceFajlovi/"+f.id).delete();ob++}catch(e){}}
   S.mkRadi="";mkPoSnimi(t,po);toast(ob===X.length?"✓ Reformatirano: "+nova.length+" fajlova po "+mkBr(po):"⚠ Novi fajlovi su napravljeni, ali "+(X.length-ob)+" starih nije obrisano – obrišite ih ručno");
@@ -541,7 +541,7 @@ async function mkNapravi(t,p,vec){
     for(let i=0;i<L.length;i+=n,br++){const d=L.slice(i,i+n);delovi.push({ime:mkImeKont(t,d,br),brojevi:d})}}
   else delovi.push({ime:($("#mkNaz").value||t.fajl).replace(/[\\/:*?"<>|]+/g,"").replace(/\.xls$/i,"").trim()+".xls",brojevi:L});
   try{for(const d of delovi){const id="m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-      await db.doc("markiceFajlovi/"+id).set({tip:t.id,ime:d.ime,brojevi:d.brojevi,n:new Set(d.brojevi).size,markica:d.brojevi.length*(t.ponovi||1),prvi:d.brojevi[0],poslednji:d.brojevi[d.brojevi.length-1],status:"pripremljen",izvor:p.izvor,napravio:S.me||"",vreme:v,...(p.narudzbe?{narudzbe:p.narudzbe.filter(x=>!x.dod).map(x=>x.id),vlasnici:mkVlasnici(d.brojevi,p.narudzbe)}:{})})}}
+      await db.doc("markiceFajlovi/"+id).set({tip:t.id,ime:d.ime,brojevi:d.brojevi,n:new Set(d.brojevi).size,markica:d.brojevi.length*(t.ponovi||t.mpb||1),prvi:d.brojevi[0],poslednji:d.brojevi[d.brojevi.length-1],status:"pripremljen",izvor:p.izvor,napravio:S.me||"",vreme:v,...(p.narudzbe?{narudzbe:p.narudzbe.filter(x=>!x.dod).map(x=>x.id),vlasnici:mkVlasnici(d.brojevi,p.narudzbe)}:{})})}}
   catch(e){toast("Nije sačuvano: "+(e.message||e));b.disabled=false;b.textContent="Napravi";return}
   toast("✓ Napravljeno "+delovi.length+" "+(delovi.length===1?"tabela":"tabela")+" · "+mkBr(L.length)+" brojeva");
   if(p.izbaceno&&p.izbaceno.length){try{await db.doc("markiceFajlovi/g"+Date.now().toString(36)).set({status:"greska",tip:t.id,izvor:p.izvor||"",n:p.izbaceno.length,stampano:L.length,G:p.izbaceno.map(g=>({red:String(g[0]||""),pise:String(g[1]||""),greska:String(g[2]||""),uradi:String(g[3]||"")})),napravio:S.me||"",vreme:v,poslato:""})}catch(e){toast("Izveštaj o greškama nije sačuvan u kartici Greške: "+(e.message||e))}}
@@ -636,7 +636,7 @@ async function mkUvoz(files){
     if(t.id==="ovce_stampa"||t.id==="svinje_stampa"){/* slovo firme iz Uprave nije u tabeli – uzima se iz baze (I za ovce, G za svinje) */const sl=(S.brBaza?.fajlovi||[]).find(x=>x.vrsta===t.vrsta)?.prvi?.match(/^RS([A-Z])/)?.[1]||"";br=br.map(x=>sl+x)}
     if(F_imaIme(f.name)){los.push(f.name+" (već uvezen)");continue}
     const id="m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    await db.doc("markiceFajlovi/"+id).set({tip:t.id,ime:f.name,brojevi:br,n:new Set(br).size,markica:br.length*(t.ponovi||1),prvi:br[0]||"",poslednji:br[br.length-1]||"",status:"pripremljen",izvor:"uvoz gotove tabele",napravio:S.me||"",vreme:new Date().toISOString()});ok++}
+    await db.doc("markiceFajlovi/"+id).set({tip:t.id,ime:f.name,brojevi:br,n:new Set(br).size,markica:br.length*(t.ponovi||t.mpb||1),prvi:br[0]||"",poslednji:br[br.length-1]||"",status:"pripremljen",izvor:"uvoz gotove tabele",napravio:S.me||"",vreme:new Date().toISOString()});ok++}
     catch(e){los.push(f.name+" ("+(e.message||e)+")")}}
   toast("Uvezeno "+ok+" tabela"+(los.length?" · nije: "+los.length:""));if(los.length)alert("Nije uvezeno:\n"+los.join("\n"));await mkUcitaj(true);renderMarkice()}
 const F_imaIme=ime=>(S.mk?.fajlovi||[]).some(f=>f.ime===ime);
