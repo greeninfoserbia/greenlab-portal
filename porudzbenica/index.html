@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1796933162">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796933201">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -3968,10 +3968,13 @@ async function zahOdbij(id){if(!S.admin)return;const z=(S.zah||[]).find(x=>x.id=
 function jeNoviKupac(k){return !!k&&k.izvor==="aplikacija"&&(!String(k.adresa||"").trim()||!(String(k.pib||"").trim()||String(k.bpg||"").trim()))}
 function noviKupacZnak(k){return jeNoviKupac(k)?'<button class="novi-kupac" data-act="nkpod" data-kid="'+esc(k.id)+'" title="Klijent je došao iz aplikacije – unesite adresu, PIB ili BPG, liniju…">🆕 NOVI KUPAC – unesi podatke</button>':""}
 /* 11.12.2026 Vladimir: porudžbine iz aplikacije – zelena lampica, gore dok se ne završe, ne brišu se sa probnim zapisima */
+document.addEventListener("click",async ev=>{const t=ev.target.closest&&ev.target.closest('[data-act="nardel"]');if(!t)return;ev.stopImmediatePropagation();if(!S.admin)return;const n=(S.narSve||S.nar||[]).find(x=>x.id===t.dataset.id)||(S.nar||[]).find(x=>x.id===t.dataset.id);if(!n)return;
+  if(!confirm("Obrisati narudžbu iz aplikacije?\n"+(n.klijent||"")+" · "+String(n.vreme||"").slice(0,16).replace("T"," ")+"\n"+(n.stavke||[]).map(x=>x.bik+" × "+x.kol).join(", ")+"\n\nKopija ostaje u korpi (♻ Korpa)."))return;
+  try{const {id,...d}=n;await korpaSacuvaj("narudzbe",n.id,d,"pojedinačno brisanje");await db.doc("narudzbe/"+n.id).delete();toast("Narudžba obrisana – kopija je u korpi")}catch(e){toast("Brisanje nije uspelo ("+(e?.code||"greška")+")")}},true);
 function porApp(p){return !!p&&(p.ver?.prijem?.nacin==="aplikacija"||(S.narSve||[]).some(n=>n.porId===p.id))}
 function porAppGore(p){return porApp(p)&&verN(p)<VER_K.length?1:0}
 function narInboxHtml(){const N=(S.nar||[]).filter(n=>n.status==="poslato").slice().sort((a,b)=>(b.hitno?1:0)-(a.hitno?1:0));const zh=zahHtml()+potvInboxHtml();if(!N.length)return zh;
-  return zh+'<div class="sec nar-in"><h3>📱 Porudžbine iz aplikacije <small>'+N.length+' · klijenti poručili sami – prihvati i porudžbina ide na liniju</small></h3>'+N.map(n=>{const k=(S.klijentiSvi||[]).find(x=>x.id===n.klijentId);return '<div class="nar-r"'+(n.hitno?' style="border-left:4px solid #c8102e;padding-left:8px"':'')+'><div><i class="app-lamp" title="Porudžbina iz aplikacije klijenta"></i>'+(n.hitno?'<b style="color:#c8102e">🔴 HITNO</b> ':'')+'<b>'+esc(n.klijent||k?.naziv||"")+'</b> '+noviKupacZnak(k)+(n.poslao?' <small style="color:#c8102e;font-weight:600">👤 '+esc(narPoslao(n))+'</small>':'')+' <small class="note">'+esc(datC(String(n.vreme).slice(0,10)))+' '+esc(String(n.vreme).slice(11,16))+(k?.linijaId?' · Linija '+esc(S.linije.find(l=>l.id===k.linijaId)?.naziv||""):' · bez linije')+'</small><br><small>'+esc((n.stavke||[]).map(x=>x.bik+" × "+x.kol).join(", "))+'</small>'+narBrDugme(n)+(n.napomena?'<br><small class="note">Napomena: '+esc(n.napomena)+'</small>':'')+'<br><small class="note">Iznos po cenovniku: '+esc(din(n.iznos))+'</small></div><span class="nar-b"><button class="btn sitno pri" data-act="narok" data-id="'+esc(n.id)+'">Prihvati</button><button class="btn sitno" data-act="narne" data-id="'+esc(n.id)+'">Odbij</button></span></div>'}).join("")+'</div>'}
+  return zh+'<div class="sec nar-in"><h3>📱 Porudžbine iz aplikacije <small>'+N.length+' · klijenti poručili sami – prihvati i porudžbina ide na liniju</small></h3>'+N.map(n=>{const k=(S.klijentiSvi||[]).find(x=>x.id===n.klijentId);return '<div class="nar-r"'+(n.hitno?' style="border-left:4px solid #c8102e;padding-left:8px"':'')+'><div><i class="app-lamp" title="Porudžbina iz aplikacije klijenta"></i>'+(n.hitno?'<b style="color:#c8102e">🔴 HITNO</b> ':'')+'<b>'+esc(n.klijent||k?.naziv||"")+'</b> '+noviKupacZnak(k)+(n.poslao?' <small style="color:#c8102e;font-weight:600">👤 '+esc(narPoslao(n))+'</small>':'')+' <small class="note">'+esc(datC(String(n.vreme).slice(0,10)))+' '+esc(String(n.vreme).slice(11,16))+(k?.linijaId?' · Linija '+esc(S.linije.find(l=>l.id===k.linijaId)?.naziv||""):' · bez linije')+'</small><br><small>'+esc((n.stavke||[]).map(x=>x.bik+" × "+x.kol).join(", "))+'</small>'+narBrDugme(n)+(n.napomena?'<br><small class="note">Napomena: '+esc(n.napomena)+'</small>':'')+'<br><small class="note">Iznos po cenovniku: '+esc(din(n.iznos))+'</small></div><span class="nar-b"><button class="btn sitno pri" data-act="narok" data-id="'+esc(n.id)+'">Prihvati</button><button class="btn sitno" data-act="narne" data-id="'+esc(n.id)+'">Odbij</button>'+(S.admin?'<button class="por-x" data-act="nardel" data-id="'+esc(n.id)+'" title="Obriši ovu narudžbu (samo administrator) – kopija ostaje u korpi" aria-label="Obriši">🗑</button>':'')+'</span></div>'}).join("")+'</div>'}
 const NAR_URL="https://greeninfoserbia.github.io/greenlab-portal/narucivanje/";
 const NAR_PORUKA="Poštovani, seme, opremu, markice, sredstva za higijenu muže i tečni azot sada možete da poručite sami, preko telefona: "+NAR_URL+" – otvorite link, pritisnite „Nemam nalog – prijavi se“ i upišite svoje podatke. Greenlab odobrava pristup isti dan. Greenlab";
 function kAppHtml(){const K=(S.klijentiSvi||[]).filter(k=>k.appPristup),z=(S.zah||[]).length;
@@ -6061,9 +6064,9 @@ function resetHtml(){return '<div class="sec rst"><h3>Reset radnih podataka <sma
 async function doReset(brzo){brzo=brzo===true&&GL_TEST;if(!S.admin)return;if(!S.canWrite){toast("Imaš samo pravo pregleda");return}
   if(!brzo&&($("#rstPotvrda")?.value||"").trim().toUpperCase()!=="RESET"){toast("Ukucaj RESET u polje za potvrdu");$("#rstPotvrda")?.focus();return}
   const G=brzo?RESET_G.filter(x=>x[2]).map(x=>x[0]):[...document.querySelectorAll("[data-rst]")].filter(x=>x.checked).map(x=>x.dataset.rst);if(!G.length){toast("Ništa nije označeno");return}
-  if(!confirm((brzo?"FAZA TESTIRANJA – obrisati sve probne zapise?\n\nOstaju: lager, cenovnik, klijenti, linije, bikovi, brojevi i postavke.\nSve obrisano se čuva u korpi (dugme ♻ Korpa u kartici Porudžbine) i može da se vrati.\n\n":"")+"Trajno obrisati:\n• "+G.map(c=>RESET_G.find(x=>x[0]===c)[1]).join("\n• ")+"\n\nOva radnja ne može da se opozove (osim uvozom rezervne kopije)."))return;
-  const APP=new Set((S.porSvi||[]).filter(porApp).map(p=>p.id)),nNar=(S.narSve||[]).length;let cuvaj=false;
-  if((APP.size||nNar)&&(G.includes("porudzbine")||G.includes("narudzbe")))cuvaj=confirm("PORUDŽBINE IZ APLIKACIJE KLIJENATA\n\nU bazi je "+nNar+" narudžbi iz aplikacije ("+APP.size+" već u Prijemu).\n\nOK = SAČUVAJ ih (prave porudžbine od klijenata – idu kroz ceo postupak)\nOtkaži = obriši i njih (probne, koje ste sami slali)");
+  if(!confirm((brzo?"FAZA TESTIRANJA – obrisati sve probne zapise?\n\nOstaju: lager, cenovnik, klijenti, linije, bikovi, brojevi i postavke, i PORUDŽBINE IZ APLIKACIJE KLIJENATA (zelena lampica – brišu se samo pojedinačno).\nSve obrisano se čuva u korpi (dugme ♻ Korpa u kartici Porudžbine) i može da se vrati.\n\n":"")+"Trajno obrisati:\n• "+G.map(c=>RESET_G.find(x=>x[0]===c)[1]).join("\n• ")+"\n\nOva radnja ne može da se opozove (osim uvozom rezervne kopije)."))return;
+  /* 11.12.2026 Vladimir: porudžbine iz aplikacije se NE brišu resetom – samo pojedinačno (🗑 u redu) */
+  const APP=new Set((S.porSvi||[]).filter(porApp).map(p=>p.id)),cuvaj=true;
   if(downloads)await doBackup();
   toast("Brišem…");let n=0,gr=0;
   for(const c of G){const kol=c==="__kk"?"klijenti":c;const o=await jednomKolekcija(kol);let ids=Object.keys(o);if(c==="__kk")ids=ids.filter(id=>o[id].kesKupac);
@@ -7321,10 +7324,10 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 .kf .specUslov label{color:#111!important}
 .kf .item{border:1.5px solid #94a3b8!important}
 </style>
-<script src="markice.js?v=1796933162"></script>
-<script src="../zajednicko/gl-citac.js?v=1796933162"></script>
-<script src="lager-robe.js?v=1796933162"></script>
-<script src="mk-jezik.js?v=1796933162"></script>
+<script src="markice.js?v=1796933201"></script>
+<script src="../zajednicko/gl-citac.js?v=1796933201"></script>
+<script src="lager-robe.js?v=1796933201"></script>
+<script src="mk-jezik.js?v=1796933201"></script>
 <style>/* Linija – desno: kontakt u jednom širem redu, ispod šta je poručeno, ispod plavo polje za porudžbinu (8.12.2026) */
 .lin-right .lin-2{grid-template-columns:1fr!important;gap:6px!important}
 .lin-right .lin-box .lin-info{display:flex!important;flex-wrap:wrap;gap:4px 22px}
@@ -7386,8 +7389,8 @@ document.addEventListener("focusout",e=>{if(!S.rOdl||!e.target.closest||!e.targe
 document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches("#sheet [data-cg],#sheet [data-q]")||!document.querySelector("#sheet [data-cg]"))return;let uk=0;
  document.querySelectorAll("#sheet [data-cg]").forEach(c=>{const i=c.dataset.cg,q=document.querySelector('#sheet [data-q="'+i+'"]'),v=numIz(c.value)*num(q?q.value:0),b=document.querySelector('#sheet [data-cgu="'+i+'"]');uk+=v;if(b)b.textContent=v?"= "+din(v):""});
  let u=document.getElementById("cgUk");if(!u&&uk){const it=document.getElementById("items");if(it){it.insertAdjacentHTML("afterend",'<p class="note cg-uk" style="margin:0;font-weight:700">Ukupno za gotovinu (sa PDV-om): <span id="cgUk"></span></p>');u=document.getElementById("cgUk")}}if(u)u.textContent=din(uk)});</script>
-<script src="pomoc.js?v=1796933162"></script>
-<script src="tim.js?v=1796933162"></script>
+<script src="pomoc.js?v=1796933201"></script>
+<script src="tim.js?v=1796933201"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7408,8 +7411,8 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-prisustvo.js?v=1796933162"></script>
-<script src="../zajednicko/gl-trazi.js?v=1796933162"></script><script src="../zajednicko/gl-osvezi.js?v=1796933162"></script>
+<script src="../zajednicko/gl-prisustvo.js?v=1796933201"></script>
+<script src="../zajednicko/gl-trazi.js?v=1796933201"></script><script src="../zajednicko/gl-osvezi.js?v=1796933201"></script>
 <style>/* PRIPREMA – žuto polje kao plavo (8.12.2026) */
 .pk-sek{border:3px solid #eab308!important;background:#fde047!important;border-radius:12px!important;padding:8px 10px!important;margin:8px 0 0!important}
 .pk-sek>h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem!important;font-weight:800;color:#713f12;letter-spacing:.02em;margin:0 0 6px!important;text-transform:none}
