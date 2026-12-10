@@ -16,7 +16,7 @@ const timVr=t=>{const d=new Date(t),n=new Date();const hm=d.toLocaleTimeString("
 const timDan=t=>new Date(t).toLocaleDateString("sr-Latn-RS",{weekday:"long",day:"numeric",month:"long"});
 /* 10.12.2026: članovi iz kartice Komercijalisti (aktivni), imenom kako ga program koristi (isto kao meIzPrijave) – bez duplikata */
 const timClanSpisak=()=>{const K=S.kom||[],lw=x=>String(x||"").trim().toLowerCase(),L=(S.komList||[]).filter(x=>x&&x.aktivan!==false&&(x.ime||x.prezime)).map(z=>K.find(n=>lw(n)===lw(z.ime))||K.find(n=>lw(n)===lw(kmIme(z)))||String(z.ime||kmIme(z)).trim());
-  const V=new Map();(L.length?L:K).filter(Boolean).forEach(n=>{const k=lw(n).replace(/s+/g,"");if(!V.has(k))V.set(k,n)});return[...V.values()].filter(n=>lw(n)!==lw(S.me)).sort((a,b)=>a.localeCompare(b,"sr"))};
+  const V=new Map();(L.length?L:K).filter(Boolean).forEach(n=>{const k=lw(n).replace(/\s+/g,"");if(!V.has(k))V.set(k,n)});return[...V.values()].filter(n=>lw(n)!==lw(S.me)).sort((a,b)=>a.localeCompare(b,"sr"))};
 function timNeproc(r){const c=num(S.timCit[r]);return S.timL.filter(m=>m.raz===r&&m.od!==S.me&&num(m.t)>c).length}
 function timRazgovori(){const R={tim:{raz:"tim",posl:null}};S.timL.forEach(m=>{if(!timVidi(m.raz))return;R[m.raz]=R[m.raz]||{raz:m.raz};R[m.raz].posl=m});
   if(S.timK&&!R[S.timK]&&timVidi(S.timK))R[S.timK]={raz:S.timK,posl:null};return Object.values(R)}
