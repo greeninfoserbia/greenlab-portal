@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="sr">
 <head>
-<meta charset="utf-8"><meta name="gl-verzija" content="1796931053">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796931160">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Greenlab – Poručivanje</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="apple-touch-icon" href="ikona-192.png">
@@ -352,6 +352,7 @@ nav.tb button{font-size:.72rem}
 @media (max-width:600px){#chPop.min{left:auto;right:12px;width:auto;height:auto}#chPop.vel{height:calc(100vh - 120px)}}
 #chFab{display:none!important}
 body:has(.kbar:not([hidden])) #chPop.min{bottom:calc(124px + env(safe-area-inset-bottom))}
+@media (min-width:900px){#chPop.min{bottom:calc(8px + env(safe-area-inset-bottom))!important;right:10px!important;box-shadow:none}#chPop.min .cp-bar{padding:6px 14px;font-size:.82rem}} /* 10.12.2026: Poruke u donjoj traci, ne preko spiska */
 /* Početna = razgovor preko cele strane */
 #main>#chat{max-width:760px;margin-left:auto;margin-right:auto}
 #main>#chat .chw{max-height:none;height:calc(100vh - 380px);min-height:260px}
@@ -613,8 +614,13 @@ function potvZnak(){const n=S.pregled?0:cekaPotvrdu().length;try{if(navigator.se
 function potvBaner(){const n=potvZnak(),m=otpCeka().length;const ob=m?'<button class="potv-bnr" data-tab="moje" style="background:#fffbeb;border-color:#fde68a"><span style="font-size:1.3rem">📄</span><span><b>Upišite broj otpremnice</b><small>'+(m===1?'Jedna isporuka čeka':m+' isporuke čekaju')+' broj otpremnice.</small></span><span class="potv-str">›</span></button>':"";if(!n)return ob;return'<button class="potv-bnr" data-tab="moje"><span class="potv-dot"></span><span><b>Potvrdite preuzimanje pošiljke</b><small>'+(n===1?'Jedna pošiljka':n+' pošiljke')+' čeka vašu potvrdu – porudžbina se tako zatvara. Pošaljite i fotografiju potpisane otpremnice.</small></span><span class="potv-str">›</span></button>'+ob}
 function render(){if(!S.kid)return;document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false"));{const st=document.querySelector("#nav [data-tab=moje]");if(st){let bd=st.querySelector(".bdg");if(!bd){bd=document.createElement("span");bd.className="bdg";st.appendChild(bd)}const u=uToku();bd.textContent=u||""}}
   if(!ja()&&!S.licaOk){document.body.classList.add("bira");$("#kbar").hidden=true;$("#main").innerHTML='<div class="empty" style="padding:60px 0;text-align:center">Učitavanje…</div>';return}if(!ja()){document.body.classList.add("bira");$("#main").innerHTML=licaHtml();$("#kbar").hidden=true;return}document.body.classList.remove("bira");
-  const sc=window.scrollY;$("#main").innerHTML=(S.pregled?'<div class="card" style="background:#fef9c3;border-color:#fde047;padding:8px 12px;font-size:.9rem">👁 <b>Pregled kao klijent</b> – ovako vidi '+esc(S.k?.naziv||"")+'. Porudžbine se ne šalju. <a href="" onclick="location.reload();return false">Izađi</a></div>':'')+potvBaner()+(S.uc.zabrana?'<div class="card" style="border-color:#fecaca;color:#c8102e">Deo podataka nije dostupan (zabrana pristupa). Javite Greenlab-u.</div>':"")+(S.tab==="poruci"?(S.korpaOtv?korpaHtml():poruciHtml()):S.tab==="pocetna"?porukeHtml() /* Početna za sada samo razgovor (Vladimir 5.12.2026); pocetnaHtml() ostaje za kasnije */:S.tab==="moje"?mojeHtml():S.tab==="uslovi"?usloviHtml():S.tab==="uputstva"?uputstvaHtml():karticaHtml());chPosle();
-  kbar();if(S.keepScroll){window.scrollTo(0,sc);S.keepScroll=false}}
+  const sc=window.scrollY,lsc=document.querySelector(".lst-okv")?.scrollTop||0;$("#main").innerHTML=(S.pregled?'<div class="card" style="background:#fef9c3;border-color:#fde047;padding:8px 12px;font-size:.9rem">👁 <b>Pregled kao klijent</b> – ovako vidi '+esc(S.k?.naziv||"")+'. Porudžbine se ne šalju. <a href="" onclick="location.reload();return false">Izađi</a></div>':'')+potvBaner()+(S.uc.zabrana?'<div class="card" style="border-color:#fecaca;color:#c8102e">Deo podataka nije dostupan (zabrana pristupa). Javite Greenlab-u.</div>':"")+(S.tab==="poruci"?(S.korpaOtv?korpaHtml():poruciHtml()):S.tab==="pocetna"?porukeHtml() /* Početna za sada samo razgovor (Vladimir 5.12.2026); pocetnaHtml() ostaje za kasnije */:S.tab==="moje"?mojeHtml():S.tab==="uslovi"?usloviHtml():S.tab==="uputstva"?uputstvaHtml():karticaHtml());chPosle();
+  kbar();lstVisina(lsc);if(S.keepScroll){window.scrollTo(0,sc);S.keepScroll=false}}
+/* 10.12.2026 Vladimir: prozor se ne pomera – pomera se samo spisak artikala, sa svojim klizačem */
+function lstVisina(lsc){const l=document.querySelector("#main .lst");if(!l)return;const c=l.closest(".card");if(!c)return;c.classList.add("lst-okv");c.style.maxHeight="";
+  const nav=document.getElementById("nav"),kb=document.getElementById("kbar");let dno=innerHeight;if(nav&&!nav.hidden)dno=Math.min(dno,nav.getBoundingClientRect().top);if(kb&&!kb.hidden&&kb.offsetHeight)dno=Math.min(dno,kb.getBoundingClientRect().top);
+  const v=Math.floor(dno-c.getBoundingClientRect().top+window.scrollY-window.scrollY-10);if(v>180){c.style.maxHeight=v+"px";c.style.overflowY="auto";const vis=document.documentElement.scrollHeight-innerHeight;if(vis>0&&v-vis>180)c.style.maxHeight=(v-vis)+"px";if(lsc)c.scrollTop=lsc}}
+addEventListener("resize",()=>lstVisina(document.querySelector(".lst-okv")?.scrollTop||0));
 function kbar(){const b=$("#kbar"),z=korpaZbir();if(S.tab!=="poruci"||S.korpaOtv||!z.n){b.hidden=true;return}b.hidden=false;b.innerHTML='<button data-act="korpa"><span style="font-weight:400;font-size:.82rem;text-align:left;line-height:1.25"><b style="font-size:.95rem">'+z.n+' '+(z.n===1?"artikal":"artikala")+'</b></span><span style="white-space:nowrap">Naruči ›</span></button>'}
 function poruciHtml(){const A=S.art.filter(zaProdaju);if(!S.art.length)return'<div class="empty">Učitavanje cenovnika…</div>';
   const kats=[...new Set(A.map(katOf))].sort((a,b)=>{const P=["Zamrznuto seme","Identifikacija"],x=P.indexOf(a),y=P.indexOf(b);return(x<0?9:x)-(y<0?9:y)||a.localeCompare(b,"sr")});if(S.kat&&!kats.includes(S.kat))S.kat="";const q=S.q.trim().toLowerCase();
@@ -809,5 +815,5 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
   const br=decodeURIComponent(a.getAttribute("href").slice(4));if(br)glPozovi(br,a.dataset.ime||"")},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("glPoziv")?.remove()});
 </script>
-<script src="../zajednicko/gl-trazi.js?v=1796931053"></script><script src="../zajednicko/gl-osvezi.js?v=1796931053"></script></body>
+<script src="../zajednicko/gl-trazi.js?v=1796931160"></script><script src="../zajednicko/gl-osvezi.js?v=1796931160"></script></body>
 </html>
