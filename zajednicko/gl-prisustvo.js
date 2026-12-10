@@ -61,12 +61,13 @@ function uzivo(el){if(!el)return;if(uzUn)uzUn();let S=[];
       +(!on.length?'<p style="margin:6px 0 0;color:#6b6b6b;font-size:.82rem">Trenutno niko nije u aplikaciji.</p>':'')};
   const sub=()=>{if(uzUn)uzUn();uzUn=db.collection("prijave").where("do",">=",Date.now()-14*3600e3).onSnapshot(q=>{S=q.docs.map(d=>d.data());crtaj()},e=>{el.innerHTML='<p style="color:#c8102e;font-size:.82rem">Prijave se ne mogu učitati ('+E(e.code||"greška")+').</p>'})};
   sub();setInterval(crtaj,30e3);setInterval(sub,3600e3)}
+const harm=()=>{try{if(typeof window.podHarm==="function")window.podHarm()}catch(e){}}; /* 10.12.2026: odeljak se otvara i zatvara kao ostali u Podešavanjima */
 let pdPer="7",pdKo="",pdS=null,pdT=0;
 async function podesavanja(){const m=document.getElementById("main");if(!m)return;let box=document.getElementById("glpPod");
   if(!box){box=document.createElement("div");box.className="sec";box.id="glpPod";const nal=[...m.querySelectorAll(".sec h3")].find(h=>/^Nalog/.test(h.textContent.trim()));(nal?nal.closest(".sec"):null)?nal.closest(".sec").before(box):m.appendChild(box)}
-  if(!pdS||Date.now()-pdT>60e3){box.innerHTML='<h3>🟢 Prijave zaposlenih</h3><p class="note">Učitavam…</p>';
+  if(!pdS||Date.now()-pdT>60e3){box.innerHTML='<h3>🟢 Prijave zaposlenih</h3><p class="note">Učitavam…</p>';harm();
     try{const od=Date.now()-(+pdPer)*864e5;const q=await db.collection("prijave").where("od",">=",od).orderBy("od","desc").limit(1000).get();pdS=q.docs.map(d=>d.data());pdT=Date.now()}
-    catch(e){box.innerHTML='<h3>🟢 Prijave zaposlenih</h3><p class="note" style="color:#c8102e">Nije učitano ('+E(e.code||"greška")+').</p>';return}}
+    catch(e){box.innerHTML='<h3>🟢 Prijave zaposlenih</h3><p class="note" style="color:#c8102e">Nije učitano ('+E(e.code||"greška")+').</p>';harm();return}}
   const t=Date.now(),ljudi=[...new Map(pdS.map(s=>[s.mejl,s.ime||s.mejl])).entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1]),"sr"));
   const L=pdS.filter(s=>!pdKo||s.mejl===pdKo);
   box.innerHTML='<h3>🟢 Prijave zaposlenih <small>ko je kada ušao u aplikaciju i kada izašao</small></h3>'
@@ -75,7 +76,7 @@ async function podesavanja(){const m=document.getElementById("main");if(!m)retur
      +L.map(s=>{const on=!s.kraj&&t-s.do<PRAG;return'<tr><td><b>'+E(s.ime||s.mejl)+'</b></td><td>'+E(s.uredjaj||"")+'</td><td>'+E(s.modul||"")+'</td><td>'+dat(s.od)+' '+vr(s.od)+'</td><td>'+(on?'<span style="color:#16a34a;font-weight:700">● radi sada</span>':dat(s.do)+' '+vr(s.do)+(s.kraj?'':' <small class="note" title="Aplikacija nije zatvorena dugmetom ili prozorom – ovo je poslednji znak života">(prekid)</small>'))+'</td><td>'+traj((on?t:s.do)-s.od)+'</td></tr>'}).join("")+'</tbody></table></div>'
      :'<p class="note">Nema prijava za izabrani period.</p>')
    +'<p class="note" style="margin:6px 0 0">Beleže se samo zaposleni, ne klijenti. Nova prijava se računa kad je aplikacija bila zatvorena ili neaktivna duže od 10 minuta.</p>';
-  box.querySelector("#glpPer").value=pdPer;box.querySelector("#glpKo").value=pdKo;
+  harm();box.querySelector("#glpPer").value=pdPer;box.querySelector("#glpKo").value=pdKo;
   box.querySelector("#glpPer").onchange=e=>{pdPer=e.target.value;pdS=null;podesavanja()};box.querySelector("#glpKo").onchange=e=>{pdKo=e.target.value;podesavanja()};box.querySelector("#glpOsv").onclick=()=>{pdS=null;podesavanja()}}
 window.GLP={uzivo,podesavanja,odjava};
 })();
