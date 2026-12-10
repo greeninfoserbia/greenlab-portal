@@ -21,7 +21,7 @@ const MK_TIPOVI=[
  {id:"goveda_duplikati_bez_II",naziv:"Goveda – selekcijske (bez II)",vrsta:"Goveda",izvor:"klijenti",
   fajl:"Goveda_duplikati_bez_II.xls",list:"STAMPA",po:2,pref:"D",cif:10,kol:["DRZ","6","4","BAR","CEO"],vr:b=>["RS",b.slice(0,6),b.slice(6),"068800"+b+"07","RS"+b]},
  {id:"ovce_duplikati",naziv:"Ovce – duplikati",vrsta:"Ovce",izvor:"klijenti",
-  fajl:"Ovce_duplikati.xls",list:"STAMPA",po:8,pref:"M",cif:9,slovo:true,kol:["SLOVO","CEO","5","4","BAR"],vr:(b,s)=>[s,b,b.slice(0,5),b.slice(5),"173"+b]}, /* slovo je promenljivo (I, H, K…) – iz spiska; kalup 4 para kao prvo obeležavanje: svaki broj 2 puta zaredom (podrazumevano „2 markice od svakog broja“) */
+  fajl:"Ovce_duplikati.xls",list:"STAMPA",po:8,pref:"M",cif:9,slovo:true,kol:["SLOVO","CEO","5","4","BAR"],vr:(b,s)=>[s,b,b.slice(0,5),b.slice(5),"173"+b]}, /* slovo je promenljivo (I, H, K…) i broj markica kako je naručeno – iz spiska */
  /* 9.12.2026: selekcijske markice – štampa u dva reda; parametri se zadaju u Radnom fajlu (nema unosa tabela) */
  {id:"sel_okrugle",naziv:"Selekcijske – okrugle",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:2,samoSlova:true},
   fajl:"Okrugle.stampa.xls",list:"STAMPA",po:9,poFiks:true,pref:"S",cif:4,kol:["2","4"],vr:(b,s)=>[s,b]},
@@ -365,7 +365,7 @@ const mkTipIzIzbora=()=>mkUSpreman()?(S.mkUTip==="baza"?mkTipZaVrstu(S.mkUVr):S.
 function mkPoVeze(t){const s=$("#mkPo");if(!s)return;s.onchange=()=>{let v=s.value;if(v==="drugo"){v=+prompt("Koliko brojeva u jednom fajlu?",S.mkPoIzabr||mkPoVr(t))||0}else v=+v;
   if(!(v>0)){s.value=S.mkPoIzabr?String(S.mkPoIzabr):"";return}S.mkPoIzabr=v;mkPoSnimi(t,v);renderMarkice()}}
 // „po 1“ = svaki broj jednom, „po 2“ = svaki broj dva puta (jedan do drugog), prazno = kako piše u spisku (Vladimir 7.12.2026)
-const mkPoBrVr=t=>S.mkPoBr||(t&&t.id==="ovce_duplikati"?"2":"");
+const mkPoBrVr=t=>S.mkPoBr||""; /* duplikati: kako je naručeno (jedan ili dva ista, različita slova) – bez nametanja para */
 function mkPoBroju(t,L){const pb=mkPoBrVr(t);if(t.kontingent||!pb||pb==="s")return L;const U=[...new Set(L)];return pb==="2"?U.flatMap(k=>[k,k]):U}
 function mkRadniIzbor(el){if($("#mkPoBr"))$("#mkPoBr").onchange=e=>{S.mkPoBr=e.target.value;renderMarkice()};$("#mkUVr").onchange=e=>{S.mkUVr=e.target.value;S.mkUTip="";S.mkPoIzabr=null;S.mkPoBr="";S.mkProv=null;S.mkIzBaze=null;renderMarkice()};$("#mkUTip").onchange=e=>{S.mkUTip=e.target.value;S.mkPoIzabr=null;S.mkPoBr="";S.mkProv=null;S.mkIzBaze=null;renderMarkice()}}
 function mkKritHtml(t){if(S.mkUVr&&!MK_UTIP[S.mkUVr])S.mkUVr=""; /* prevedena vrednost iz menija (7.12.2026) */const v=S.mkUVr||"",L=MK_UTIP[v]||[];let vel;
