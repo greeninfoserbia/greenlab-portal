@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="sr">
 <head>
-<meta charset="utf-8"><meta name="gl-verzija" content="1796930438">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796930681">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Greenlab – Poručivanje</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="apple-touch-icon" href="ikona-192.png">
@@ -678,7 +678,7 @@ function porStatus(p){{const D=p?.ver?.dostava;if(D&&SALJE(D.nacin)&&!p.ver.stat
   if(V.dostava)return["Na putu","st-3",3]; /* 10.12.2026: isti koraci kao u Prijemu – dostavljeno tek kad je upisan status */if(V.priprema)return["Spakovano – čeka dostavu","st-2",2];if(V.prijem||p)return["Primljeno","st-1",1];return["Poslato","st-0",0]}
 function uToku(){return S.nar.filter(n=>{if(n.status==="poslato")return true;if(n.status!=="primljeno")return false;const p=S.por.find(x=>x.id===n.porId);return porStatus(p)[2]<4}).length}
 function usloviHtml(){const k=S.k||{},rb=num(k.rabat),pl=k.kesKupac||k.placanje==="gotovina"?"Gotovina pri preuzimanju":"Faktura (virman)",tx=String(S.usl?.tekst||"").trim(),pos=String(k.uslovi?.tekst||"").trim();
-  return '<h2>Uslovi poslovanja</h2><div class="card usl"><h3 style="margin-top:0">Vaši uslovi</h3><dl style="margin:0"><dt>Generalni rabat – za sve artikle</dt><dd>'+(num(k.rabat)?num(k.rabat)+' %':'bez rabata')+'</dd>'+rabatSpecHtml(k)+'<dt>Način plaćanja</dt><dd>'+esc(pl)+'</dd>'+(k.dan?'<dt>Dan dostave</dt><dd>'+esc(k.dan)+'</dd>':'')+(pos?'<dt>Poseban dogovor</dt><dd class="tx">'+esc(pos)+'</dd>':'')+'</dl></div>'
+  return '<h2>Uslovi poslovanja</h2><div class="card usl"><h3 style="margin-top:0">★ Vaši specijalni uslovi</h3><dl style="margin:0"><dt>Generalni rabat – za sve artikle</dt><dd>'+(num(k.rabat)?num(k.rabat)+' %':'bez rabata')+'</dd>'+rabatSpecHtml(k)+'<dt>Način plaćanja</dt><dd>'+esc(pl)+'</dd>'+(k.uslovi?.bezN2?'<dt>Tečni azot (N2)</dt><dd>bez naplate</dd>':'')+(k.uslovi?.bezInsem?'<dt>Inseminete</dt><dd>bez naplate</dd>':'')+(()=>{const P=k.posebneCene||{},L=Object.keys(P).filter(n=>num(P[n])>0).sort((x,y)=>x.localeCompare(y,"sr"));return L.length?'<dt>Posebne cene <small>(bez PDV)</small></dt><dd>'+L.map(n=>esc(prik(n))+': <b>'+esc(din(num(P[n])))+'</b>').join("<br>")+'</dd>':''})() /* 10.12.2026 Vladimir: dan dostave izbačen, prikazani specijalni uslovi iz kartice Klijenti */+(pos?'<dt>Poseban dogovor</dt><dd class="tx">'+esc(pos)+'</dd>':'')+'</dl></div>'
    +'<div class="card usl"><h3 style="margin-top:0">Opšti uslovi</h3>'+(tx?'<div class="tx">'+esc(tx)+'</div>'+(S.usl.vreme?'<p class="note" style="margin:10px 0 0">Važi od '+esc(datC(String(S.usl.vreme).slice(0,10)))+'</p>':''):'<p class="note" style="margin:0">Opšti uslovi poslovanja biće uskoro objavljeni. Za sva pitanja pozovite svog komercijalistu.</p>')+'</div>'}
 function porKartica(nas,datum,stavke,st,dod,dugme){return'<div class="por"><div class="h"><div><b>'+esc(nas)+'</b><br><small class="note">'+esc(datum)+'</small></div><span class="pill '+st[1]+'">'+esc(st[0])+'</span></div>'+(st[2]>=0?'<div class="koraci">'+[[1,"Primljeno","#2563eb"],[2,"Spakovano","#eab308"],[3,"Na putu","#ea580c"],[4,"Dostavljeno",st[0]==="Nije dostavljeno"||st[0]==="Dostavljeno delimično"?"#dc2626":"#7c3aed"]].map(([i,t,c])=>'<span class="'+(i<=st[2]?"on":"")+'" style="--c:'+c+'"><i></i>'+t+'</span>').join("")+'</div>':'')+'<ul>'+stavke.map(x=>'<li>'+esc(prik(x.bik))+' × '+esc(x.kol)+(x.brojevi?.length?' <small class="note">(🖨 '+x.brojevi.length+' brojeva za štampu)</small>':'')+'</li>').join("")+'</ul>'+(dod||"")+(dugme||"")+'</div>'}
 function mojeHtml(){const N=S.nar.slice().sort((a,b)=>String(b.vreme).localeCompare(String(a.vreme))),vez=new Set(N.map(n=>n.porId).filter(Boolean));
@@ -809,5 +809,5 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
   const br=decodeURIComponent(a.getAttribute("href").slice(4));if(br)glPozovi(br,a.dataset.ime||"")},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("glPoziv")?.remove()});
 </script>
-<script src="../zajednicko/gl-trazi.js?v=1796930438"></script><script src="../zajednicko/gl-osvezi.js?v=1796930438"></script></body>
+<script src="../zajednicko/gl-trazi.js?v=1796930681"></script><script src="../zajednicko/gl-osvezi.js?v=1796930681"></script></body>
 </html>
