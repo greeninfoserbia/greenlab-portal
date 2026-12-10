@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="sr">
 <head>
-<meta charset="utf-8"><meta name="gl-verzija" content="1796934848">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796935332">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Greenlab – Poručivanje</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="apple-touch-icon" href="ikona-192.png">
@@ -400,6 +400,7 @@ nav.tb .bdg{top:3px;left:calc(50% + 2px);min-width:18px;height:18px;padding:0 4p
 .objk h3{margin:0 0 6px}.objk-l{display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow:auto}.objk-r{display:flex;gap:10px;align-items:flex-start;border:1px solid #e9d5ff;background:#faf5ff;border-radius:10px;padding:8px}.objk-r.nov{border-color:#7c3aed;box-shadow:0 0 0 2px #ede9fe}.objk-r img{width:110px;max-height:90px;object-fit:cover;border-radius:8px;flex:none;cursor:zoom-in;background:#fff}.objk-r>div{flex:1;min-width:0}.objk-r b{font-size:.95rem}.objk-r p{margin:4px 0;font-size:.88rem}.objk-r small{color:#666;font-size:.76rem}.objk-n{font-style:normal;background:#c8102e;color:#fff;font-size:.62rem;padding:1px 6px;border-radius:999px;vertical-align:middle;letter-spacing:.05em}#nav [data-tab=pocetna]{position:relative}#nav [data-tab=pocetna].obj-nov::after{content:"";position:absolute;top:6px;right:calc(50% - 16px);width:10px;height:10px;border-radius:50%;background:#c8102e;box-shadow:0 0 0 2px #fff}
 .akc-z{display:inline-block;margin:2px 0;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:6px;padding:1px 7px;font-size:.74rem;font-weight:700;white-space:normal}.art.akc{background:#fffbeb}.objk-r .akc-z{display:block;width:fit-content;margin:4px 0}
 .objk-raz{display:block;font-style:italic;color:#5b21b6!important}.objk-por{display:block;margin-top:6px}.akc-prom{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#fef3c7;border:1px solid #f59e0b;font-size:.88rem}.akc-prom.ok{background:#dcfce7;border-color:#22c55e}.akc-fil{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;padding:6px 12px;background:#fef3c7;border-radius:10px;font-size:.88rem}
+.sel-r.nema{opacity:.55}
 </style>
 </head>
 <body>
@@ -457,9 +458,9 @@ const SEL=a=>/^SELEKCIJSKA MARKICA/i.test(a?.naziv||"");
 const STAMPA=[{k:"ovce",t:"Duplikati markica za ovce",iz:a=>/OVCE DUPLIKAT/i.test(a?.naziv||""),def:/./},
  {k:"c76",t:"Selekcijske C-76",sel:1,iz:a=>SEL(a)&&/C-?76/i.test(a.naziv),def:/./},
  {k:"okr",t:"Selekcijske okrugle",sel:1,iz:a=>SEL(a)&&/OKRUGL/i.test(a.naziv)&&!jeFarm(a),def:/./},
+ {k:"goveda",t:"Selekcijske za goveda",sel:1,iz:a=>SEL(a)&&/GOVED/i.test(a.naziv),def:/ULTRA GOVEDA/i},
  {k:"okrf",t:"Selekcijske okrugle farmske",sel:1,farm:1,iz:a=>SEL(a)&&jeFarm(a),def:/./},
- {k:"trak",t:"Selekcijske trakaste",sel:1,iz:a=>SEL(a)&&/TRAKAST/i.test(a.naziv),def:/./},
- {k:"goveda",t:"Selekcijske za goveda",sel:1,iz:a=>SEL(a)&&/GOVED/i.test(a.naziv),def:/ULTRA GOVEDA/i}];
+ {k:"trak",t:"Selekcijske trakaste",sel:1,iz:a=>SEL(a)&&/TRAKAST/i.test(a.naziv),def:/./}];
 const jeStampa=a=>!!a&&STAMPA.some(x=>x.iz(a)),stmKey=a=>(STAMPA.find(x=>x.iz(a))||{}).k||"";
 function stmIzbor(x){const L=S.art.filter(a=>zaProdaju(a)&&x.iz(a)).sort((a,b)=>String(a.naziv).localeCompare(String(b.naziv),"sr"));if(!L.length)return{L,a:null};
   const iz=S.stmIzb?.[x.k],a=L.find(a=>a.naziv===iz)||L.find(a=>brLista(S.br?.[a.naziv]).length)||L.find(a=>x.def.test(a.naziv))||L[0];return{L,a}}
@@ -664,7 +665,7 @@ function poruciHtml(){const A=S.art.filter(zaProdaju);if(!S.art.length)return'<d
   const kats=[...new Set(A.map(katOf))].sort((a,b)=>{const P=["Zamrznuto seme","Identifikacija"],x=P.indexOf(a),y=P.indexOf(b);return(x<0?9:x)-(y<0?9:y)||a.localeCompare(b,"sr")});if(S.kat&&S.kat!=="__sel"&&!kats.includes(S.kat))S.kat="";const q=S.q.trim().toLowerCase();
   const AF=S.akcFil&&S.akcFil.length?S.akcFil.map(x=>String(x).toUpperCase()):null;const L=A.filter(a=>(!AF||AF.includes(String(a.naziv).toUpperCase()))&&!jeStampa(a)&&(!S.kat||katOf(a)===S.kat)&&(!q||String(a.naziv).toLowerCase().includes(q)||String(prik(a.naziv)).toLowerCase().includes(q))).sort((a,b)=>katOf(a).localeCompare(katOf(b),"sr")||String(prik(a.naziv)).localeCompare(String(prik(b.naziv)),"sr"));
   const rb=num(S.k?.rabat),ut=uToku();let h=(ut?'<div class="utoku"><span>📦 <b>'+ut+'</b> '+(ut===1?'porudžbina je':'porudžbine su')+' u toku</span><button class="btn sm" data-tab="moje">Status ›</button></div>':'')+'<div class="srch"><input id="q" type="search" placeholder="🔍 Pronađi artikal" value="'+esc(S.q)+'" aria-label="Pronađi artikal"></div>';
-  h+='<div class="kats"><button data-kat="" aria-pressed="'+(!S.kat)+'">Sve</button>'+(stmIzbor(STAMPA[0]).a?'<button class="kat-stm" data-stm="ovce">🖨 DUPLIKAT OVCE'+(stmBroj("ovce")?' <b>'+stmBroj("ovce")+'</b>':'')+'</button>':'')+(STAMPA.some(x=>x.sel&&stmIzbor(x).a)?'<button class="kat-stm" data-kat="__sel" aria-pressed="'+(S.kat==="__sel")+'">🖨 SELEKCIJSKE'+(selBroj()?' <b>'+selBroj()+'</b>':'')+'</button>':'')+kats.map(k=>'<button data-kat="'+esc(k)+'" aria-pressed="'+(S.kat===k)+'">'+esc(k)+'</button>').join("")+'</div>';
+  h+='<div class="kats"><button data-kat="" aria-pressed="'+(!S.kat)+'">Sve</button>'+(stmIzbor(STAMPA[0]).a?'<button class="kat-stm" data-stm="ovce">🖨 DUPLIKAT OVCE'+(stmBroj("ovce")?' <b>'+stmBroj("ovce")+'</b>':'')+'</button>':'')+(STAMPA.some(x=>x.sel)?'<button class="kat-stm" data-kat="__sel" aria-pressed="'+(S.kat==="__sel")+'">🖨 SELEKCIJSKE'+(selBroj()?' <b>'+selBroj()+'</b>':'')+'</button>':'')+kats.map(k=>'<button data-kat="'+esc(k)+'" aria-pressed="'+(S.kat===k)+'">'+esc(k)+'</button>').join("")+'</div>';
   const pk=a=>{const w=String(a.naziv).trim().split(/\s+/);return w.length>2?(a.kategorija||"Ostalo")+"|"+w.slice(0,2).join(" "):""},cnt={};L.forEach(a=>{const k=pk(a);if(k)cnt[k]=(cnt[k]||0)+1});
   if(AF)h+='<div class="akc-fil">🏷 Prikazani su artikli iz akcije <button class="btn sm" data-akcfx>Prikaži sve artikle</button></div>';
   if(S.kat==="__sel")return h+selKartica()+(S.stmPop?stmPopHtml():"");
@@ -679,7 +680,7 @@ const jeFarm=a=>/OKRUGLA ZA FARME|FARMSK/i.test(a?.naziv||"");
 document.addEventListener("input",e=>{if(e.target.dataset?.farma===undefined)return;S.farma=e.target.value.toUpperCase();ls.set("glNarFarma_"+S.kid,S.farma)});
 function stmBroj(k){const x=STAMPA.find(z=>z.k===k),a=x&&stmIzbor(x).a;return a?brLista(S.br?.[stmBr(x,a)]).length:0}
 function selBroj(){return STAMPA.filter(x=>x.sel).reduce((s,x)=>s+stmBroj(x.k),0)}
-function selKartica(){return '<div class="card sel-k"><h3>🖨 Selekcijske markice</h3><p class="note" style="margin:0 0 8px">Izaberite vrstu i upišite brojeve tačno kako treba da budu odštampani.</p>'+STAMPA.filter(x=>x.sel).map(x=>{const a=stmIzbor(x).a;if(!a)return"";const n=stmBroj(x.k),c=cenaOf(a);return '<div class="sel-r">'+(a.slika?'<img class="sel-img" src="'+esc(a.slika)+'" alt="'+esc(prik(a.naziv))+'" data-uvec>':'<span class="sel-img prazno">🏷</span>')+'<span><b>'+esc(x.t.replace(/^Selekcijske /,"").replace(/^za /,"").replace(/^./,m=>m.toUpperCase()))+'</b><small>'+esc(prik(a.naziv))+(c?' · '+esc(din(c))+' / kom':'')+(x.farm?' · sa nazivom farme':'')+'</small></span><button class="btn sm'+(n?' pri':'')+'" data-stm="'+x.k+'">🖨 '+(n?n+' brojeva':'Upiši brojeve')+'</button></div>'}).join("")+'</div>'}
+function selKartica(){return '<div class="card sel-k"><h3>🖨 Selekcijske markice</h3><p class="note" style="margin:0 0 8px">Izaberite vrstu i upišite brojeve tačno kako treba da budu odštampani.</p>'+STAMPA.filter(x=>x.sel).map(x=>{const a=stmIzbor(x).a;if(!a)return'<div class="sel-r nema"><span class="sel-img prazno">🏷</span><span><b>'+esc(x.t.replace(/^Selekcijske /,"").replace(/^za /,"").replace(/^./,m=>m.toUpperCase()))+'</b><small>uskoro – pitajte Greenlab</small></span></div>';const n=stmBroj(x.k),c=cenaOf(a);return '<div class="sel-r">'+(a.slika?'<img class="sel-img" src="'+esc(a.slika)+'" alt="'+esc(prik(a.naziv))+'" data-uvec>':'<span class="sel-img prazno">🏷</span>')+'<span><b>'+esc(x.t.replace(/^Selekcijske /,"").replace(/^za /,"").replace(/^./,m=>m.toUpperCase()))+'</b><small>'+esc(prik(a.naziv))+(c?' · '+esc(din(c))+' / kom':'')+(x.farm?' · sa nazivom farme':'')+'</small></span><button class="btn sm'+(n?' pri':'')+'" data-stm="'+x.k+'">🖨 '+(n?n+' brojeva':'Upiši brojeve')+'</button></div>'}).join("")+'</div>'}
 function stmPopHtml(){const sk=S.stmK||"",x=stampaHtml(sk);if(!x)return"";return '<div class="stm-bg" data-stmx="bg"><div class="stm-pop" role="dialog" aria-modal="true" aria-label="Štampa markica"><div class="stm-ph"><b>🖨 '+esc((STAMPA.find(z=>z.k===sk)||{t:"Brojevi markica za štampu"}).t)+'</b><button type="button" data-stmx="x" aria-label="Zatvori">×</button></div><div class="stm-pb">'
   +'<ol class="stm-up"><li><b>Izaberite vrstu markice</b> (ako ih ima više).</li><li><b>Upišite broj</b> u prazan red i pritisnite <b>Enter</b> – otvara se sledeći red.<br><small>Ceo spisak možete i <b>zalepiti</b> iz Excela ili poruke (Ctrl+V u prvi red).</small></li><li>Brojeve pišite <b>tačno kako se štampaju, sa nulama na početku</b>. Pogrešan red obrišite sa <b>×</b>.</li><li>Pritisnite <b>✓ Gotovo</b>. Markice su u korpi – pošaljite narudžbu kao i obično.</li></ol>'
   +x.replace('<details class="card stm"','<details class="card stm" open')+'<div style="text-align:right;margin-top:10px"><button type="button" class="btn pri" data-stmx="x">✓ Gotovo</button></div></div></div></div>'}
@@ -863,5 +864,5 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
   const br=decodeURIComponent(a.getAttribute("href").slice(4));if(br)glPozovi(br,a.dataset.ime||"")},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("glPoziv")?.remove()});
 </script>
-<script src="../zajednicko/gl-trazi.js?v=1796934848"></script><script src="../zajednicko/gl-osvezi.js?v=1796934848"></script></body>
+<script src="../zajednicko/gl-trazi.js?v=1796935332"></script><script src="../zajednicko/gl-osvezi.js?v=1796935332"></script></body>
 </html>
