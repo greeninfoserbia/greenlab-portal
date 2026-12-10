@@ -26,10 +26,10 @@ const MK_TIPOVI=[
  {id:"sel_okrugle",naziv:"Selekcijske – okrugle",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:2,samoSlova:true},
   fajl:"Okrugle.stampa.xls",list:"STAMPA",po:9,poFiks:true,pref:"S",cif:4,kol:["2","4"],vr:(b,s)=>[s,b]},
  /* 9.12.2026: okrugle za farme – tri reda: FARMA (fiksno), naziv farme do 8 znakova, broj 4 cifre; samo muške, 9 na kalupu */
- {id:"sel_okrugle_farme",naziv:"Selekcijske – okrugle selekcijske",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,tri:8,centar:true,pred1:"FARMA"},
-  fajl:"Okrugle_farme.stampa.xls",list:"STAMPA",po:9,poFiks:true,pref:"S",cif:4,kol:["8","10","4"],vr:(b,s)=>mkSelTri(s,b)},
- {id:"sel_c76",naziv:"Selekcijske – C-76",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,tri:8,centar:true},
-  fajl:"C76_stampa.xls",list:"STAMPA",po:6,poFiks:true,ponovi:2,goreDole:true,pref:"S",cif:4,kol:["8","10","4"],vr:(b,s)=>mkSelTri(s,b)},
+ {id:"sel_okrugle_farme",naziv:"Selekcijske – okrugle selekcijske",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,centar:true},
+  fajl:"Okrugle_farme.stampa.xls",list:"STAMPA",po:9,poFiks:true,pref:"S",cif:4,kol:["10","4"],vr:(b,s)=>[mkSelCentar(s,10),b]},
+ {id:"sel_c76",naziv:"Selekcijske – C-76",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:10,centar:true},
+  fajl:"C76_stampa.xls",list:"STAMPA",po:6,poFiks:true,ponovi:2,goreDole:true,pref:"S",cif:4,kol:["10","4"],vr:(b,s)=>[mkSelCentar(s,10),b]},
  {id:"sel_trakaste",naziv:"Selekcijske – trakaste",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:2},
   fajl:"STAMPA_TRAKASTA.xls",list:"STAMPA",get po(){return mkSelPo(this.id)},pref:"S",cif:4,kol:["2","4"],vr:(b,s)=>[s,b]},
 ];
