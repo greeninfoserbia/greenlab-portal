@@ -9,7 +9,7 @@ const MK_TIPOVI=[
  {id:"goveda_stampa",naziv:"Goveda – prvo obeležavanje",vrsta:"Goveda",izvor:"uprava",kontingent:true,poFajlu:500,prefiks:"GOVEDA",ponovi:2,
   fajl:"Goveda_stampa.xls",list:"STAMPA",po:2,pref:"D",cif:10,kol:["DRZ","6","4","BAR","CEO"],vr:b=>["RS",b.slice(0,6),b.slice(6),"068800"+b+"07","RS"+b]},
  {id:"ovce_stampa",naziv:"Ovce – prvo obeležavanje",vrsta:"Ovce",izvor:"uprava",kontingent:true,poFajlu:1200,prefiks:"OVCE",
-  fajl:"Ovce_stampa.xls",list:"Sheet1",po:4,pref:"PAR",cif:9,kol:["CEO","5","4","BAR"],vr:b=>[b,b.slice(0,5),b.slice(5),"173"+b]},
+  fajl:"Ovce_stampa.xls",list:"Sheet1",po:8,ponovi:2,pref:"M",cif:9,kol:["5","4","BAR"],vr:b=>[b.slice(0,5),b.slice(5),"173"+b]}, /* 10.12.2026 (Vladimir): kalup 4 para – svaki broj 2 puta zaredom; gornja ploča levo→desno (M1–M4), pa donja (M5–M8); kolone M1_5, M1_4, M1_BAR … */
  {id:"svinje_stampa",naziv:"Svinje",vrsta:"Svinje",izvor:"uprava",kontingent:true,poFajlu:2000,prefiks:"SVINJE",
   fajl:"Svinje_stampa.xls",list:"STAMPA",po:6,pref:"S",cif:9,kol:["5","4","BAR"],vr:b=>[b.slice(0,5),b.slice(5),b]},
  {id:"svinje_zute",naziv:"Svinje žute – privatna gazdinstva",vrsta:"Svinje",izvor:"uprava",kontingent:true,poFajlu:10000,prefiks:"SVINJE_ZUTE",boja:true,
