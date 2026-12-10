@@ -773,6 +773,7 @@ async function mkMejl(t,sel){if(!sel.length){toast("Čekirajte fajl");return}
     const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,t.list);const ime=String(f.ime||t.fajl).replace(/[.]xlsx?$/i,"")+".xls";
     return new File([X.write(wb,{bookType:"biff8",type:"array"})],ime,{type:"application/vnd.ms-excel"})});
   const nasl="Markice – "+(F.length===1?F[0].name:F.length+" fajla"),tekst="U prilogu: "+F.map(x=>x.name).join(", ")+MK_NL+MK_NL+"Greenlab";
+  {const g=await glPokusajGmail(MK_MEJL,nasl,tekst,F);if(g===true||g==="odustao")return}
   try{await navigator.clipboard.writeText(MK_MEJL)}catch(e){}
   const dodir=matchMedia("(pointer:coarse)").matches;
   if(dodir&&navigator.canShare&&navigator.canShare({files:F})){try{await navigator.share({files:F,title:nasl,text:tekst});toast("Adresa "+MK_MEJL+" je kopirana – nalepite je u polje Za");return}catch(e){if(e&&e.name==="AbortError")return}}
@@ -844,8 +845,9 @@ async function mkZMejl(k,z){const f=z.fajlId?(S.mk.fajlovi||[]).find(x=>x.id===z
   const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,"BROJEVI");const ime=("Brojevi_"+String(k.naziv).replace(/[^A-Za-z0-9ČĆŽŠĐčćžšđ]+/g,"_")+"_"+(z.vrsta||"")+"_"+mkZCif(z.od)+"-"+mkZCif(z.do)).replace(/[^A-Za-z0-9ČĆŽŠĐčćžšđ_-]+/g,"_")+".xls";
   const fl=new File([X.write(wb,{bookType:"biff8",type:"array"})],ime,{type:"application/vnd.ms-excel"});
   const nasl="Brojevi markica – "+(z.vrsta||"")+" "+z.od+" – "+z.do,tekst="Poštovani,"+MK_NL+MK_NL+"u prilogu su brojevi markica: "+(z.vrsta||"")+", "+z.od+" – "+z.do+" ("+mkBr(L.length)+" kom)."+MK_NL+MK_NL+"Greenlab";
-  try{await navigator.clipboard.writeText(z.mejl||"")}catch(e){}
-  let ok=false;if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[fl]})){try{await navigator.share({files:[fl],title:nasl,text:tekst});ok=true}catch(e){if(e&&e.name==="AbortError")return}}
+  const g=await glPokusajGmail(z.mejl||"",nasl,tekst,[fl]);if(g==="odustao")return;
+  let ok=g===true;if(!ok)try{await navigator.clipboard.writeText(z.mejl||"")}catch(e){}
+  if(!ok)if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[fl]})){try{await navigator.share({files:[fl],title:nasl,text:tekst});ok=true}catch(e){if(e&&e.name==="AbortError")return}}
   if(!ok){const a=document.createElement("a");a.href=URL.createObjectURL(fl);a.download=ime;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
     window.open("https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(z.mejl||"")+"&su="+encodeURIComponent(nasl)+"&body="+encodeURIComponent(tekst),"_blank");
     alert("Fajl "+ime+" je preuzet."+MK_NL+MK_NL+"Otvoren je Gmail za "+(z.mejl||"")+" – prevucite fajl u mejl i pošaljite.")}
@@ -878,15 +880,43 @@ const mkZIsti=(a,b)=>a&&b&&a.pre===b.pre&&a.w===b.w&&a.kon===b.kon;
 function mkZPar(od,dd,tip){let a=mkZP(od,tip),b=mkZP(dd,tip);if(!mkZIsti(a,b)){a=mkZP(od,tip,1);b=mkZP(dd,tip,1)}return[a,b]}
 function mkZBroj(od,dd,tip){const[a,b]=mkZPar(od,dd,tip);if(!mkZIsti(a,b))return 0;const n=b.ser-a.ser+1n;return n>0n&&n<1000000n?Number(n):0}
 function mkZNiz(od,dd,tip){const a=mkZPar(od,dd,tip)[0],n=mkZBroj(od,dd,tip);if(!n||n>100000)return[];const L=[];
-  for(let i=0;i<n;i++){const ser=String(a.ser+BigInt(i)).padStart(a.w,"0");L.push(a.kon?a.pre+brKontrola(ser)+ser:a.pre+ser)}return L}
+  for(let i=0;i<n;i++){const ser=String(a.ser+BigInt(i)).padStart(a.w,"0");L.push(a.kon?(/^RS[A-Z]$/.test(a.pre)?"RS "+a.pre.slice(2):a.pre)+brKontrola(ser)+ser:a.pre+ser)}return L}
 function mkZPreklop(x,y){const[a1,a2]=mkZPar(x.od,x.do,x.tip),[b1,b2]=mkZPar(y.od,y.do,y.tip);if(!mkZIsti(a1,b1)||!a2||!b2)return false;return a1.ser<=b2.ser&&b1.ser<=a2.ser}
 function mkZSadrzi(z,q){const[a,b]=mkZPar(z.od,z.do,z.tip),c=mkZP(q,z.tip,a&&!a.kon);if(!a||!b||!c||c.w!==a.w||c.kon!==a.kon||(c.pre&&a.pre&&c.pre!==a.pre))return false;return a.ser<=c.ser&&c.ser<=b.ser}
 
 /* brojevi raspona iz postojećih fajlova iste vrste (goveda/ovce/svinje) – „brojevi se ne računaju, nego prenose“;
-   ako ih nema dovoljno: ovce/goveda se računaju (kontrolna cifra), svinje ostaju kako su nađene */
+   ako ih nema dovoljno – računaju se (kontrolna cifra) */
 function mkZIzFajlova(z){const fam=String(z.tip||"").split("_")[0],n=num(z.n)||mkZBroj(z.od,z.do,z.tip),S1=new Set(),L=[];
-  (S.mk.fajlovi||[]).filter(f=>String(f.tip||"").split("_")[0]===fam).forEach(f=>(f.brojevi||[]).forEach(b=>{if(!S1.has(b)&&mkZSadrzi(z,b)){S1.add(b);L.push(b)}}));
+  ((S.mk&&S.mk.fajlovi)||[]).filter(f=>String(f.tip||"").split("_")[0]===fam).forEach(f=>(f.brojevi||[]).forEach(b=>{if(!S1.has(b)&&mkZSadrzi(z,b)){S1.add(b);L.push(b)}}));
   L.sort((a,b)=>{const x=mkZP(a,z.tip),y=mkZP(b,z.tip);return x&&y?(x.ser<y.ser?-1:x.ser>y.ser?1:0):0});
-  if(L.length>=n)return L;if(fam!=="svinje")return mkZNiz(z.od,z.do,z.tip);
-  if(!L.length){toast("Brojevi ovog raspona nisu nađeni u fajlovima – za svinje ih program ne računa");return[]}
-  toast("U fajlovima je nađeno "+mkBr(L.length)+" od "+mkBr(n)+" brojeva – šalje se ono što je nađeno");return L}
+  return L.length>=n?L:mkZNiz(z.od,z.do,z.tip)} /* kontrolna cifra je ista za goveda, ovce i svinje (Luhn nad „71“+8 cifara – provereno na 50.000 brojeva svinja 10.12.2026) */
+
+/* ===== 10.12.2026: direktno slanje mejla SA PRILOGOM preko Gmail-a (Gmail API, dozvola gmail.send).
+   Prijava Google nalogom ide u posebnoj Firebase instanci („gmail“) – glavna prijava u aplikaciju se ne menja.
+   Token važi ~1 sat (sessionStorage). Ako Google prijava ili Gmail API nisu uključeni u Firebase/Google Cloud – vraća false
+   i program radi kao ranije (preuzme fajl i otvori Gmail). */
+function glB64(u8){let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
+const glB64t=t=>glB64(new TextEncoder().encode(t));
+async function glGmailToken(nov){try{const o=JSON.parse(sessionStorage.getItem("glGm")||"null");if(!nov&&o&&o.t&&o.do>Date.now()+60000)return o.t}catch(e){}
+  let a;try{a=firebase.app("gmail")}catch(e){a=firebase.initializeApp(firebase.app().options,"gmail")}
+  const p=new firebase.auth.GoogleAuthProvider();p.addScope("https://www.googleapis.com/auth/gmail.send");p.setCustomParameters({prompt:nov?"consent":"select_account"});
+  const r=await a.auth().signInWithPopup(p),t=r&&r.credential&&r.credential.accessToken;if(!t)throw new Error("Google nije dao dozvolu za slanje");
+  sessionStorage.setItem("glGm",JSON.stringify({t,do:Date.now()+50*60000,ko:r.user&&r.user.email||""}));return t}
+async function glGmailSalji(to,naslov,tekst,files){
+  const NL2=String.fromCharCode(13,10),gr="glgr"+Date.now().toString(36);
+  let raw="To: "+to+NL2+"Subject: =?UTF-8?B?"+glB64t(naslov)+"?="+NL2+"MIME-Version: 1.0"+NL2+"Content-Type: multipart/mixed; boundary=\""+gr+"\""+NL2+NL2
+   +"--"+gr+NL2+"Content-Type: text/plain; charset=UTF-8"+NL2+"Content-Transfer-Encoding: base64"+NL2+NL2+glB64t(tekst)+NL2;
+  for(const f of files){const b=glB64(new Uint8Array(await f.arrayBuffer())).replace(/.{76}/g,"$&"+NL2);
+    raw+="--"+gr+NL2+"Content-Type: "+(f.type||"application/octet-stream")+"; name=\"=?UTF-8?B?"+glB64t(f.name)+"?=\""+NL2+"Content-Disposition: attachment; filename=\"=?UTF-8?B?"+glB64t(f.name)+"?=\""+NL2+"Content-Transfer-Encoding: base64"+NL2+NL2+b+NL2}
+  raw+="--"+gr+"--";const enc=btoa(unescape(encodeURIComponent(raw))).replace(/[+]/g,"-").replace(/[/]/g,"_").replace(/=+$/,"");
+  const posl=async t=>fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({raw:enc})});
+  let t=await glGmailToken(false),r=await posl(t);if(r.status===401){t=await glGmailToken(true);r=await posl(t)}
+  if(!r.ok){let m="";try{m=(await r.json()).error.message}catch(e){}throw new Error("Gmail: "+r.status+" "+m)}return true}
+/* pokušaj direktnog slanja; vraća true ako je poslato */
+async function glPokusajGmail(to,naslov,tekst,files){if(!to)return false;if(localStorage.getItem("glGmIskljuceno")==="1")return false;
+  try{toast("Šaljem mejl na "+to+"…");await glGmailSalji(to,naslov,tekst,files);toast("✓ Poslato na "+to+" (prilog: "+files.map(f=>f.name).join(", ")+")");return true}
+  catch(e){const k=String(e&&(e.code||"")),m=String(e&&e.message||e);console.warn("gmail",e);
+    if(/popup-closed|cancelled-popup/.test(k))return"odustao";
+    if(/operation-not-allowed|unauthorized-domain|configuration-not-found/.test(k)||/has not been used|disabled|accessNotConfigured|403/.test(m)){
+      alert("Direktno slanje sa prilogom još nije uključeno ("+(k||m).slice(0,120)+")."+MK_NL+MK_NL+"Sada će se fajl preuzeti i otvoriti Gmail – prevucite fajl u mejl."+MK_NL+"Za uključivanje: Podešavanje direktnog slanja – Claude zna korake.");return false}
+    alert("Slanje nije uspelo: "+m.slice(0,200)+MK_NL+MK_NL+"Fajl će se preuzeti i otvoriće se Gmail.");return false}}
