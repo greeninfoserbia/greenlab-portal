@@ -9,7 +9,7 @@ const MK_TIPOVI=[
  {id:"goveda_stampa",naziv:"Goveda – prvo obeležavanje",vrsta:"Goveda",izvor:"uprava",kontingent:true,poFajlu:500,prefiks:"GOVEDA",ponovi:2,
   fajl:"Goveda_stampa.xls",list:"STAMPA",po:2,pref:"D",cif:10,kol:["DRZ","6","4","BAR","CEO"],vr:b=>["RS",b.slice(0,6),b.slice(6),"068800"+b+"07","RS"+b]},
  {id:"ovce_stampa",naziv:"Ovce – prvo obeležavanje",vrsta:"Ovce",izvor:"uprava",kontingent:true,poFajlu:1200,prefiks:"OVCE",
-  fajl:"Ovce_stampa.xls",list:"Sheet1",po:8,ponovi:2,pref:"M",cif:9,kol:["5","4","BAR"],vr:b=>[b.slice(0,5),b.slice(5),"173"+b]}, /* 10.12.2026 (Vladimir): kalup 4 para – svaki broj 2 puta zaredom; gornja ploča levo→desno (M1–M4), pa donja (M5–M8); kolone M1_5, M1_4, M1_BAR … */
+  fajl:"Ovce_stampa.xls",list:"Sheet1",po:4,pref:"M",kolPref:{CEO:"PAR"},cif:9,kol:["CEO","5","4","BAR"],vr:b=>[b,b.slice(0,5),b.slice(5),"173"+b]}, /* 10.12.2026 Vladimirova tabela koja radi: 4 broja u redu, svaki broj jednom; kolone PAR1_CEO, M1_5, M1_4, M1_BAR … PAR4_CEO, M4_5, M4_4, M4_BAR; slovo I je u kalupu */
  {id:"svinje_stampa",naziv:"Svinje",vrsta:"Svinje",izvor:"uprava",kontingent:true,poFajlu:2000,prefiks:"SVINJE",
   fajl:"Svinje_stampa.xls",list:"STAMPA",po:6,pref:"S",cif:9,kol:["5","4","BAR"],vr:b=>[b.slice(0,5),b.slice(5),b]},
  {id:"svinje_zute",naziv:"Svinje žute – privatna gazdinstva",vrsta:"Svinje",izvor:"uprava",kontingent:true,poFajlu:10000,prefiks:"SVINJE_ZUTE",boja:true,
@@ -21,7 +21,7 @@ const MK_TIPOVI=[
  {id:"goveda_duplikati_bez_II",naziv:"Goveda – selekcijske (bez II)",vrsta:"Goveda",izvor:"klijenti",
   fajl:"Goveda_duplikati_bez_II.xls",list:"STAMPA",po:2,pref:"D",cif:10,kol:["DRZ","6","4","BAR","CEO"],vr:b=>["RS",b.slice(0,6),b.slice(6),"068800"+b+"07","RS"+b]},
  {id:"ovce_duplikati",naziv:"Ovce – duplikati",vrsta:"Ovce",izvor:"klijenti",
-  fajl:"Ovce_duplikati.xls",list:"STAMPA",po:8,pref:"M",cif:9,slovo:true,kol:["SLOVO","CEO","5","4","BAR"],vr:(b,s)=>[s,b,b.slice(0,5),b.slice(5),"173"+b]}, /* slovo je promenljivo (I, H, K…) i broj markica kako je naručeno – iz spiska */
+  fajl:"Ovce_duplikati.xls",list:"Sheet1",po:4,pref:"M",kolPref:{CEO:"PAR"},cif:9,slovo:true,kol:["CEO","5","4","BAR"],vr:(b,s)=>[b,b.slice(0,5),b.slice(5),"173"+b]}, /* 10.12.2026 Vladimir: isti raspored kao Ovce_stampa (PARn_CEO, Mn_5, Mn_4, Mn_BAR) */ /* slovo je promenljivo (I, H, K…) i broj markica kako je naručeno – iz spiska */
  /* 9.12.2026: selekcijske markice – štampa u dva reda; parametri se zadaju u Radnom fajlu (nema unosa tabela) */
  {id:"sel_okrugle",naziv:"Selekcijske – okrugle",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:2,samoSlova:true},
   fajl:"Okrugle.stampa.xls",list:"STAMPA",po:9,poFiks:true,pref:"S",cif:4,kol:["2","4"],vr:(b,s)=>[s,b]},
@@ -35,7 +35,8 @@ const MK_TIPOVI=[
 ];
 /* gornji red kraći od 10 znakova: dopuni razmacima levo i desno → tekst na sredini, slova iste širine kao kad ima svih 10 */
 /* sve kolone jednog reda tabele: S1_10, S1_4, S2_10, S2_4 … (koliko markica u redu × kolone jedne markice) */
-function mkKolSve(t){const o=[];for(let j=1;j<=t.po;j++)t.kol.forEach(k=>o.push(t.pref+j+"_"+k));return o.join(", ")}
+const mkKolIme=(t,i,k)=>((t.kolPref&&t.kolPref[k])||t.pref)+i+"_"+k;
+function mkKolSve(t){const o=[];for(let j=1;j<=t.po;j++)t.kol.forEach(k=>o.push(mkKolIme(t,j,k)));return o.join(", ")}
 /* tri reda: s = "1. red¦2. red" → [1. red na sredini 8, 2. red na sredini 10, broj] */
 function mkSelTri(s,b){const q=String(s).split("¦");return q.length>1?[mkSelCentar(q[0],8),mkSelCentar(q[1],10),b]:[mkSelCentar("",8),mkSelCentar(q[0],10),b]}
 function mkSelCentar(t,n){t=String(t||"");const p=Math.max(0,n-t.length),l=Math.floor(p/2);return " ".repeat(l)+t+" ".repeat(p-l)}
@@ -142,10 +143,10 @@ const mkRazdvoji=(t,k)=>{if(t.sel){const i=String(k).lastIndexOf("|");return i<0
 // ---------- tabela za laser ----------
 function mkRedovi(t,brojevi){
   /* C-76: 3 para na kalupu – gore ženske (pozicije 1–3), dole muške (4–6), isti broj iznad i ispod */
-  if(t.goreDole){const H=[];for(let i=1;i<=t.po;i++)t.kol.forEach(k=>H.push(t.pref+i+"_"+k));const pr=H.map(()=>" "),rows=[H,pr.slice()],n=t.po/2,Z=brojevi.map(k=>mkRazdvoji(t,k));
+  if(t.goreDole){const H=[];for(let i=1;i<=t.po;i++)t.kol.forEach(k=>H.push(mkKolIme(t,i,k)));const pr=H.map(()=>" "),rows=[H,pr.slice()],n=t.po/2,Z=brojevi.map(k=>mkRazdvoji(t,k));
     for(let i=0;i<Z.length;i+=n){const g=[];for(let j=0;j<n;j++){const z=Z[i+j];g.push(...(z?t.vr(z.b,z.s):t.kol.map(()=>" ")))}rows.push([...g,...g])}rows.push(pr.slice());return rows}
   const zap=[];brojevi.forEach(k=>{for(let i=0;i<(t.ponovi||1);i++)zap.push(mkRazdvoji(t,k))});
-  const H=[];for(let i=1;i<=t.po;i++)t.kol.forEach(k=>H.push(t.pref+i+"_"+k));
+  const H=[];for(let i=1;i<=t.po;i++)t.kol.forEach(k=>H.push(mkKolIme(t,i,k)));
   const prazan=H.map(()=>" "),rows=[H,prazan.slice()];
   // duplikati goveda (matrica sa lasera): par (isti broj 2× – EARTAG_TYPE 2) uvek ceo red D1=D2; pojedinačni se slažu po dva u red
   if(t.po===2&&!t.ponovi){let cek=null;for(let i=0;i<zap.length;i++){const z=zap[i],sl=zap[i+1];
@@ -470,7 +471,7 @@ function mkCrtajProveru(){
   p.zap=mkPoBroju(t,p.izbaceno?p.zapBez0:p.zap0);p.zapBez=mkPoBroju(t,p.zapBez0);
   const ist=mkIstorija(t),raz=[...new Set(p.zap)],vec=raz.filter(k=>ist.has(k));
   if(!p.zap.length&&!p.greske.length)p.greske.push("U spisku nije pronađen nijedan broj za „"+t.naziv+"“. Da li je izabrana prava vrsta markica?");
-  const H=[];for(let i=1;i<=t.po;i++)t.kol.forEach(k=>H.push(t.pref+i+"_"+k));const r1=mkRedovi(t,p.zap.slice(0,t.po))[2]||[];
+  const H=[];for(let i=1;i<=t.po;i++)t.kol.forEach(k=>H.push(mkKolIme(t,i,k)));const r1=mkRedovi(t,p.zap.slice(0,t.po))[2]||[];
   const sledBR=(()=>{let n=1;(S.mk.fajlovi||[]).filter(f=>f.tip===t.id).forEach(f=>{const m=String(f.ime).match(/_BR(\d+)_/i);if(m)n=Math.max(n,+m[1]+1)});return n})();
   const markica=p.zap.length*(t.ponovi||1);
   let h='<div class="sec"><h3>3. Provera: '+esc(p.izvor)+'</h3>'+mkPlocice([[mkBr(raz.length),"Različitih brojeva"],[mkBr(markica),"Markica"],[mkBr(Math.ceil(markica/t.po)),"Redova u tabeli"],[esc(p.zap[0]||"–"),"Prvi"],[esc(p.zap[p.zap.length-1]||"–"),"Poslednji"]]);
@@ -626,7 +627,7 @@ async function mkUvoz(files){
   const X=await mkXlsx();let ok=0;const los=[];
   for(const f of files){try{
     const wb=X.read(await f.arrayBuffer(),{type:"array"}),rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:""}),H=JSON.stringify(rows[0]||[]);
-    const kand=MK_TIPOVI.filter(t=>{const h=[];for(let i=1;i<=t.po;i++)t.kol.forEach(k=>h.push(t.pref+i+"_"+k));return JSON.stringify(h)===H});
+    const kand=MK_TIPOVI.filter(t=>{const h=[];for(let i=1;i<=t.po;i++)t.kol.forEach(k=>h.push(mkKolIme(t,i,k)));return JSON.stringify(h)===H});
     const n=f.name.toLowerCase();let t=kand.find(t=>t.kontingent&&new RegExp(t.prefiks+"_\\d{4}_BR","i").test(f.name))||kand.filter(t=>n.includes(t.fajl.replace(".xls","").toLowerCase())).sort((a,b)=>b.fajl.length-a.fajl.length)[0]||(kand.length===1?kand[0]:null);
     if(!t){los.push(f.name+" (ne znam vrstu – kolone: "+(rows[0]||[]).slice(0,3).join(",")+"…)");continue}
     const L=[];for(let i=2;i<rows.length;i++)for(let j=0;j<t.po;j++){const c=rows[i].slice(j*t.kol.length,(j+1)*t.kol.length);if(c.every(x=>String(x).trim()===""))continue;const g=k=>String(c[t.kol.indexOf(k)]||"");
