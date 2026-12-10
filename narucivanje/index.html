@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="sr">
 <head>
-<meta charset="utf-8"><meta name="gl-verzija" content="1796933785">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796933793">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Greenlab – Poručivanje</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="apple-touch-icon" href="ikona-192.png">
@@ -544,7 +544,7 @@ async function popPosalji(){const t=document.getElementById("cpTx"),tx=String(t?
 const UPUT_KL=[
  ["1. Kako otvoriti aplikaciju",`<ol><li>Aplikacija se <b>ne preuzima</b>. Radi sa linka: <b>https://greeninfoserbia.github.io/greenlab-portal/narucivanje/</b></li><li>Da biste je imali kao ikonu na telefonu: na <b>Android</b> telefonu, u Chrome-u pritisnite ⋮ (gore desno) → <b>Dodaj na početni ekran</b> (ili „Instaliraj aplikaciju“). Na <b>iPhone</b>-u, u Safari-ju pritisnite dugme za deljenje (kvadrat sa strelicom) → <b>Dodaj na početni ekran</b>.</li><li>Posle toga aplikaciju otvarate dodirom na ikonu Greenlab.</li></ol>`],
  ["2. Prvi put – nalog",`<ol><li>Pritisnite <b>Nemam nalog – prijavi se</b>.</li><li>Upišite naziv farme ili ime i prezime, mesto, telefon, mejl i lozinku (najmanje 6 znakova), pa pritisnite <b>Pošalji zahtev</b>.</li><li>Greenlab odobrava pristup, obično isti dan.</li><li>Posle odobrenja prijavite se mejlom i lozinkom.</li><li>Prvi put aplikacija pita <b>Ko koristi aplikaciju?</b> Upišite osobe koje poručuju. Posle svako bira svoje ime, pa Greenlab zna ko je poslao porudžbinu.</li></ol>`],
- ["3. Kako poručiti",`<ol><li>Dole izaberite <b>Poruči</b>.</li><li>Izaberite grupu (Zamrznuto seme, Identifikacija, Aplikatori…) ili ukucajte naziv u pretragu.</li><li>Količinu menjate dugmićima <b>+</b> i <b>−</b> ili je upišete.</li><li>Dole pritisnite <b>Naruči ›</b>, proverite spisak, izaberite da li je hitno, po želji upišite napomenu i pritisnite <b>✓ Potvrdi narudžbu</b>.</li><li>Cene u cenovniku su po komadu, bez PDV-a i bez rabata. Konačan iznos je na fakturi.</li><li></li></ol>`],
+ ["3. Kako poručiti",`<ol><li>Dole izaberite <b>Poruči</b>.</li><li>Izaberite grupu (Zamrznuto seme, Identifikacija, Aplikatori…) ili ukucajte naziv u pretragu.</li><li>Količinu menjate dugmićima <b>+</b> i <b>−</b> ili je upišete.</li><li>Markice sa brojevima: gore pritisnite narandžasto dugme <b>🖨 DUPLIKAT OVCE</b> ili <b>🖨 SELEKCIJSKE</b> (C-76, okrugle, okrugle za farme, trakaste, goveda) i upišite brojeve tačno kako treba da budu odštampani, sa nulama na početku. Za okrugle za farme upišite i naziv farme.</li><li>Dole pritisnite <b>Naruči ›</b>, proverite spisak, izaberite da li je hitno, po želji upišite napomenu i pritisnite <b>✓ Potvrdi narudžbu</b>.</li><li>Cene u cenovniku su po komadu, bez PDV-a i bez rabata. Konačan iznos je na fakturi.</li><li></li></ol>`],
  ["4. Status porudžbine",`<ol><li>Dole izaberite <b>Status</b>.</li><li>Za svaku porudžbinu se vidi gde je: <b>Primljeno</b> (plavo) → <b>Spakovano</b> (žuto) → <b>Na putu</b> (narandžasto) → <b>Dostavljeno</b> (zeleno).</li></ol>`],
  ["5. Kad roba stigne – broj otpremnice",`<ol><li>Gore se pojavi žuta traka <b>Upišite broj otpremnice</b>.</li><li>Dodirnite je, upišite broj sa otpremnice koju ste dobili uz robu i pritisnite <b>Pošalji</b>.</li><li>Time potvrđujete da je roba stigla, i isporuka se zatvara.</li></ol>`],
  ["6. Poruke Greenlab-u",`<ol><li>Dole desno, u svakoj kartici, stoji zelena traka <b>💬 Poruke Greenlab-u</b>. Dodirnite je, napišite poruku i pritisnite <b>Pošalji</b>.</li><li>Dugme <b>⤢</b> pravi prozor većim, a <b>×</b> ga skuplja.</li><li>Kad vam odgovorimo, telefon se oglasi i prozor sa porukom se sam otvori.</li></ol>`],
@@ -833,5 +833,5 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
   const br=decodeURIComponent(a.getAttribute("href").slice(4));if(br)glPozovi(br,a.dataset.ime||"")},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("glPoziv")?.remove()});
 </script>
-<script src="../zajednicko/gl-trazi.js?v=1796933785"></script><script src="../zajednicko/gl-osvezi.js?v=1796933785"></script></body>
+<script src="../zajednicko/gl-trazi.js?v=1796933793"></script><script src="../zajednicko/gl-osvezi.js?v=1796933793"></script></body>
 </html>
