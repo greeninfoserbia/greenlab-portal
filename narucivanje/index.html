@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="sr">
 <head>
-<meta charset="utf-8"><meta name="gl-verzija" content="1796930937">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796931053">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Greenlab – Poručivanje</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="apple-touch-icon" href="ikona-192.png">
@@ -445,10 +445,10 @@ const korpaSnimi=()=>{ls.set("glNarKorpa_"+S.kid,JSON.stringify(S.korpa));ls.set
 // markice koje Greenlab štampa po brojevima: selekcijske markice za goveda i duplikati za ovce (Vladimir, 5.12.2026)
 // (MARKICA GOVEDA DUPLIKAT je običan artikal – duplikate za goveda klijenti poručuju u bazi Uprave za veterinu)
 const STAMPA=[{k:"goveda",t:"Selekcijske markice za goveda",iz:a=>/^SELEKCIJSKA MARKICA/i.test(a?.naziv||"")&&/GOVED/i.test(a?.naziv||""),def:/ULTRA GOVEDA/i},{k:"ovce",t:"Duplikati markica za ovce",iz:a=>/OVCE DUPLIKAT/i.test(a?.naziv||""),def:/./}];
-const jeStampa=a=>!!a&&STAMPA.some(x=>x.iz(a));
+const jeStampa=a=>!!a&&STAMPA.some(x=>x.iz(a)),stmKey=a=>(STAMPA.find(x=>x.iz(a))||{}).k||"";
 function stmIzbor(x){const L=S.art.filter(a=>zaProdaju(a)&&x.iz(a)).sort((a,b)=>String(a.naziv).localeCompare(String(b.naziv),"sr"));if(!L.length)return{L,a:null};
   const iz=S.stmIzb?.[x.k],a=L.find(a=>a.naziv===iz)||L.find(a=>brLista(S.br?.[a.naziv]).length)||L.find(a=>x.def.test(a.naziv))||L[0];return{L,a}}
-function stampaHtml(){const K=STAMPA.map(x=>({...x,...stmIzbor(x)})).filter(x=>x.a);if(!K.length)return"";
+function stampaHtml(sk){const K=STAMPA.filter(x=>!sk||x.k===sk).map(x=>({...x,...stmIzbor(x)})).filter(x=>x.a); /* 10.12.2026 Vladimir: goveda i ovce posebno */if(!K.length)return"";
   const uk=K.reduce((s,x)=>s+brLista(S.br?.[x.a.naziv]).length,0);
   return'<details class="card stm"'+(S.stmOtv?' open':'')+'><summary><b>🖨 Štampa markica</b> <small class="note">upišite ili zalepite brojeve</small>'+(uk?' <span class="pill st-1">'+uk+' brojeva</span>':'')+'</summary><div class="stm2">'
    +K.map(x=>{const n=brLista(S.br?.[x.a.naziv]).length,rr=0,c=cenaOf(x.a),CL=ceneOf(x.a);return'<div><h4 class="stm-'+x.k+'">'+esc(x.t)+'</h4>'
@@ -625,16 +625,16 @@ function poruciHtml(){const A=S.art.filter(zaProdaju);if(!S.art.length)return'<d
   let gr="",pg="";h+='<div class="card" style="padding:4px 12px"><div class="lst">'+(L.map(a=>{const kol=num(S.korpa[a.naziv]),rr=rabat(a.naziv),c=cenaOf(a)*(1-rr/100);let g="";
      if(katOf(a)!==gr){gr=katOf(a);pg="";}
      const k="",pod=false;let ime=prik(a.naziv);if(pod){const p=k.split("|")[1];if(p!==pg){pg=p;g+='<div class="pg">'+esc(p)+'</div>'}ime=String(a.naziv).trim().split(/\s+/).slice(2).join(" ")}else pg="";
-     return g+'<div class="art"><div class="n"><b>'+esc(ime)+'</b>'+(a.opis?'<small>'+esc(a.opis)+'</small>':'')+(num(a.pdv??10)!==20?'<small>PDV '+esc(a.pdv??10)+'%</small>':'')+'</div>'+(jeStampa(a)?'<button class="btn sm'+(kol?' pri':'')+'" data-stm="1">🖨 '+(kol?kol+' brojeva':'Brojevi')+'</button></div>':'<div class="qty'+(kol?" on":"")+'"><button data-m="'+esc(a.naziv)+'" aria-label="Manje">−</button><input inputmode="numeric" data-k="'+esc(a.naziv)+'" value="'+(kol||"")+'" placeholder="0" aria-label="Količina '+esc(a.naziv)+'"><button data-p="'+esc(a.naziv)+'" aria-label="Više">+</button></div></div>')}).join("")||'<div class="empty">Nema artikala za ovu pretragu.</div>')+'</div></div>';
+     return g+'<div class="art"><div class="n"><b>'+esc(ime)+'</b>'+(a.opis?'<small>'+esc(a.opis)+'</small>':'')+(num(a.pdv??10)!==20?'<small>PDV '+esc(a.pdv??10)+'%</small>':'')+'</div>'+(jeStampa(a)?'<button class="btn sm'+(kol?' pri':'')+'" data-stm="'+stmKey(a)+'">🖨 '+(kol?kol+' brojeva':'Brojevi')+'</button></div>':'<div class="qty'+(kol?" on":"")+'"><button data-m="'+esc(a.naziv)+'" aria-label="Manje">−</button><input inputmode="numeric" data-k="'+esc(a.naziv)+'" value="'+(kol||"")+'" placeholder="0" aria-label="Količina '+esc(a.naziv)+'"><button data-p="'+esc(a.naziv)+'" aria-label="Više">+</button></div></div>')}).join("")||'<div class="empty">Nema artikala za ovu pretragu.</div>')+'</div></div>';
   return h+(S.stmPop?stmPopHtml():"")} /* 10.12.2026 Vladimir: štampa markica samo kod markica – iskačući prozor sa uputstvom */
-function stmPopHtml(){const x=stampaHtml();if(!x)return"";return '<div class="stm-bg" data-stmx="bg"><div class="stm-pop" role="dialog" aria-modal="true" aria-label="Štampa markica"><div class="stm-ph"><b>🖨 Brojevi markica za štampu</b><button type="button" data-stmx="x" aria-label="Zatvori">×</button></div><div class="stm-pb">'
+function stmPopHtml(){const sk=S.stmK||"",x=stampaHtml(sk);if(!x)return"";return '<div class="stm-bg" data-stmx="bg"><div class="stm-pop" role="dialog" aria-modal="true" aria-label="Štampa markica"><div class="stm-ph"><b>🖨 '+esc((STAMPA.find(z=>z.k===sk)||{t:"Brojevi markica za štampu"}).t)+'</b><button type="button" data-stmx="x" aria-label="Zatvori">×</button></div><div class="stm-pb">'
   +'<ol class="stm-up"><li><b>Izaberite vrstu markice</b> (ako ih ima više).</li><li><b>Upišite broj</b> u prazan red i pritisnite <b>Enter</b> – otvara se sledeći red.<br><small>Ceo spisak možete i <b>zalepiti</b> iz Excela ili poruke (Ctrl+V u prvi red).</small></li><li>Brojeve pišite <b>tačno kako se štampaju, sa nulama na početku</b>. Pogrešan red obrišite sa <b>×</b>.</li><li>Pritisnite <b>✓ Gotovo</b>. Markice su u korpi – pošaljite narudžbu kao i obično.</li></ol>'
   +x.replace('<details class="card stm"','<details class="card stm" open')+'<div style="text-align:right;margin-top:10px"><button type="button" class="btn pri" data-stmx="x">✓ Gotovo</button></div></div></div></div>'}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-stmx]");if(!t)return;if(t.dataset.stmx==="bg"&&e.target!==t)return;S.stmPop=false;S.keepScroll=true;render()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.stmPop){S.stmPop=false;S.keepScroll=true;render()}});
 function korpaHtml(){const L=korpaLista(),z=korpaZbir();let h='<button class="btn sm" data-act="korpax">‹ Nazad – dodaj još</button><h2 style="margin-top:12px">Vaša narudžba</h2>';
   if(!L.length)return h+'<div class="empty">Još niste ništa izabrali.</div>';
-  h+='<div class="card"><table><thead><tr><th>Artikal</th><th class="r">Kol.</th><th class="r">Iznos</th></tr></thead><tbody>'+L.map(x=>{const r=red(x.a,x.kol);return'<tr><td>'+esc(prik(x.a.naziv))+'<br><small class="note">'+esc(din(cenaOf(x.a)*(1-rabat(x.a.naziv)/100)))+' × '+x.kol+(rabat(x.a.naziv)?' · rabat '+rabat(x.a.naziv)+'%':'')+'</small></td><td class="r"><b>'+x.kol+'</b><br><button class="btn sm red" data-del="'+esc(x.a.naziv)+'" style="margin-top:4px">Ukloni</button></td><td class="r">'+esc(din(r.os))+'</td></tr>'+(jeStampa(x.a)?'<tr><td colspan="3" class="brs" style="border-top:0;padding-top:0"><small class="note">🖨 Brojeva za štampu: <b>'+brLista(S.br?.[x.a.naziv]).length+'</b></small> <button class="btn sm" data-stm="1">Izmeni brojeve</button></td></tr>':'')}).join("")
+  h+='<div class="card"><table><thead><tr><th>Artikal</th><th class="r">Kol.</th><th class="r">Iznos</th></tr></thead><tbody>'+L.map(x=>{const r=red(x.a,x.kol);return'<tr><td>'+esc(prik(x.a.naziv))+'<br><small class="note">'+esc(din(cenaOf(x.a)*(1-rabat(x.a.naziv)/100)))+' × '+x.kol+(rabat(x.a.naziv)?' · rabat '+rabat(x.a.naziv)+'%':'')+'</small></td><td class="r"><b>'+x.kol+'</b><br><button class="btn sm red" data-del="'+esc(x.a.naziv)+'" style="margin-top:4px">Ukloni</button></td><td class="r">'+esc(din(r.os))+'</td></tr>'+(jeStampa(x.a)?'<tr><td colspan="3" class="brs" style="border-top:0;padding-top:0"><small class="note">🖨 Brojeva za štampu: <b>'+brLista(S.br?.[x.a.naziv]).length+'</b></small> <button class="btn sm" data-stm="'+stmKey(x.a)+'">Izmeni brojeve</button></td></tr>':'')}).join("")
    +'</tbody><tfoot><tr><td colspan="2">Osnovica</td><td class="r">'+esc(din(z.os))+'</td></tr><tr><td colspan="2">PDV</td><td class="r">'+esc(din(z.pdv))+'</td></tr><tr><td colspan="2" style="font-size:1.05rem">UKUPNO</td><td class="r" style="font-size:1.05rem">'+esc(din(z.uk))+'</td></tr></tfoot></table></div>';
   h+='<p class="note" style="margin:0 0 4px">Koliko je hitno?</p><div class="hit"><button data-hit="0" aria-pressed="'+!S.hitno+'">Nije hitno<br><small style="font-weight:400">redovnom linijom</small></button><button class="h" data-hit="1" aria-pressed="'+!!S.hitno+'">🔴 Hitno<br><small style="font-weight:400">što pre</small></button></div>';
   h+='<label class="note" style="display:block;margin:0 0 4px">Napomena (npr. kada vam odgovara dostava)</label><textarea id="nap">'+esc(S.nap)+'</textarea>';
@@ -742,7 +742,7 @@ document.addEventListener("click",async e=>{const t=e.target.closest("button");i
   if(t.dataset.licax){const l=(S.lica||[]).find(x=>x.id===t.dataset.licax);if(l&&confirm("Ukloniti osobu "+l.ime+" "+l.prezime+" sa spiska?")){await licaUkloni(l.id);render()}return}
   if(t.dataset.lica){const v=t.dataset.lica;if(v==="sacuvaj"){licaSacuvaj();return}if(v==="dodaj"){S.licaForma=true;S.licaRedova=1;render();setTimeout(()=>$("[data-lr=\"0\"]")?.focus(),30);return}if(v==="red"){const V=[...document.querySelectorAll("[data-lr]")].map(i=>[i.dataset.lr,i.dataset.lf,i.value]);S.licaRedova=(S.licaRedova||((S.lica||[]).length?1:3))+1;render();V.forEach(([r,f,v])=>{const i=$("[data-lr=\""+r+"\"][data-lf=\""+f+"\"]");if(i)i.value=v});$("[data-lr=\""+(S.licaRedova-1)+"\"]")?.focus();return}if(v==="uredi"){S.licaUredi=!S.licaUredi;render();return}if(v==="udji"){const id=$("#lcKo")?.value;if(!id){toast("Izaberite svoje ime");$("#lcKo")?.focus();return}try{ls.set("glKoPosl_"+S.kid,id)}catch(x){}koIzaberi(id);return}if(v==="odustani"){S.licaForma=false;S.licaRedova=0;render();return}if(v==="promeni"){S.ko="";try{sessionStorage.removeItem("glKo_"+S.kid)}catch(x){}zaglavlje();render();window.scrollTo(0,0);return}}
   if(t.dataset.cizb){S.cenaIzb={...(S.cenaIzb||{}),[t.dataset.cizb]:num(t.dataset.v)};ls.set("glNarCena_"+S.kid,JSON.stringify(S.cenaIzb));S.keepScroll=true;render();return}
-  if(t.dataset.stm){S.tab="poruci";S.korpaOtv=false;S.stmOtv=true;S.stmPop=true;S.keepScroll=true;render();setTimeout(()=>{document.querySelector(".stm-pop input[data-brr]")?.focus()},30);return}
+  if(t.dataset.stm){S.tab="poruci";S.korpaOtv=false;S.stmOtv=true;S.stmPop=true;S.stmK=STAMPA.some(x=>x.k===t.dataset.stm)?t.dataset.stm:"";S.keepScroll=true;render();setTimeout(()=>{document.querySelector(".stm-pop input[data-brr]")?.focus()},30);return}
   if(t.dataset.brx){const L=brLista(S.br?.[t.dataset.brx]);L.splice(+t.dataset.i,1);S.br[t.dataset.brx]=L.join("\n");brPoravnaj(t.dataset.brx);return}
   if(t.dataset.per){S.per=t.dataset.per;S.keepScroll=true;render();return}
   if(t.dataset.pt){potvrdi(t.dataset.id,t.dataset.pt);return}
@@ -809,5 +809,5 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
   const br=decodeURIComponent(a.getAttribute("href").slice(4));if(br)glPozovi(br,a.dataset.ime||"")},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("glPoziv")?.remove()});
 </script>
-<script src="../zajednicko/gl-trazi.js?v=1796930937"></script><script src="../zajednicko/gl-osvezi.js?v=1796930937"></script></body>
+<script src="../zajednicko/gl-trazi.js?v=1796931053"></script><script src="../zajednicko/gl-osvezi.js?v=1796931053"></script></body>
 </html>
