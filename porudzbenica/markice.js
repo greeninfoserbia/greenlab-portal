@@ -8,7 +8,7 @@
 const MK_TIPOVI=[
  {id:"goveda_stampa",naziv:"Goveda – prvo obeležavanje",vrsta:"Goveda",izvor:"uprava",kontingent:true,poFajlu:500,prefiks:"GOVEDA",ponovi:2,
   fajl:"Goveda_stampa.xls",list:"STAMPA",po:2,pref:"D",cif:10,kol:["DRZ","6","4","BAR","CEO"],vr:b=>["RS",b.slice(0,6),b.slice(6),"068800"+b+"07","RS"+b]},
- {id:"ovce_stampa",naziv:"Ovce – prvo obeležavanje",vrsta:"Ovce",izvor:"uprava",kontingent:true,poFajlu:1200,prefiks:"OVCE",
+ {id:"ovce_stampa",naziv:"Ovce – prvo obeležavanje",vrsta:"Ovce",izvor:"uprava",kontingent:true,poFajlu:10000,prefiks:"OVCE",
   fajl:"Ovce_stampa.xls",list:"Sheet1",po:4,mpb:2,pref:"M",kolPref:{CEO:"PAR"},cif:9,kol:["CEO","5","4","BAR"],vr:b=>[b,b.slice(0,5),b.slice(5),"173"+b]}, /* 10.12.2026 Vladimirova tabela koja radi: 4 broja u redu, svaki broj jednom; kolone PAR1_CEO, M1_5, M1_4, M1_BAR … PAR4_CEO, M4_5, M4_4, M4_BAR; slovo I je u kalupu */
  {id:"svinje_stampa",naziv:"Svinje",vrsta:"Svinje",izvor:"uprava",kontingent:true,poFajlu:2000,prefiks:"SVINJE",
   fajl:"Svinje_stampa.xls",list:"STAMPA",po:6,pref:"S",cif:9,kol:["5","4","BAR"],vr:b=>[b.slice(0,5),b.slice(5),b]},
@@ -42,7 +42,7 @@ function mkSelTri(s,b){const q=String(s).split("¦");return q.length>1?[mkSelCen
 function mkSelCentar(t,n){t=String(t||"");const p=Math.max(0,n-t.length),l=Math.floor(p/2);return " ".repeat(l)+t+" ".repeat(p-l)}
 function mkSelPo(id){try{const v=+JSON.parse(localStorage.getItem("mkSelPo")||"{}")[id];return v>0?v:1}catch(e){return 1}}
 const MK_KRATKO={goveda_stampa:"Goveda",ovce_stampa:"Ovce",svinje_stampa:"Svinje – neraspoređene",svinje_zute:"Svinje žute",svinje_bele:"Svinje bele",goveda_duplikati:"Dupl. goveda II",goveda_duplikati_bez_II:"Selekcijske goveda",ovce_duplikati:"Dupl. ovce",sel_okrugle:"Sel. okrugle",sel_okrugle_farme:"Sel. okrugle selekcijske",sel_c76:"Sel. C-76",sel_trakaste:"Sel. trakaste"};
-const MK_PO={svinje_stampa:{k:1000,max:10000,def:1000},svinje_zute:{k:1000,max:10000,def:10000},svinje_bele:{k:1000,max:10000,def:10000},ovce_stampa:{k:400,max:4800,def:1200},goveda_stampa:{k:100,max:2000,def:500}};
+const MK_PO={svinje_stampa:{k:1000,max:10000,def:1000},svinje_zute:{k:1000,max:10000,def:10000},svinje_bele:{k:1000,max:10000,def:10000},ovce_stampa:{k:1000,max:10000,def:10000},goveda_stampa:{k:100,max:2000,def:500}};
 const mkPoVr=t=>{let v=0;try{v=+JSON.parse(localStorage.getItem("mkPo")||"{}")[t.id]}catch(e){}return v>0?v:(MK_PO[t.id]?.def||t.poFajlu)};
 const mkPoSnimi=(t,v)=>{try{const o=JSON.parse(localStorage.getItem("mkPo")||"{}");o[t.id]=v;localStorage.setItem("mkPo",JSON.stringify(o))}catch(e){}};
 const MK_SEG=[["stanje","Stanje"],["baza","Baza brojeva"],["radni","Radni fajl"],["spremno","Pripremljeni fajlovi"],["odst","Odštampani fajlovi"],["zaduz","Zaduživanje brojeva"],["radnilist","Radni list"],["greske","Greške"],["matrice","Matrice"],["uputstvo","📖 Uputstvo"]];
