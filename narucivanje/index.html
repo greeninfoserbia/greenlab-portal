@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="sr">
 <head>
-<meta charset="utf-8"><meta name="gl-verzija" content="1796932439">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796932969">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Greenlab – Poručivanje</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="apple-touch-icon" href="ikona-192.png">
@@ -423,7 +423,8 @@ const toast=m=>{const t=document.createElement("div");t.className="toast";t.text
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const S={tab:"pocetna",kat:"Identifikacija",kid:"",k:null,art:[],por:[],nar:[],upl:[],ps:[],potv:[],q:"",korpa:{},nap:"",korpaOtv:false,uc:{}};
 const jeSemeA=a=>/^Seme/i.test(a?.kategorija||"");
-const zaProdaju=a=>a&&a.aktivan!==false&&num(a.cena)>0; // 6.12.2026: klijent može da poruči sve, i seme
+const zaProdaju=a=>a&&a.aktivan!==false&&num(a.cena)>0&&!jeStampaN(a); /* 11.12.2026: duplikate (ovce, selekcijske goveda) klijenti ne poručuju kroz aplikaciju */
+function jeStampaN(a){const b=String(a?.naziv||"");return /OVCE DUPLIKAT/i.test(b)||(/^SELEKCIJSKA MARKICA/i.test(b)&&/GOVED/i.test(b))} // 6.12.2026: klijent može da poruči sve, i seme
 const artByName=n=>S.art.find(a=>String(a.naziv).toUpperCase()===String(n).toUpperCase());
 // rabat isto kao u Kretanju robe za robu koja nije seme
 /* Rabat po artiklima: k.rabatNacin "sve" (linearno) ili "izbor" (samo štiklirani); k.rabatArt[NAZIV]={da:bool,r:%|""} – korekcija za pojedini artikal */
@@ -536,7 +537,7 @@ async function popPosalji(){const t=document.getElementById("cpTx"),tx=String(t?
 const UPUT_KL=[
  ["1. Kako otvoriti aplikaciju",`<ol><li>Aplikacija se <b>ne preuzima</b>. Radi sa linka: <b>https://greeninfoserbia.github.io/greenlab-portal/narucivanje/</b></li><li>Da biste je imali kao ikonu na telefonu: na <b>Android</b> telefonu, u Chrome-u pritisnite ⋮ (gore desno) → <b>Dodaj na početni ekran</b> (ili „Instaliraj aplikaciju“). Na <b>iPhone</b>-u, u Safari-ju pritisnite dugme za deljenje (kvadrat sa strelicom) → <b>Dodaj na početni ekran</b>.</li><li>Posle toga aplikaciju otvarate dodirom na ikonu Greenlab.</li></ol>`],
  ["2. Prvi put – nalog",`<ol><li>Pritisnite <b>Nemam nalog – prijavi se</b>.</li><li>Upišite naziv farme ili ime i prezime, mesto, telefon, mejl i lozinku (najmanje 6 znakova), pa pritisnite <b>Pošalji zahtev</b>.</li><li>Greenlab odobrava pristup, obično isti dan.</li><li>Posle odobrenja prijavite se mejlom i lozinkom.</li><li>Prvi put aplikacija pita <b>Ko koristi aplikaciju?</b> Upišite osobe koje poručuju. Posle svako bira svoje ime, pa Greenlab zna ko je poslao porudžbinu.</li></ol>`],
- ["3. Kako poručiti",`<ol><li>Dole izaberite <b>Poruči</b>.</li><li>Izaberite grupu (Zamrznuto seme, Identifikacija, Aplikatori…) ili ukucajte naziv u pretragu.</li><li>Količinu menjate dugmićima <b>+</b> i <b>−</b> ili je upišete.</li><li>Za markice sa brojevima pritisnite gore narandžasto dugme <b>🖨 DUPLIKAT OVCE</b> ili <b>🖨 DUPLIKAT SELEKCIJA</b> i upišite brojeve tačno kako treba da budu odštampani, sa nulama na početku.</li><li>Dole pritisnite <b>Naruči ›</b>, proverite spisak, izaberite da li je hitno, po želji upišite napomenu i pritisnite <b>✓ Potvrdi narudžbu</b>.</li><li>Cene u cenovniku su po komadu, bez PDV-a i bez rabata. Konačan iznos je na fakturi.</li><li></li></ol>`],
+ ["3. Kako poručiti",`<ol><li>Dole izaberite <b>Poruči</b>.</li><li>Izaberite grupu (Zamrznuto seme, Identifikacija, Aplikatori…) ili ukucajte naziv u pretragu.</li><li>Količinu menjate dugmićima <b>+</b> i <b>−</b> ili je upišete.</li><li>Dole pritisnite <b>Naruči ›</b>, proverite spisak, izaberite da li je hitno, po želji upišite napomenu i pritisnite <b>✓ Potvrdi narudžbu</b>.</li><li>Cene u cenovniku su po komadu, bez PDV-a i bez rabata. Konačan iznos je na fakturi.</li><li></li></ol>`],
  ["4. Status porudžbine",`<ol><li>Dole izaberite <b>Status</b>.</li><li>Za svaku porudžbinu se vidi gde je: <b>Primljeno</b> (plavo) → <b>Spakovano</b> (žuto) → <b>Na putu</b> (narandžasto) → <b>Dostavljeno</b> (zeleno).</li></ol>`],
  ["5. Kad roba stigne – broj otpremnice",`<ol><li>Gore se pojavi žuta traka <b>Upišite broj otpremnice</b>.</li><li>Dodirnite je, upišite broj sa otpremnice koju ste dobili uz robu i pritisnite <b>Pošalji</b>.</li><li>Time potvrđujete da je roba stigla, i isporuka se zatvara.</li></ol>`],
  ["6. Poruke Greenlab-u",`<ol><li>Dole desno, u svakoj kartici, stoji zelena traka <b>💬 Poruke Greenlab-u</b>. Dodirnite je, napišite poruku i pritisnite <b>Pošalji</b>.</li><li>Dugme <b>⤢</b> pravi prozor većim, a <b>×</b> ga skuplja.</li><li>Kad vam odgovorimo, telefon se oglasi i prozor sa porukom se sam otvori.</li></ol>`],
@@ -628,7 +629,7 @@ function poruciHtml(){const A=S.art.filter(zaProdaju);if(!S.art.length)return'<d
   const kats=[...new Set(A.map(katOf))].sort((a,b)=>{const P=["Zamrznuto seme","Identifikacija"],x=P.indexOf(a),y=P.indexOf(b);return(x<0?9:x)-(y<0?9:y)||a.localeCompare(b,"sr")});if(S.kat&&!kats.includes(S.kat))S.kat="";const q=S.q.trim().toLowerCase();
   const L=A.filter(a=>!jeStampa(a)&&(!S.kat||katOf(a)===S.kat)&&(!q||String(a.naziv).toLowerCase().includes(q)||String(prik(a.naziv)).toLowerCase().includes(q))).sort((a,b)=>katOf(a).localeCompare(katOf(b),"sr")||String(prik(a.naziv)).localeCompare(String(prik(b.naziv)),"sr"));
   const rb=num(S.k?.rabat),ut=uToku();let h=(ut?'<div class="utoku"><span>📦 <b>'+ut+'</b> '+(ut===1?'porudžbina je':'porudžbine su')+' u toku</span><button class="btn sm" data-tab="moje">Status ›</button></div>':'')+'<div class="srch"><input id="q" type="search" placeholder="🔍 Pronađi artikal" value="'+esc(S.q)+'" aria-label="Pronađi artikal"></div>';
-  h+='<div class="kats"><button data-kat="" aria-pressed="'+(!S.kat)+'">Sve</button>'+STAMPA.slice().reverse().filter(x=>stmIzbor(x).a).map(x=>{const n=stmIzbor(x).L.reduce((s,a)=>s+brLista(S.br?.[a.naziv]).length,0);return'<button class="kat-stm" data-stm="'+x.k+'">🖨 '+(x.k==="goveda"?"DUPLIKAT SELEKCIJA":"DUPLIKAT OVCE")+(n?' <b>'+n+'</b>':'')+'</button>'}).join("")+kats.map(k=>'<button data-kat="'+esc(k)+'" aria-pressed="'+(S.kat===k)+'">'+esc(k)+'</button>').join("")+'</div>';
+  h+='<div class="kats"><button data-kat="" aria-pressed="'+(!S.kat)+'">Sve</button>'+kats.map(k=>'<button data-kat="'+esc(k)+'" aria-pressed="'+(S.kat===k)+'">'+esc(k)+'</button>').join("")+'</div>';
   const pk=a=>{const w=String(a.naziv).trim().split(/\s+/);return w.length>2?(a.kategorija||"Ostalo")+"|"+w.slice(0,2).join(" "):""},cnt={};L.forEach(a=>{const k=pk(a);if(k)cnt[k]=(cnt[k]||0)+1});
   let gr="",pg="";h+='<div class="card" style="padding:4px 12px"><div class="lst">'+(L.map(a=>{const kol=num(S.korpa[a.naziv]),rr=rabat(a.naziv),c=cenaOf(a)*(1-rr/100);let g="";
      if(katOf(a)!==gr){gr=katOf(a);pg="";}
@@ -817,5 +818,5 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
   const br=decodeURIComponent(a.getAttribute("href").slice(4));if(br)glPozovi(br,a.dataset.ime||"")},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("glPoziv")?.remove()});
 </script>
-<script src="../zajednicko/gl-trazi.js?v=1796932439"></script><script src="../zajednicko/gl-osvezi.js?v=1796932439"></script></body>
+<script src="../zajednicko/gl-trazi.js?v=1796932969"></script><script src="../zajednicko/gl-osvezi.js?v=1796932969"></script></body>
 </html>
