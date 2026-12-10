@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1796928626">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796928784">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -1627,7 +1627,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->10.12.2026 19:50<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->10.12.2026 19:53<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1659,7 +1659,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
 <nav class="tabs"><div class="wrap">
 
-  <button data-tab="pocetna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span class="tl">Početna</span><span class="ts">Početna</span></button>
+  <!-- Početna izbačena 10.12.2026 (Vladimir): početna strana je Porudžbine -->
 
   <button data-tab="pozivi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Pozivi</button>
 
@@ -1818,7 +1818,7 @@ header.top .ctl .month{border:1.5px solid #f5b5b5!important;background:#fff6f6!i
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->10.12.2026 19:50<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->10.12.2026 19:53<!--/GLVER--></div>
 
  </form>
 
@@ -1874,7 +1874,7 @@ const now=new Date();
 
 const S={nivoi:[],pragSim:500,gotRabat:9,linije:[],klijenti:[],por:{},visak:{},paking:{},pakSvi:[],porSvi:[],zalihe:{},klijentiSvi:[],artikli:[],art:[],bikovi:{},uplate:[],dostave:{},kom:["Vladimir","Nemanja","Aleksandar","Office"],
 
-  linijaId:null,linijaKlId:"",mesec:now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0"),tab:"pocetna",filter:"svi",q:"",me:"",canWrite:true,ready:{}};
+  linijaId:null,linijaKlId:"",mesec:now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0"),tab:"porudzbine",filter:"svi",q:"",me:"",canWrite:true,ready:{}};
 
 let db=null,user=null,downloads=null,unsubLine=[],D_KM=null;
 
@@ -2579,7 +2579,7 @@ function render(){if(S.tab==="utovar"&&document.activeElement&&document.activeEl
 
   const ks=klijentiLinije();const pozvano=ks.filter(k=>porOf(k.id)?.ishod).length;
 
-  if(S.tab==="pozivi")S.tab="utovar";if(S.tab==="pregled"){S.tab="problemi";S.pbPop="tok"} /* 11.12.2026: Pregled je deo kartice Problemi */if(S.tab==="cash"){S.tab="novac";S.nvPop="knj"} /* 10.12.2026: vodi na Razduženje GreenPetVet (pregled), ne na staru karticu */if(S.tab==="kartica"){S.tab="novac";S.nvSeg="kom"}if(!tabOk(S.tab)){const d0=(jeOffice()||jeKomerc())?"porudzbine":"pocetna";S.tab=tabOk(d0)?d0:(["pocetna","porudzbine","utovar","klijenti","poruke","uputstva","cenovnik","beleske","bikovi","pregled","novac","problemi","lager","interno","markice","radnilist","brojevi"].find(tabOk)||d0)}if(S.tab==="novac"&&jeOffice()&&!OFFICE_NV.includes(S.nvSeg))S.nvSeg="dug";
+  if(S.tab==="pozivi")S.tab="utovar";if(S.tab==="pocetna")S.tab="porudzbine"; /* 10.12.2026: Početna izbačena */if(S.tab==="pregled"){S.tab="problemi";S.pbPop="tok"} /* 11.12.2026: Pregled je deo kartice Problemi */if(S.tab==="cash"){S.tab="novac";S.nvPop="knj"} /* 10.12.2026: vodi na Razduženje GreenPetVet (pregled), ne na staru karticu */if(S.tab==="kartica"){S.tab="novac";S.nvSeg="kom"}if(!tabOk(S.tab)){const d0="porudzbine";S.tab=tabOk(d0)?d0:(["pocetna","porudzbine","utovar","klijenti","poruke","uputstva","cenovnik","beleske","bikovi","pregled","novac","problemi","lager","interno","markice","radnilist","brojevi"].find(tabOk)||d0)}if(S.tab==="novac"&&jeOffice()&&!OFFICE_NV.includes(S.nvSeg))S.nvSeg="dug";
 
   try{nazadBar()}catch(e){}
 
@@ -3316,11 +3316,11 @@ function tokStr(old){const m=S.mesec,L=verLista().filter(p=>p.mesec===m),st=p=>p
 
 const TAB_NAZ={tim:"Tim",uputstva:"Uputstva",poruke:"Poruke",novac:"Novac",problemi:"Problemi",cash:"GreenPetVet",kartica:"Kartica",radnilist:"Radni list",pocetna:"Početna",pozivi:"Pozivi",porudzbine:"Porudžbine",utovar:"Linija i paking",ruta:"Linija · Ruta",pregled:"Pregled",klijenti:"Klijenti",beleske:"Beleške",cenovnik:"Cenovnik",bikovi:"HB / ID bikovi",lager:"Lager",brojevi:"Brojevi",markice:"Markice",statistika:"Statistika",komercijalisti:"Komercijalisti",podesavanja:"Podešavanja"};
 
-function glNazad(){const sh=$("#sheet");if(sh?.classList.contains("open")){closeSheet();return true}if(S.tab==="podesavanja"&&S.podOtv!=null){S.podOtv=null;podHarm();window.scrollTo(0,0);return true}$("#fkDlg")?.remove();if(S.hist?.length){S.tab=S.hist.pop();S.vise=false;render();window.scrollTo(0,0);return true}if(S.tab!=="pocetna"){S.tab="pocetna";render();return true}return false}
+function glNazad(){const sh=$("#sheet");if(sh?.classList.contains("open")){closeSheet();return true}if(S.tab==="podesavanja"&&S.podOtv!=null){S.podOtv=null;podHarm();window.scrollTo(0,0);return true}$("#fkDlg")?.remove();if(S.hist?.length){S.tab=S.hist.pop();S.vise=false;render();window.scrollTo(0,0);return true}if(S.tab!=="porudzbine"){S.tab="porudzbine";render();return true}return false}
 
 // traka ispod zaglavlja: levo ‹ Nazad, desno uvek 💬 Poruke (crveno kad ima novih)
 function chNzHtml(){if(S.tab==="poruke")return"";const N=Object.values(S.chat||{}).filter(c=>chVidi(c.id)&&chNovo(c)).sort((a,b)=>num(b.posl?.t)-num(a.posl?.t));return`<button class="nz-ch${N.length?" nov":""}" data-cpk="${esc(N[0]?.id||"")}" title="Poruke klijenata">💬 Poruke${N.length?` <b>${N.length}</b>`:""}</button>`}
-function nazadBar(){const b=$("#nazadBar");if(!b)return;if(S.tab==="podesavanja"&&S.podOtv!=null){b.hidden=false;b.innerHTML=`<button class="nz" data-act="nazad">‹ Nazad<small> · Podešavanja</small></button>`+chNzHtml();return}const pr=S.tab==="pocetna"?"":S.hist?.length?S.hist[S.hist.length-1]:"pocetna",ch=chNzHtml();b.hidden=!pr&&!ch;b.innerHTML=(pr?`<button class="nz" data-act="nazad">‹ Nazad<small> · ${esc(TAB_NAZ[pr]||"")}</small></button>`:"<span></span>")+ch}
+function nazadBar(){const b=$("#nazadBar");if(!b)return;if(S.tab==="podesavanja"&&S.podOtv!=null){b.hidden=false;b.innerHTML=`<button class="nz" data-act="nazad">‹ Nazad<small> · Podešavanja</small></button>`+chNzHtml();return}const pr=S.tab==="porudzbine"?"":S.hist?.length?S.hist[S.hist.length-1]:"porudzbine",ch=chNzHtml();b.hidden=!pr&&!ch;b.innerHTML=(pr?`<button class="nz" data-act="nazad">‹ Nazad<small> · ${esc(TAB_NAZ[pr]||"")}</small></button>`:"<span></span>")+ch}
 
 try{history.pushState({gl:1},"")}catch(e){}
 
@@ -3396,7 +3396,7 @@ async function kuvozUpisi(){const R=window.__kuR||[];const iz=[...document.query
 
   window.__kuR=null;closeSheet();toast("Upisano: "+ok+(gr?" · grešaka: "+gr:""))}
 
-function fkIdi(){if(D)closeSheet();S.tab="pocetna";S.fk_da=true;S.fk_ne=true;render();setTimeout(()=>{const e=document.querySelector(".fk-row");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})},60)}
+function fkIdi(){if(D)closeSheet();S.tab="porudzbine";S.fk_da=true;S.fk_ne=true;render();setTimeout(()=>{const e=document.querySelector(".fk-row");if(e)e.scrollIntoView({behavior:"smooth",block:"start"})},60)}
 
 const klTel=k=>(k.kontakti||[]).some(c=>(c.tel||"").trim()||(c.tel2||"").trim());
 
@@ -7240,10 +7240,10 @@ body:has(#sheet.open) .nv-pop-bg{display:none}
 .nv-pop-b{overflow-y:auto;padding:12px 16px}.nv-pop-b .sec{margin:0 0 10px;box-shadow:none}
 .nv-pop .gt-knjs .gt-okvir .gpv-skr,.nv-pop .gpv-skr{height:auto!important;max-height:58vh}
 </style>
-<script src="markice.js?v=1796928626"></script>
-<script src="../zajednicko/gl-citac.js?v=1796928626"></script>
-<script src="lager-robe.js?v=1796928626"></script>
-<script src="mk-jezik.js?v=1796928626"></script>
+<script src="markice.js?v=1796928784"></script>
+<script src="../zajednicko/gl-citac.js?v=1796928784"></script>
+<script src="lager-robe.js?v=1796928784"></script>
+<script src="mk-jezik.js?v=1796928784"></script>
 <style>/* Linija – desno: kontakt u jednom širem redu, ispod šta je poručeno, ispod plavo polje za porudžbinu (8.12.2026) */
 .lin-right .lin-2{grid-template-columns:1fr!important;gap:6px!important}
 .lin-right .lin-box .lin-info{display:flex!important;flex-wrap:wrap;gap:4px 22px}
@@ -7305,8 +7305,8 @@ document.addEventListener("focusout",e=>{if(!S.rOdl||!e.target.closest||!e.targe
 document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches("#sheet [data-cg],#sheet [data-q]")||!document.querySelector("#sheet [data-cg]"))return;let uk=0;
  document.querySelectorAll("#sheet [data-cg]").forEach(c=>{const i=c.dataset.cg,q=document.querySelector('#sheet [data-q="'+i+'"]'),v=numIz(c.value)*num(q?q.value:0),b=document.querySelector('#sheet [data-cgu="'+i+'"]');uk+=v;if(b)b.textContent=v?"= "+din(v):""});
  let u=document.getElementById("cgUk");if(!u&&uk){const it=document.getElementById("items");if(it){it.insertAdjacentHTML("afterend",'<p class="note cg-uk" style="margin:0;font-weight:700">Ukupno za gotovinu (sa PDV-om): <span id="cgUk"></span></p>');u=document.getElementById("cgUk")}}if(u)u.textContent=din(uk)});</script>
-<script src="pomoc.js?v=1796928626"></script>
-<script src="tim.js?v=1796928626"></script>
+<script src="pomoc.js?v=1796928784"></script>
+<script src="tim.js?v=1796928784"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7327,8 +7327,8 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-prisustvo.js?v=1796928626"></script>
-<script src="../zajednicko/gl-trazi.js?v=1796928626"></script><script src="../zajednicko/gl-osvezi.js?v=1796928626"></script>
+<script src="../zajednicko/gl-prisustvo.js?v=1796928784"></script>
+<script src="../zajednicko/gl-trazi.js?v=1796928784"></script><script src="../zajednicko/gl-osvezi.js?v=1796928784"></script>
 <style>/* PRIPREMA – žuto polje kao plavo (8.12.2026) */
 .pk-sek{border:3px solid #eab308!important;background:#fde047!important;border-radius:12px!important;padding:8px 10px!important;margin:8px 0 0!important}
 .pk-sek>h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem!important;font-weight:800;color:#713f12;letter-spacing:.02em;margin:0 0 6px!important;text-transform:none}
