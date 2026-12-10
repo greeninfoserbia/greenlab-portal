@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="sr">
 <head>
-<meta charset="utf-8"><meta name="gl-verzija" content="1796931160">
+<meta charset="utf-8"><meta name="gl-verzija" content="1796931426">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Greenlab – Poručivanje</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="apple-touch-icon" href="ikona-192.png">
@@ -28,6 +28,7 @@ header h1{font-family:var(--serif);font-size:1.6rem;font-weight:600;margin:0;lin
 .hb{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 10px;font-size:.8rem;font-weight:500}
 @media (max-width:520px){.hgl img{display:none}header h1{font-size:1.35rem}.slg{font-size:.92rem}}
 main{max-width:1100px;margin:0 auto;padding:12px 14px}
+body.lst-on{padding-bottom:0}#main .card.lst-okv{border:1.5px solid #94a3b8!important;margin-bottom:0;box-sizing:border-box}
 nav.tb{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
 nav.tb button{flex:1;border:0;background:none;min-height:58px;padding:6px 4px;font-size:.8rem;font-weight:600;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 nav.tb button{position:relative;font-weight:500;font-size:.78rem}nav.tb button svg{width:22px;height:22px}nav.tb button[aria-current=page]{color:var(--ink);font-weight:600}nav.tb button[aria-current=page]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:2px;background:var(--r);border-radius:0 0 2px 2px}nav.tb button[aria-current=page] svg{color:var(--r)}
@@ -617,9 +618,9 @@ function render(){if(!S.kid)return;document.querySelectorAll("#nav button").forE
   const sc=window.scrollY,lsc=document.querySelector(".lst-okv")?.scrollTop||0;$("#main").innerHTML=(S.pregled?'<div class="card" style="background:#fef9c3;border-color:#fde047;padding:8px 12px;font-size:.9rem">👁 <b>Pregled kao klijent</b> – ovako vidi '+esc(S.k?.naziv||"")+'. Porudžbine se ne šalju. <a href="" onclick="location.reload();return false">Izađi</a></div>':'')+potvBaner()+(S.uc.zabrana?'<div class="card" style="border-color:#fecaca;color:#c8102e">Deo podataka nije dostupan (zabrana pristupa). Javite Greenlab-u.</div>':"")+(S.tab==="poruci"?(S.korpaOtv?korpaHtml():poruciHtml()):S.tab==="pocetna"?porukeHtml() /* Početna za sada samo razgovor (Vladimir 5.12.2026); pocetnaHtml() ostaje za kasnije */:S.tab==="moje"?mojeHtml():S.tab==="uslovi"?usloviHtml():S.tab==="uputstva"?uputstvaHtml():karticaHtml());chPosle();
   kbar();lstVisina(lsc);if(S.keepScroll){window.scrollTo(0,sc);S.keepScroll=false}}
 /* 10.12.2026 Vladimir: prozor se ne pomera – pomera se samo spisak artikala, sa svojim klizačem */
-function lstVisina(lsc){const l=document.querySelector("#main .lst");if(!l)return;const c=l.closest(".card");if(!c)return;c.classList.add("lst-okv");c.style.maxHeight="";
+function lstVisina(lsc){const l=document.querySelector("#main .lst");document.body.classList.toggle("lst-on",!!l);if(!l)return;const c=l.closest(".card");if(!c)return;c.classList.add("lst-okv");c.style.maxHeight=c.style.height="";
   const nav=document.getElementById("nav"),kb=document.getElementById("kbar");let dno=innerHeight;if(nav&&!nav.hidden)dno=Math.min(dno,nav.getBoundingClientRect().top);if(kb&&!kb.hidden&&kb.offsetHeight)dno=Math.min(dno,kb.getBoundingClientRect().top);
-  const v=Math.floor(dno-c.getBoundingClientRect().top+window.scrollY-window.scrollY-10);if(v>180){c.style.maxHeight=v+"px";c.style.overflowY="auto";const vis=document.documentElement.scrollHeight-innerHeight;if(vis>0&&v-vis>180)c.style.maxHeight=(v-vis)+"px";if(lsc)c.scrollTop=lsc}}
+  const v=Math.floor(dno-c.getBoundingClientRect().top+window.scrollY-window.scrollY-8);if(v>180){c.style.height=c.style.maxHeight=v+"px";c.style.overflowY="auto";const vis=document.documentElement.scrollHeight-innerHeight;if(vis>0&&v-vis>180)c.style.height=c.style.maxHeight=(v-vis)+"px";if(lsc)c.scrollTop=lsc}}
 addEventListener("resize",()=>lstVisina(document.querySelector(".lst-okv")?.scrollTop||0));
 function kbar(){const b=$("#kbar"),z=korpaZbir();if(S.tab!=="poruci"||S.korpaOtv||!z.n){b.hidden=true;return}b.hidden=false;b.innerHTML='<button data-act="korpa"><span style="font-weight:400;font-size:.82rem;text-align:left;line-height:1.25"><b style="font-size:.95rem">'+z.n+' '+(z.n===1?"artikal":"artikala")+'</b></span><span style="white-space:nowrap">Naruči ›</span></button>'}
 function poruciHtml(){const A=S.art.filter(zaProdaju);if(!S.art.length)return'<div class="empty">Učitavanje cenovnika…</div>';
@@ -815,5 +816,5 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
   const br=decodeURIComponent(a.getAttribute("href").slice(4));if(br)glPozovi(br,a.dataset.ime||"")},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("glPoziv")?.remove()});
 </script>
-<script src="../zajednicko/gl-trazi.js?v=1796931160"></script><script src="../zajednicko/gl-osvezi.js?v=1796931160"></script></body>
+<script src="../zajednicko/gl-trazi.js?v=1796931426"></script><script src="../zajednicko/gl-osvezi.js?v=1796931426"></script></body>
 </html>
