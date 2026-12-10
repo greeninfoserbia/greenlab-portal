@@ -902,11 +902,13 @@ function mkZIzFajlova(z){const fam=String(z.tip||"").split("_")[0],n=num(z.n)||m
    i program radi kao ranije (preuzme fajl i otvori Gmail). */
 function glB64(u8){let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
 const glB64t=t=>glB64(new TextEncoder().encode(t));
+const GL_RADNI_MEJL="wwsires.serbia@gmail.com";
 async function glGmailToken(nov){try{const o=JSON.parse(sessionStorage.getItem("glGm")||"null");if(!nov&&o&&o.t&&o.do>Date.now()+60000)return o.t}catch(e){}
   let a;try{a=firebase.app("gmail")}catch(e){a=firebase.initializeApp(firebase.app().options,"gmail")}
-  const p=new firebase.auth.GoogleAuthProvider();p.addScope("https://www.googleapis.com/auth/gmail.send");p.setCustomParameters({prompt:nov?"consent":"select_account"});
+  const p=new firebase.auth.GoogleAuthProvider();p.addScope("https://www.googleapis.com/auth/gmail.send");p.setCustomParameters({prompt:nov?"consent":"select_account",login_hint:GL_RADNI_MEJL}); /* 10.12.2026 Vladimir: radni mejl = wwsires.serbia; greenlab.info.serbia samo za bazu */
   const r=await a.auth().signInWithPopup(p),t=r&&r.credential&&r.credential.accessToken;if(!t)throw new Error("Google nije dao dozvolu za slanje");
-  sessionStorage.setItem("glGm",JSON.stringify({t,do:Date.now()+50*60000,ko:r.user&&r.user.email||""}));return t}
+  const ko=String(r.user&&r.user.email||"").toLowerCase();if(ko&&ko!==GL_RADNI_MEJL&&!confirm("Mejl će otići sa adrese "+ko+", a radna adresa je "+GL_RADNI_MEJL+"."+MK_NL+MK_NL+"U redu = ipak pošalji sa "+ko+MK_NL+"Otkaži = ne šalji (pa izaberi "+GL_RADNI_MEJL+")")){try{await a.auth().signOut()}catch(e){}const er=new Error("izabran drugi nalog");er.code="auth/popup-closed-by-user";throw er}
+  sessionStorage.setItem("glGm",JSON.stringify({t,do:Date.now()+50*60000,ko}));return t}
 async function glGmailSalji(to,naslov,tekst,files){
   const NL2=String.fromCharCode(13,10),gr="glgr"+Date.now().toString(36);
   let raw="To: "+to+NL2+"Subject: =?UTF-8?B?"+glB64t(naslov)+"?="+NL2+"MIME-Version: 1.0"+NL2+"Content-Type: multipart/mixed; boundary=\""+gr+"\""+NL2+NL2
