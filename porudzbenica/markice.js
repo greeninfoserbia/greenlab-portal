@@ -572,6 +572,7 @@ function mkSpremno(el){
     +'<button class="btn sitno'+(ns?" pri":"")+'" data-mkcmd="odst">✓ Odštampan</button>'
     +'<button class="btn sitno" data-mkcmd="kop" title="Preuzima fajl za laser – fajl na redu pod imenom iz matrice ('+esc(t.fajl)+'), ostale pod svojim imenom">📋 Kopiraj</button>'
     +'<button class="btn sitno" data-mkcmd="xl" title="Excel sa rasporedom svih brojeva">📊 Excel</button>'
+    +'<button class="btn sitno" data-mkcmd="mejl" title="Šalje čekirani fajl (Excel 97-2003) na '+MK_MEJL+'">📧 Mejl</button>'
     +(L.some(f=>f.vlasnici)?'<button class="btn sitno" data-mkcmd="izv" title="Spisak za štampu: ime klijenta pored prve markice iz njegove porudžbine">🧾 Spisak po klijentima</button>':"")
     +(S.admin?'<button class="btn sitno" data-mkcmd="del">× Obriši</button>':"")
     +'<span class="note" id="mkCekN">'+(CK.size?"čekirano: "+CK.size:"čekirajte red")+'</span>'
@@ -605,6 +606,7 @@ function mkSpremno(el){
     if(c==="odst"){const f=samoNaRedu();if(!f)return;if(confirm("Da li je „"+f.ime+"“ odštampan do kraja?\n\nDA = ide u Odštampane fajlove, a sledeći fajl dolazi na red."))azur(f.id,{status:"odstampan",odstampanVreme:new Date().toISOString(),odstampao:S.me||""},"✓ "+f.ime+" → odštampani");return}
     if(!sel.length){toast("Čekirajte red(ove)");return}
     if(c==="kop"){for(const f of sel)await mkPreuzmiXls(t,f.brojevi,A&&f.id===A.id?t.fajl:f.ime,true).catch(e=>toast(e.message||e));return}
+    if(c==="mejl"){await mkMejl(t,sel);return}
     if(c==="xl"){for(const f of sel)await mkExcelRaspored(t,f).catch(e=>toast(e.message||e));return}
     if(c==="izv"){const X=sel.filter(f=>f.vlasnici);if(!X.length){toast("Čekirani fajl nije napravljen iz narudžbi klijenata");return}X.forEach(f=>mkIzvKlijenti(t,f));return}
     if(c==="del"){if(!confirm("Obrisati "+sel.length+" tabel(a)? Brojevi se vraćaju kao neobrađeni.\n\n"+sel.slice(0,5).map(f=>f.ime).join("\n")+(sel.length>5?"\n…":"")))return;
@@ -761,3 +763,19 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 
 /* 9.12.2026 (Vladimir): sve svinjske markice odštampane do sada bile su BELE → odštampani fajlovi „Svinje“ prelaze u „Svinje bele“. Jednom, automatski (admin). */
 (function(){const u0=mkUcitaj;mkUcitaj=async function(){const r=await u0.apply(this,arguments);try{if(S.admin&&!S._mkSvB){const L=(S.mk?.fajlovi||[]).filter(f=>f.tip==="svinje_stampa"&&f.status==="odstampan"&&f.id);if(L.length){S._mkSvB=true;let n=0;for(const f of L){try{await db.doc("markiceFajlovi/"+f.id).update({tip:"svinje_bele",tipRanije:"svinje_stampa"});f.tip="svinje_bele";n++}catch(e){}}if(n)toast("Odštampane svinjske markice ("+n+" fajl.) prebačene u „Svinje bele“");S._mkSvB=false}}}catch(e){}return r}})();
+
+/* 10.12.2026 (Vladimir): 📧 Mejl – čekirani fajl(ovi) na wwsires.serbia@gmail.com.
+   Pregledač ne može sam da pošalje mejl sa prilogom (nema servera): na tabletu/telefonu otvara deljenje (Gmail sa prilogom),
+   na računaru preuzima fajl i otvara Gmail sa upisanom adresom i naslovom – fajl se samo prevuče u mejl. Adresa se kopira u clipboard. */
+const MK_NL=String.fromCharCode(10);const MK_MEJL="wwsires.serbia@gmail.com";
+async function mkMejl(t,sel){if(!sel.length){toast("Čekirajte fajl");return}
+  const X=await mkXlsx(),F=sel.map(f=>{const ws=X.utils.aoa_to_sheet(mkRedovi(t,f.brojevi||[]));Object.keys(ws).forEach(k=>{if(k[0]!=="!"){ws[k].t="s";ws[k].v=String(ws[k].v);ws[k].z="@"}});
+    const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,t.list);const ime=String(f.ime||t.fajl).replace(/[.]xlsx?$/i,"")+".xls";
+    return new File([X.write(wb,{bookType:"biff8",type:"array"})],ime,{type:"application/vnd.ms-excel"})});
+  const nasl="Markice – "+(F.length===1?F[0].name:F.length+" fajla"),tekst="U prilogu: "+F.map(x=>x.name).join(", ")+MK_NL+MK_NL+"Greenlab";
+  try{await navigator.clipboard.writeText(MK_MEJL)}catch(e){}
+  const dodir=matchMedia("(pointer:coarse)").matches;
+  if(dodir&&navigator.canShare&&navigator.canShare({files:F})){try{await navigator.share({files:F,title:nasl,text:tekst});toast("Adresa "+MK_MEJL+" je kopirana – nalepite je u polje Za");return}catch(e){if(e&&e.name==="AbortError")return}}
+  F.forEach(x=>{const a=document.createElement("a");a.href=URL.createObjectURL(x);a.download=x.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)});
+  window.open("https://mail.google.com/mail/?view=cm&fs=1&to="+encodeURIComponent(MK_MEJL)+"&su="+encodeURIComponent(nasl)+"&body="+encodeURIComponent(tekst),"_blank");
+  alert("Fajl "+F.map(x=>x.name).join(", ")+" je preuzet (Preuzimanja)."+MK_NL+MK_NL+"Otvoren je Gmail sa adresom "+MK_MEJL+" i naslovom – prevucite fajl iz Preuzimanja u mejl (ili spajalica 📎) i pošaljite.")}
