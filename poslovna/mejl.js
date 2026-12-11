@@ -84,8 +84,8 @@ async function obradiMejl(id,LBL){const m=await gm("messages/"+id+"?format=full"
 
 async function preuzmi(){if(RADI)return;RADI=true;K=NAL.biz;PORUKA="Prijava na Google (nalog "+BIZ+")…";crtaj();
   let n={ok:0,spam:0,gr:0};
-  try{const ar=await G.arhivaStanje();if(ar.st!=="ok"&&ar.st!=="nema-podrske"&&!confirm("Folder C:\\GREENLAB APP nije povezan – originali iz mejlova se NEĆE sačuvati, samo podaci.\n\nNastaviti? (Otkaži, pa u „Šta je stiglo“ poveži folder.)")){RADI=false;PORUKA="";crtaj();return}
-    TOK=await token(false);PORUKA="Čitam mejlove…";crtaj();
+  try{TOK=await token(false);const ar=await G.arhivaStanje();if(ar.st!=="ok"&&ar.st!=="nema-podrske"&&!confirm("Folder C:\\GREENLAB APP nije povezan – originali iz mejlova se NEĆE sačuvati, samo podaci.\n\nNastaviti? (Otkaži, pa u „Šta je stiglo“ poveži folder.)")){RADI=false;PORUKA="";crtaj();return}
+    PORUKA="Čitam mejlove…";crtaj();
     const L=await gm("labels");let lb=(L.labels||[]).find(x=>x.name===OZN);if(!lb)lb=await gm("labels",{method:"POST",body:{name:OZN,labelListVisibility:"labelShow",messageListVisibility:"show"}});
     const R=await gm("messages?maxResults=40&q="+encodeURIComponent("in:inbox -label:"+OZN));const ids=(R.messages||[]).map(x=>x.id).reverse();
     if(!ids.length)PORUKA="Nema novih mejlova.";
@@ -100,10 +100,10 @@ async function preuzmi(){if(RADI)return;RADI=true;K=NAL.biz;PORUKA="Prijava na G
 
 /* ---------- jednokratni uvoz starih sa wwsires (od 20.11.2026; do 19.11. uneto u deviz tabelu) – SAMO čitanje, na wwsires se ništa ne menja ---------- */
 const STARI_Q="from:(nlb.rs OR nlbkb.rs OR aktiv5.rs OR sistemsped) has:attachment after:2026/11/19";let STOP=false;
-async function stari(){if(RADI)return;if(!confirm("Uvoz starih mejlova sa wwsires.serbia (od 20.11.2026 – ranije je već uneto u Devize): izvodi NLB, SWIFT, JCI Aktiv5 i Sistemsped.\n\nNa wwsires se NIŠTA ne menja – program samo čita priloge.\nMože da traje dugo (stotine izvoda) – računar ne gasiti. Može se prekinuti i kasnije nastaviti.\n\nGoogle prozor: izaberite wwsires.serbia i dozvolite čitanje."))return;
+async function stari(){if(RADI)return;K=NAL.ww;try{TOK=await token(false)}catch(e){K=NAL.biz;const k=String(e&&(e.code||""));PORUKA=/popup-blocked/.test(k)?"Chrome je blokirao Google prozor – gore desno u adresnoj traci kliknite ikonicu blokiranog prozora → Uvek dozvoli, pa ponovo.":/popup-closed|cancelled/.test(k)?"Prijava prekinuta.":"⚠ "+String(e.message||e).slice(0,200);crtaj();return}
+  if(!confirm("Uvoz starih mejlova sa wwsires.serbia (od 20.11.2026 – ranije je već uneto u Devize): izvodi NLB, SWIFT, JCI Aktiv5 i Sistemsped.\n\nNa wwsires se NIŠTA ne menja – program samo čita priloge.\nMože da traje dugo (stotine izvoda) – računar ne gasiti. Može se prekinuti i kasnije nastaviti.\n\nGoogle prozor: izaberite wwsires.serbia i dozvolite čitanje.")){K=NAL.biz;return}
   RADI=true;STOP=false;K=NAL.ww;S.stari=S.stari||{ids:{},n:0};S.stari.ids=S.stari.ids||{};let n=0,gr=0;
   try{const ar=await G.arhivaStanje();if(ar.st!=="ok"&&!confirm("Folder C:\\GREENLAB APP nije povezan – originali se NEĆE sačuvati, samo podaci. Nastaviti?")){RADI=false;K=NAL.biz;crtaj();return}
-    PORUKA="Prijava na Google (nalog wwsires.serbia)…";crtaj();TOK=await token(false);
     PORUKA="Tražim stare mejlove…";crtaj();let ids=[],pt="";
     do{const R=await gm("messages?maxResults=500&q="+encodeURIComponent(STARI_Q)+(pt?"&pageToken="+pt:""));ids.push(...(R.messages||[]).map(x=>x.id));pt=R.nextPageToken||""}while(pt);
     ids=ids.reverse().filter(id=>!S.stari.ids[id]);const uk=ids.length;if(!uk)PORUKA="Nema novih starih mejlova – sve je već uvezeno.";
