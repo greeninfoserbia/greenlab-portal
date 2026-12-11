@@ -51,7 +51,7 @@ let R=null; // trenutni račun {url,pfr,iznos,vreme,foto(Blob),ime}
 function citajVl(url){try{const u=new URL(url);if(!/suf\.purs\.gov\.rs$/i.test(u.hostname))return null;let v=u.searchParams.get("vl");if(!v)return null;
   v=v.replace(/-/g,"+").replace(/_/g,"/").replace(/\s/g,"+");const b=Uint8Array.from(atob(v),c=>c.charCodeAt(0));if(b.length<45)return{url};
   const dv=new DataView(b.buffer),asc=(o,n)=>String.fromCharCode(...b.slice(o,o+n)),u64=o=>dv.getUint32(o,true)+dv.getUint32(o+4,true)*4294967296;
-  const zahtev=asc(1,8),potpis=asc(9,8),brojac=dv.getUint32(17,true),iznos=u64(25)/10000,ms=u64(33),d=new Date(ms);
+  const zahtev=asc(1,8),potpis=asc(9,8),brojac=dv.getUint32(17,true),iznos=u64(25)/10000,ms=dv.getUint32(33,false)*4294967296+dv.getUint32(37,false),d=new Date(ms); /* vreme je big-endian (11.12.2026) */
   const ok=/^[A-Z0-9]{8}$/.test(zahtev)&&iznos>=0&&iznos<1e9&&d.getFullYear()>=2021&&d.getFullYear()<=2035;
   return ok?{url,pfr:zahtev+"-"+potpis+"-"+brojac,iznos,vreme:dtS(d),datum:d}:{url}}catch(e){return null}}
 
@@ -89,7 +89,7 @@ async function posalji(naslov,tekst,fajl){const NL="\r\n",gr="gs"+Date.now().toS
   let t=await token(false),r=await go(t);if(r.status===401||r.status===403){t=await token(true);r=await go(t)}
   if(!r.ok){let m="";try{m=(await r.json()).error.message}catch(e){}throw new Error("Gmail "+r.status+" "+m)}}
 async function salji(){if(!R||(!R.url&&!R.foto))return;const b=$("#slji");if(b){b.disabled=true;b.textContent="Šaljem…"}
-  const naslov=R.pfr?"Fiskalni račun "+R.pfr+" – "+din(R.iznos)+" RSD ("+R.vreme.slice(0,10)+")":"Fiskalni/gotovinski račun – slika ("+dtS(new Date()).slice(0,10)+")";
+  const naslov=R.pfr?"Fiskalni račun "+R.pfr+" – "+din(R.iznos)+" RSD ("+R.vreme.slice(0,10)+")":"Fiskalni/gotovinski račun – "+(R.foto?"slika":"link")+" ("+dtS(new Date()).slice(0,10)+")";
   const tekst=["Fiskalni račun – poslato iz aplikacije GREENSCAN","",R.pfr?"PFR vreme: "+R.vreme:"",R.pfr?"PFR broj: "+R.pfr:"",R.pfr?"Ukupan iznos: "+din(R.iznos)+" RSD":"",R.url?"":"QR kod nije očitan – podaci su na slici.","",R.url?"Ceo račun (Poreska uprava – prodavac, PIB, artikli):":"",R.url||"","",R.foto?"Fotografija računa je u prilogu.":""].filter((x,i,a)=>x!==""||a[i-1]!=="").join("\n");
   const ime="racun-"+(R.pfr?R.pfr.split("-").pop():Date.now())+".jpg";
   try{await posalji(naslov,tekst,R.foto?{b:R.foto,ime}:null);const L=ist();L.unshift({t:Date.now(),n:naslov,ok:1});istSet(L);toast("✓ Poslato na "+PRIMA);R=null;prikazi()}
