@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797018790"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797019113"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab · Kalkulacije</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
 <style>
@@ -71,7 +71,10 @@ function uNorm(){U.par=U.par||{};if(U.par.tpm==null)U.par.tpm=7.4;if(U.par.pdvS=
  if(!ima("kontejneri",/mve/i))U.dob.push({id:"mve",naziv:"MVE SOLUTION",val:"EUR",zav:0,st:[],roba:true,kat:"kontejneri"});
  if(!ima("dodaci",/ruminta/i))U.dob.push({id:"rum",naziv:"RUMINTA",val:"EUR",zav:0,st:[],roba:true,kat:"dodaci"});
  semeNorm()}
-const TR=[["kontejner","Kontejner"],["prevoz","Prevoz"],["troskovi","Troškovi"],["carina","Carina"],["zahtevi","Zahtevi za uvoz"],["spedicija","Špedicija"]];
+const TR=[["kontejner","Kontejner"],["prevoz","Prevoz"],["troskovi","Troškovi"],["karantin","Karantin"],["carina","Carina"],["zahtevi","Zahtevi za uvoz"],["spedicija","Špedicija"]];
+const troDa=(u,t)=>u.troDa&&u.troDa[t]!=null?!!u.troDa[t]:t!=="kontejner"; // kontejner = osnovno sredstvo
+const troV=(u,t)=>{const x=u.trosS&&u.trosS[t];return x!==""&&x!=null?num(x):num(u.tros&&u.tros[t])}; // stvarno posle JCI ima prednost
+const nosi=b=>b.nosi==="da"?true:b.nosi==="ne"?false:(num(b.pk)>500||num(b.qs)>0); // auto: jeftino (do 500 din) ne nosi trošak uvoza
 const KAR_RBW=["PT kg","MM kg","Mleko","Teljenje","FIT","FW","MW","GZW"],KAR_HF=["TPI","NM$","Mleko","Mast %","Protein %","Teljenje","Zdravlje","Tip"];
 const karL=d=>/^(WWS|JET)/i.test(d.naziv)?KAR_HF:KAR_RBW;
 const noviBik=o=>Object.assign({naziv:"",rasa:"",ck:"",qk:"",pk:"",cs:"",qs:"",ps:"",rab:0,kar:[]},o||{});
@@ -87,11 +90,14 @@ function semeNorm(){const bwn=U.dob.find(d=>d.kat==="seme"&&/^BWN/i.test(d.naziv
    u.b=d.st.map(x=>noviBik({naziv:x.naziv,rasa:x.rasa,ck:x.cena,qk:x.kol,pk:x.pc,rab:x.rab}));d.uvozi.push(u)}
   d.st=[]})}
 function rv(b,x,tpd,k,rab){const q=num(b["q"+x]),c=num(b["c"+x]),p=num(b["p"+x]),ul=c+tpd,uld=ul*k,ck=uld+num(U.par.tp),pc=p*(1-num(rab)/100);return{q,c,p,vr:q*c,ul,uld,ck,pc,odn:uld?p/uld:0,dob:pc-ck,dobU:(pc-ck)*q}}
-function uCalc(d,u){const k=num(u.kurs)||kurs(d),T=TR.reduce((a,[t])=>a+num(u.tros&&u.tros[t]),0);
- const doze=u.b.reduce((a,b)=>a+num(b.qk)+num(b.qs),0),vr=u.b.reduce((a,b)=>a+num(b.qk)*num(b.ck)+num(b.qs)*num(b.cs),0),tpd=T>0?(doze?T/doze:0):num(u.zavP);
- const R=u.b.map(b=>({k:rv(b,"k",tpd,k,b.rab),s:rv(b,"s",tpd,k,b.rab)})),S=f=>R.reduce((a,r)=>a+f(r.k)+f(r.s),0);
+function uCalc(d,u){const k=num(u.kurs)||kurs(d),T=TR.reduce((a,[t])=>a+(troDa(u,t)?troV(u,t):0),0),Tsve=TR.reduce((a,[t])=>a+troV(u,t),0);
+ const dz=b=>num(b.qk)+num(b.qs),doze=u.b.reduce((a,b)=>a+dz(b),0),vr=u.b.reduce((a,b)=>a+num(b.qk)*num(b.ck)+num(b.qs)*num(b.cs),0);
+ let Dn=u.b.reduce((a,b)=>a+(nosi(b)?dz(b):0),0);const svi=!Dn;if(svi)Dn=doze;
+ const tpdN=T>0?(Dn?T/Dn:0):num(u.zavP),tpdB=b=>T>0?(svi||nosi(b)?tpdN:0):tpdN,tpd=doze?u.b.reduce((a,b)=>a+tpdB(b)*dz(b),0)/doze:0;
+ const R=u.b.map(b=>({t:tpdB(b),k:rv(b,"k",tpdB(b),k,b.rab),s:rv(b,"s",tpdB(b),k,b.rab)})),S=f=>R.reduce((a,r)=>a+f(r.k)+f(r.s),0);
  const qS=R.reduce((a,r)=>a+r.s.q,0),qK=R.reduce((a,r)=>a+r.k.q,0),ulS=R.reduce((a,r)=>a+r.s.ul*r.s.q,0),ulK=R.reduce((a,r)=>a+r.k.ul*r.k.q,0);
- return{k,T,doze,vr,tpd,R,q:doze,nab:vr*k,zavU:tpd*doze*k,prom:S(x=>x.pc*x.q),dobU:S(x=>x.dobU),qS,qK,ulS,ulK}}
+ const minus=u.b.filter((b,i)=>[R[i].k,R[i].s].some(o=>o.q&&o.p&&o.dob<0)).map(b=>b.naziv||"?");
+ return{k,T,Tsve,tpdN,svi,minus,doze,vr,tpd,R,q:doze,nab:vr*k,zavU:tpd*doze*k,prom:S(x=>x.pc*x.q),dobU:S(x=>x.dobU),qS,qK,ulS,ulK}}
 function semeHtml(d,di){const ui=Math.max(0,d.uvozi.findIndex(u=>u.id===KU));if(KU!=="+"&&d.uvozi.length&&!d.uvozi.some(u=>u.id===KU))KU=d.uvozi[0].id;
  let h=`<div class="card"><div class="dob"><h3>${esc(d.naziv)}</h3><label class="note">valuta <select class="u" style="width:auto" data-d="${di}" data-df="val">${["EUR","USD"].map(v=>`<option${v===d.val?" selected":""}>${v}</option>`).join("")}</select></label><span class="sp"></span>${d.uvozi.length?"":`<button class="btn sm del" data-deld="${di}">Ukloni dobavljača</button>`}</div>
   <div class="ul">${d.uvozi.map(u=>`<button type="button" class="ulb" data-ku="${u.id}" aria-selected="${u.id===KU}">${esc(u.naziv||"uvoz")}<small>${esc(u.status==="PLANIRANO"?"plan":u.status.toLowerCase())}</small></button>`).join("")}<button type="button" class="ulb nov" data-addu="${di}">＋ novi uvoz</button></div></div>`;
@@ -100,18 +106,19 @@ function semeHtml(d,di){const ui=Math.max(0,d.uvozi.findIndex(u=>u.id===KU));if(
   <select class="u" style="width:auto" ${du} data-uf="status">${STAT.map(v=>`<option${v===u.status?" selected":""}>${v}</option>`).join("")}</select>
   <label class="note">kurs ${V} (din) <input class="u n" style="width:80px" ${du} data-uf="kurs" value="${esc(u.kurs)}"></label><span class="sp"></span>
   <button class="btn sm" data-addb="${di}:${ix}">+ bik</button><button class="btn sm del" data-delu="${di}:${ix}">🗑 Obriši uvoz</button></div>
-  <table class="mx"><thead><tr><th>#</th><th>Bik</th><th>Rasa</th><th></th><th>Cena ${V}</th><th>Doza</th><th>Vrednost ${V}</th><th>Ulaz ${V}/doza</th><th>Ulaz din</th><th>Prodaja din</th><th>Odnos prodaja/ulaz</th><th>Rabat %</th><th>Cena koštanja din</th><th>Dobit/doza</th><th>Dobit ukupno</th>${KL.map(x=>`<th class="kr">${esc(x)}</th>`).join("")}<th></th></tr></thead><tbody>`+
-  u.b.map((b,bi)=>{const r=z.R[bi],a=f=>`data-ub="${di}:${ix}:${bi}" data-bf="${f}"`,cel=(x,o)=>`<td class="r"><input class="u n" ${a("c"+x)} value="${esc(b["c"+x])}"></td><td class="r"><input class="u n" ${a("q"+x)} value="${esc(b["q"+x])}"></td><td class="r">${o.q||o.c?fmt(o.vr,2):""}</td><td class="r">${o.q||o.c?fmt(o.ul,2):""}</td><td class="r">${o.q||o.c?fmt(o.uld,2):""}</td><td class="r"><input class="u n" ${a("p"+x)} value="${esc(b["p"+x])}"></td><td class="r">${o.p?fmt(o.odn,1):""}</td>`,
-    tail=o=>`<td class="r">${o.q||o.c?fmt(o.ck,2):""}</td><td class="r ${o.p&&o.dob<0?"dn":""}">${o.p?fmt(o.dob,2):""}</td><td class="r ${o.dobU<0?"dn":""}">${o.q&&o.p?fmt(o.dobU):""}</td>`;
-   return`<tr><td rowspan="2" class="bn">${bi+1}</td><td rowspan="2" class="bn"><input class="u" style="min-width:150px" ${a("naziv")} value="${esc(b.naziv)}"></td><td rowspan="2"><input class="u" style="min-width:90px" ${a("rasa")} value="${esc(b.rasa)}"></td><td>konv.</td>${cel("k",r.k)}<td rowspan="2" class="r"><input class="u n" style="max-width:56px" ${a("rab")} value="${esc(b.rab)}"></td>${tail(r.k)}${KL.map((x,ki)=>`<td rowspan="2"><input class="u kk" ${a("kar:"+ki)} value="${esc((b.kar||[])[ki]??"")}"></td>`).join("")}<td rowspan="2"><button class="btn sm del" data-delb="${di}:${ix}:${bi}" title="Obriši bika">✕</button></td></tr>
+  <table class="mx"><thead><tr><th>#</th><th>Bik</th><th>Rasa</th><th></th><th>Cena ${V}</th><th>Doza</th><th>Vrednost ${V}</th><th>Trošak uvoza ${V}/doza</th><th>Ulaz ${V}/doza</th><th>Ulaz din</th><th>Prodaja din</th><th>Odnos prodaja/ulaz</th><th>Rabat %</th><th>Cena koštanja din</th><th>Dobit/doza</th><th>Dobit ukupno</th><th>Nula sa PDV din</th><th>Nosi trošak uvoza</th>${KL.map(x=>`<th class="kr">${esc(x)}</th>`).join("")}<th></th></tr></thead><tbody>`+
+  u.b.map((b,bi)=>{const r=z.R[bi],a=f=>`data-ub="${di}:${ix}:${bi}" data-bf="${f}"`,cel=(x,o)=>`<td class="r"><input class="u n" ${a("c"+x)} value="${esc(b["c"+x])}"></td><td class="r"><input class="u n" ${a("q"+x)} value="${esc(b["q"+x])}"></td><td class="r">${o.q||o.c?fmt(o.vr,2):""}</td><td class="r">${o.q||o.c?fmt(o.ul-o.c,3):""}</td><td class="r">${o.q||o.c?fmt(o.ul,2):""}</td><td class="r">${o.q||o.c?fmt(o.uld,2):""}</td><td class="r"><input class="u n" ${a("p"+x)} value="${esc(b["p"+x])}"></td><td class="r">${o.p?fmt(o.odn,1):""}</td>`,
+    tail=o=>`<td class="r">${o.q||o.c?fmt(o.ck,2):""}</td><td class="r ${o.p&&o.dob<0?"dn":""}">${o.p?fmt(o.dob,2):""}</td><td class="r ${o.dobU<0?"dn":""}">${o.q&&o.p?fmt(o.dobU):""}</td><td class="r">${o.q||o.c?fmt(o.ck*(1+num(U.par.pdvS)/100),2):""}</td>`;
+   return`<tr><td rowspan="2" class="bn">${bi+1}</td><td rowspan="2" class="bn"><input class="u" style="min-width:150px" ${a("naziv")} value="${esc(b.naziv)}"></td><td rowspan="2"><input class="u" style="min-width:90px" ${a("rasa")} value="${esc(b.rasa)}"></td><td>konv.</td>${cel("k",r.k)}<td rowspan="2" class="r"><input class="u n" style="max-width:56px" ${a("rab")} value="${esc(b.rab)}"></td>${tail(r.k)}<td rowspan="2"><select class="u" style="min-width:96px" ${a("nosi")}>${[["","auto ("+(nosi(Object.assign({},b,{nosi:""}))?"da":"ne")+")"],["da","DA"],["ne","NE"]].map(([v,n])=>`<option value="${v}"${(b.nosi||"")===v?" selected":""}>${n}</option>`).join("")}</select></td>${KL.map((x,ki)=>`<td rowspan="2"><input class="u kk" ${a("kar:"+ki)} value="${esc((b.kar||[])[ki]??"")}"></td>`).join("")}<td rowspan="2"><button class="btn sm del" data-delb="${di}:${ix}:${bi}" title="Obriši bika">✕</button></td></tr>
     <tr class="sx"><td>sex</td>${cel("s",r.s)}${tail(r.s)}</tr>`}).join("")+
-  `<tr class="sum"><td colspan="5">Ukupno</td><td class="r">${fmt(z.doze)}</td><td class="r">${fmt(z.vr,2)}</td><td colspan="5"></td><td></td><td></td><td class="r">${fmt(z.dobU)}</td><td colspan="${KL.length+1}"></td></tr></tbody></table>
+  `<tr class="sum"><td colspan="5">Ukupno</td><td class="r">${fmt(z.doze)}</td><td class="r">${fmt(z.vr,2)}</td><td colspan="6"></td><td></td><td></td><td class="r">${fmt(z.dobU)}</td><td colspan="${KL.length+3}"></td></tr></tbody></table>
   ${u.b.length?"":`<p class="note">Još nema bikova. Kliknite „+ bik“.</p>`}
-  <div class="rek"><div><table><tbody><tr><th colspan="3">Troškovi uvoza</th></tr>${TR.map(([t,n])=>`<tr><td>${n}</td><td class="r"><input class="u n" data-ut="${di}:${ix}" data-t="${t}" value="${esc(u.tros[t]??"")}"> ${V}</td><td class="r">${fmt(num(u.tros[t])*z.k)} din</td></tr>`).join("")}
-   <tr class="sum"><td>Ukupno troškovi</td><td class="r">${fmt(z.T,2)} ${V}</td><td class="r">${fmt(z.T*z.k)} din</td></tr>
-   <tr class="sum"><td>Trošak po dozi</td><td class="r">${fmt(z.tpd,3)} ${V}</td><td class="r">${fmt(z.tpd*z.k,2)} din</td></tr>
-   ${z.T>0?"":`<tr><td>Procena po dozi dok nema troškova</td><td class="r" colspan="2"><input class="u n" ${du} data-uf="zavP" value="${esc(u.zavP)}"> ${V}</td></tr>`}</tbody></table>
-   <p class="note">Svi troškovi uvoza ulaze u trošak po dozi (ukupni troškovi ÷ broj doza).</p></div>
+  <div class="rek"><div><table><tbody><tr><th>Troškovi uvoza (${V})</th><th>Pretpostavka</th><th>Stvarno posle JCI</th><th>U trošak doze</th><th>din</th></tr>${TR.map(([t,n])=>`<tr><td>${n}</td><td class="r"><input class="u n" data-ut="${di}:${ix}" data-t="${t}" value="${esc(u.tros[t]??"")}"></td><td class="r"><input class="u n" data-ut="${di}:${ix}" data-t="${t}" data-ts="1" value="${esc((u.trosS||{})[t]??"")}"></td><td style="text-align:center"><input type="checkbox" data-utd="${di}:${ix}" data-t="${t}"${troDa(u,t)?" checked":""}></td><td class="r">${fmt(troV(u,t)*z.k)}</td></tr>`).join("")}
+   <tr class="sum"><td>Ukupno u trošak doze</td><td class="r" colspan="3">${fmt(z.T,2)} ${V}${z.Tsve>z.T?` (van troška doze ${fmt(z.Tsve-z.T,2)})`:""}</td><td class="r">${fmt(z.T*z.k)}</td></tr>
+   <tr class="sum"><td>Trošak po dozi – bikovi koji nose</td><td class="r" colspan="3">${fmt(z.tpdN,3)} ${V}</td><td class="r">${fmt(z.tpdN*z.k,2)}</td></tr>
+   ${z.T>0?"":`<tr><td>Procena po dozi dok nema troškova</td><td class="r" colspan="4"><input class="u n" ${du} data-uf="zavP" value="${esc(u.zavP)}"> ${V}</td></tr>`}</tbody></table>
+   <p class="note"><b>Pravilo (23.11.2026): seme ne sme u minus.</b> Jeftino seme (prodaja do 500 din) ne nosi trošak uvoza – ceo trošak ravnomerno nose skuplji bikovi (kolona „Nosi trošak uvoza“, može DA/NE ručno). Kontejner koji ostaje u firmi je osnovno sredstvo i ne ide u trošak doze. „Stvarno posle JCI“ ima prednost nad pretpostavkom.${z.svi&&z.T>0?" Nijedan bik nije označen da nosi trošak – raspoređeno na sve doze.":""}</p>
+   ${z.minus.length?`<p class="dn">⚠ U minusu: ${esc(z.minus.join(", "))} – prebacite trošak na skuplje bikove ili proverite cenu.</p>`:""}</div>
   <div><table><tbody><tr><th colspan="3">Rekapitulacija</th></tr>
    <tr><td>Broj doza sex</td><td class="r">${fmt(z.qS)}</td><td class="r">prosek ulaza ${z.qS?fmt(z.ulS/z.qS,2):"0"} ${V}</td></tr>
    <tr><td>Broj doza konv.</td><td class="r">${fmt(z.qK)}</td><td class="r">prosek ulaza ${z.qK?fmt(z.ulK/z.qK,2):"0"} ${V}</td></tr>
@@ -196,8 +203,9 @@ document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{TAB
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&KP){KP=null;render()}});
 $("#main").addEventListener("change",e=>{const t=e.target,v=t.value;
  if(t.dataset.u){const[a,b]=t.dataset.u.split(":").map(Number);const u=U.dob[a].uvozi[b];u[t.dataset.uf]=/^(naziv|status)$/.test(t.dataset.uf)?v:(v.trim()===""?"":num(v))}
- else if(t.dataset.ut){const[a,b]=t.dataset.ut.split(":").map(Number);const u=U.dob[a].uvozi[b];u.tros[t.dataset.t]=v.trim()===""?"":num(v)}
- else if(t.dataset.ub){const[a,b,c]=t.dataset.ub.split(":").map(Number),bk=U.dob[a].uvozi[b].b[c],f=t.dataset.bf;if(f.startsWith("kar:")){bk.kar=bk.kar||[];bk.kar[+f.slice(4)]=v.trim()}else bk[f]=/^(naziv|rasa)$/.test(f)?v:(v.trim()===""?"":num(v))}
+ else if(t.dataset.ut){const[a,b]=t.dataset.ut.split(":").map(Number);const u=U.dob[a].uvozi[b],o=t.dataset.ts?(u.trosS=u.trosS||{}):u.tros;o[t.dataset.t]=v.trim()===""?"":num(v)}
+ else if(t.dataset.utd){const[a,b]=t.dataset.utd.split(":").map(Number);const u=U.dob[a].uvozi[b];(u.troDa=u.troDa||{})[t.dataset.t]=t.checked}
+ else if(t.dataset.ub){const[a,b,c]=t.dataset.ub.split(":").map(Number),bk=U.dob[a].uvozi[b].b[c],f=t.dataset.bf;if(f.startsWith("kar:")){bk.kar=bk.kar||[];bk.kar[+f.slice(4)]=v.trim()}else bk[f]=/^(naziv|rasa|nosi)$/.test(f)?v:(v.trim()===""?"":num(v))}
  else if(t.dataset.p){U.par[t.dataset.p]=num(v)}
  else if(t.dataset.df){U.dob[+t.dataset.d][t.dataset.df]=t.dataset.df==="zav"?num(v):v}
  else if(t.dataset.s!=null&&t.dataset.d!=null){U.dob[+t.dataset.d].st[+t.dataset.s][t.dataset.f]=/^(naziv|rasa|status)$/.test(t.dataset.f)?v:(t.dataset.f==="zav"&&v.trim()===""?"":num(v))}
@@ -224,4 +232,4 @@ auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;location.href="..
  try{const s=await db.doc("poslovna/kalk_plate").get();P=s.exists?JSON.parse(s.data().json):{izmene:{}}}catch(e){P={izmene:{}}}
  try{const g=await db.doc("poslovna/godine").get();if(g.exists){const G=JSON.parse(g.data().json);ZAR=G["2026"]&&G["2026"].zarade&&G["2026"].zarade.zaposleni||null}}catch(e){}
  render()});
-</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797018790"></script><script src="../zajednicko/gl-trazi.js?v=1797018790"></script><script src="../zajednicko/gl-osvezi.js?v=1797018790"></script></body></html>
+</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797019113"></script><script src="../zajednicko/gl-trazi.js?v=1797019113"></script><script src="../zajednicko/gl-osvezi.js?v=1797019113"></script></body></html>
