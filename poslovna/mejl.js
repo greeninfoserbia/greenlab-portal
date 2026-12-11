@@ -17,13 +17,15 @@ const GUGL=/@([a-z0-9-]+\.)*google\.com$/i;
 let db,auth,toast,S={dozvoljeni:{},spam:[],dnevnik:[],poslednje:null},UC=false,RADI=false,PORUKA="";
 
 /* ---------- Google prijava (posebna Firebase instanca, glavna prijava se ne menja) ---------- */
-async function token(nov){try{const o=JSON.parse(sessionStorage.getItem("glGmBiz")||"null");if(!nov&&o&&o.t&&o.do>Date.now()+60000)return o.t}catch(e){}
-  let a;try{a=firebase.app("gmailbiz")}catch(e){a=firebase.initializeApp(firebase.app().options,"gmailbiz")}
-  const p=new firebase.auth.GoogleAuthProvider();p.addScope("https://www.googleapis.com/auth/gmail.modify");p.setCustomParameters({prompt:nov?"consent":"select_account",login_hint:BIZ});
+/* K = nalog sa kojim se trenutno radi: biz (čitanje + oznake + spam) ili wwsires (SAMO čitanje – jednokratni uvoz starih) */
+const NAL={biz:{mail:BIZ,kljuc:"glGmBiz",app:"gmailbiz",scope:"gmail.modify"},ww:{mail:"wwsires.serbia@gmail.com",kljuc:"glGmWw",app:"gmailww",scope:"gmail.readonly"}};let K=NAL.biz;
+async function token(nov){try{const o=JSON.parse(sessionStorage.getItem(K.kljuc)||"null");if(!nov&&o&&o.t&&o.do>Date.now()+60000)return o.t}catch(e){}
+  let a;try{a=firebase.app(K.app)}catch(e){a=firebase.initializeApp(firebase.app().options,K.app)}
+  const p=new firebase.auth.GoogleAuthProvider();p.addScope("https://www.googleapis.com/auth/"+K.scope);p.setCustomParameters({prompt:nov?"consent":"select_account",login_hint:K.mail});
   const r=await a.auth().signInWithPopup(p),t=r&&r.credential&&r.credential.accessToken;if(!t)throw new Error("Google nije dao dozvolu za čitanje mejla");
   const ko=String(r.user&&r.user.email||"").toLowerCase();
-  if(ko!==BIZ){try{await a.auth().signOut()}catch(e){}throw new Error("Izabran je nalog "+ko+" – treba izabrati "+BIZ)}
-  sessionStorage.setItem("glGmBiz",JSON.stringify({t,do:Date.now()+50*60000}));return t}
+  if(ko!==K.mail){try{await a.auth().signOut()}catch(e){}throw new Error("Izabran je nalog "+ko+" – treba izabrati "+K.mail)}
+  sessionStorage.setItem(K.kljuc,JSON.stringify({t,do:Date.now()+50*60000}));return t}
 let TOK="";
 async function gm(put,opt){opt=opt||{};const f=()=>fetch("https://gmail.googleapis.com/gmail/v1/users/me/"+put,{method:opt.method||"GET",headers:Object.assign({Authorization:"Bearer "+TOK},opt.body?{"Content-Type":"application/json"}:{}),body:opt.body?JSON.stringify(opt.body):undefined});
   let r=await f();if(r.status===401){TOK=await token(true);r=await f()}
@@ -80,7 +82,7 @@ async function obradiMejl(id,LBL){const m=await gm("messages/"+id+"?format=full"
   await gm("messages/"+id+"/modify",{method:"POST",body:{addLabelIds:[LBL],removeLabelIds:["UNREAD"]}});
   S.dnevnik.unshift(zapis);S.dnevnik=S.dnevnik.slice(0,120);return{ok:1}}
 
-async function preuzmi(){if(RADI)return;RADI=true;PORUKA="Prijava na Google (nalog "+BIZ+")…";crtaj();
+async function preuzmi(){if(RADI)return;RADI=true;K=NAL.biz;PORUKA="Prijava na Google (nalog "+BIZ+")…";crtaj();
   let n={ok:0,spam:0,gr:0};
   try{const ar=await G.arhivaStanje();if(ar.st!=="ok"&&ar.st!=="nema-podrske"&&!confirm("Folder C:\\GREENLAB APP nije povezan – originali iz mejlova se NEĆE sačuvati, samo podaci.\n\nNastaviti? (Otkaži, pa u „Šta je stiglo“ poveži folder.)")){RADI=false;PORUKA="";crtaj();return}
     TOK=await token(false);PORUKA="Čitam mejlove…";crtaj();
@@ -96,12 +98,30 @@ async function preuzmi(){if(RADI)return;RADI=true;PORUKA="Prijava na Google (nal
       /has not been used|disabled|accessNotConfigured/.test(m)?"Gmail API nije uključen za ovaj projekat.":"⚠ "+m.slice(0,240)}
   RADI=false;crtaj();if(window.renderPregled)try{window.renderPregled()}catch(e){}}
 
-async function vrati(id){const x=S.spam.find(s=>s.id===id);if(!x)return;
+/* ---------- jednokratni uvoz starih sa wwsires (od 20.11.2026; do 19.11. uneto u deviz tabelu) – SAMO čitanje, na wwsires se ništa ne menja ---------- */
+const STARI_Q="from:(nlb.rs OR nlbkb.rs OR aktiv5.rs OR sistemsped) has:attachment after:2026/11/19";let STOP=false;
+async function stari(){if(RADI)return;if(!confirm("Uvoz starih mejlova sa wwsires.serbia (od 20.11.2026 – ranije je već uneto u Devize): izvodi NLB, SWIFT, JCI Aktiv5 i Sistemsped.\n\nNa wwsires se NIŠTA ne menja – program samo čita priloge.\nMože da traje dugo (stotine izvoda) – računar ne gasiti. Može se prekinuti i kasnije nastaviti.\n\nGoogle prozor: izaberite wwsires.serbia i dozvolite čitanje."))return;
+  RADI=true;STOP=false;K=NAL.ww;S.stari=S.stari||{ids:{},n:0};S.stari.ids=S.stari.ids||{};let n=0,gr=0;
+  try{const ar=await G.arhivaStanje();if(ar.st!=="ok"&&!confirm("Folder C:\\GREENLAB APP nije povezan – originali se NEĆE sačuvati, samo podaci. Nastaviti?")){RADI=false;K=NAL.biz;crtaj();return}
+    PORUKA="Prijava na Google (nalog wwsires.serbia)…";crtaj();TOK=await token(false);
+    PORUKA="Tražim stare mejlove…";crtaj();let ids=[],pt="";
+    do{const R=await gm("messages?maxResults=500&q="+encodeURIComponent(STARI_Q)+(pt?"&pageToken="+pt:""));ids.push(...(R.messages||[]).map(x=>x.id));pt=R.nextPageToken||""}while(pt);
+    ids=ids.reverse().filter(id=>!S.stari.ids[id]);const uk=ids.length;if(!uk)PORUKA="Nema novih starih mejlova – sve je već uvezeno.";
+    for(let i=0;i<uk&&!STOP;i++){const id=ids[i];PORUKA="Uvoz starih: "+(i+1)+" od "+uk+" (upisano "+n+")…";crtaj();
+      try{const m=await gm("messages/"+id+"?format=full"),f=await prilozi(m);
+        if(f.length){const r=await GLU.dodaj(f,{tiho:true,auto:true});if(r.some(x=>x.st==="ok"))n++}
+        S.stari.ids[id]=1;S.stari.n=(S.stari.n||0)+1;if(i%10===9)await sacuvaj()}
+      catch(e){console.error(e);gr++;if(/Gmail 4(01|03)/.test(e.message))throw e}}
+    S.stari.vreme=Date.now();await sacuvaj();
+    if(uk)PORUKA=(STOP?"⏸ Prekinuto – ":"✓ Uvoz starih gotov – ")+"upisano iz "+n+" mejlova"+(gr?" · greška "+gr:"")+(STOP?" · klik na Uvezi stare nastavlja gde je stalo":"")+" · pregled u „Šta je stiglo“ (nejasni čekaju obradu)";
+  }catch(e){const k=String(e&&(e.code||"")),m=String(e&&e.message||e);PORUKA=/popup-closed|cancelled-popup/.test(k)?"Prijava prekinuta.":"⚠ "+m.slice(0,240);try{await sacuvaj()}catch(z){}}
+  RADI=false;K=NAL.biz;crtaj()}
+async function vrati(id){const x=S.spam.find(s=>s.id===id);if(!x||RADI)return;K=NAL.biz;
   try{TOK=await token(false);await gm("messages/"+id+"/modify",{method:"POST",body:{addLabelIds:["INBOX"],removeLabelIds:["SPAM"]}});
     for(const s of S.spam.filter(s=>s.od===x.od&&s.id!==id)){try{await gm("messages/"+s.id+"/modify",{method:"POST",body:{addLabelIds:["INBOX"],removeLabelIds:["SPAM"]}})}catch(e){}}
     S.dozvoljeni[x.od]=x.od;S.spam=S.spam.filter(s=>s.od!==x.od);await sacuvaj();toast("Vraćeno – "+x.od+" je sada poznat pošiljalac. Kliknite Preuzmi sa mejla.");crtaj()}
   catch(e){toast("Nije vraćeno: "+(e.message||e))}}
-async function ponovo(id){if(RADI)return;try{TOK=await token(false);const L=await gm("labels"),lb=(L.labels||[]).find(x=>x.name===OZN);
+async function ponovo(id){if(RADI)return;K=NAL.biz;try{TOK=await token(false);const L=await gm("labels"),lb=(L.labels||[]).find(x=>x.name===OZN);
     if(lb)await gm("messages/"+id+"/modify",{method:"POST",body:{removeLabelIds:[lb.id]}});S.dnevnik=S.dnevnik.filter(d=>d.id!==id);await preuzmi()}catch(e){toast("Nije uspelo: "+(e.message||e))}}
 async function ukloni(od){if(!confirm("Ukloniti "+od+" sa spiska poznatih pošiljalaca?\nNjegovi novi mejlovi će ići u spam."))return;delete S.dozvoljeni[od];await sacuvaj();crtaj()}
 
@@ -110,7 +130,7 @@ function html(){const P=S.poslednje;
   const sp=S.spam.slice(0,40),dn=S.dnevnik.slice(0,40);
   return `<div class="ml">
   <p style="margin:0 0 10px">Program čita <b>${BIZ}</b> i prilozi sami idu u bazu, a originali se čuvaju u C:\\GREENLAB APP. Pošiljaoci koje ne poznaje idu u spam.</p>
-  <div class="ml-akc"><button class="u-b pri" data-ml="preuzmi" ${RADI?"disabled":""}>📥 Preuzmi sa mejla</button>
+  <div class="ml-akc"><button class="u-b pri" data-ml="preuzmi" ${RADI?"disabled":""}>📥 Preuzmi sa mejla</button>${RADI&&K===NAL.ww?'<button class="u-b cr" data-ml="stop">⏸ Prekini uvoz</button>':'<button class="u-b" data-ml="stari"'+(RADI?" disabled":"")+'>🗂 Uvezi stare sa wwsires (od 20.11.2026)'+(S.stari&&S.stari.n?" · već "+S.stari.n:"")+'</button>'}
    <span class="note">${PORUKA?esc(PORUKA):P?"Poslednje preuzimanje: "+esc(datum(P.vreme))+" · upisano "+P.ok+(P.spam?" · u spam "+P.spam:""):"Još nije preuzimano. Prvi put Google pita za dozvolu – izaberite <b>"+BIZ+"</b>, pa „Napredno“ → „Idi na …“ i štiklirajte čitanje mejla."}</span></div>
   ${dn.length?`<h4>Šta je stiglo</h4><div class="scr" style="max-height:40vh"><table class="gt"><thead><tr><th>Stiglo</th><th>Od / naslov</th><th>Šta je program uradio</th></tr></thead><tbody>${dn.map(d=>`<tr><td>${esc(datum(d.datum))}</td><td><b>${esc(POZNATI[d.od]||d.od)}</b><br><span class="note">${esc(d.naslov)}</span></td><td class="note">${(d.rez||[]).map(esc).join("<br>")}${d.id&&!RADI?` <button class="u-b" style="padding:1px 8px;font-size:.78rem" data-ml="ponovo" data-id="${esc(d.id)}">↻ Obradi ponovo</button>`:""}</td></tr>`).join("")}</tbody></table></div>`:""}
   <h4>Poslato u spam ${S.spam.length?"("+S.spam.length+")":""}</h4>
@@ -128,7 +148,7 @@ const CSS=`.ml h4{margin:16px 0 6px;font-size:.95rem}.ml-akc{display:flex;gap:12
 .ml-poz{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:.9rem}.ml-poz .u-b{padding:1px 8px;font-size:.8rem;margin-left:6px}`;
 window.GLM={init(o){db=o.db;auth=o.auth;toast=o.toast;const s=document.createElement("style");s.textContent=CSS;document.head.appendChild(s);
     document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ml]");if(!b)return;const a=b.dataset.ml;
-      if(a==="preuzmi")preuzmi();else if(a==="vrati")vrati(b.dataset.id);else if(a==="ukloni")ukloni(b.dataset.od);else if(a==="ponovo")ponovo(b.dataset.id)});
+      if(a==="preuzmi")preuzmi();else if(a==="vrati")vrati(b.dataset.id);else if(a==="ukloni")ukloni(b.dataset.od);else if(a==="ponovo")ponovo(b.dataset.id);else if(a==="stari")stari();else if(a==="stop"){STOP=true;PORUKA="Prekidam posle ovog mejla…";crtaj()}});
     db.doc("poslovna/mejl").get().then(s=>{if(s.exists)S=Object.assign(S,s.data());S.dozvoljeni=S.dozvoljeni||{};S.spam=S.spam||[];S.dnevnik=S.dnevnik||[];UC=true;crtaj();if(window.renderPregled)try{window.renderPregled()}catch(e){}}).catch(e=>console.warn("poslovna/mejl",e))},
   html,ploca,crtaj,preuzmi};
 })();
