@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796995686"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797003082"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <title>Greenlab · Poslovna baza</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
@@ -168,6 +168,10 @@ body{background:#f7f7f6;color:#111}
 #plX{font:inherit;font-size:1.5rem;line-height:1;border:0;background:none;cursor:pointer;padding:0 6px}
 .pl-b{overflow:auto;padding:10px 12px}.pl-b #god,.pl-b #unos{margin:0}.pl-b #frm{margin:0}
 body.pl-on{overflow:hidden}
+
+.sf-f{display:flex;gap:6px;flex-wrap:wrap}.sf-b{font:inherit;font-size:.74rem;border:1.5px solid #111;background:#fff;border-radius:7px;padding:3px 9px;cursor:pointer}.sf-b.ok{border-color:#16a34a;color:#15803d}.sf-b.no{border-color:#c8102e;color:#c8102e}
+.sf-ce{font-size:.74rem;font-weight:600;color:#a16207}.sf-st{font-size:.74rem;color:#475569}.sf-gr{font-size:.7rem;color:#c8102e;margin-top:2px}.sf-a{white-space:nowrap}
+.sf-l{font:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:left;text-decoration:underline dotted;color:#111}.sf-t tr.otv td{background:#f1f5f9}.sf-det>td{background:#f8fafc;padding:6px 10px!important}
 </style></head><body>
 <div id="login" hidden><form id="lf">
 <div class="logo">Greenlab</div><div style="font-weight:600">Prijava · Poslovna baza</div>
@@ -235,7 +239,7 @@ function renderPregled(){const el=$("#pregled");if(!el)return;const U=plUnos(),o
     (()=>{const sf=ok.filter(d=>d.izvor==="SEF").sort((a,b)=>(b.vreme||0)-(a.vreme||0))[0];return sf?{k:"sef",t:"🏛 SEF fakture",v:"✓ povezano",s:"poslednje preuzimanje "+new Date(sf.vreme).toLocaleDateString("sr-Latn-RS")+" · svake noći",b:"z"}:{k:"sef",t:"🏛 SEF fakture",v:"ključ upisan",s:"prvo preuzimanje noćas – ulazne i izlazne od 1.1.",b:"s"}})()];
   const F=[{k:"fin",t:"💰 Finansije "+(gy||""),v:g?fM(g.promet):"–",s:f?"profit "+fM(f.profit)+" · razlika u ceni "+fM(f.razlika):"promet, razlika u ceni, troškovi, profit",b:""},
     {k:"unos",v2:"izvod_din",t:"🏦 Banka",v:izD||izV||"nema izvoda",s:pd?"poslednji izvod "+dIso(pd.datum)+(izD&&izV?" · devizni "+izV:""):"dinarski i devizni izvodi, SWIFT",b:pd?"":"s"},
-    {k:"unos",v2:"ulazni",t:"🧾 Ulazne fakture",v:ul.length?fmt(sum(ul))+" din":"–",s:ul.length?ul.length+" faktura ovog meseca (sa PDV)":"stižu sa SEF-a svake noći",b:ul.length?"":"s"},
+    (()=>{const C=sefCeka().length;return C?{k:"sefu",t:"🧾 Ulazne fakture",v:"čeka potvrdu "+C,s:"ovog meseca "+fmt(sum(ul))+" din · klik: odobri ili odbij",b:"c"}:null})()||{k:"sefu",t:"🧾 Ulazne fakture",v:ul.length?fmt(sum(ul))+" din":"–",s:ul.length?ul.length+" faktura ovog meseca (sa PDV)":"stižu sa SEF-a svake noći",b:ul.length?"":"s"},
     (izl.length?{k:"unos",v2:"izlazni",t:"📤 Izlazne fakture",v:fmt(sum(izl))+" din",s:izl.length+" faktura ovog meseca (SEF, sa PDV)",b:""}:{k:"izl",t:"📤 Izlazne fakture",v:"–",s:"stižu sa SEF-a svake noći",b:"s"}),
     {k:"dev",t:"🌍 Devize i uvoz",v:jc.length||sw.length?(jc.length+" JCI · "+sw.length+" SWIFT"):(g&&g.deviz?"pregled":"–"),s:"plaćanja u inostranstvo, neplaćene fakture, kurs, špediteri",b:""},
     {k:"unos",v2:"kuf",t:"🧮 PDV i knjige",v:"KUF · KIF",s:"mesečni obračun i procena PDV-a",b:""},
@@ -247,14 +251,40 @@ function renderPregled(){const el=$("#pregled");if(!el)return;const U=plUnos(),o
     {k:"cmp",t:"📊 Uporedi godine",v:ys.length?ys[0]+"–"+gy:"–",s:"do 3 godine jedna pored druge",b:""},
     {k:"izv",t:"🖨 Izveštaj (PDF)",v:"preuzmi",s:"ceo izveštaj o poslovanju",b:""}];
   el.innerHTML='<section class="pl-g"><h2>Unos i dokumenti</h2><div class="pl-r">'+U1.map(plKarta).join("")+'</div></section><section class="pl-g"><h2>Finansijski pregled</h2><div class="pl-r">'+F.map(plKarta).join("")+'</div></section><section class="pl-g"><h2>Materijalni pregled</h2><div class="pl-r">'+Mt.map(plKarta).join("")+'</div></section>'}
+/* ===== 11.12.2026: ulazne fakture sa SEF-a – Vladimir čekira ✓ odobri / ✗ odbij, noćni program šalje na SEF ===== */
+const SEF_ST={New:"nova",Sent:"stigla",Seen:"viđena",Approved:"✓ odobrena",Rejected:"✗ odbijena",Storno:"stornirana",Cancelled:"otkazana",Deleted:"obrisana",ReNotified:"ponovo poslata",Mistake:"greška"};
+const sefKon=d=>/Approved|Rejected|Storno|Cancel|Deleted/i.test(d.sefStatus||"");
+function sefUl(){return plUnos().filter(d=>d.izvor==="SEF"&&d.vrsta==="ulazni")}
+function sefCeka(){return sefUl().filter(d=>!sefKon(d)&&!(d.odluka&&d.odluka.stanje==="ceka"))}
+let SEFF="ceka",SEFOTV=null,SEFDET={};
+function sefHtml(){const L=sefUl().sort((a,b)=>String(b.datum||"").localeCompare(String(a.datum||""))),C=L.filter(d=>!sefKon(d)),
+   V=SEFF==="ceka"?C:SEFF==="odl"?L.filter(d=>d.odluka):L;
+  const red=d=>{const o=d.odluka,ce=o&&o.stanje==="ceka",gr=o&&o.stanje==="greska",po=o&&o.stanje==="poslato";
+    const akc=sefKon(d)?'<span class="sf-st">'+esc(SEF_ST[d.sefStatus]||d.sefStatus)+(po?' · '+new Date(o.poslato).toLocaleDateString("sr-Latn-RS"):'')+'</span>'
+     :ce?'<span class="sf-ce">'+(o.akcija==="prihvati"?'✓ odobriti':'✗ odbiti')+' – biće poslato noćas</span> <button class="sf-b" data-sfx="'+d.id+'">poništi</button>'
+     :'<button class="sf-b ok" data-sfa="prihvati" data-sfi="'+d.id+'">✓ Odobri</button> <button class="sf-b no" data-sfa="odbij" data-sfi="'+d.id+'">✗ Odbij</button>'+(gr?'<div class="sf-gr">⚠ SEF nije prihvatio: '+esc(o.poruka||"")+'</div>':'');
+    return '<tr'+(SEFOTV===d.id?' class="otv"':'')+'><td>'+dIso(d.datum)+'</td><td><button class="sf-l" data-sfo="'+d.id+'">'+esc(d.partner||"")+'</button><br><span class="note">'+esc(d.broj||"")+(d.rok&&/^\d{4}-/.test(d.rok)?' · rok '+dIso(d.rok):'')+'</span></td><td class="r">'+fmt(d.iznos)+'</td><td class="r">'+fmt(d.pdv)+'</td><td>'+(sefKon(d)?'':esc(SEF_ST[d.sefStatus]||d.sefStatus||""))+'</td><td class="sf-a">'+akc+'</td></tr>'+(SEFOTV===d.id?'<tr class="sf-det"><td colspan="6">'+sefDetHtml(d)+'</td></tr>':'')};
+  return '<div class="card"><div class="sf-f">'+[["ceka","Čeka potvrdu",C.length],["odl","Moje odluke",L.filter(d=>d.odluka).length],["sve","Sve ulazne",L.length]].map(([k,t,n])=>'<button class="yr" data-sff="'+k+'" aria-pressed="'+(SEFF===k)+'">'+t+' '+n+'</button>').join("")+'</div>'
+   +'<p class="note" style="margin:4px 0 8px">Čekirajte ✓ Odobri ili ✗ Odbij. Odluke se šalju na SEF <b>noćas u 22:00</b>; do tada se mogu poništiti. Ako je rok danas – odobrite direktno na SEF-u, program će to sam videti. Klik na dobavljača = stavke.</p>'
+   +'<div class="scr" style="max-height:62vh"><table class="gt sf-t"><thead><tr><th>Datum</th><th>Dobavljač / broj</th><th class="r">Iznos</th><th class="r">PDV</th><th>Status</th><th></th></tr></thead><tbody>'+(V.length?V.map(red).join(""):'<tr><td colspan="6" class="note">'+(L.length?'Nema faktura u ovom pregledu.':'Fakture sa SEF-a još nisu preuzete – prvo preuzimanje je noćas u 22:00.')+'</td></tr>')+'</tbody></table></div></div>'}
+function sefDetHtml(d){const x=SEFDET[d.id];if(!x){db.doc("unosDetalji/"+d.id).get().then(s=>{let T=null;try{T=JSON.parse(s.data().tabela)}catch(e){}SEFDET[d.id]=T||{kolone:[],redovi:[]};sefPrikazi()}).catch(()=>{SEFDET[d.id]={kolone:[],redovi:[]};sefPrikazi()});return'<span class="note">učitavam stavke…</span>'}
+  return '<table class="gt"><thead><tr>'+x.kolone.map(k=>'<th>'+esc(k)+'</th>').join("")+'</tr></thead><tbody>'+x.redovi.map(r=>'<tr>'+r.map((v,i)=>'<td'+(typeof v==="number"?' class="r"':'')+'>'+(typeof v==="number"?(i===1?String(v).replace(".",","):fmt(v)):esc(v??""))+'</td>').join("")+'</tr>').join("")+'</tbody></table>'+(d.putanja?'<p class="note">Original: C:\\GREENLAB APP\\'+esc(d.putanja)+'</p>':'')}
+function sefPrikazi(){const i=$("#plInfo");if(i&&!i.hidden&&i.dataset.k==="sefu")i.innerHTML=sefHtml()}
+async function sefOdluka(id,akcija,kom){try{await db.doc("unos/"+id).set({odluka:{akcija,komentar:kom||"",ko:auth.currentUser.email,vreme:Date.now(),stanje:"ceka",poruka:""}},{merge:true});const d=plUnos().find(x=>x.id===id);if(d)d.odluka={akcija,komentar:kom,stanje:"ceka"};sefPrikazi();toast(akcija==="prihvati"?"Označeno za odobravanje – šalje se noćas":"Označeno za odbijanje – šalje se noćas")}catch(x){toast("Nije sačuvano: "+(x.code||x.message))}}
+document.addEventListener("click",async e=>{const t=e.target.closest&&e.target.closest("[data-sff],[data-sfo],[data-sfa],[data-sfx]");if(!t)return;
+  if(t.dataset.sff){SEFF=t.dataset.sff;sefPrikazi();return}
+  if(t.dataset.sfo){SEFOTV=SEFOTV===t.dataset.sfo?null:t.dataset.sfo;sefPrikazi();return}
+  if(t.dataset.sfa){const id=t.dataset.sfi;if(t.dataset.sfa==="odbij"){const k=prompt("Razlog odbijanja (SEF traži razlog):","");if(!k||!k.trim())return;sefOdluka(id,"odbij",k.trim())}else sefOdluka(id,"prihvati","");return}
+  if(t.dataset.sfx){try{await db.doc("unos/"+t.dataset.sfx).update({odluka:firebase.firestore.FieldValue.delete()});const d=plUnos().find(x=>x.id===t.dataset.sfx);if(d)delete d.odluka;sefPrikazi();toast("Poništeno")}catch(x){toast("Nije poništeno: "+(x.code||x.message))}}});
 function plOtvori(t,naslov){$("#plNaslov").textContent=naslov||PL_NAZ[t]||"";$("#plBg").hidden=false;document.body.classList.add("pl-on");$("#plB").scrollTop=0;setTab(t)}
 function plZatvori(){$("#plBg").hidden=true;document.body.classList.remove("pl-on");setTab("pregled")}
 const PL_INFO={mejl:["📧 Mejl greenlab.biz.serbia@gmail.com","<p>Na ovu adresu stižu <b>samo podaci</b>: izvodi (dinarski i devizni), SWIFT poruke, JCI od oba špeditera i izveštaji od knjigovođe.</p><p>Program uzima priloge samo od <b>poznatih pošiljalaca</b>, upisuje ih u bazu i original čuva u C:\\GREENLAB APP. Sve ostalo ide u spam, uz spisak „poslato u spam“ i dugme Vrati.</p><p class='note'>U pripremi – sledeći korak. Treba: mejl adrese banke, oba špeditera i knjigovođe, i po jedan primer svakog dokumenta u ZA CLAUDE.</p>"],
   sef:["🏛 SEF – ulazne i izlazne fakture","<p>Svake noći računar sam preuzima nove <b>ulazne</b> (dobavljači, špediteri) i <b>izlazne</b> fakture sa SEF-a, u XML-u – tačni PIB, broj, datum, stavke, PDV.</p><p>Iz njih: KUF, KIF, promet po klijentima i artiklima, i automatsko spajanje sa uplatama iz izvoda (ko duguje, kome dugujemo).</p><p class='note'>Ključ je upisan na računaru (11.12.2026). Fakture se preuzimaju svake noći; originali (PDF + XML) su u C:\\GREENLAB APP\\01 ULAZNI RACUNI SEF i 09 IZLAZNI RACUNI SEF.</p>"],
   izl:["📤 Izlazne fakture","<p>Fakturisano po mesecima, nenaplaćeno i ko kasni sa plaćanjem – automatski iz SEF-a i izvoda.</p><p class='note'>Radi čim se poveže SEF (API ključ).</p>"]};
-function plInfo(k){const x=PL_INFO[k];$("#plNaslov").textContent=x[0];$("#plBg").hidden=false;document.body.classList.add("pl-on");["#frm","#god","#unos"].forEach(s=>$(s).hidden=true);let i=$("#plInfo");if(!i){i=document.createElement("div");i.id="plInfo";i.className="card";$("#plB").appendChild(i)}i.hidden=false;i.innerHTML=x[1]}
+function plInfo(k){const x=k==="sefu"?["🧾 Ulazne fakture sa SEF-a",sefHtml()]:PL_INFO[k];$("#plNaslov").textContent=x[0];$("#plBg").hidden=false;document.body.classList.add("pl-on");["#frm","#god","#unos"].forEach(s=>$(s).hidden=true);let i=$("#plInfo");if(!i){i=document.createElement("div");i.id="plInfo";i.className="card";$("#plB").appendChild(i)}i.hidden=false;i.dataset.k=k;i.innerHTML=x[1]}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pl]");if(b){const k=b.dataset.pl;$("#plInfo")&&($("#plInfo").hidden=true);
    if(k==="fisk"){$("#fisFoto").click();return}if(PL_INFO[k]){plInfo(k);return}
+   if(k==="sefu"){plInfo("sefu");return}
    if(k==="unos"&&window.GLU)GLU.filter(b.dataset.plv||"");plOtvori(k,k==="unos"?(b.querySelector(".pl-t")||{}).textContent:"");return}
   if(e.target.id==="plX"||e.target.id==="plBg")plZatvori()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#plBg").hidden)plZatvori()});
@@ -619,7 +649,7 @@ auth.onAuthStateChanged(async u=>{if(!u){$("#app").hidden=true;$("#login").hidde
  $("#login").hidden=true;$("#app").hidden=false;
  let dz=null;try{const s=await db.doc("dozvoljeni/"+u.email.toLowerCase()).get();dz=s.exists?s.data():null}catch(e){}
  if(!dz||dz.uloga!=="admin"){prazno("<b>Ovaj modul je samo za administratora.</b><br><a href='../'>‹ Nazad na Greenlab</a>");return}
- $("#uvozL").hidden=false; $("#izvozG").hidden=false; GLU.init({db,auth,toast});GLU.start(()=>{if(TAB==="pregled")renderPregled()});
+ $("#uvozL").hidden=false; $("#izvozG").hidden=false; GLU.init({db,auth,toast});GLU.start(()=>{if(TAB==="pregled")renderPregled();sefPrikazi()});
  try{const g=await db.doc("poslovna/godine").get();if(g.exists)GOD=JSON.parse(g.data().json)}catch(e){}
  if(GOD)Object.values(GOD).forEach(Y=>(Y.artikli||[]).forEach(r=>{if(r[0]===0&&/UŠNA MAR\.|UŠNA MARKICA|SELEK\. (UŠNA )?MAR/i.test(r[2])){r[0]=1;r[1]="";if(r[3]==="doza")r[3]="kom"}}));
  try{const r=await db.doc("poslovna/razlozi").get();if(r.exists)RAZ=JSON.parse(r.data().json||"{}")}catch(e){}
@@ -627,4 +657,4 @@ auth.onAuthStateChanged(async u=>{if(!u){$("#app").hidden=true;$("#login").hidde
   if(s.exists)prikazi(s.data());else{setTab("pregled");prazno("<b>Izveštaj još nije učitan.</b><br>Kliknite <b>Uvoz podataka</b> gore desno i izaberite fajl <i>greenlab_poslovna_….json</i>.")}}
  catch(x){prazno(x.code==="permission-denied"?"<b>Firebase ne dozvoljava čitanje.</b><br>Proverite da su objavljena nova pravila i da vaš nalog ima polje <b>uloga = admin</b>.":"Greška pri čitanju: "+(x.code||x.message))}
 });
-</script><script src="../zajednicko/gl-citac.js?v=1796995686"></script><script src="unos.js?v=1796995686"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1796995686"></script><script src="../zajednicko/gl-trazi.js?v=1796995686"></script><script src="../zajednicko/gl-osvezi.js?v=1796995686"></script></body></html>
+</script><script src="../zajednicko/gl-citac.js?v=1797003082"></script><script src="unos.js?v=1797003082"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797003082"></script><script src="../zajednicko/gl-trazi.js?v=1797003082"></script><script src="../zajednicko/gl-osvezi.js?v=1797003082"></script></body></html>
