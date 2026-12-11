@@ -199,6 +199,10 @@ function nlbIzvod(redovi,K,F,vrsta){const N=l=>(String(l||"").match(/-?\d{1,3}(?
       for(let k=0;k+3<S.length&&R.novo==null;k++){const[x,y,z,t]=S.slice(k,k+4);
         if(ok(x,y,z,t)){R.prethodno=x;R.duguje=y;R.potrazuje=z;R.novo=t}        /* pregledač: prethodno duguje potražuje novo */
         else if(ok(y,z,t,x)){R.novo=x;R.prethodno=y;R.duguje=z;R.potrazuje=t}}  /* raspored: novo, pa prethodno duguje potražuje */
+      /* dan samo sa uplatama ili samo sa isplatama – prazna kolona se ne štampa */
+      for(let k=0;k+2<S.length&&R.novo==null;k++){const[x,y,z]=S.slice(k,k+3);
+        if(ok(x,0,y,z))Object.assign(R,{prethodno:x,duguje:0,potrazuje:y,novo:z});else if(ok(x,y,0,z))Object.assign(R,{prethodno:x,duguje:y,potrazuje:0,novo:z});
+        else if(ok(y,0,z,x))Object.assign(R,{novo:x,prethodno:y,duguje:0,potrazuje:z});else if(ok(y,z,0,x))Object.assign(R,{novo:x,prethodno:y,duguje:z,potrazuje:0})}
       if(R.novo==null){const u=K.findIndex(l=>/UKUPNO DINARA/.test(l)),c=u>=0?N(redovi[u]):[];
         if(c.length>=2)for(const x of S)for(const t of S)if(x!==t&&ok(x,c[0],c[1],t)&&R.novo==null){R.prethodno=x;R.duguje=c[0];R.potrazuje=c[1];R.novo=t}}}}
   if(R.novo==null&&R.prethodno!=null&&R.duguje!=null&&R.potrazuje!=null)R.novo=Math.round((R.prethodno-R.duguje+R.potrazuje)*100)/100;
