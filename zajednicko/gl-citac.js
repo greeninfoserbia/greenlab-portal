@@ -100,6 +100,7 @@ function prepoznaj(ime,tekst,jeTabela,qr){const I=kljuc(ime),T=kljuc(String(teks
   PRAV.forEach(([id,re])=>{let b=0;if(re.test(I))b+=3;if(re.test(T))b+=2;if(b)B[id]=b});
   if((qr||[]).some(q=>/suf\.purs\.gov\.rs/i.test(q)))B.fiskalni=(B.fiskalni||0)+5;
   if(B.izvod&&B.swift&&!/SWIFT|MT ?103|:32A:/.test(I+T))delete B.swift;
+  if(B.izvod&&/IZVOD\s*(BR|RACUNA)|BROJ IZVODA|IZVOD BROJ/.test(T)){B.izvod+=4;delete B.ulazni} /* 11.12.2026: NLB izvodi */
   if(B.ulazni&&(B.plate||B.fiskalni||B.predracun||B.jci||B.swift||B.kuf||B.kif))delete B.ulazni;   // „račun“ je u skoro svakom dokumentu
   if(B.kuf&&B.kif){if(/KUF|PRIMLJENIH|ULAZNIH/.test(I))delete B.kif;else if(/KIF|IZDATIH|IZLAZNIH/.test(I))delete B.kuf}
   if(B.promet_art&&B.promet_kl){if(/ARTIK/.test(I))delete B.promet_kl;else if(/KUP|PARTNER|KLIJENT|KOMITENT/.test(I))delete B.promet_art}
@@ -109,7 +110,7 @@ function prepoznaj(ime,tekst,jeTabela,qr){const I=kljuc(ime),T=kljuc(String(teks
   let v=L[0][0];const sig=!(L[1]&&L[1][1]===L[0][1]);
   if(v==="izvod")v=jeDevizno(I+" "+T)?"izvod_dev":"izvod_din";
   return{vrsta:v,sigurno:sig,razlog:sig?"":"Moglo bi biti: "+L.slice(0,2).map(x=>(VR[x[0]]||{naziv:x[0]}).naziv).join(" ili ")+"."}}
-function jeDevizno(K){if(/DEVIZN|FOREIGN CURRENCY|DEVIZNOG RACUNA/.test(K))return true;const d=(K.match(/\b(EUR|USD|CHF|GBP)\b/g)||[]).length,r=(K.match(/\b(RSD|DIN)\b/g)||[]).length;return d>r&&d>2}
+function jeDevizno(K){if(/DEVIZN|FOREIGN CURRENCY|DEVIZNOG RACUNA|SALDO U VALUTI/.test(K))return true;const d=(K.match(/\b(EUR|USD|CHF|GBP)\b/g)||[]).length,r=(K.match(/\b(RSD|DIN)\b/g)||[]).length;return d>r&&d>2}
 
 /* ---------- čitanje fajla ---------- */
 const EXT=ime=>(String(ime).match(/\.([a-z0-9]+)$/i)||["",""])[1].toLowerCase();
@@ -178,6 +179,32 @@ const MI=/GREENLAB|GREEN LAB/;
 function pibovi(redovi){const R=[];redovi.forEach((l,i)=>{const K=kljuc(l);let m;const re=/(?:PIB|VAT|PORESKI IDENTIFIKACIONI BROJ)[^0-9]{0,15}(\d{9})(?!\d)/g;while((m=re.exec(K)))R.push({pib:m[1],i});
   if(/^\s*\d{9}\s*$/.test(K))R.push({pib:K.trim(),i,golo:true})});return R.filter(x=>!NAS_PIB.includes(x.pib))}
 
+/* 11.12.2026: NLB izvodi – brojevi u formatu 207,875.22; vrednost stoji u redu ispod/iznad oznake.
+   Prihvata se samo ako važi: prethodno − duguje + potražuje = novo (±0,05). */
+function nlbIzvod(redovi,K,F,vrsta){const N=l=>(String(l||"").match(/-?\d{1,3}(?:,\d{3})*\.\d{2}(?!\d)/g)||[]).map(x=>+x.replace(/,/g,""));
+  const nadji=re=>K.findIndex(l=>re.test(l)),slaze=(p,d,q,n)=>p!=null&&d!=null&&q!=null&&n!=null&&Math.abs(p-d+q-n)<0.05;
+  const R={};
+  let i=nadji(/PRETHODNI SALDO U VALUTI/);
+  if(i>=0){ /* devizni NLB */
+    const blizu=k=>{if(k<0)return null;for(const d of[0,-1,1,-2]){const n=N(redovi[k+d]);if(n.length===1&&!(d!==0&&/SALDO/.test(K[k+d]||"")))return n[0]}return null};
+    R.prethodno=blizu(i);R.novo=blizu(nadji(/NOVI SALDO U VALUTI/));
+    const p=K.findIndex(l=>/(^|\s)PROMET(\s|$)/.test(l)&&N(l).length>=2);
+    if(p>=0){const a=N(redovi[p]),b=N(redovi[p+1]);const dev=/VALUTA:?\s*\d{3}\s+(EUR|USD|CHF|GBP)/.test(K.join(" "));const x=dev&&b.length>=2?b:a;R.duguje=x[0];R.potrazuje=x[1]}
+    const v=(K.join(" ").match(/VALUTA:?\s*\d{3}\s+([A-Z]{3})/)||[])[1];if(v)R.valuta=v;
+    const bi=(K.join(" ").match(/BROJ IZVODA:?\s*(\d{1,4})/)||[])[1];if(bi)R.broj=bi}
+  else{ /* dinarski NLB */
+    i=nadji(/PRETHODNO STANJE/);
+    if(i>=0){const S=[];for(let k=Math.max(0,i-4);k<Math.min(redovi.length,i+6);k++)S.push(...N(redovi[k]));
+      const ok=(p,d,q,n)=>Math.abs(p-d+q-n)<0.05&&(p||n||d||q);
+      for(let k=0;k+3<S.length&&R.novo==null;k++){const[x,y,z,t]=S.slice(k,k+4);
+        if(ok(x,y,z,t)){R.prethodno=x;R.duguje=y;R.potrazuje=z;R.novo=t}        /* pregledač: prethodno duguje potražuje novo */
+        else if(ok(y,z,t,x)){R.novo=x;R.prethodno=y;R.duguje=z;R.potrazuje=t}}  /* raspored: novo, pa prethodno duguje potražuje */
+      if(R.novo==null){const u=K.findIndex(l=>/UKUPNO DINARA/.test(l)),c=u>=0?N(redovi[u]):[];
+        if(c.length>=2)for(const x of S)for(const t of S)if(x!==t&&ok(x,c[0],c[1],t)&&R.novo==null){R.prethodno=x;R.duguje=c[0];R.potrazuje=c[1];R.novo=t}}}}
+  if(R.novo==null&&R.prethodno!=null&&R.duguje!=null&&R.potrazuje!=null)R.novo=Math.round((R.prethodno-R.duguje+R.potrazuje)*100)/100;
+  if(R.duguje==null&&R.prethodno!=null&&R.novo!=null&&R.prethodno===R.novo){R.duguje=0;R.potrazuje=0}
+  if(slaze(R.prethodno,R.duguje,R.potrazuje,R.novo)){Object.assign(F,R);F.partner="NLB Komercijalna banka";return true}
+  return false}
 function izdvoji(vrsta,R){const redovi=R.tekst.split("\n").map(s=>s.trim()).filter(Boolean),K=redovi.map(kljuc),F={};
   const v=VR[vrsta]||{tip:"dok"};
   if(v.tip==="tab")return izdvojiTabelu(vrsta,R);
@@ -190,6 +217,7 @@ function izdvoji(vrsta,R){const redovi=R.tekst.split("\n").map(s=>s.trim()).filt
     F.potrazuje=poOznaci(redovi,["UKUPNO POTRAZUJE","UKUPNE UPLATE","UKUPNO U KORIST","PROMET POTRAZUJE","UKUPNO ODOBRENJE","\\bPOTRAZUJE\\b"]);
     F.valuta=vrsta==="izvod_dev"?valutaIz(K.join(" "),"EUR"):"RSD";
     F.partner=/NLB/.test(K.join(" "))?"NLB Komercijalna banka":(redovi.find(l=>/BANKA|BANK\b/.test(kljuc(l)))||"").slice(0,60);
+    if(/NLB/.test(K.join(" "))&&!nlbIzvod(redovi,K,F,vrsta))F.novo=null;
     const nej=[];if(!F.datum)nej.push("datum");if(F.novo==null)nej.push("novo stanje");
     return{polja:F,nejasno:nej}}
   if(vrsta==="swift"){const T=K.join("\n");

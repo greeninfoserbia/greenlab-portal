@@ -107,7 +107,9 @@ async function stari(){if(RADI)return;K=NAL.ww;try{TOK=await token(false)}catch(
     do{const R=await gm("messages?maxResults=500&q="+encodeURIComponent(STARI_Q)+(pt?"&pageToken="+pt:""));ids.push(...(R.messages||[]).map(x=>x.id));pt=R.nextPageToken||""}while(pt);
     ids=ids.reverse().filter(id=>!S.stari.ids[id]);const uk=ids.length;if(!uk)PORUKA="Nema novih starih mejlova – sve je već uvezeno.";
     for(let i=0;i<uk&&!STOP;i++){const id=ids[i];PORUKA="Uvoz starih: "+(i+1)+" od "+uk+" (upisano "+n+")…";crtaj();
-      try{const m=await gm("messages/"+id+"?format=full"),f=await prilozi(m);
+      try{const m=await gm("messages/"+id+"?format=full"),od=adresa(zag(m,"from"));
+        if(!(DOMENI.test(od)||POZNATI[od])){S.stari.ids[id]=1;continue} /* samo ono što je poslala banka/špediter – ne naši odgovori u istoj prepisci */
+        const f=await prilozi(m);
         if(f.length){const r=await GLU.dodaj(f,{tiho:true,auto:true});if(r.some(x=>x.st==="ok"))n++}
         S.stari.ids[id]=1;S.stari.n=(S.stari.n||0)+1;if(i%10===9)await sacuvaj()}
       catch(e){console.error(e);gr++;if(/Gmail 4(01|03)/.test(e.message))throw e}}
