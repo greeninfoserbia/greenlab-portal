@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797018710"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797018790"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab · Kalkulacije</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
 <style>
@@ -61,7 +61,7 @@ const UV0={"par":{"eur":118,"usd":102,"tp":281.58},"dob":[{"id":"bwn","naziv":"B
 const KATS=[{k:"seme",n:"Seme",i:"🧬",o:"WWS, RBW, BBG, Jet Stream"},{k:"ident",n:"Identifikacija",i:"🏷️",o:"Allflex, Regagro"},{k:"oprema",n:"Oprema",i:"🧰",o:"Minitube"},{k:"kontejneri",n:"Kontejneri",i:"🛢️",o:"MVE Solution"},{k:"dodaci",n:"Dodaci hrani",i:"🐄",o:"Ruminta"}];
 const RED_DOB={seme:["WWS","RBW","BBG","JET"],ident:["ALLFLEX","REGAGRO"]};
 let KP=null,KT=null; // otvorena pločica, izabrani dobavljač u njoj
-function uNorm(){U.par=U.par||{};if(U.par.tpm==null)U.par.tpm=7.4;
+function uNorm(){U.par=U.par||{};if(U.par.tpm==null)U.par.tpm=7.4;if(U.par.pdvS==null)U.par.pdvS=10;
  const mapa={markice:"ident",regagro:"ident",ruminta:"dodaci"};
  U.dob.forEach(d=>{if(!d.kat)d.kat=d.id==="rum"?"dodaci":d.id==="mtb"?"oprema":d.id==="reg"||/allflex/i.test(d.naziv)?"ident":d.roba?"oprema":"seme";if(mapa[d.kat])d.kat=mapa[d.kat]});
  const ima=(kat,re)=>U.dob.some(d=>d.kat===kat&&re.test(d.naziv));
@@ -117,7 +117,7 @@ function semeHtml(d,di){const ui=Math.max(0,d.uvozi.findIndex(u=>u.id===KU));if(
    <tr><td>Broj doza konv.</td><td class="r">${fmt(z.qK)}</td><td class="r">prosek ulaza ${z.qK?fmt(z.ulK/z.qK,2):"0"} ${V}</td></tr>
    <tr><td>Cena semena</td><td class="r">${fmt(z.vr,2)} ${V}</td><td class="r">${fmt(z.vr*z.k)} din</td></tr>
    <tr><td>Cena + troškovi</td><td class="r">${fmt(z.vr+z.T,2)} ${V}</td><td class="r">${fmt((z.vr+z.T)*z.k)} din</td></tr>
-   <tr><td>PDV 20 % (na cenu + troškove)</td><td class="r">${fmt((z.vr+z.T)*.2,2)} ${V}</td><td class="r">${fmt((z.vr+z.T)*.2*z.k)} din</td></tr>
+   <tr><td>PDV ${fmt(U.par.pdvS,0)} % (na cenu + troškove)</td><td class="r">${fmt((z.vr+z.T)*num(U.par.pdvS)/100,2)} ${V}</td><td class="r">${fmt((z.vr+z.T)*num(U.par.pdvS)/100*z.k)} din</td></tr>
    <tr><td>Prodajna vrednost (posle rabata)</td><td></td><td class="r">${fmt(z.prom)} din</td></tr>
    <tr class="sum"><td>Dobit (posle troška prodaje ${fmt(U.par.tp,2)}/dozi)</td><td></td><td class="r ${z.dobU<0?"dn":""}">${fmt(z.dobU)} din</td></tr></tbody></table></div></div></div>`;
  return h}
@@ -142,7 +142,7 @@ function rUvoz(){
   return`<button type="button" class="kpl ${kl}" data-kp="${c.k}"><span class="t">${c.i} ${c.n}</span>${p.sv.length?`<b>${fmt(zs.nab)} din</b><small>poručeno i na stanju · dobit ${fmt(zs.dobU)} din</small>`:p.n?`<b>${p.n} ${p.n===1?"stavka":"stavki"}</b><small>samo planirano · nabavna ${fmt(zp.nab)} din</small>`:`<b>prazno</b><small>${c.o} – klik za unos</small>`}</button>`}).join("")}</div>`;
  if(KP){const c=KATS.find(x=>x.k===KP);
   h+=`<div class="kp-bg" data-kpx="1"><div class="kp-box" role="dialog" aria-label="${c.n}"><div class="kp-hd"><h3>${c.i} ${c.n}</h3><span class="sp"></span><button class="btn sm" data-kpx="1">✕ Zatvori</button></div>${(()=>{const L=dobKat(KP);if(KT!=="+"&&!L.some(x=>x.d.id===KT))KT=L.length?L[0].d.id:null;return`<div class="kp-tb">${L.map(x=>`<button type="button" class="kp-t" data-kt="${esc(x.d.id)}" aria-selected="${x.d.id===KT}">${esc(x.d.naziv)}</button>`).join("")}<button type="button" class="kp-t nov" data-kt="+">＋ dobavljač</button></div>`})()}<div class="kp-bd" id="kpBd">`;
-  if(KP==="seme")h+=`<div class="card"><div class="par"><label>Trošak prodaje po dozi semena (din, bez PDV)<input class="u n" data-p="tp" value="${esc(U.par.tp)}"></label></div><p class="note">Važeća kalkulacija iz Poslovne baze: 281,58 po dozi. Zavisni troškovi po dozi (dogovoreno 15.11.2026): američko seme 0,37 $, Jet Stream 0,67 $, simentalci i evropski holštajn 0,34 €, tovne rase (SIMBA PP, MORRISON PP, TOP BEEF, HUMPHREY, CANYON) 0,52 € – upišite kod bika, BBG 0,46 €. Loyalty i Friend rabat samo za HF i RHF.</p></div>`;
+  if(KP==="seme")h+=`<div class="card"><div class="par"><label>Trošak prodaje po dozi semena (din, bez PDV)<input class="u n" data-p="tp" value="${esc(U.par.tp)}"></label><label>PDV na seme pri uvozu (%)<input class="u n" data-p="pdvS" value="${esc(U.par.pdvS)}"></label></div><p class="note">Važeća kalkulacija iz Poslovne baze: 281,58 po dozi. Zavisni troškovi po dozi (dogovoreno 15.11.2026): američko seme 0,37 $, Jet Stream 0,67 $, simentalci i evropski holštajn 0,34 €, tovne rase (SIMBA PP, MORRISON PP, TOP BEEF, HUMPHREY, CANYON) 0,52 € – upišite kod bika, BBG 0,46 €. Loyalty i Friend rabat samo za HF i RHF.</p></div>`;
   if(KP==="ident")h+=`<div class="card"><div class="par"><label>Trošak prodaje po markici (din, bez PDV)<input class="u n" data-p="tpm" value="${esc(U.par.tpm)}"></label></div><p class="note">Važeća kalkulacija iz Poslovne baze: 7,40 po komadu. Važi za svaki red gde kolona „Trošak prodaje/kom“ ostane prazna.</p></div>`;
  U.dob.forEach((d,di)=>{if(d.kat!==KP||d.id!==KT)return;if(d.uvozi){h+=semeHtml(d,di);return}const R=d.st.map(s=>red(d,s)),z=zbir(R.filter((x,i)=>uRacun(d.st[i])));
   h+=`<div class="card"><div class="dob"><h3>${esc(d.naziv)}</h3><span class="st">${d.roba?"roba":"seme"}</span>
@@ -224,4 +224,4 @@ auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;location.href="..
  try{const s=await db.doc("poslovna/kalk_plate").get();P=s.exists?JSON.parse(s.data().json):{izmene:{}}}catch(e){P={izmene:{}}}
  try{const g=await db.doc("poslovna/godine").get();if(g.exists){const G=JSON.parse(g.data().json);ZAR=G["2026"]&&G["2026"].zarade&&G["2026"].zarade.zaposleni||null}}catch(e){}
  render()});
-</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797018710"></script><script src="../zajednicko/gl-trazi.js?v=1797018710"></script><script src="../zajednicko/gl-osvezi.js?v=1797018710"></script></body></html>
+</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797018790"></script><script src="../zajednicko/gl-trazi.js?v=1797018790"></script><script src="../zajednicko/gl-osvezi.js?v=1797018790"></script></body></html>
