@@ -61,6 +61,7 @@ function tekstPosle(redovi,oznake){const K=redovi.map(kljuc);for(const o of ozna
 /* ---------- vrste dokumenata ---------- */
 const VRSTE=[
  {id:"ulazni",naziv:"Ulazni račun",folder:"01 ULAZNI RACUNI SEF",grupa:"novac",tip:"dok"},
+ {id:"izlazni",naziv:"Izlazna faktura (SEF)",folder:"09 IZLAZNI RACUNI SEF",grupa:"novac",tip:"dok"},
  {id:"fiskalni",naziv:"Fiskalni račun",folder:"02 FISKALNI RACUNI",grupa:"novac",tip:"dok"},
  {id:"izvod_din",naziv:"Izvod – dinarski",folder:"03 IZVODI DINARSKI",grupa:"novac",tip:"izvod"},
  {id:"izvod_dev",naziv:"Izvod – devizni",folder:"04 IZVODI DEVIZNI",grupa:"novac",tip:"izvod"},
