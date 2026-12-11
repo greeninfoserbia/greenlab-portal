@@ -164,8 +164,8 @@ let bar=null,potpis="";
 function traka(){const S=G();const t=S?.tab;const treba=S&&(t==="utovar"||t==="ruta")&&vodicUklj()&&!(P&&P.classList.contains("otv"));
   if(!treba){if(bar){bar.remove();bar=null;potpis=""}return}
   let R=null;try{R=koraci()}catch(e){return}if(!R)return;const i=trenutni(R),k=i<0?null:R.K[i];
+  const nav=document.querySelector("nav.tabs");document.documentElement.style.setProperty("--gp-dole",(nav&&nav.getClientRects().length?nav.offsetHeight:0)+"px");
   const sig=t+"|"+i+"|"+(k?k.o+(k.sad||""):"");if(bar&&sig===potpis)return;potpis=sig;
-  const nav=document.querySelector("nav.tabs");document.documentElement.style.setProperty("--gp-dole",(nav&&nav.offsetParent?nav.offsetHeight:0)+"px");
   if(!bar){bar=document.createElement("div");bar.className="gp-bar";bar.setAttribute("role","status");document.body.appendChild(bar);
     bar.addEventListener("click",e=>{const a=e.target.closest("[data-gb]")?.dataset.gb;if(a==="x"){localStorage.setItem(kljuc(),"0");traka();toast2("Vodič je isključen. Uključuje se u ❓ Pomoć.");return}
       if(a==="pok"){const R2=koraci();const j=trenutni(R2);if(j>=0)pokazi(R2.K[j]);return}otvori()})}
