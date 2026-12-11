@@ -130,9 +130,9 @@ function listaHtml(){const F=U.f,q=G.kljuc(F.q||"");
      return `<tr class="kl" data-u="otvori" data-id="${esc(d.id)}"><td>${esc(G.fmtD(d.datum))}</td><td>${esc(v?.naziv||"?")}</td><td>${esc(op)}</td><td class="r">${esc(iz)}${d.valuta&&d.valuta!=="RSD"&&v?.tip!=="tab"?" "+esc(d.valuta):""}</td><td class="r">${d.pdv!=null?f2(d.pdv):d.zbir?.pdv!=null?f2(d.zbir.pdv):""}</td><td>${d.status==="nejasno"?'<span class="u-st nej">čeka</span>':d.putanja?"📁":""}</td></tr>`}).join("")}</tbody></table></div>${L.length>400?'<p class="note">Prikazano prvih 400 – suzite izbor.</p>':""}`:'<p class="note">Nema dokumenata za ovaj izbor.</p>'}</div>`}
 
 /* ---------- obrada fajlova ---------- */
-async function dodaj(files){files=[...files];if(!files.length)return;
-  if(U.ar.st==="nije-izabran"||U.ar.st==="treba-dozvola"){if(!confirm("Folder C:\\GREENLAB APP nije povezan – originali se NEĆE sačuvati, samo podaci.\n\nNastaviti? (Otkaži, pa „"+(U.ar.st==="nije-izabran"?"Poveži folder":"Dozvoli pristup")+"“ gore.)"))return}
-  files.forEach(f=>U.obrada.push({ime:f.name,file:f,st:"ceka",poruka:"čeka…"}));render();if(!U.radi)red()}
+async function dodaj(files,opt){files=[...files];opt=opt||{};if(!files.length)return[];
+  if(!opt.tiho&&U.ar.st==="nije-izabran"||U.ar.st==="treba-dozvola"){if(!confirm("Folder C:\\GREENLAB APP nije povezan – originali se NEĆE sačuvati, samo podaci.\n\nNastaviti? (Otkaži, pa „"+(U.ar.st==="nije-izabran"?"Poveži folder":"Dozvoli pristup")+"“ gore.)"))return}
+  const P=files.map(f=>new Promise(res=>U.obrada.push({ime:f.name,file:f,st:"ceka",poruka:"čeka…",auto:!!opt.auto,kraj:res})));render();if(!U.radi)red();return Promise.all(P)}
 async function red(){U.radi=true;
   for(const x of U.obrada){if(x.st!=="ceka")continue;x.st="radi";x.poruka="čitam…";osvezi();
     try{const rez=await G.obradi(x.file,p=>{x.poruka=p;osveziRed(x)});x.rez=rez;
@@ -141,6 +141,9 @@ async function red(){U.radi=true;
       else if(rez.nejasno.length){x.st="nej";x.poruka=rez.razlog||"Nisam siguran šta je u fajlu."}
       else{x.poruka="upisujem…";osveziRed(x);x.id=await upisi(rez,"ok");x.st="ok";x.poruka=opis(rez)+(rez._put?" · 📁 sačuvano":"")}
     }catch(e){console.error(e);x.st="gr";x.poruka="Greška: "+(e&&e.message||e)}
+    /* 11.12.2026: sa mejla – nejasan fajl ide pravo u „Čeka obradu“ (ništa se ne gubi) */
+    if(x.auto&&x.st==="nej"){try{x.id=await upisi(x.rez,"nejasno");x.st="ok";x.poruka="⚠ nejasno – čeka obradu u Šta je stiglo"}catch(e){x.st="gr";x.poruka="Greška: "+(e.message||e)}}
+    if(x.kraj){x.kraj({ime:x.ime,st:x.st,poruka:x.poruka,id:x.id});x.kraj=null}
     osvezi()}
   U.radi=false}
 function opis(rez){const F=rez.polja,v=G.VR[rez.vrsta];
@@ -218,5 +221,5 @@ function veze(){const el=$("#unos");
 window.GLU={init(o){db=o.db;auth=o.auth;toast=o.toast;const s=document.createElement("style");s.textContent=CSS;document.head.appendChild(s);veze()},
   prikazi(){slusaj();render()},
   /* 11.12.2026: pločice Poslovne baze */
-  start(cb){U.cb=cb;slusaj()},lista(){return U.lista},filter(v){U.f.vrsta=v||""},dodaj(f){return dodaj(f)}};
+  start(cb){U.cb=cb;slusaj()},lista(){return U.lista},filter(v){U.f.vrsta=v||""},dodaj(f,o){return dodaj(f,o)}};
 })();

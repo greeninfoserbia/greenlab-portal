@@ -161,7 +161,7 @@ function fiskalQr(url){try{const u=new URL(url);if(!/suf\.purs\.gov\.rs/i.test(u
   const b=Uint8Array.from(atob(vl.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));if(b.length<44)return null;
   const dv=new DataView(b.buffer);const asc=(o,l)=>String.fromCharCode(...b.slice(o,o+l));
   const req=asc(1,8),sig=asc(9,8),tot=dv.getUint32(17,true),tt=dv.getUint32(21,true);
-  const iznos=Number(dv.getBigUint64(25,true))/10000,ms=Number(dv.getBigUint64(33,true)),inv=b[41],tr=b[42];
+  const iznos=Number(dv.getBigUint64(25,true))/10000,ms=Number(dv.getBigUint64(33,false)),inv=b[41],tr=b[42];
   const d=new Date(ms);if(!(iznos>0&&iznos<1e9)||isNaN(d)||d.getFullYear()<2020||d.getFullYear()>2100)return null;
   return{broj:req+"-"+sig+"-"+tot,iznos,datum:datumIso(d),vreme:d.toTimeString().slice(0,5),povracaj:tr===1,vrstaRacuna:["Promet","Predračun","Kopija","Obuka","Avans"][inv]||"",url}}catch(e){return null}}
 
