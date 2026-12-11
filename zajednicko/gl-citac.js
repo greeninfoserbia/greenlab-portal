@@ -158,7 +158,7 @@ async function ocr(c,n){const T=await libOcr();n&&n("Prepoznajem slova (prvi put
 
 /* QR sa fiskalnog računa (suf.purs.gov.rs/v/?vl=…): iznos i vreme se čitaju tačno, bez OCR-a */
 function fiskalQr(url){try{const u=new URL(url);if(!/suf\.purs\.gov\.rs/i.test(u.hostname))return null;const vl=u.searchParams.get("vl");if(!vl)return null;
-  const b=Uint8Array.from(atob(vl.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));if(b.length<44)return null;
+  const b=Uint8Array.from(atob(vl.replace(/ /g,"+").replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));if(b.length<44)return null;
   const dv=new DataView(b.buffer);const asc=(o,l)=>String.fromCharCode(...b.slice(o,o+l));
   const req=asc(1,8),sig=asc(9,8),tot=dv.getUint32(17,true),tt=dv.getUint32(21,true);
   const iznos=Number(dv.getBigUint64(25,true))/10000,ms=Number(dv.getBigUint64(33,false)),inv=b[41],tr=b[42];

@@ -46,10 +46,15 @@ async function prilozi(m){const out=[];for(const p of delovi(m.payload,[])){if(!
   return out}
 async function sacuvaj(){try{await db.doc("poslovna/mejl").set(S)}catch(e){console.warn("mejl stanje",e)}}
 
+/* QR fiskalnog računa – sopstveno čitanje (ne zavisi od keša gl-citac.js); vreme je big-endian */
+function qr(url){try{let vl=(String(url).match(/[?&]vl=([^&\s]+)/)||[])[1];if(!vl)return null;vl=decodeURIComponent(vl).replace(/ /g,"+").replace(/-/g,"+").replace(/_/g,"/");
+  const b=Uint8Array.from(atob(vl),c=>c.charCodeAt(0));if(b.length<44)return null;const dv=new DataView(b.buffer),asc=(o,l)=>String.fromCharCode(...b.slice(o,o+l));
+  const iznos=Number(dv.getBigUint64(25,true))/10000,d=new Date(Number(dv.getBigUint64(33,false)));if(!(iznos>0&&iznos<1e9)||isNaN(d)||d.getFullYear()<2020||d.getFullYear()>2100)return null;
+  const p2=n=>String(n).padStart(2,"0");return{broj:asc(1,8)+"-"+asc(9,8)+"-"+dv.getUint32(17,true),iznos,datum:d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),vreme:p2(d.getHours())+":"+p2(d.getMinutes()),povracaj:b[42]===1,vrstaRacuna:["Promet","Predračun","Kopija","Obuka","Avans"][b[41]]||"",url}}catch(e){return null}}
 /* ---------- jedan mejl ---------- */
 async function greenscan(m,tekst,fajlovi){const url=(tekst.match(/https:\/\/suf\.purs\.gov\.rs\/v\/\?vl=[A-Za-z0-9%+\/=_-]+/)||[])[0];
-  const q=url&&G.fiskalQr(decodeURIComponent(url));
-  if(!q){if(fajlovi.length){const r=await GLU.dodaj(fajlovi,{tiho:true,auto:true});return r.map(x=>x.ime+": "+x.poruka)}return["GREENSCAN mejl bez QR linka i bez slike – preskočeno"]}
+  const q=url&&(qr(url)||G.fiskalQr(decodeURIComponent(url)));
+  if(!q){if(fajlovi.length){const r=await GLU.dodaj(fajlovi,{tiho:true,auto:true});return r.map(x=>x.ime+": "+x.poruka)}return[url?"⚠ QR link nije pročitan – kliknite ↻ Obradi ponovo ili ubacite račun ručno":"GREENSCAN mejl bez QR linka i bez slike – preskočeno"]}
   const hash="pfr:"+q.broj;const ima=(GLU.lista()||[]).find(d=>d.hash===hash);if(ima)return["fiskalni "+q.broj+" je već upisan – preskočeno"];
   const mesec=q.datum.slice(0,7);let putanja="";
   if(fajlovi[0]){try{putanja=await G.arhivaUpisi(fajlovi[0],"02 FISKALNI RACUNI",mesec,q.datum+" fiskalni "+q.broj.slice(-12)+" "+Math.round(q.iznos)+" din."+((fajlovi[0].name.split(".").pop())||"jpg"))}catch(e){}}
@@ -95,6 +100,8 @@ async function vrati(id){const x=S.spam.find(s=>s.id===id);if(!x)return;
     for(const s of S.spam.filter(s=>s.od===x.od&&s.id!==id)){try{await gm("messages/"+s.id+"/modify",{method:"POST",body:{addLabelIds:["INBOX"],removeLabelIds:["SPAM"]}})}catch(e){}}
     S.dozvoljeni[x.od]=x.od;S.spam=S.spam.filter(s=>s.od!==x.od);await sacuvaj();toast("Vraćeno – "+x.od+" je sada poznat pošiljalac. Kliknite Preuzmi sa mejla.");crtaj()}
   catch(e){toast("Nije vraćeno: "+(e.message||e))}}
+async function ponovo(id){if(RADI)return;try{TOK=await token(false);const L=await gm("labels"),lb=(L.labels||[]).find(x=>x.name===OZN);
+    if(lb)await gm("messages/"+id+"/modify",{method:"POST",body:{removeLabelIds:[lb.id]}});S.dnevnik=S.dnevnik.filter(d=>d.id!==id);await preuzmi()}catch(e){toast("Nije uspelo: "+(e.message||e))}}
 async function ukloni(od){if(!confirm("Ukloniti "+od+" sa spiska poznatih pošiljalaca?\nNjegovi novi mejlovi će ići u spam."))return;delete S.dozvoljeni[od];await sacuvaj();crtaj()}
 
 /* ---------- prikaz (prozor pločice) ---------- */
@@ -104,12 +111,13 @@ function html(){const P=S.poslednje;
   <p style="margin:0 0 10px">Program čita <b>${BIZ}</b> i prilozi sami idu u bazu, a originali se čuvaju u C:\\GREENLAB APP. Pošiljaoci koje ne poznaje idu u spam.</p>
   <div class="ml-akc"><button class="u-b pri" data-ml="preuzmi" ${RADI?"disabled":""}>📥 Preuzmi sa mejla</button>
    <span class="note">${PORUKA?esc(PORUKA):P?"Poslednje preuzimanje: "+esc(datum(P.vreme))+" · upisano "+P.ok+(P.spam?" · u spam "+P.spam:""):"Još nije preuzimano. Prvi put Google pita za dozvolu – izaberite <b>"+BIZ+"</b>, pa „Napredno“ → „Idi na …“ i štiklirajte čitanje mejla."}</span></div>
-  ${dn.length?`<h4>Šta je stiglo</h4><div class="scr" style="max-height:40vh"><table class="gt"><thead><tr><th>Stiglo</th><th>Od / naslov</th><th>Šta je program uradio</th></tr></thead><tbody>${dn.map(d=>`<tr><td>${esc(datum(d.datum))}</td><td><b>${esc(POZNATI[d.od]||d.od)}</b><br><span class="note">${esc(d.naslov)}</span></td><td class="note">${(d.rez||[]).map(esc).join("<br>")}</td></tr>`).join("")}</tbody></table></div>`:""}
+  ${dn.length?`<h4>Šta je stiglo</h4><div class="scr" style="max-height:40vh"><table class="gt"><thead><tr><th>Stiglo</th><th>Od / naslov</th><th>Šta je program uradio</th></tr></thead><tbody>${dn.map(d=>`<tr><td>${esc(datum(d.datum))}</td><td><b>${esc(POZNATI[d.od]||d.od)}</b><br><span class="note">${esc(d.naslov)}</span></td><td class="note">${(d.rez||[]).map(esc).join("<br>")}${d.id&&!RADI?` <button class="u-b" style="padding:1px 8px;font-size:.78rem" data-ml="ponovo" data-id="${esc(d.id)}">↻ Obradi ponovo</button>`:""}</td></tr>`).join("")}</tbody></table></div>`:""}
   <h4>Poslato u spam ${S.spam.length?"("+S.spam.length+")":""}</h4>
   ${sp.length?`<div class="scr" style="max-height:30vh"><table class="gt"><tbody>${sp.map(s=>`<tr><td>${esc(datum(s.datum))}</td><td><b>${esc(s.od)}</b><br><span class="note">${esc(s.naslov)}</span></td><td><button class="u-b" data-ml="vrati" data-id="${esc(s.id)}">↩ Vrati</button></td></tr>`).join("")}</tbody></table></div><p class="note">„Vrati“ vraća mejl u sanduče, a pošiljalac postaje poznat – njegovi prilozi se od tada upisuju.</p>`:'<p class="note">Ništa.</p>'}
   <h4>Poznati pošiljaoci</h4><ul class="ml-poz">${Object.entries(POZNATI).map(([a,n])=>`<li><b>${esc(n)}</b> <span class="note">${esc(a)}</span></li>`).join("")}<li><b>Naši nalozi</b> <span class="note">greenlab…serbia, wwsires.serbia – ono što sami prosledite, i GREENSCAN</span></li>${Object.keys(S.dozvoljeni).map(a=>`<li><b>${esc(a)}</b> <span class="note">vraćen iz spama</span> <button class="u-b cr" data-ml="ukloni" data-od="${esc(a)}">✕</button></li>`).join("")}</ul>
   </div>`}
-function crtaj(){const i=$("#plInfo");if(i&&!i.hidden&&i.dataset.k==="mejl")i.innerHTML=html()}
+function crtaj(){const i=$("#plInfo");if(i&&!i.hidden&&i.dataset.k==="mejl")i.innerHTML=html();
+  const k=document.querySelector('[data-pl="mejl"]');if(k){const p=ploca(),v=k.querySelector(".pl-v"),s=k.querySelector(".pl-s");if(v)v.textContent=p.v;if(s)s.textContent=p.s}}
 function ploca(){const P=S.poslednje;if(RADI)return{v:"preuzimam…",s:PORUKA,b:""};
   if(!P)return{v:"preuzmi",s:"banka, špediteri, GREENSCAN – klik pa „Preuzmi sa mejla“",b:"s"};
   const d=new Date(P.vreme),dan=d.toDateString()===new Date().toDateString();
@@ -119,7 +127,7 @@ const CSS=`.ml h4{margin:16px 0 6px;font-size:.95rem}.ml-akc{display:flex;gap:12
 .ml-poz{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:.9rem}.ml-poz .u-b{padding:1px 8px;font-size:.8rem;margin-left:6px}`;
 window.GLM={init(o){db=o.db;auth=o.auth;toast=o.toast;const s=document.createElement("style");s.textContent=CSS;document.head.appendChild(s);
     document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ml]");if(!b)return;const a=b.dataset.ml;
-      if(a==="preuzmi")preuzmi();else if(a==="vrati")vrati(b.dataset.id);else if(a==="ukloni")ukloni(b.dataset.od)});
+      if(a==="preuzmi")preuzmi();else if(a==="vrati")vrati(b.dataset.id);else if(a==="ukloni")ukloni(b.dataset.od);else if(a==="ponovo")ponovo(b.dataset.id)});
     db.doc("poslovna/mejl").get().then(s=>{if(s.exists)S=Object.assign(S,s.data());S.dozvoljeni=S.dozvoljeni||{};S.spam=S.spam||[];S.dnevnik=S.dnevnik||[];UC=true;crtaj();if(window.renderPregled)try{window.renderPregled()}catch(e){}}).catch(e=>console.warn("poslovna/mejl",e))},
   html,ploca,crtaj,preuzmi};
 })();
