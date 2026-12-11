@@ -17,7 +17,7 @@ let db,auth,toast;
 const CSS=`#unos{margin:14px 0 40px}#unos .card h3 small{font-weight:400;color:var(--mut);font-size:.82rem}
 .u-ar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:.92rem}
 .u-ar.ok{background:#e8f5e9;color:#1b5e20}.u-ar.ne{background:#fff3cd;color:#5c3d00}.u-ar.siv{background:#f1f1f0;color:#555}
-.u-drop{border:2.5px dashed #9aa39a;border-radius:14px;background:#fff;padding:26px 16px;text-align:center;cursor:pointer;transition:.15s}
+.u-drop{display:block;border:2.5px dashed #9aa39a;border-radius:14px;background:#fff;padding:26px 16px;text-align:center;cursor:pointer;transition:.15s}
 .u-drop.na{border-color:var(--red);background:#fff5f6}.u-drop b{font-size:1.15rem}.u-drop p{margin:6px 0 0;color:var(--mut);font-size:.88rem}
 .u-ob{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.u-ob li{background:#fff;border:1px solid var(--line);border-left:5px solid #bbb;border-radius:9px;padding:8px 12px;font-size:.9rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .u-ob li.ok{border-left-color:#2e7d32}.u-ob li.nej{border-left-color:#e0a800;background:#fffaf0}.u-ob li.gr{border-left-color:var(--red)}.u-ob li.dup,.u-ob li.zan{opacity:.65}
