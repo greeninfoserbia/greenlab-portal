@@ -223,11 +223,19 @@ function izdvoji(vrsta,R){const redovi=R.tekst.split("\n").map(s=>s.trim()).filt
   if(vrsta==="swift"){const T=K.join("\n");
     const m=T.match(/:32A:\s*(\d{2})(\d{2})(\d{2})\s*([A-Z]{3})\s*([\d.,]+)/);
     if(m){F.datum=datumIso("20"+m[1]+"-"+m[2]+"-"+m[3]);F.valuta=m[4];F.iznos=broj(m[5])}
+    /* 11.12.2026: NLB šalje SWIFT u ISO 20022 obliku (pacs.008): „Interbank Settlement Amount: 11984,“ */
+    if(/PACS\.008|INTERBANK SETTLEMENT AMOUNT/.test(T)){const g=re=>{const x=T.match(re);return x?x[1].trim():""};
+      const iz=g(/(?:INTERBANK SETTLEMENT|INSTRUCTED) AMOUNT:?\s*([\d.,]+)/);if(iz)F.iznos=broj(iz.replace(/,$/,""));
+      const v=g(/INTERBANK SETTLEMENT CURRENCY:?\s*([A-Z]{3})/)||g(/\bCURRENCY:?\s*([A-Z]{3})/);if(v)F.valuta=v;
+      const d=g(/INTERBANK SETTLEMENT DATE:?\s*(\d{6})/);if(d)F.datum=datumIso("20"+d.slice(0,2)+"-"+d.slice(2,4)+"-"+d.slice(4,6));
+      const pol=re=>{const i=redovi.findIndex(l=>re.test(kljuc(l)));if(i<0)return"";let v=redovi[i].slice(redovi[i].lastIndexOf(":")+1).trim();if(!v&&redovi[i+1]&&!/:/.test(redovi[i+1]))v=redovi[i+1].trim();return v.replace(/\s+/g," ")};
+      F.partner=pol(/CREDITOR\s+NAME/).slice(0,70)||F.partner;F.svrha=pol(/REMITTANCE\s+INFORMATION|UNSTRUCTURED/).slice(0,120)||F.svrha;
+      const mi=g(/MESSAGE IDENTIFICATION:?\s*(\d{6,})/);if(mi)F.broj=mi}
     if(F.iznos==null)F.iznos=poOznaci(redovi,["IZNOS NALOGA","IZNOS","AMOUNT","INSTRUCTED AMOUNT"]);
     if(!F.valuta)F.valuta=valutaIz(T,"EUR");
     if(!F.datum)F.datum=datumOznaka(redovi,["DATUM VALUTE","VALUE DATE","DATUM IZVRSENJA","DATUM"])||sviDatumi(R.tekst)[0]||null;
-    const b=T.match(/:59[AF]?:\s*(?:\/[^\n]*\n)?([^\n]+)/);F.partner=b?b[1].trim():tekstPosle(redovi,["KORISNIK PLACANJA","BENEFICIARY CUSTOMER","BENEFICIARY","PRIMALAC","KORISNIK"]).slice(0,70);
-    const s=T.match(/:70:\s*([^\n]+)/);F.svrha=s?s[1].trim():tekstPosle(redovi,["SVRHA (PLACANJA|DOZNAKE)","REMITTANCE INFORMATION","DETAILS OF PAYMENT"]).slice(0,120);
+    const b=T.match(/:59[AF]?:\s*(?:\/[^\n]*\n)?([^\n]+)/);if(!F.partner)F.partner=b?b[1].trim():tekstPosle(redovi,["KORISNIK PLACANJA","BENEFICIARY CUSTOMER","BENEFICIARY","PRIMALAC","KORISNIK"]).slice(0,70);
+    const s=T.match(/:70:\s*([^\n]+)/);if(!F.svrha)F.svrha=s?s[1].trim():tekstPosle(redovi,["SVRHA (PLACANJA|DOZNAKE)","REMITTANCE INFORMATION","DETAILS OF PAYMENT"]).slice(0,120);
     const nej=[];if(F.iznos==null)nej.push("iznos");if(!F.datum)nej.push("datum");if(!F.partner)nej.push("primalac");
     return{polja:F,nejasno:nej}}
   /* računi, predračuni, JCI, fiskalni, ostalo */
