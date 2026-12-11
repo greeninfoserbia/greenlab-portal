@@ -11,6 +11,7 @@
 const BIZ="greenlab.biz.serbia@gmail.com",OZN="GL-OBRADJENO",G=window.GLC,$=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const POZNATI={"ebankizvod@nlb.rs":"NLB banka – izvodi","devppnaknada@nlbkb.rs":"NLB – devizni platni promet","devizno.swift@nlb.rs":"NLB – SWIFT poruke","office@aktiv5.rs":"Aktiv5 špedicija (JCI)","sistemsped@gmail.com":"Sistemsped špedicija (JCI)"};
+const DOMENI=/@(nlb\.rs|nlbkb\.rs|aktiv5\.rs)$/i; /* 11.12.2026: filter u wwsires prosleđuje sve adrese ovih domena */
 const NASI=/^(greenlab\.[a-z.]*serbia|wwsires\.serbia|greeninfoserbia)@gmail\.com$/i;
 const GUGL=/@([a-z0-9-]+\.)*google\.com$/i;
 let db,auth,toast,S={dozvoljeni:{},spam:[],dnevnik:[],poslednje:null},UC=false,RADI=false,PORUKA="";
@@ -67,7 +68,7 @@ async function greenscan(m,tekst,fajlovi){const url=(tekst.match(/https:\/\/suf\
 async function obradiMejl(id,LBL){const m=await gm("messages/"+id+"?format=full"),od=adresa(zag(m,"from")),naslov=zag(m,"subject")||"(bez naslova)";
   const zapis={id,od,naslov,datum:+m.internalDate,vreme:Date.now(),rez:[]};
   if(GUGL.test(od)){await gm("messages/"+id+"/modify",{method:"POST",body:{addLabelIds:[LBL]}});return null} /* Google obaveštenja – ne diramo */
-  const poznat=POZNATI[od]||S.dozvoljeni[od]||NASI.test(od);
+  const poznat=POZNATI[od]||S.dozvoljeni[od]||NASI.test(od)||DOMENI.test(od);
   if(!poznat){await gm("messages/"+id+"/modify",{method:"POST",body:{addLabelIds:["SPAM"],removeLabelIds:["INBOX"]}});
     S.spam.unshift({id,od,naslov,datum:zapis.datum,vreme:zapis.vreme});S.spam=S.spam.slice(0,150);return{spam:1}}
   const tekst=telo(m),fajlovi=await prilozi(m);
@@ -114,7 +115,7 @@ function html(){const P=S.poslednje;
   ${dn.length?`<h4>Šta je stiglo</h4><div class="scr" style="max-height:40vh"><table class="gt"><thead><tr><th>Stiglo</th><th>Od / naslov</th><th>Šta je program uradio</th></tr></thead><tbody>${dn.map(d=>`<tr><td>${esc(datum(d.datum))}</td><td><b>${esc(POZNATI[d.od]||d.od)}</b><br><span class="note">${esc(d.naslov)}</span></td><td class="note">${(d.rez||[]).map(esc).join("<br>")}${d.id&&!RADI?` <button class="u-b" style="padding:1px 8px;font-size:.78rem" data-ml="ponovo" data-id="${esc(d.id)}">↻ Obradi ponovo</button>`:""}</td></tr>`).join("")}</tbody></table></div>`:""}
   <h4>Poslato u spam ${S.spam.length?"("+S.spam.length+")":""}</h4>
   ${sp.length?`<div class="scr" style="max-height:30vh"><table class="gt"><tbody>${sp.map(s=>`<tr><td>${esc(datum(s.datum))}</td><td><b>${esc(s.od)}</b><br><span class="note">${esc(s.naslov)}</span></td><td><button class="u-b" data-ml="vrati" data-id="${esc(s.id)}">↩ Vrati</button></td></tr>`).join("")}</tbody></table></div><p class="note">„Vrati“ vraća mejl u sanduče, a pošiljalac postaje poznat – njegovi prilozi se od tada upisuju.</p>`:'<p class="note">Ništa.</p>'}
-  <h4>Poznati pošiljaoci</h4><ul class="ml-poz">${Object.entries(POZNATI).map(([a,n])=>`<li><b>${esc(n)}</b> <span class="note">${esc(a)}</span></li>`).join("")}<li><b>Naši nalozi</b> <span class="note">greenlab…serbia, wwsires.serbia – ono što sami prosledite, i GREENSCAN</span></li>${Object.keys(S.dozvoljeni).map(a=>`<li><b>${esc(a)}</b> <span class="note">vraćen iz spama</span> <button class="u-b cr" data-ml="ukloni" data-od="${esc(a)}">✕</button></li>`).join("")}</ul>
+  <h4>Poznati pošiljaoci</h4><ul class="ml-poz">${Object.entries(POZNATI).map(([a,n])=>`<li><b>${esc(n)}</b> <span class="note">${esc(a)}</span></li>`).join("")}<li><b>Sve adrese</b> <span class="note">@nlb.rs, @nlbkb.rs, @aktiv5.rs</span></li><li><b>Naši nalozi</b> <span class="note">greenlab…serbia, wwsires.serbia – ono što sami prosledite, i GREENSCAN</span></li>${Object.keys(S.dozvoljeni).map(a=>`<li><b>${esc(a)}</b> <span class="note">vraćen iz spama</span> <button class="u-b cr" data-ml="ukloni" data-od="${esc(a)}">✕</button></li>`).join("")}</ul>
   </div>`}
 function crtaj(){const i=$("#plInfo");if(i&&!i.hidden&&i.dataset.k==="mejl")i.innerHTML=html();
   const k=document.querySelector('[data-pl="mejl"]');if(k){const p=ploca(),v=k.querySelector(".pl-v"),s=k.querySelector(".pl-s");if(v)v.textContent=p.v;if(s)s.textContent=p.s}}
