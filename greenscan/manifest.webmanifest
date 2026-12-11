@@ -1,0 +1,18 @@
+{
+  "name": "GREENSCAN",
+  "short_name": "GREENSCAN",
+  "description": "Greenlab – skeniraj fiskalni račun i pošalji ga u Poslovnu bazu",
+  "lang": "sr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [
+    {"src": "ikona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

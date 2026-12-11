@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="sr-Latn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GREENSCAN</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111">
+<link rel="icon" href="ikona-192.png"><link rel="apple-touch-icon" href="ikona-192.png">
+<style>
+/* GREENSCAN (11.12.2026): skeniraj QR kod fiskalnog računa → odmah mejl na greenlab.biz.serbia@gmail.com */
+[hidden]{display:none!important}*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#f7f7f6;color:#111;display:flex;flex-direction:column}
+header{background:#111;color:#fff;padding:12px 16px calc(12px) ;display:flex;align-items:center;gap:10px;border-bottom:3px solid #c8102e}
+header b{font-size:1.2rem;letter-spacing:.08em}header small{opacity:.7;font-size:.75rem}header .sp{flex:1}
+header button{font:inherit;font-size:.75rem;background:none;color:#fff;border:1px solid #666;border-radius:8px;padding:4px 8px}
+main{flex:1;overflow:auto;padding:14px 14px 90px}
+.vel{display:block;width:100%;font:inherit;font-size:1.25rem;font-weight:700;border:0;border-radius:16px;padding:22px 14px;margin:0 0 12px;background:#111;color:#fff}
+.vel.sek{background:#fff;color:#111;border:2px solid #111;font-size:1.05rem;padding:16px}
+.vel.ok{background:#15803d}.vel:disabled{opacity:.5}
+.kar{background:#fff;border:2px solid #d6d6d4;border-radius:16px;padding:14px;margin:0 0 12px}
+.kar h3{margin:0 0 8px;font-size:1rem}.kar table{width:100%;border-collapse:collapse;font-size:.95rem}.kar td{padding:4px 0;border-bottom:1px solid #eee}.kar td:last-child{text-align:right;font-weight:600}
+.iz{font-size:2rem;font-weight:700;margin:4px 0 8px}
+.note{font-size:.8rem;color:#555;line-height:1.4}
+#kam{position:fixed;inset:0;background:#000;z-index:20;display:flex;flex-direction:column}
+#kam video{flex:1;width:100%;object-fit:cover}
+#kam .ok{position:absolute;left:50%;top:45%;width:72vw;height:72vw;max-width:340px;max-height:340px;transform:translate(-50%,-50%);border:4px solid #fff;border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.45)}
+#kam p{position:absolute;left:0;right:0;bottom:110px;text-align:center;color:#fff;font-weight:600;margin:0;padding:0 20px}
+#kam button{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);font:inherit;font-size:1.1rem;font-weight:700;background:#fff;color:#111;border:0;border-radius:30px;padding:14px 34px}
+.ist{list-style:none;margin:0;padding:0}.ist li{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #eee;font-size:.88rem}.ist li span{flex:1}.ist .ne{color:#c8102e;font-weight:600}
+.img{max-width:100%;border-radius:10px;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:30;max-width:92vw;text-align:center}
+</style></head><body>
+<header><b>GREENSCAN</b><small>fiskalni računi → Greenlab</small><span class="sp"></span><button id="nalog" type="button">nalog</button></header>
+<main id="main"></main>
+<div id="kam" hidden><video id="vid" playsinline muted></video><div class="ok"></div><p id="kamP">Uperite kameru u QR kod na dnu računa</p><button type="button" id="kamX">Zatvori</button></div>
+<input type="file" id="foto" accept="image/*" capture="environment" hidden>
+<div id="toast" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script>
+"use strict";
+const PRIMA="greenlab.biz.serbia@gmail.com";
+firebase.initializeApp({apiKey:"AIzaSyDjWv7luSD_DvKiKS-DXdWQ8Q0rj7gB0K8",authDomain:"greenlab-porudzbenica.firebaseapp.com",projectId:"greenlab-porudzbenica",storageBucket:"greenlab-porudzbenica.firebasestorage.app",messagingSenderId:"880740970339",appId:"1:880740970339:web:ac89061c2b7d304c736d56"});
+if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(()=>{}));
+const $=s=>document.querySelector(s),esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const toast=t=>{const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,3500)};
+const din=n=>Number(n).toLocaleString("sr-Latn-RS",{minimumFractionDigits:2,maximumFractionDigits:2});
+const p2=n=>String(n).padStart(2,"0"),dtS=d=>p2(d.getDate())+"."+p2(d.getMonth()+1)+"."+d.getFullYear()+" "+p2(d.getHours())+":"+p2(d.getMinutes())+":"+p2(d.getSeconds());
+const ist=()=>{try{return JSON.parse(localStorage.getItem("gsIst")||"[]")}catch(e){return[]}},istSet=L=>localStorage.setItem("gsIst",JSON.stringify(L.slice(0,40)));
+let R=null; // trenutni račun {url,pfr,iznos,vreme,foto(Blob),ime}
+
+/* ---------- QR fiskalnog računa: link suf.purs.gov.rs/v/?vl=… – iz njega se čita PFR broj, iznos i vreme ---------- */
+function citajVl(url){try{const u=new URL(url);if(!/suf\.purs\.gov\.rs$/i.test(u.hostname))return null;let v=u.searchParams.get("vl");if(!v)return null;
+  v=v.replace(/-/g,"+").replace(/_/g,"/").replace(/\s/g,"+");const b=Uint8Array.from(atob(v),c=>c.charCodeAt(0));if(b.length<45)return{url};
+  const dv=new DataView(b.buffer),asc=(o,n)=>String.fromCharCode(...b.slice(o,o+n)),u64=o=>dv.getUint32(o,true)+dv.getUint32(o+4,true)*4294967296;
+  const zahtev=asc(1,8),potpis=asc(9,8),brojac=dv.getUint32(17,true),iznos=u64(25)/10000,ms=u64(33),d=new Date(ms);
+  const ok=/^[A-Z0-9]{8}$/.test(zahtev)&&iznos>=0&&iznos<1e9&&d.getFullYear()>=2021&&d.getFullYear()<=2035;
+  return ok?{url,pfr:zahtev+"-"+potpis+"-"+brojac,iznos,vreme:dtS(d),datum:d}:{url}}catch(e){return null}}
+
+/* ---------- kamera ---------- */
+let tok=null,det=null,radi=false;
+async function skeniraj(){$("#kam").hidden=false;$("#kamP").textContent="Uperite kameru u QR kod na dnu računa";
+  try{tok=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1920},height:{ideal:1080}},audio:false})}catch(e){zatvoriKam();toast("Kamera nije dozvoljena – dozvolite kameru za ovu aplikaciju");return}
+  const v=$("#vid");v.srcObject=tok;await v.play().catch(()=>{});radi=true;
+  if("BarcodeDetector" in window){try{det=new BarcodeDetector({formats:["qr_code"]})}catch(e){det=null}}
+  if(!det&&!window.jsQR)await new Promise(r=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js";s.onload=r;s.onerror=r;document.head.appendChild(s)});
+  const c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true});
+  const korak=async()=>{if(!radi)return;let txt="";
+    try{if(det){const L=await det.detect(v);if(L.length)txt=L[0].rawValue}else if(window.jsQR&&v.videoWidth){const w=Math.min(v.videoWidth,1280),h=Math.round(v.videoHeight*w/v.videoWidth);c.width=w;c.height=h;x.drawImage(v,0,0,w,h);const q=jsQR(x.getImageData(0,0,w,h).data,w,h,{inversionAttempts:"dontInvert"});if(q)txt=q.data}}catch(e){}
+    if(txt){const r=citajVl(txt);if(r){if(navigator.vibrate)navigator.vibrate(120);zatvoriKam();R={...r,foto:null};prikazi();return}$("#kamP").textContent="Ovo nije QR kod fiskalnog računa – probajte ponovo"}
+    setTimeout(korak,180)};korak()}
+function zatvoriKam(){radi=false;if(tok)tok.getTracks().forEach(t=>t.stop());tok=null;$("#kam").hidden=true}
+$("#kamX").onclick=zatvoriKam;
+
+/* ---------- slika (smanjena, da mejl bude mali) ---------- */
+async function smanji(f,max=1600){const im=await createImageBitmap(f);const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,"image/jpeg",.82))}
+$("#foto").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const b=await smanji(f);if(!R)R={url:"",foto:null};R.foto=b;prikazi()};
+
+/* ---------- Gmail slanje (isto kao u Kretanju robe – Markice) ---------- */
+function b64(u8){let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
+const b64t=t=>b64(new TextEncoder().encode(t));
+async function token(nov){try{const o=JSON.parse(localStorage.getItem("gsGm")||"null");if(!nov&&o&&o.t&&o.do>Date.now()+60000)return o.t}catch(e){}
+  const p=new firebase.auth.GoogleAuthProvider();p.addScope("https://www.googleapis.com/auth/gmail.send");const ko=localStorage.getItem("gsKo")||"";p.setCustomParameters(ko&&!nov?{login_hint:ko}:{prompt:"select_account"});
+  const r=await firebase.auth().signInWithPopup(p),t=r&&r.credential&&r.credential.accessToken;if(!t)throw new Error("Google nije dao dozvolu za slanje");
+  const em=String(r.user&&r.user.email||"").toLowerCase();localStorage.setItem("gsKo",em);localStorage.setItem("gsGm",JSON.stringify({t,do:Date.now()+50*60000}));return t}
+async function posalji(naslov,tekst,fajl){const NL="\r\n",gr="gs"+Date.now().toString(36);
+  let raw="To: "+PRIMA+NL+"Subject: =?UTF-8?B?"+b64t(naslov)+"?="+NL+"MIME-Version: 1.0"+NL+"Content-Type: multipart/mixed; boundary=\""+gr+"\""+NL+NL+"--"+gr+NL+"Content-Type: text/plain; charset=UTF-8"+NL+"Content-Transfer-Encoding: base64"+NL+NL+b64t(tekst)+NL;
+  if(fajl){raw+="--"+gr+NL+"Content-Type: image/jpeg; name=\""+fajl.ime+"\""+NL+"Content-Disposition: attachment; filename=\""+fajl.ime+"\""+NL+"Content-Transfer-Encoding: base64"+NL+NL+b64(new Uint8Array(await fajl.b.arrayBuffer())).replace(/.{76}/g,"$&"+NL)+NL}
+  raw+="--"+gr+"--";const enc=btoa(unescape(encodeURIComponent(raw))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  const go=t=>fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({raw:enc})});
+  let t=await token(false),r=await go(t);if(r.status===401||r.status===403){t=await token(true);r=await go(t)}
+  if(!r.ok){let m="";try{m=(await r.json()).error.message}catch(e){}throw new Error("Gmail "+r.status+" "+m)}}
+async function salji(){if(!R||(!R.url&&!R.foto))return;const b=$("#slji");if(b){b.disabled=true;b.textContent="Šaljem…"}
+  const naslov=R.pfr?"Fiskalni račun "+R.pfr+" – "+din(R.iznos)+" RSD ("+R.vreme.slice(0,10)+")":"Fiskalni/gotovinski račun – slika ("+dtS(new Date()).slice(0,10)+")";
+  const tekst=["Fiskalni račun – poslato iz aplikacije GREENSCAN","",R.pfr?"PFR vreme: "+R.vreme:"",R.pfr?"PFR broj: "+R.pfr:"",R.pfr?"Ukupan iznos: "+din(R.iznos)+" RSD":"",R.url?"":"QR kod nije očitan – podaci su na slici.","",R.url?"Ceo račun (Poreska uprava – prodavac, PIB, artikli):":"",R.url||"","",R.foto?"Fotografija računa je u prilogu.":""].filter((x,i,a)=>x!==""||a[i-1]!=="").join("\n");
+  const ime="racun-"+(R.pfr?R.pfr.split("-").pop():Date.now())+".jpg";
+  try{await posalji(naslov,tekst,R.foto?{b:R.foto,ime}:null);const L=ist();L.unshift({t:Date.now(),n:naslov,ok:1});istSet(L);toast("✓ Poslato na "+PRIMA);R=null;prikazi()}
+  catch(e){console.warn(e);const L=ist();L.unshift({t:Date.now(),n:naslov,ok:0,g:String(e.message||e).slice(0,120)});istSet(L);
+    toast(/popup-closed|cancelled/.test(String(e.code||e.message))?"Prijava prekinuta – pokušajte ponovo":"Nije poslato: "+(e.message||e));if(b){b.disabled=false;b.textContent="📧 Pošalji ponovo"}}}
+
+/* ---------- ekran ---------- */
+function prikazi(){const m=$("#main"),L=ist();
+  if(R){m.innerHTML='<div class="kar"><h3>'+(R.pfr?'✓ Račun očitan':'Račun – samo slika')+'</h3>'+(R.pfr?'<div class="iz">'+din(R.iznos)+' RSD</div><table><tr><td>Vreme</td><td>'+esc(R.vreme)+'</td></tr><tr><td>PFR broj</td><td>'+esc(R.pfr)+'</td></tr></table>':R.url?'<p class="note">QR kod je očitan (link ka računu), ali iznos nije pročitan – svejedno se šalje link.</p>':'<p class="note">Bez QR koda – šalje se samo slika.</p>')
+     +(R.foto?'<img class="img" src="'+URL.createObjectURL(R.foto)+'" alt="Slika računa">':'')+'</div>'
+     +'<button class="vel ok" id="slji" type="button">📧 Pošalji Greenlab-u</button>'
+     +'<button class="vel sek" id="dodF" type="button">'+(R.foto?'📸 Slikaj ponovo':'📸 Dodaj sliku računa (preporučeno)')+'</button>'
+     +'<button class="vel sek" id="odust" type="button">Odustani</button><p class="note">Šalje se na '+PRIMA+'. Prodavca, PIB i artikle Greenlab čita sa stranice Poreske uprave preko QR koda.</p>';return}
+  m.innerHTML='<button class="vel" id="skn" type="button">▦ Skeniraj QR kod računa</button><button class="vel sek" id="samoF" type="button">📸 Samo slikaj račun (nema QR koda)</button>'
+   +'<p class="note">Fiskalni i gotovinski računi idu direktno na <b>'+PRIMA+'</b>. Prvi put Google pita za dozvolu slanja mejla (jednom).</p>'
+   +(L.length?'<div class="kar"><h3>Poslednje poslato</h3><ul class="ist">'+L.slice(0,15).map(x=>'<li><span>'+esc(x.n)+'<br><small class="note">'+dtS(new Date(x.t)).slice(0,16)+'</small></span>'+(x.ok?'✓':'<b class="ne" title="'+esc(x.g||"")+'">✗ nije</b>')+'</li>').join("")+'</ul></div>':'')}
+document.addEventListener("click",e=>{const id=e.target.id;
+  if(id==="skn")skeniraj();else if(id==="samoF"){R={url:"",foto:null};$("#foto").click()}else if(id==="dodF")$("#foto").click();
+  else if(id==="slji")salji();else if(id==="odust"){R=null;prikazi()}
+  else if(id==="nalog"){const ko=localStorage.getItem("gsKo");if(confirm((ko?"Šalje se sa naloga: "+ko+"\n\n":"")+"Promeniti Google nalog sa kog se šalje?")){localStorage.removeItem("gsGm");localStorage.removeItem("gsKo");toast("Pri sledećem slanju izaberite nalog")}}});
+prikazi();
+</script></body></html>
