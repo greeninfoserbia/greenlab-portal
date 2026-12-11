@@ -40,7 +40,7 @@ const CSS=`#unos{margin:14px 0 40px}#unos .card h3 small{font-weight:400;color:v
 
 /* ---------- podaci ---------- */
 function slusaj(){if(U.ucitano)return;U.ucitano=true;
-  db.collection("unos").onSnapshot(s=>{U.lista=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.datum||"").localeCompare(String(a.datum||""))||(b.vreme||0)-(a.vreme||0));if(aktivna())render()},
+  db.collection("unos").onSnapshot(s=>{U.lista=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(b.datum||"").localeCompare(String(a.datum||""))||(b.vreme||0)-(a.vreme||0));if(aktivna())render();if(U.cb)U.cb(U.lista)},
    e=>{U.greska=e.code==="permission-denied"?"Baza ne dozvoljava čitanje unetih dokumenata (pravila).":"Greška: "+(e.code||e.message);if(aktivna())render()})}
 const aktivna=()=>!$("#unos").hidden;
 const cist=o=>{const r={};Object.keys(o).forEach(k=>{if(o[k]!==undefined&&!(typeof o[k]==="number"&&isNaN(o[k])))r[k]=o[k]});return r};
@@ -216,5 +216,7 @@ function veze(){const el=$("#unos");
   el.addEventListener("keydown",e=>{if(e.target.id==="uDrop"&&(e.key==="Enter"||e.key===" ")){e.preventDefault();$("#uFile").click()}})}
 
 window.GLU={init(o){db=o.db;auth=o.auth;toast=o.toast;const s=document.createElement("style");s.textContent=CSS;document.head.appendChild(s);veze()},
-  prikazi(){slusaj();render()}};
+  prikazi(){slusaj();render()},
+  /* 11.12.2026: pločice Poslovne baze */
+  start(cb){U.cb=cb;slusaj()},lista(){return U.lista},filter(v){U.f.vrsta=v||""},dodaj(f){return dodaj(f)}};
 })();

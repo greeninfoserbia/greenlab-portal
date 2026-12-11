@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796989098"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1796989913"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <title>Greenlab · Poslovna baza</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
@@ -154,7 +154,21 @@ body{background:#f7f7f6;color:#111}
 .tabs{border-bottom-color:#111}.tab[aria-selected=true]{color:#111;box-shadow:inset 0 2px 0 #c8102e;border-color:#cfcfcd}
 .card h3{color:#111}.btn{border-color:#111;color:#111}.btn.pri{background:#111;color:#fff}
 #login{background:#0b0b0b}#login form{border-top:4px solid #c8102e}#login input{border:1px solid #d6d6d4}#msg{color:#c8102e}
-@media (max-width:640px){.top .slogan{display:none}}</style></head><body>
+@media (max-width:640px){.top .slogan{display:none}}
+/* 11.12.2026 pločice */
+#tabs{display:none!important}
+.pl-g{margin:10px 0 14px}.pl-g h2{font:600 .78rem/1.2 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#6b6b6b;margin:0 0 8px;padding-bottom:5px;border-bottom:1px solid #111}
+.pl-r{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.pl-k{font:inherit;text-align:left;cursor:pointer;background:#fff;border:2px solid #d6d6d4;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-height:104px;transition:.12s}
+.pl-k:hover{border-color:#111;box-shadow:0 3px 12px rgba(0,0,0,.08)}.pl-k.z{border-color:#16a34a;background:#f0fdf4}.pl-k.c{border-color:#c8102e;background:#fff5f6}.pl-k.s{border-style:dashed;background:#fafaf9}
+.pl-t{font-weight:600;font-size:.92rem}.pl-v{font-size:1.35rem;font-weight:500;letter-spacing:-.01em}.pl-k.c .pl-v{color:#c8102e}.pl-k.z .pl-v{color:#15803d}.pl-k.s .pl-v{color:#6b6b6b;font-size:1.05rem}.pl-s{font-size:.74rem;color:#5b6b61;line-height:1.35}
+#plBg{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:30;display:flex;align-items:flex-start;justify-content:center;padding:2vh 8px}
+#plOkvir{background:#f7f7f6;border:2px solid #475569;border-radius:14px;width:min(1080px,98vw);max-height:96vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(15,23,42,.35)}
+.pl-h{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border-bottom:1px solid #111;border-radius:12px 12px 0 0}.pl-h h3{margin:0;font-size:1rem;font-weight:600;flex:1}
+#plX{font:inherit;font-size:1.5rem;line-height:1;border:0;background:none;cursor:pointer;padding:0 6px}
+.pl-b{overflow:auto;padding:10px 12px}.pl-b #god,.pl-b #unos{margin:0}.pl-b #frm{margin:0}
+body.pl-on{overflow:hidden}
+</style></head><body>
 <div id="login" hidden><form id="lf">
 <div class="logo">Greenlab</div><div style="font-weight:600">Prijava · Poslovna baza</div>
 <label style="display:grid;gap:4px">Mejl<input id="lm" type="email" autocomplete="username" required></label>
@@ -169,9 +183,12 @@ body{background:#f7f7f6;color:#111}
 </div><div class="wrap" style="padding-top:0"><span class="info" id="stanje"></span><div class="tabs" id="tabs" hidden><button class="tab" data-t="unos" aria-selected="false">📥 Unos podataka</button><button class="tab" data-t="fin" aria-selected="true">Finansije</button><button class="tab" data-t="art" aria-selected="false">Analiza po artiklima</button><button class="tab" data-t="dev" aria-selected="false">Devizno poslovanje</button><button class="tab" data-t="kli" aria-selected="false">Analiza klijenata</button><button class="tab" data-t="zar" aria-selected="false">Zarade zaposlenih</button><button class="tab" data-t="kup" aria-selected="false">Kupci</button><button class="tab" data-t="cmp" aria-selected="false">Uporedi</button><button class="tab" data-t="izv" aria-selected="false">Izveštaj (PDF)</button></div></div></div>
 <main class="wrap">
 <div class="empty" id="poruka" hidden></div>
+<div id="pregled" hidden></div>
+<div id="plBg" hidden><div id="plOkvir" role="dialog" aria-modal="true" aria-labelledby="plNaslov"><div class="pl-h"><h3 id="plNaslov"></h3><button type="button" id="plX" aria-label="Zatvori">×</button></div><div class="pl-b" id="plB">
 <iframe id="frm" title="Izveštaj o poslovanju" hidden></iframe>
 <div id="god" hidden></div>
-<div id="unos" hidden></div>
+<div id="unos" hidden></div></div></div></div>
+<input type="file" id="fisFoto" accept="image/*" capture="environment" multiple hidden>
 </main></div>
 <div id="toast" hidden></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -187,13 +204,13 @@ const err=c=>({"auth/invalid-credential":"Pogrešan mejl ili šifra.","auth/too-
 $("#lf").addEventListener("submit",async e=>{e.preventDefault();$("#msg").textContent="";try{await auth.signInWithEmailAndPassword($("#lm").value.trim(),$("#lp").value)}catch(x){$("#msg").textContent=err(x.code)}});
 const EKRAN='<style>@media screen{html{background:#fff}body{max-width:860px;margin:0 auto;padding:24px 22px}.cover{height:auto!important;padding-bottom:20px;border-bottom:1px solid #ddd;margin-bottom:24px}.cover .ctitle{margin-top:40px!important}.cover .kpis{margin-top:30px!important}.sec{margin-top:36px;border-top:1px dashed #cfd8d1;padding-top:14px}}@media screen and (max-width:640px){.kpis{grid-template-columns:1fr 1fr!important}.two{grid-template-columns:1fr!important}table{font-size:8.5pt!important}}</style>';
 function prikazi(d){
- const f=$("#frm");$("#poruka").hidden=true;$("#tabs").hidden=false;
+ const f=$("#frm");$("#poruka").hidden=true;
  $("#stanje").textContent="Podaci do: "+(d.stanje||"–")+" · učitano: "+(d.uvezeno?new Date(d.uvezeno).toLocaleString("sr-Latn-RS"):"–");
  f.onload=()=>{const fit=()=>{try{f.style.height=(f.contentDocument.documentElement.scrollHeight+20)+"px"}catch(e){}};fit();setTimeout(fit,400)};
  f.srcdoc=d.html.replace("</head>",EKRAN+"</head>");setTab(TAB);
 }
 
-let KTN=10,TRG=0,TRM="p",CKR="Simentalac",CKM="k",GOD=null,GY=null,TAB="fin",CMP=false,CY=[],RAZ={};
+let KTN=10,TRG=0,TRM="p",CKR="Simentalac",CKM="k",GOD=null,GY=null,TAB="pregled",CMP=false,CY=[],RAZ={};
 const RAZLOZI=["Prešao kod konkurencije","Cena / rabat","Nezadovoljan semenom ili rezultatima","Nezadovoljan uslugom ili dostavom","Smanjio stado","Prestao sa proizvodnjom / zatvorio farmu","Promenio veterinara ili službu","Isti vlasnik – kupuje preko druge firme","Neplaćanje – mi prekinuli saradnju","Povremeni / sezonski kupac","Nepoznato","Drugo"];
 async function sacuvajRaz(k,polje,v){const z=RAZ[k]||{};z[polje]=v;z.d=new Date().toLocaleDateString("sr-Latn-RS");z.ko=auth.currentUser.email;RAZ[k]=z;try{await db.doc("poslovna/razlozi").set({json:JSON.stringify(RAZ),izmenjeno:Date.now()});toast("Sačuvano.")}catch(x){toast("Nije sačuvano: "+(x.code||x.message))}}
 const CC=["#1f6b3a","#7cb342","#c9a227"];
@@ -202,7 +219,47 @@ const fM=n=>(n/1e6).toLocaleString("sr-Latn-RS",{minimumFractionDigits:2,maximum
 const pc=(a,b)=>!b?"":(a/b-1)*100;
 const pcH=v=>v===""||v==null||!isFinite(v)?"–":'<span class="'+(v<0?"dn":"up")+'">'+(v>0?"+":"")+v.toFixed(1).replace(".",",")+"%</span>";
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function setTab(t){TAB=t;document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+/* ===== 11.12.2026 Vladimir: Poslovna baza = pločice (finansijski i materijalni pregled), klik otvara prozor ===== */
+const PL_NAZ={fin:"💰 Finansije",dev:"🌍 Devize i uvoz",zar:"👥 Zarade zaposlenih",art:"📦 Artikli i kategorije",kli:"🐄 Klijenti",kup:"🛒 Kupci – novi i izgubljeni",cmp:"📊 Uporedi godine",izv:"🖨 Izveštaj (PDF)",unos:"📥 Dokumenti"};
+const mesecNow=()=>new Date().toISOString().slice(0,7),dIso=d=>d?d.split("-").reverse().join(".")+".":"";
+function plUnos(){try{return(window.GLU&&GLU.lista())||[]}catch(e){return[]}}
+function plKarta(o){return '<button type="button" class="pl-k '+(o.b||"")+'" data-pl="'+o.k+'"'+(o.v2?' data-plv="'+o.v2+'"':'')+'><span class="pl-t">'+o.t+'</span><b class="pl-v">'+o.v+'</b><span class="pl-s">'+o.s+'</span></button>'}
+function renderPregled(){const el=$("#pregled");if(!el)return;const U=plUnos(),ok=U.filter(d=>d.status==="ok"),m=mesecNow(),mes=v=>ok.filter(d=>d.vrsta===v&&d.mesec===m),sum=L=>L.reduce((a,d)=>a+(+d.iznos||0),0),posl=v=>ok.filter(d=>d.vrsta===v).sort((a,b)=>String(b.datum||"").localeCompare(String(a.datum||"")))[0];
+  const nej=U.filter(d=>d.status==="nejasno").length,dan=new Date().toISOString().slice(0,10),nov=U.filter(d=>d.vreme&&new Date(d.vreme).toISOString().slice(0,10)===dan).length;
+  const ys=GOD?Object.keys(GOD).sort():[],gy=ys[ys.length-1],g=gy?GOD[gy]:null,f=g&&g.fin;
+  const iz=v=>{const x=posl(v);return x?(x.novo!=null?fmt(x.novo)+(x.valuta&&x.valuta!=="RSD"?" "+x.valuta:" din"):"izvod "+dIso(x.datum)):null},izD=iz("izvod_din"),izV=iz("izvod_dev"),pd=posl("izvod_din")||posl("izvod_dev");
+  const ul=mes("ulazni"),fi=mes("fiskalni"),jc=mes("jci"),sw=mes("swift");
+  const U1=[{k:"unos",t:"📥 Šta je stiglo",v:nej?nej+" nejasno":nov?nov+" danas":"✓ sve obrađeno",s:nej?"program nije siguran – pogledajte i odlučite":"svi dokumenti, ubacivanje fajlova",b:nej?"c":"z"},
+    {k:"fisk",t:"📷 Fiskalni i gotovinski računi",v:fi.length?fi.length+" ovog meseca":"slikaj",s:fi.length?"ukupno "+fmt(sum(fi))+" din · klik: slikaj novi":"slikajte fiskalni ili gotovinski račun (ili QR kod) – program sam čita",b:""},
+    {k:"mejl",t:"📧 Mejl greenlab.biz",v:"uskoro",s:"banka, špediteri, knjigovođa – automatski",b:"s"},
+    {k:"sef",t:"🏛 SEF fakture",v:"uskoro",s:"ulazne i izlazne fakture – čeka API ključ",b:"s"}];
+  const F=[{k:"fin",t:"💰 Finansije "+(gy||""),v:g?fM(g.promet):"–",s:f?"profit "+fM(f.profit)+" · razlika u ceni "+fM(f.razlika):"promet, razlika u ceni, troškovi, profit",b:""},
+    {k:"unos",v2:"izvod_din",t:"🏦 Banka",v:izD||izV||"nema izvoda",s:pd?"poslednji izvod "+dIso(pd.datum)+(izD&&izV?" · devizni "+izV:""):"dinarski i devizni izvodi, SWIFT",b:pd?"":"s"},
+    {k:"unos",v2:"ulazni",t:"🧾 Ulazne fakture",v:ul.length?fmt(sum(ul))+" din":"–",s:ul.length?ul.length+" faktura ovog meseca":"stižu sa SEF-a",b:ul.length?"":"s"},
+    {k:"izl",t:"📤 Izlazne fakture",v:"uskoro",s:"stižu sa SEF-a – fakturisano, nenaplaćeno, ko kasni",b:"s"},
+    {k:"dev",t:"🌍 Devize i uvoz",v:jc.length||sw.length?(jc.length+" JCI · "+sw.length+" SWIFT"):(g&&g.deviz?"pregled":"–"),s:"plaćanja u inostranstvo, neplaćene fakture, kurs, špediteri",b:""},
+    {k:"unos",v2:"kuf",t:"🧮 PDV i knjige",v:"KUF · KIF",s:"mesečni obračun i procena PDV-a",b:""},
+    {k:"zar",t:"👥 Zarade",v:"pregled",s:"po sektorima i mesecima",b:""}];
+  const Mt=[{k:"art",t:"📦 Artikli i kategorije",v:g&&g.seme?fmt(g.seme.doze)+" doza":"pregled",s:"prodaja po kategorijama, zarada po artiklu, seme po klasama",b:""},
+    {k:"kli",t:"🐄 Klijenti",v:g?g.kupaca+" kupaca":"–",s:"top klijenti, šta kupuju, koncentracija prometa",b:""},
+    {k:"kup",t:"🛒 Kupci",v:g&&g.izgubljeni!=null?g.izgubljeni+" izgubljenih":"pregled",s:g&&g.novi!=null?g.novi+" novih "+gy+" · razlozi odlaska":"novi i izgubljeni kupci",b:g&&g.izgubljeni?"c":""},
+    {k:"unos",v2:"lager",t:"🏷 Lager robe",v:posl("lager")?"stanje "+dIso(posl("lager").datum):"–",s:"lager lista od knjigovođe",b:posl("lager")?"":"s"},
+    {k:"cmp",t:"📊 Uporedi godine",v:ys.length?ys[0]+"–"+gy:"–",s:"do 3 godine jedna pored druge",b:""},
+    {k:"izv",t:"🖨 Izveštaj (PDF)",v:"preuzmi",s:"ceo izveštaj o poslovanju",b:""}];
+  el.innerHTML='<section class="pl-g"><h2>Unos i dokumenti</h2><div class="pl-r">'+U1.map(plKarta).join("")+'</div></section><section class="pl-g"><h2>Finansijski pregled</h2><div class="pl-r">'+F.map(plKarta).join("")+'</div></section><section class="pl-g"><h2>Materijalni pregled</h2><div class="pl-r">'+Mt.map(plKarta).join("")+'</div></section>'}
+function plOtvori(t,naslov){$("#plNaslov").textContent=naslov||PL_NAZ[t]||"";$("#plBg").hidden=false;document.body.classList.add("pl-on");$("#plB").scrollTop=0;setTab(t)}
+function plZatvori(){$("#plBg").hidden=true;document.body.classList.remove("pl-on");setTab("pregled")}
+const PL_INFO={mejl:["📧 Mejl greenlab.biz.serbia@gmail.com","<p>Na ovu adresu stižu <b>samo podaci</b>: izvodi (dinarski i devizni), SWIFT poruke, JCI od oba špeditera i izveštaji od knjigovođe.</p><p>Program uzima priloge samo od <b>poznatih pošiljalaca</b>, upisuje ih u bazu i original čuva u C:\\GREENLAB APP. Sve ostalo ide u spam, uz spisak „poslato u spam“ i dugme Vrati.</p><p class='note'>U pripremi – sledeći korak. Treba: mejl adrese banke, oba špeditera i knjigovođe, i po jedan primer svakog dokumenta u ZA CLAUDE.</p>"],
+  sef:["🏛 SEF – ulazne i izlazne fakture","<p>Svake noći računar sam preuzima nove <b>ulazne</b> (dobavljači, špediteri) i <b>izlazne</b> fakture sa SEF-a, u XML-u – tačni PIB, broj, datum, stavke, PDV.</p><p>Iz njih: KUF, KIF, promet po klijentima i artiklima, i automatsko spajanje sa uplatama iz izvoda (ko duguje, kome dugujemo).</p><p class='note'>Treba: SEF API ključ (SEF → Podešavanja → API upravljanje). Ključ ostaje samo na računaru.</p>"],
+  izl:["📤 Izlazne fakture","<p>Fakturisano po mesecima, nenaplaćeno i ko kasni sa plaćanjem – automatski iz SEF-a i izvoda.</p><p class='note'>Radi čim se poveže SEF (API ključ).</p>"]};
+function plInfo(k){const x=PL_INFO[k];$("#plNaslov").textContent=x[0];$("#plBg").hidden=false;document.body.classList.add("pl-on");["#frm","#god","#unos"].forEach(s=>$(s).hidden=true);let i=$("#plInfo");if(!i){i=document.createElement("div");i.id="plInfo";i.className="card";$("#plB").appendChild(i)}i.hidden=false;i.innerHTML=x[1]}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pl]");if(b){const k=b.dataset.pl;$("#plInfo")&&($("#plInfo").hidden=true);
+   if(k==="fisk"){$("#fisFoto").click();return}if(PL_INFO[k]){plInfo(k);return}
+   if(k==="unos"&&window.GLU)GLU.filter(b.dataset.plv||"");plOtvori(k,k==="unos"?(b.querySelector(".pl-t")||{}).textContent:"");return}
+  if(e.target.id==="plX"||e.target.id==="plBg")plZatvori()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#plBg").hidden)plZatvori()});
+document.addEventListener("change",e=>{if(e.target.id==="fisFoto"&&e.target.files.length){const f=[...e.target.files];e.target.value="";plOtvori("unos","📷 Fiskalni i gotovinski računi");setTimeout(()=>GLU.dodaj(f),50)}});
+function setTab(t){TAB=t;$("#pregled").hidden=t!=="pregled";if(t==="pregled"){$("#frm").hidden=true;$("#pdf").hidden=true;$("#god").hidden=true;$("#unos").hidden=true;$("#poruka").hidden=true;renderPregled();return}document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
  const izv=t==="izv",un=t==="unos";$("#unos").hidden=!un;if(un){$("#frm").hidden=true;$("#pdf").hidden=true;$("#god").hidden=true;$("#poruka").hidden=true;GLU.prikazi();return}
  $("#frm").hidden=!izv||!$("#frm").srcdoc;$("#pdf").hidden=!izv||!$("#frm").srcdoc;$("#god").hidden=izv;if(!izv){CMP=t==="cmp";renderGod()}}
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.t)));
@@ -562,12 +619,12 @@ auth.onAuthStateChanged(async u=>{if(!u){$("#app").hidden=true;$("#login").hidde
  $("#login").hidden=true;$("#app").hidden=false;
  let dz=null;try{const s=await db.doc("dozvoljeni/"+u.email.toLowerCase()).get();dz=s.exists?s.data():null}catch(e){}
  if(!dz||dz.uloga!=="admin"){prazno("<b>Ovaj modul je samo za administratora.</b><br><a href='../'>‹ Nazad na Greenlab</a>");return}
- $("#uvozL").hidden=false; $("#izvozG").hidden=false; $("#tabs").hidden=false; GLU.init({db,auth,toast});
+ $("#uvozL").hidden=false; $("#izvozG").hidden=false; GLU.init({db,auth,toast});GLU.start(()=>{if(TAB==="pregled")renderPregled()});
  try{const g=await db.doc("poslovna/godine").get();if(g.exists)GOD=JSON.parse(g.data().json)}catch(e){}
  if(GOD)Object.values(GOD).forEach(Y=>(Y.artikli||[]).forEach(r=>{if(r[0]===0&&/UŠNA MAR\.|UŠNA MARKICA|SELEK\. (UŠNA )?MAR/i.test(r[2])){r[0]=1;r[1]="";if(r[3]==="doza")r[3]="kom"}}));
  try{const r=await db.doc("poslovna/razlozi").get();if(r.exists)RAZ=JSON.parse(r.data().json||"{}")}catch(e){}
  try{const s=await db.doc("poslovna/izvestaj").get();
-  if(s.exists)prikazi(s.data());else prazno("<b>Izveštaj još nije učitan.</b><br>Kliknite <b>Uvoz podataka</b> gore desno i izaberite fajl <i>greenlab_poslovna_….json</i>.")}
+  if(s.exists)prikazi(s.data());else{setTab("pregled");prazno("<b>Izveštaj još nije učitan.</b><br>Kliknite <b>Uvoz podataka</b> gore desno i izaberite fajl <i>greenlab_poslovna_….json</i>.")}}
  catch(x){prazno(x.code==="permission-denied"?"<b>Firebase ne dozvoljava čitanje.</b><br>Proverite da su objavljena nova pravila i da vaš nalog ima polje <b>uloga = admin</b>.":"Greška pri čitanju: "+(x.code||x.message))}
 });
-</script><script src="../zajednicko/gl-citac.js?v=1796989098"></script><script src="unos.js?v=1796989098"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1796989098"></script><script src="../zajednicko/gl-trazi.js?v=1796989098"></script><script src="../zajednicko/gl-osvezi.js?v=1796989098"></script></body></html>
+</script><script src="../zajednicko/gl-citac.js?v=1796989913"></script><script src="unos.js?v=1796989913"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1796989913"></script><script src="../zajednicko/gl-trazi.js?v=1796989913"></script><script src="../zajednicko/gl-osvezi.js?v=1796989913"></script></body></html>
