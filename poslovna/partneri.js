@@ -51,8 +51,7 @@ function kartica(k){const S=svi().filter(d=>kljuc(d)===k);if(!S.length){ST.otv=n
   const naz=S.reduce((a,d)=>(d.partner||"").length>a.length?d.partner:a,""),pib=(S.find(d=>d.pib)||{}).pib||"";
   const M={};V.forEach(d=>{const m=String(d.datum||"").slice(0,7);const x=M[m]||(M[m]={u:0,i:0,nu:0,ni:0});if(d.vrsta==="ulazni"){x.u+=+d.iznos||0;x.nu++}else{x.i+=+d.iznos||0;x.ni++}});
   const mm=Object.keys(M).sort().reverse(),sm=ST.smer;ST.smer=ul.length&&iz.length?"sve":ul.length?"ulazni":"izlazni";const kk=kartice(ul,iz);ST.smer=sm;
-  return `<p style="margin:0 0 8px"><button class="u-b" data-pk="nazad">‹ Svi partneri</button></p>
-   <h3 style="margin:0">${esc(naz)}</h3><p class="note" style="margin:2px 0 10px">${pib?"PIB "+esc(pib)+" · ":""}${ul.length&&iz.length?"i dobavljač i kupac":ul.length?"dobavljač":"kupac"}</p>
+  return `<div class="pk-h"><button class="u-b" data-pk="nazad">‹ Svi partneri</button><div class="pk-hn"><h3>${esc(naz)}</h3><p>${pib?"PIB "+esc(pib)+" · ":""}${ul.length&&iz.length?"i dobavljač i kupac":ul.length?"dobavljač":"kupac"}</p></div></div>
    ${filteri(godine)}${kk}
    ${mm.length>1?`<h4>Po mesecima</h4><div class="scr" style="max-height:30vh"><table class="gt"><thead><tr><th>Mesec</th>${ul.length?'<th class="r">Ulazne</th><th class="r">Iznos</th>':""}${iz.length?'<th class="r">Izlazne</th><th class="r">Iznos</th>':""}</tr></thead><tbody>${mm.map(m=>`<tr><td>${MES[+m.slice(5,7)-1]||""} ${m.slice(0,4)}</td>${ul.length?`<td class="r">${M[m].nu||""}</td><td class="r">${M[m].nu?f0(M[m].u):""}</td>`:""}${iz.length?`<td class="r">${M[m].ni||""}</td><td class="r">${M[m].ni?f0(M[m].i):""}</td>`:""}</tr>`).join("")}</tbody></table></div>`:""}
    <h4>Fakture (${L.length})</h4><div class="scr" style="max-height:40vh"><table class="gt"><thead><tr><th>Datum</th><th>Vrsta</th><th>Broj</th><th class="r">Osnovica</th><th class="r">PDV</th><th class="r">Ukupno</th><th>Status</th></tr></thead><tbody>
@@ -68,7 +67,10 @@ const CSS=`.pk-f{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-b
 .pk-zr{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:10px}.pk-z{border:1.5px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;background:#fff}
 .pk-z span{display:block;font-size:.8rem;color:var(--mut,#666)}.pk-z b{display:block;font-size:1.3rem;margin:2px 0}.pk-z small{color:var(--mut,#666)}.pk-z.ul{border-left:5px solid #c8102e}.pk-z.iz{border-left:5px solid #2e7d32}
 .pk-q{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.pk-q input{font:inherit;padding:8px 10px;border:1.5px solid #c8cfc6;border-radius:8px;min-width:260px;flex:0 1 380px}
-.pk-t tr.kl{cursor:pointer}.pk-t tr.kl:hover td{background:#f6f8f5}.pk h4{margin:14px 0 6px}`;
+.pk-t tr.kl{cursor:pointer}.pk-t tr.kl:hover td{background:#f6f8f5}.pk h4{margin:14px 0 6px}
+.pk-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:0 0 8px}.pk-hn{text-align:right}.pk-hn h3{margin:0;font-size:1.25rem;color:#111}.pk-hn p{margin:2px 0 0;font-size:.8rem;color:#111}
+.pk-zr{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))!important;gap:6px!important;margin-bottom:8px!important}.pk-z{padding:6px 10px!important;border-radius:8px!important}.pk-z span{font-size:.74rem!important}.pk-z b{font-size:1.05rem!important;margin:1px 0!important}.pk-z small{font-size:.72rem}
+.pk,.pk .note,.pk-z span,.pk-z small,.pk td,.pk th,.pk p{color:#111!important}.pk-z.ul b{color:#111}`;
 window.GLK={init(){const s=document.createElement("style");s.textContent=CSS;document.head.appendChild(s);
     document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pk]");if(!b||b.tagName==="SELECT")return;const a=b.dataset.pk;
       if(a==="smer"){ST.smer=b.dataset.v;crtaj()}else if(a==="otv"){ST.otv=b.dataset.v;crtaj();const i=$("#plB");if(i)i.scrollTop=0}else if(a==="nazad"){ST.otv=null;crtaj()}});
@@ -100,7 +102,7 @@ function devHtml(){const x=dev();if(!x)return '<div class="pk"><p class="note">T
    </tbody></table></div><p class="note">Iz tabele „Banka i devize“. Nove uplate dolaze iz deviznih izvoda i SWIFT poruka.</p></div>`}
 function devKartica(p,D,god){const v=p.val;const dan=new Date().toISOString().slice(0,10);
   const F=p.fak.slice().sort((a,b)=>String(b[3]||"").localeCompare(String(a[3]||""))),U=p.upl.slice().sort((a,b)=>String(b[0]).localeCompare(String(a[0])));
-  return `<div class="pk"><p style="margin:0 0 8px"><button class="u-b" data-pk="dnazad">‹ Svi devizni dobavljači</button></p><h3 style="margin:0">${esc(p.naziv)}</h3><p class="note" style="margin:2px 0 10px">valuta ${esc(v)}${(D.pravila||{})[p.naziv]?" · rok plaćanja "+D.pravila[p.naziv]+" mes.":""}</p>
+  return `<div class="pk"><div class="pk-h"><button class="u-b" data-pk="dnazad">‹ Svi devizni dobavljači</button><div class="pk-hn"><h3>${esc(p.naziv)}</h3><p>valuta ${esc(v)}${(D.pravila||{})[p.naziv]?" · rok plaćanja "+D.pravila[p.naziv]+" mes.":""}</p></div></div>
    <div class="pk-zr"><div class="pk-z ul"><span>Dug</span><b>${fv(p.dug,v)}</b><small>${p.kasni?"⚠ "+p.kasni+" faktura posle roka":"nema faktura posle roka"}</small></div>
     <div class="pk-z iz"><span>Uplaćeno ${god}</span><b>${fv(p.uplS,v)}</b><small>${f0(p.din)} din · ${p.upl.length} uplata</small></div>
     <div class="pk-z"><span>Fakturisano</span><b>${fv(p.fakt,v)}</b><small>${p.fak.length} faktura${p.avO?" · avans otvoren "+fv(p.avO,v):""}</small></div></div>
