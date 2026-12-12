@@ -289,7 +289,7 @@ function dobavljaci(D){const P={};const uzmi=n=>{const k=dk(n);return P[k]||(P[k
     p.avO=p.av.filter(r=>/^Otvoren/i.test(r[6]||"")).reduce((a,r)=>a+(+r[4]||0),0);const dan=new Date().toISOString().slice(0,10);p.kasni=p.fak.filter(r=>+r[7]>0&&r[4]&&r[4]<dan).length;return p})}
 const fv=(n,v)=>(n||0).toLocaleString("sr-Latn-RS",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+(v||"");
 function devHtml(){const x=dev();if(!x)return '<div class="pk"><p class="note">Tabela Devize još nije učitana (Uvoz podataka).</p></div>';const D=x.d,P=dobavljaci(D);
-  if(DS.otv){const p=P.find(q=>q.k===DS.otv);if(p)return devKartica(p,D,x.god);DS.otv=null}
+  
   P.sort((a,b)=>b.dug-a.dug||b.uplS-a.uplS);const sum=v=>P.filter(p=>p.val===v);const kurs=D.kurs||{};
   const uk=["EUR","USD"].map(v=>{const L=sum(v),d=L.reduce((a,p)=>a+p.dug,0),u=L.reduce((a,p)=>a+p.uplS,0);return `<div class="pk-z ul"><span>Dug u ${v}</span><b>${fv(d,v)}</b><small>≈ ${f0(d*(kurs[v]||0))} din · uplaćeno ${x.god}: ${fv(u,v)}</small></div>`}).join("");
   const AO=(D.avansi||[]).filter(q=>/^Otvoren/i.test(q[6]||"")).sort((a,b)=>String(b[3]).localeCompare(String(a[3])));
@@ -299,9 +299,12 @@ function devHtml(){const x=dev();if(!x)return '<div class="pk"><p class="note">T
    <div class="scr" style="max-height:56vh"><table class="gt pk-t"><thead><tr><th>Dobavljač</th><th class="r">Fakturisano</th><th class="r">Uplaćeno ${x.god}</th><th class="r">Dug</th><th class="r">Avans otvoren</th><th>Napomena</th></tr></thead><tbody>
    ${P.map(p=>`<tr class="kl" data-pk="dotv" data-v="${esc(p.k)}"><td><b>${esc(p.naziv)}</b> <span class="note">· ${p.fak.length} faktura · ${p.upl.length} uplata</span></td><td class="r">${fv(p.fakt,p.val)}</td><td class="r">${fv(p.uplS,p.val)}</td><td class="r"${p.dug>0?' style="color:#c8102e!important;font-weight:700"':""}>${p.dug>0?fv(p.dug,p.val):"–"}</td><td class="r">${p.avO?fv(p.avO,p.val):""}</td><td class="note">${p.kasni?"⚠ "+p.kasni+" posle roka":""}${(D.pravila||{})[p.naziv]?" · rok plaćanja "+D.pravila[p.naziv]+" mes.":""}</td></tr>`).join("")}
    </tbody></table></div><p class="note">Iz tabele „Banka i devize“. Nove uplate dolaze iz deviznih izvoda i SWIFT poruka.</p></div>`}
+/* 12.12.2026 Vladimir: kartica deviznog dobavljača u iskačućem prozoru sa okvirom i tamnijom podlogom */
+function devPop(k){const x=dev();if(!x)return;const p=dobavljaci(x.d).find(q=>q.k===k);if(!p)return;let o=$("#pkPop");if(!o){o=document.createElement("div");o.id="pkPop";document.body.appendChild(o)}
+  o.innerHTML='<div class="pkp-b" style="width:min(1000px,97vw);background:#e8eef6;border:3px solid #1e3a8a;box-shadow:0 12px 44px rgba(0,0,0,.45)"><div class="pkp-h" style="background:#1e3a8a;color:#fff;margin:-14px -16px 10px;padding:10px 16px;border-radius:10px 10px 0 0"><b style="color:#fff">🌍 Devizni dobavljač</b><button class="u-b" data-pk="dnazad" aria-label="Zatvori" style="background:#fff">✕</button></div><div style="background:#fff;border-radius:8px;padding:10px 12px">'+devKartica(p,x.d,x.god)+'</div></div>';o.hidden=false}
 function devKartica(p,D,god){const v=p.val;const dan=new Date().toISOString().slice(0,10);
   const F=p.fak.slice().sort((a,b)=>String(b[3]||"").localeCompare(String(a[3]||""))),U=p.upl.slice().sort((a,b)=>String(b[0]).localeCompare(String(a[0])));
-  return `<div class="pk"><div class="pk-h"><button class="u-b" data-pk="dnazad">‹ Svi devizni dobavljači</button><div class="pk-hn"><h3>${esc(p.naziv)}</h3><p>valuta ${esc(v)}${(D.pravila||{})[p.naziv]?" · rok plaćanja "+D.pravila[p.naziv]+" mes.":""}</p></div></div>
+  return `<div class="pk"><div class="pk-h"><div class="pk-hn"><h3>${esc(p.naziv)}</h3><p>valuta ${esc(v)}${(D.pravila||{})[p.naziv]?" · rok plaćanja "+D.pravila[p.naziv]+" mes.":""}</p></div></div>
    <div class="pk-zr"><div class="pk-z ul"><span>Dug</span><b>${fv(p.dug,v)}</b><small>${p.kasni?"⚠ "+p.kasni+" faktura posle roka":"nema faktura posle roka"}</small></div>
     <div class="pk-z iz"><span>Uplaćeno ${god}</span><b>${fv(p.uplS,v)}</b><small>${f0(p.din)} din · ${p.upl.length} uplata</small></div>
     <div class="pk-z"><span>Fakturisano</span><b>${fv(p.fakt,v)}</b><small>${p.fak.length} faktura${p.avO?" · avans otvoren "+fv(p.avO,v):""}</small></div></div>
@@ -311,7 +314,7 @@ function devKartica(p,D,god){const v=p.val;const dan=new Date().toISOString().sl
    ${U.map(r=>`<tr><td>${dIso(r[0])}</td><td>${esc(r[3]||"")}</td><td class="r">${fv(r[4],v)}</td><td class="r">${r[5]?f0(r[5]):"<span class='note'>čeka izvod</span>"}</td><td class="r">${r[5]&&r[4]?(r[5]/r[4]).toFixed(4).replace(".",","):""}</td></tr>`).join("")}</tbody></table></div>`:'<p class="note">Nema uplata u tabeli.</p>'}
    ${p.av.length?`<h4>Avansi</h4><table class="gt"><tbody>${p.av.map(r=>`<tr><td>${dIso(r[3])}</td><td>${esc(r[2])}</td><td class="r">${fv(r[4],v)}</td><td class="note">${esc(r[6]||"")}</td></tr>`).join("")}</tbody></table>`:""}</div>`}
 function devCrtaj(){const i=$("#plInfo");if(i&&!i.hidden&&i.dataset.k==="dvz")i.innerHTML=devHtml()}
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pk]");if(!b)return;if(b.dataset.pk==="dotv"){DS.otv=b.dataset.v;devCrtaj();const i=$("#plB");if(i)i.scrollTop=0}else if(b.dataset.pk==="dnazad"){DS.otv=null;devCrtaj()}});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pk]");if(!b)return;if(b.dataset.pk==="dotv"){devPop(b.dataset.v)}else if(b.dataset.pk==="dnazad"){const o=$("#pkPop");if(o)o.hidden=true}});
 window.GLD={html:devHtml,crtaj:devCrtaj,otvori(){DS.otv=null},ploca(){const x=dev();if(!x)return null;const P=dobavljaci(x.d);const e=P.filter(p=>p.val==="EUR").reduce((a,p)=>a+p.dug,0),u=P.filter(p=>p.val==="USD").reduce((a,p)=>a+p.dug,0);return{e,u,n:P.filter(p=>p.dug>0).length}}};
 /* ===== 12.12.2026 Vladimir: ⚠ Greške u fakturama – program sam proverava svaku fakturu ===== */
 const GS={smer:"izlazni",god:String(new Date().getFullYear())};
