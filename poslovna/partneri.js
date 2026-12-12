@@ -196,7 +196,7 @@ function dugObav(k,stampa){const p=DG.P[k],dan=new Date().toISOString().slice(0,
    +'<p>Redovno izmirenje obaveza omogućava nam da i mi na vreme izmirujemo obaveze prema našim dobavljačima, kako bismo Vam i ubuduće obezbedili pouzdano snabdevanje i kvalitetnu uslugu.</p>'
    +'<p style="font-size:13px;color:#333">Uplate su proknjižene zaključno sa '+dIso(DG.doc.uplateDo||DG.doc.stanje)+' Ukoliko ste u međuvremenu izvršili uplatu, molimo Vas da ovaj podsetnik smatrate bespredmetnim, uz naše izvinjenje. Ako primetite bilo kakvo neslaganje, slobodno nas pozovite – rado ćemo zajedno uskladiti stanje.</p>'
    +'<p>Još jednom Vam zahvaljujemo i radujemo se nastavku uspešne saradnje.</p>'
-   +'<p style="margin-top:18px">S poštovanjem,<br><b>Greenlab doo Kraljevo</b><br><span style="font-size:13px">Tel. 062 404 073</span></p>'
+   +'<p style="margin-top:18px">S poštovanjem,<br><b>Greenlab doo Kraljevo</b><br><span style="font-family:Segoe Script,Brush Script MT,cursive;font-size:20px;color:#1f3a8a">Vladimir Krstić</span><br><span style="font-size:13px">Vladimir Krstić</span></p>'
    +(stampa?'<table style="width:100%;margin-top:36px;font-size:12px;color:#333"><tr><td style="width:50%"></td><td style="text-align:center;border-top:1px solid #333;padding-top:4px">M.P. &nbsp;&nbsp;&nbsp; Potpis ovlašćenog lica</td></tr></table>':'')
    +'</div>'}
 
