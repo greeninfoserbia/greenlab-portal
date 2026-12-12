@@ -316,7 +316,7 @@ window.GLD={html:devHtml,crtaj:devCrtaj,otvori(){DS.otv=null},ploca(){const x=de
 /* ===== 12.12.2026 Vladimir: ⚠ Greške u fakturama – program sam proverava svaku fakturu ===== */
 const GS={smer:"izlazni",god:String(new Date().getFullYear())};
 function greske(d){const G=[],dan=864e5;
-  if(d.rok&&d.datum&&d.rok<d.datum)G.push("rok ("+dIso(d.rok)+") je pre datuma fakture");
+  /* 12.12.2026 Vladimir: Knez Petrol i NLB fakturišu posle perioda (rok = kraj prethodnog meseca) – nije greška */if(d.rok&&d.datum&&d.rok<d.datum&&!(d.vrsta==="ulazni"&&["103223995","100001931"].includes(String(d.pib))))G.push("rok ("+dIso(d.rok)+") je pre datuma fakture");
   else if(d.rok&&d.datum&&(new Date(d.rok)-new Date(d.datum))/dan>200)G.push("rok predugačak: "+Math.round((new Date(d.rok)-new Date(d.datum))/dan)+" dana");
   if(!d.rok&&d.vrsta==="izlazni"&&(d.vrstaDok||"faktura")==="faktura")G.push("nema roka plaćanja");
   if(d.osnovica!=null&&d.pdv!=null&&d.iznos!=null&&Math.abs((+d.osnovica)+(+d.pdv)-(+d.iznos))>1)G.push("osnovica + PDV ≠ ukupno (razlika "+f2((+d.osnovica)+(+d.pdv)-(+d.iznos))+")");
