@@ -187,7 +187,7 @@ function dugObav(k,stampa){const p=DG.P[k],dan=new Date().toISOString().slice(0,
    +'<p class="dg-nas" style="margin:0 0 14px;font-size:16px;font-weight:700;color:'+B+';letter-spacing:.02em">Ljubazni podsetnik o otvorenim računima</p>'
    +'<p>Poštovani,</p>'
    +'<p>pre svega želimo da Vam se zahvalimo na saradnji i poverenju koje nam ukazujete. Veoma cenimo što ste deo kruga naših partnera.</p>'
-   +'<p>Pregledom naše evidencije uočili smo da su sledeći računi još uvek otvoreni. Verujemo da je reč o nenamernom propustu, pa Vam ih ovim putem dostavljamo radi lakše provere:</p>'
+   +'<p>Ovim putem želimo da Vas podsetimo da su, prema našoj evidenciji, sledeći računi još uvek otvoreni:</p>'
    +'<table style="border-collapse:collapse;font-size:13px;width:100%;margin:6px 0 12px"><tr><th '+th+'>Račun</th><th '+th+'>Datum</th><th '+th+'>Valuta plaćanja</th><th '+thr+'>Kasni</th><th '+thr+'>Iznos računa</th><th '+thr+'>Preostalo za uplatu</th></tr>'
    +L.map(x=>'<tr'+(x.dana>G?' style="background:#fdecec;color:#9b0d23"':x.dana>0?'':' style="color:#555"')+'><td '+td+'>'+esc(x.broj||"")+'</td><td '+td+'>'+dIso(x.datum)+'</td><td '+td+'>'+dIso(x.rok)+(x.dana>0?'':' <span style="font-size:11px">(nije dospelo)</span>')+'</td><td '+tr+'>'+(x.dana>0?(x.dana>G?'<b>'+x.dana+' dana</b>':x.dana+' dana'):'–')+'</td><td '+tr+'>'+(dugIzn(x)==null?"–":f2(dugIzn(x)))+'</td><td '+tr+'><b>'+f2(x.iznos)+'</b></td></tr>').join("")
    +'<tr><td '+td+' colspan="5"><b>Ukupno otvoreno</b></td><td '+tr+'><b>'+f2(p.uk)+' RSD</b></td></tr>'
