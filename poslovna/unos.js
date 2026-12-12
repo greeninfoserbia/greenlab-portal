@@ -69,13 +69,16 @@ function cekaHtml(){const L=U.lista.filter(d=>d.status==="nejasno");if(!L.length
 /* podsetnik: šta fali od dokumenata (mesečni rok 10. u mesecu, rupe u brojevima izvoda, nejasni) */
 function podsetnik(){const d=danas(),m=d.slice(0,7),pm=pretMes(m),dan=+d.slice(8,10),god=d.slice(0,4),P=[];
   const rok=dan>10?"kasni":"rok 10. "+MES[+m.slice(5,7)-1];
-  ["kuf","kif","promet_art","promet_kl","plate"].forEach(v=>{if(!poslednji(v).some(x=>pokriva(x,pm)))P.push({k:dan>10,t:G.VR[v].naziv+" za "+mesNaz(pm),r:rok,v})});
-  ["fiskalni","ulazni"].forEach(v=>{if(!poslednji(v).some(x=>x.mesec===pm))P.push({k:dan>10,t:G.VR[v].naziv+" za "+mesNaz(pm)+" – nijedan nije unet",r:rok,v})});
-  ["izvod_din","izvod_dev"].forEach(v=>{const L=poslednji(v).filter(x=>String(x.datum||"").startsWith(god));const B=[...new Set(L.map(x=>parseInt(x.broj,10)).filter(n=>n>0))].sort((a,b)=>a-b);
-    if(!L.length){P.push({k:true,t:G.VR[v].naziv+": u "+god+". još nijedan",r:"",v});return}
-    const R=[];for(let i=1;i<B.length;i++)if(B[i]-B[i-1]>1)R.push(B[i]-B[i-1]===2?String(B[i]-1):(B[i-1]+1)+"–"+(B[i]-1));
-    if(R.length)P.push({k:true,t:G.VR[v].naziv+": fale brojevi "+R.slice(0,12).join(", ")+(R.length>12?" …":""),r:"",v});
-    const z=L.map(x=>x.datum).sort().pop();const st=Math.round((new Date(d)-new Date(z))/864e5);if(st>7)P.push({k:false,t:G.VR[v].naziv+": poslednji je od "+G.fmtD(z)+" ("+st+" dana)",r:"",v})});
+  /* 12.12.2026: KUF, KIF, promet po artiklima/klijentima i plate više se ne traže – izveštaji se pune iz SEF-a i izvoda; fiskalni nisu obavezni svaki mesec */
+  if(U.dugNed===undefined){U.dugNed=null;db.doc("poslovna/dugovanja").get().then(x=>{U.dugNed=x.exists?String(x.data().nedostaju||""):null;if(aktivna())render()}).catch(()=>{})}
+  ["ulazni"].forEach(v=>{if(!poslednji(v).some(x=>x.mesec===pm))P.push({k:dan>10,t:G.VR[v].naziv+" za "+mesNaz(pm)+" – nijedan nije unet",r:rok,v})});
+  ["izvod_din","izvod_dev"].forEach(v=>{const L=poslednji(v).filter(x=>String(x.datum||"").startsWith(god));
+    if(!L.length&&!(v==="izvod_din"&&U.dugNed!=null)){P.push({k:true,t:G.VR[v].naziv+": u "+god+". još nijedan",r:"",v});return}
+    if(v==="izvod_din"&&U.dugNed!=null){if(U.dugNed)P.push({k:true,t:G.VR[v].naziv+": fale brojevi "+U.dugNed,r:"",v})}   // noćno čitanje svih izvoda (i iz starog foldera)
+    else{/* svaki račun i valuta imaju svoje brojeve (npr. EUR 504309, USD 504309, RSD 404311) */const GR={};L.forEach(x=>{const m=String(x.ime||x.putanja||"").match(/\b(RSD|EUR|USD|CHF|GBP)\s+(\d{6})\b/);const k=m?m[1]+" "+m[2]:(x.valuta||"");(GR[k]=GR[k]||[]).push(parseInt(x.broj,10))});
+     for(const k in GR){const B=[...new Set(GR[k].filter(n=>n>0))].sort((a,b)=>a-b),R=[];for(let i=1;i<B.length;i++)if(B[i]-B[i-1]>1)R.push(B[i]-B[i-1]===2?String(B[i]-1):(B[i-1]+1)+"–"+(B[i]-1));
+      if(R.length)P.push({k:true,t:G.VR[v].naziv+(k?" ("+k+")":"")+": fale brojevi "+R.slice(0,12).join(", ")+(R.length>12?" …":""),r:"",v})}}
+    if(!L.length)return;const z=L.map(x=>x.datum).sort().pop();const st=Math.round((new Date(d)-new Date(z))/864e5);if(st>7)P.push({k:false,t:G.VR[v].naziv+": poslednji je od "+G.fmtD(z)+" ("+st+" dana)",r:"",v})});
   {const L=poslednji("lager"),z=L.map(x=>x.datum).filter(Boolean).sort().pop();if(!z)P.push({k:false,t:"Lager lista: još nije uneta",r:"",v:"lager"});else if((new Date(d)-new Date(z))/864e5>31)P.push({k:false,t:"Lager lista: poslednja od "+G.fmtD(z),r:"",v:"lager"})}
   if(!poslednji("cenovnik").length)P.push({k:false,t:"Cenovnik: još nije unet",r:"",v:"cenovnik"});
   const n=U.lista.filter(x=>x.status==="nejasno").length;if(n)P.unshift({k:true,t:n+" nejasn"+(n===1?"i fajl čeka":"ih fajlova čeka")+" obradu (dole)",r:"",v:""});

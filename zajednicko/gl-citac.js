@@ -68,12 +68,12 @@ const VRSTE=[
  {id:"swift",naziv:"SWIFT potvrda",folder:"05 SWIFT POTVRDE",grupa:"novac",tip:"dok"},
  {id:"predracun",naziv:"Predračun / avans",folder:"06 PREDRACUNI I AVANSI",grupa:"novac",tip:"dok"},
  {id:"jci",naziv:"Uvoz – JCI",folder:"07 UVOZ JCI",grupa:"novac",tip:"dok"},
- {id:"plate",naziv:"Obračun plata",folder:"08 OBRACUN PLATA",grupa:"novac",tip:"dok",mesecno:true},
+ {id:"plate",naziv:"Obračun plata",folder:"08 OBRACUN PLATA",grupa:"novac",tip:"dok"},
  {id:"ostalo",naziv:"Ostalo",folder:"99 OSTALO",grupa:"novac",tip:"dok"},
- {id:"kuf",naziv:"KUF",folder:"10 KUF",grupa:"analiza",tip:"tab",mesecno:true},
- {id:"kif",naziv:"KIF",folder:"11 KIF",grupa:"analiza",tip:"tab",mesecno:true},
- {id:"promet_art",naziv:"Promet po artiklima",folder:"12 PROMET PO ARTIKLIMA",grupa:"analiza",tip:"tab",mesecno:true},
- {id:"promet_kl",naziv:"Promet po klijentima",folder:"13 PROMET PO KLIJENTIMA",grupa:"analiza",tip:"tab",mesecno:true},
+ {id:"kuf",naziv:"KUF",folder:"10 KUF",grupa:"analiza",tip:"tab"},
+ {id:"kif",naziv:"KIF",folder:"11 KIF",grupa:"analiza",tip:"tab"},
+ {id:"promet_art",naziv:"Promet po artiklima",folder:"12 PROMET PO ARTIKLIMA",grupa:"analiza",tip:"tab"},
+ {id:"promet_kl",naziv:"Promet po klijentima",folder:"13 PROMET PO KLIJENTIMA",grupa:"analiza",tip:"tab"},
  {id:"lager",naziv:"Lager lista",folder:"14 LAGER LISTA",grupa:"analiza",tip:"tab"},
  {id:"cenovnik",naziv:"Cenovnik",folder:"15 CENOVNIK",grupa:"analiza",tip:"tab"}];
 const VR=Object.fromEntries(VRSTE.map(v=>[v.id,v]));
