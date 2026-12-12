@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797062171"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797062261"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <title>Greenlab · Poslovna baza</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
@@ -175,6 +175,8 @@ body.pl-on{overflow:hidden}
 .sf-f{display:flex;gap:6px;flex-wrap:wrap}.sf-b{font:inherit;font-size:.74rem;border:1.5px solid #111;background:#fff;border-radius:7px;padding:3px 9px;cursor:pointer}.sf-b.ok{border-color:#16a34a;color:#15803d}.sf-b.no{border-color:#c8102e;color:#c8102e}
 .sf-ce{font-size:.74rem;font-weight:600;color:#a16207}.sf-st{font-size:.74rem;color:#475569}.sf-gr{font-size:.7rem;color:#c8102e;margin-top:2px}.sf-a{white-space:nowrap}
 .sf-l{font:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:left;text-decoration:underline dotted;color:#111}.sf-t tr.otv td{background:#f1f5f9}.sf-det>td{background:#f8fafc;padding:6px 10px!important}
+
+/* 12.12.2026 Vladimir: sva slova crna, tabele krupnije */:root{--mut:#111!important;--ink:#111}body{color:#111!important}.note,.pl-s,.pl-t,.pl-g h2 small,small,.pk-z span,.pk-z small,td,th:not(.gt th),p,li,label,span{color:#111}.note,.pl-s,.pl-g h2 small{color:#111!important}.gt{font-size:.9rem!important}.gt th{font-size:.84rem!important;font-weight:600!important}.gt td{color:#111!important}
 </style></head><body>
 <div id="login" hidden><form id="lf">
 <div class="logo">Greenlab</div><div style="font-weight:600">Prijava · Poslovna baza</div>
@@ -674,4 +676,4 @@ auth.onAuthStateChanged(async u=>{if(!u){$("#app").hidden=true;$("#login").hidde
   if(s.exists)prikazi(s.data());else{setTab("pregled");prazno("<b>Izveštaj još nije učitan.</b><br>Kliknite <b>Uvoz podataka</b> gore desno i izaberite fajl <i>greenlab_poslovna_….json</i>.")}}
  catch(x){prazno(x.code==="permission-denied"?"<b>Firebase ne dozvoljava čitanje.</b><br>Proverite da su objavljena nova pravila i da vaš nalog ima polje <b>uloga = admin</b>.":"Greška pri čitanju: "+(x.code||x.message))}
 });
-</script><script src="../zajednicko/gl-citac.js?v=1797062171"></script><script src="unos.js?v=1797062171"></script><script src="partneri.js?v=1797062171"></script><script src="mejl.js?v=1797062171"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797062171"></script><script src="../zajednicko/gl-trazi.js?v=1797062171"></script><script src="../zajednicko/gl-osvezi.js?v=1797062171"></script></body></html>
+</script><script src="../zajednicko/gl-citac.js?v=1797062261"></script><script src="unos.js?v=1797062261"></script><script src="partneri.js?v=1797062261"></script><script src="mejl.js?v=1797062261"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797062261"></script><script src="../zajednicko/gl-trazi.js?v=1797062261"></script><script src="../zajednicko/gl-osvezi.js?v=1797062261"></script></body></html>
