@@ -198,8 +198,8 @@ function dugObav(k,stampa){const p=DG.P[k],dan=new Date().toISOString().slice(0,
    +'<p>Redovno izmirenje obaveza omogućava nam da i mi na vreme izmirujemo obaveze prema našim dobavljačima, kako bismo Vam i ubuduće obezbedili pouzdano snabdevanje i kvalitetnu uslugu.</p>'
    +'<p style="font-size:13px;color:#333">Uplate su proknjižene zaključno sa '+dIso(DG.doc.uplateDo||DG.doc.stanje)+' Ukoliko ste u međuvremenu izvršili uplatu, molimo Vas da ovaj podsetnik smatrate bespredmetnim, uz naše izvinjenje. Ako primetite bilo kakvo neslaganje, slobodno nas pozovite – rado ćemo zajedno uskladiti stanje.</p>'
    +'<p>Još jednom Vam zahvaljujemo i radujemo se nastavku uspešne saradnje.</p>'
-   +'<p style="margin-top:18px">S poštovanjem,<br><b>Greenlab doo Kraljevo</b><br><img src="https://greeninfoserbia.github.io/greenlab-portal/img/potpis-vk.png" alt="" style="height:54px;margin:4px 0 0;mix-blend-mode:multiply" onerror="this.remove()"><br><span style="font-size:13px">dr vet.med. Vladimir Krstić</span></p>'
-   +(stampa?'<table style="width:100%;margin-top:36px;font-size:12px;color:#333"><tr><td style="width:50%"></td><td style="text-align:center;border-top:1px solid #333;padding-top:4px">M.P. &nbsp;&nbsp;&nbsp; Potpis ovlašćenog lica</td></tr></table>':'')
+   +'<table style="width:100%;margin-top:18px;border-collapse:collapse"><tr><td style="width:50%;vertical-align:top;font-size:14px;color:#111">S poštovanjem,<br><b>Greenlab doo Kraljevo</b><br><span style="font-size:13px">dr vet.med. Vladimir Krstić</span></td>'
+   +'<td style="vertical-align:bottom;text-align:center;font-size:12px;color:#333"><img src="https://greeninfoserbia.github.io/greenlab-portal/img/potpis-vk.png" alt="" style="height:70px;display:block;margin:0 auto -8px;mix-blend-mode:multiply" onerror="this.remove()"><div style="border-top:1px solid #333;padding-top:4px">M.P. &nbsp;&nbsp;&nbsp; Potpis ovlašćenog lica</div></td></tr></table>'
    +'</div>'}
 
 function dugPreg(k){const p=DG.P&&DG.P[k];if(!p)return;const o=$("#pkPop");if(!o)return;const kon=p.kon||{},M=[kon.mejl,...(kon.kontakti||[]).map(c=>c.mejl1)].filter(Boolean);
