@@ -227,10 +227,16 @@ function izdvoji(vrsta,R){const redovi=R.tekst.split("\n").map(s=>s.trim()).filt
     F.valuta=vrsta==="izvod_dev"?valutaIz(K.join(" "),"EUR"):"RSD";
     F.partner=/NLB/.test(K.join(" "))?"NLB Komercijalna banka":(redovi.find(l=>/BANKA|BANK\b/.test(kljuc(l)))||"").slice(0,60);
     /* 12.12.2026: novi NLB dinarski izvod – „Staro stanje / Promet / Novo stanje“, iznosi kao =298.156,89 (redom: na teret, u korist, staro, novo – provereno nizom 269–282) */
-    const novi=(()=>{const si=K.findIndex(l=>/STARO STANJE/.test(l));if(si<0||!K.some(l=>/NOVO STANJE/.test(l)))return false;
+    const novi=(()=>{const si=K.findIndex(l=>/STARO STANJE/.test(l));if(si<0||!K.some(l=>/NOVO STANJE/.test(l)))return false;F.prethodno=F.novo=F.duguje=F.potrazuje=null;
       const A=[];for(let k=si;k<Math.min(redovi.length,si+30)&&A.length<4;k++)(redovi[k].match(/=\s*-?\d{1,3}(?:\.\d{3})*,\d{2}/g)||[]).forEach(x=>{if(A.length<4)A.push(+x.replace(/[=\s.]/g,"").replace(",","."))});
-      if(A.length<4)return false;const ok=(p,d,q,n)=>Math.abs(p-d+q-n)<0.05;
-      const P=[[2,0,1,3]];for(const[pi,di,qi,ni] of P)if(ok(A[pi],A[di],A[qi],A[ni])){F.prethodno=A[pi];F.duguje=A[di];F.potrazuje=A[qi];F.novo=A[ni];break}
+      const am=l=>(String(l||"").match(/=\s*-?\d{1,3}(?:\.\d{3})*,\d{2}/g)||[]).map(x=>+x.replace(/[=\s.]/g,"").replace(",","."));
+      const ok=(p,d,q,n)=>Math.abs(p-d+q-n)<0.05;
+      /* pregledač (pdf.js): „Staro stanje: =x“ / „Promet: =d =q“ / „Novo stanje: =n“ u istom redu */
+      {const rs=am(redovi[si]),rp=am(redovi[K.findIndex(l=>/^PROMET:/.test(l))]),rn=am(redovi[K.findIndex(l=>/^NOVO STANJE/.test(l))]);
+       if(rs.length===1&&rp.length===2&&rn.length===1&&ok(rs[0],rp[0],rp[1],rn[0])){F.prethodno=rs[0];F.duguje=rp[0];F.potrazuje=rp[1];F.novo=rn[0];A.length=0}}
+      const bm=K.join("\n").match(/BROJ IZVODA:?\s*(\d{1,4})/);if(bm)F.broj=bm[1];const dz=K.join("\n").match(/DATUM IZVODA:?\s*(\d{2})\.(\d{2})\.(\d{2,4})/);if(dz)F.datum=(dz[3].length===2?"20"+dz[3]:dz[3])+"-"+dz[2]+"-"+dz[1];
+      if(F.novo==null&&A.length<4)return false;
+      const P=F.novo!=null?[]:[[2,0,1,3]];for(const[pi,di,qi,ni] of P)if(ok(A[pi],A[di],A[qi],A[ni])){F.prethodno=A[pi];F.duguje=A[di];F.potrazuje=A[qi];F.novo=A[ni];break}
       if(F.novo==null||!ok(F.prethodno,F.duguje,F.potrazuje,F.novo))return false;
       const bi=K.findIndex(l=>/^BROJ IZVODA/.test(l));if(bi>0&&/^\d{1,4}$/.test(redovi[bi-1]))F.broj=redovi[bi-1];
       const dk=K.findIndex(l=>/^DATUM KNJIZENJA/.test(l)),dm=dk>=0&&String(redovi[dk+1]||"").match(/^(\d{2})\.(\d{2})\.(\d{2,4})$/);if(dm)F.datum=(dm[3].length===2?"20"+dm[3]:dm[3])+"-"+dm[2]+"-"+dm[1];
