@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="sr">
 <head>
-<meta charset="utf-8"><meta name="gl-verzija" content="1797118161">
+<meta charset="utf-8"><meta name="gl-verzija" content="1797119014">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Greenlab – Poručivanje</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffffff"><link rel="apple-touch-icon" href="ikona-192.png">
@@ -517,7 +517,7 @@ const aErr=c=>({"auth/invalid-credential":"Pogrešan mejl ili lozinka.","auth/wr
 function pokaziLogin(m){$("#nav").hidden=true;$("#kbar").hidden=true;$("#odj").hidden=true;zaglavlje();$("#main").innerHTML=loginHtml(m);
   $("#lf").addEventListener("submit",async e=>{e.preventDefault();$("#lmsg").textContent="";const m=$("#lm").value.trim();ls.set("glNarMejl",m);try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithEmailAndPassword(m,$("#lp").value)}catch(x){$("#lmsg").textContent=aErr(x.code)}});
   $("#lnovi").addEventListener("click",()=>pokaziReg());
-  $("#lr").addEventListener("click",async()=>{const m=$("#lm").value.trim();if(!m){$("#lmsg").textContent="Upišite mejl, pa kliknite ponovo.";return}try{await auth.sendPasswordResetEmail(m);$("#lmsg").style.color="#14532d";$("#lmsg").textContent="Poslat je mejl sa linkom za novu lozinku."}catch(x){$("#lmsg").textContent=aErr(x.code)}})}
+  $("#lr").addEventListener("click",async()=>{const m=$("#lm").value.trim();if(!m){$("#lmsg").textContent="Upišite mejl, pa kliknite ponovo.";return}try{auth.languageCode="sr";await auth.sendPasswordResetEmail(m);$("#lmsg").style.color="#14532d";$("#lmsg").textContent="Poslat je mejl sa linkom za novu lozinku."}catch(x){$("#lmsg").textContent=aErr(x.code)}})}
 $("#odj").addEventListener("click",()=>{if(confirm("Odjaviti se?"))auth.signOut().then(()=>{window.__glIzlaz=true;location.reload()})});
 
 let unsub=[];
@@ -883,5 +883,5 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
   const br=decodeURIComponent(a.getAttribute("href").slice(4));if(br)glPozovi(br,a.dataset.ime||"")},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.getElementById("glPoziv")?.remove()});
 </script>
-<script src="../zajednicko/gl-trazi.js?v=1797118161"></script><script src="../zajednicko/gl-osvezi.js?v=1797118161"></script></body>
+<script src="../zajednicko/gl-trazi.js?v=1797119014"></script><script src="../zajednicko/gl-osvezi.js?v=1797119014"></script></body>
 </html>

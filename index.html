@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797118161"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797119014"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab App</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111"><link rel="apple-touch-icon" href="porudzbenica/ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,7 +105,7 @@ const MODULI=[
 ];
 const err=c=>({"auth/invalid-credential":"Pogrešan mejl ili šifra.","auth/too-many-requests":"Previše pokušaja. Sačekajte par minuta.","auth/network-request-failed":"Nema interneta."}[c]||"Prijava nije uspela ("+c+").");
 $("#lf").addEventListener("submit",async e=>{e.preventDefault();$("#msg").textContent="";try{await auth.signInWithEmailAndPassword($("#lm").value.trim(),$("#lp").value)}catch(x){$("#msg").textContent=err(x.code)}});
-$("#lr").addEventListener("click",async()=>{const m=$("#lm").value.trim();if(!m){$("#msg").textContent="Upišite mejl, pa kliknite ponovo.";return}try{await auth.sendPasswordResetEmail(m);$("#msg").style.color="#111";$("#msg").textContent="Poslat je mejl sa linkom za novu šifru."}catch(x){$("#msg").style.color="";$("#msg").textContent=err(x.code)}});
+$("#lr").addEventListener("click",async()=>{const m=$("#lm").value.trim();if(!m){$("#msg").textContent="Upišite mejl, pa kliknite ponovo.";return}try{auth.languageCode="sr";await auth.sendPasswordResetEmail(m);$("#msg").style.color="#111";$("#msg").textContent="Poslat je mejl sa linkom za novu šifru."}catch(x){$("#msg").style.color="";$("#msg").textContent=err(x.code)}});
 $("#out").addEventListener("click",async()=>{try{if(window.GLP)await GLP.odjava()}catch(e){}auth.signOut()});
 function tile(m){const el=document.createElement(m.uskoro?"div":"a");el.className="tile"+(m.uskoro?" soon":"");if(!m.uskoro){el.href=m.href;if(m.novi){el.target="_blank";el.rel="noopener"}}
  el.innerHTML='<div class="ico">'+ICO[m.ico]+'</div>';const h=document.createElement("h2");h.textContent=m.naziv;const p=document.createElement("p");p.textContent=m.opis;el.append(h,p);
@@ -169,4 +169,4 @@ async function koVidi(){const L=$("#kvL");L.innerHTML='<p style="color:var(--mut
   vr.addEventListener("click",()=>{cur=null;sacuvaj(null)});
   if(x.nema){st.className="st pr";st.textContent="Nema pristup – dajte ga u Kretanje robe → Komercijalisti";h.append(b,sm,st);box.append(h);L.append(box);return}
   h.append(b,sm,st,ok,vr);box.append(h,ch);L.append(box);crtaj()})}
-</script><script src="zajednicko/gl-eksterni.js?v=1797118161"></script><script src="zajednicko/gl-prisustvo.js?v=1797118161"></script><script src="zajednicko/gl-osvezi.js?v=1797118161"></script></body></html>
+</script><script src="zajednicko/gl-eksterni.js?v=1797119014"></script><script src="zajednicko/gl-prisustvo.js?v=1797119014"></script><script src="zajednicko/gl-osvezi.js?v=1797119014"></script></body></html>
