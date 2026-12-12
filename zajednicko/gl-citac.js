@@ -110,7 +110,7 @@ function prepoznaj(ime,tekst,jeTabela,qr){const I=kljuc(ime),T=kljuc(String(teks
   let v=L[0][0];const sig=!(L[1]&&L[1][1]===L[0][1]);
   if(v==="izvod")v=jeDevizno(I+" "+T)?"izvod_dev":"izvod_din";
   return{vrsta:v,sigurno:sig,razlog:sig?"":"Moglo bi biti: "+L.slice(0,2).map(x=>(VR[x[0]]||{naziv:x[0]}).naziv).join(" ili ")+"."}}
-function jeDevizno(K){if(/DEVIZN|FOREIGN CURRENCY|DEVIZNOG RACUNA|SALDO U VALUTI/.test(K))return true;const d=(K.match(/\b(EUR|USD|CHF|GBP)\b/g)||[]).length,r=(K.match(/\b(RSD|DIN)\b/g)||[]).length;return d>r&&d>2}
+function jeDevizno(K){if(/DEVIZN|FOREIGN CURRENCY|DEVIZNOG RACUNA|SALDO\s+U\s+VALUTI|KONTO:?\s*\d{6}|OPSTI DEVIZNI|00-701-0041161/.test(K))return true;const d=(K.match(/\b(EUR|USD|CHF|GBP)\b/g)||[]).length,r=(K.match(/\b(RSD|DIN)\b/g)||[]).length;return d>r&&d>2}
 
 /* ---------- čitanje fajla ---------- */
 const EXT=ime=>(String(ime).match(/\.([a-z0-9]+)$/i)||["",""])[1].toLowerCase();

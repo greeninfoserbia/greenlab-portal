@@ -123,7 +123,7 @@ function obracunHtml(){const m=U.mesec,BADS=/Storno|Cancel|Reject|Deleted|Mistak
      const rsd=d=>(d.valuta||"RSD")==="RSD",pI=ok.filter(d=>d.vrsta==="izlazni"&&M.includes(d.mesec)&&rsd(d)).reduce((a,d)=>a+(+d.pdv||0),0),pU0=ok.filter(d=>(d.vrsta==="ulazni"||d.vrsta==="fiskalni")&&M.includes(d.mesec)&&rsd(d)).reduce((a,d)=>a+(+d.pdv||0),0),
        UV=pdvUvoz(ok.filter(d=>d.vrsta==="ulazni"&&M.includes(d.mesec)&&/AKTIV\s*5|SISTEM\s*[SŠ]PED/i.test(d.partner||d.ime||""))),pU=pU0+UV.s,r=pI-pU;
      return `<tr style="border-top:2px solid #111"><td><b>PDV kvartal Q${q+1} (${NZ[q*3]}–${NZ[q*3+2]})</b></td><td></td><td class="r">${f0(pI)} − ${f0(pU0)} − uvoz ${f0(UV.s)}${UV.fali?" …":""}</td><td class="r"><b style="color:${r>0?"#c8102e":"#111"}!important">${f2(r)}</b></td><td class="note" title="Plaća se tromesečno. PDV na uvoz iz faktura špeditera. Zvaničnu prijavu radi knjigovođa.">${r>0?"za uplatu":"povraćaj"} · procena</td></tr>`})()}
-   </tbody></table></div>${nema.length?'<p class="note">Još nije uneto od knjigovođe: '+esc(nema.join(", "))+'.</p>':""}</div>`}
+   </tbody></table></div></div>`}
 
 function listaHtml(){const F=U.f,q=G.kljuc(F.q||"");
   const meseci=[...new Set(U.lista.map(d=>d.mesec).filter(Boolean))].sort().reverse();
