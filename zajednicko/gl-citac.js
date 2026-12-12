@@ -382,5 +382,5 @@ async function upisi(db,email,rez,status,toast){const danas=()=>datumIso(new Dat
 
 
 window.GLC={upisi,VRSTE,VR,NEJASNI,ULOGA_NAZ,lat,kljuc,nazivKljuc,broj,datumIso,fmtD,obradi,procitaj,prepoznaj,izdvoji,izdvojiTabelu,zbirTabele,uloge,jeZbirRed,fiskalQr,
-  arhivaPodrzana,arhivaStanje,arhivaPovezi,arhivaUpisi,arhivaFajl,arhivaObrisi,arhivaPremesti,imeZaArhivu,_test:{poOznaci,pibovi,periodIz,nadjiZaglavlje,pdfRedovi}};
+  libPdf,arhivaPodrzana,arhivaStanje,arhivaPovezi,arhivaUpisi,arhivaFajl,arhivaObrisi,arhivaPremesti,imeZaArhivu,_test:{poOznaci,pibovi,periodIz,nadjiZaglavlje,pdfRedovi}};
 })();
