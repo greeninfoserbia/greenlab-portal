@@ -32,7 +32,7 @@ function partneri(L){const P={};L.forEach(d=>{const k=kljuc(d);const p=P[k]||(P[
   if((d.partner||"").length>p.naziv.length)p.naziv=d.partner;(d.vrsta==="ulazni"?p.ul:p.iz).push(d)});return Object.values(P)}
 
 function filteri(godine){const meseci=ST.god?MES.map((m,i)=>[ST.god+"-"+String(i+1).padStart(2,"0"),m]):[];
-  return `<div class="pk-f">${[["sve","Sve fakture"],["ulazni","Ulazne · dobavljači"],["izlazni","Izlazne · kupci"]].map(([k,t])=>`<button class="yr" data-pk="smer" data-v="${k}" aria-pressed="${ST.smer===k}">${t}</button>`).join("")}
+  return `<div class="pk-f">
    <select data-pk="god" aria-label="Godina"><option value="">Sve godine</option>${godine.map(g=>`<option${g===ST.god?" selected":""}>${g}</option>`).join("")}</select>
    <select data-pk="mes" aria-label="Mesec"${ST.god?"":" disabled"}><option value="">Cela godina</option>${meseci.map(([v,m])=>`<option value="${v}"${v===ST.mes?" selected":""}>${m}</option>`).join("")}</select></div>`}
 function kartice(ul,iz){const U=zbir(ul),I=zbir(iz);const k=(t,z,c)=>`<div class="pk-z ${c}"><span>${t}</span><b>${f0(z.iznos)} din</b><small>${z.n} faktura · osnovica ${f0(z.osn)} · PDV ${f0(z.pdv)}</small></div>`;
@@ -225,6 +225,26 @@ async function dugPosalji(k,to){
   const enc=b64(raw).replace(/[+]/g,"-").replace(/[/]/g,"_").replace(/=+$/,"");
   const sl=t=>fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({raw:enc})});
   let t=await dugToken(false),x=await sl(t);if(x.status===401){t=await dugToken(true);x=await sl(t)}if(!x.ok){let m="";try{m=(await x.json()).error.message}catch(e){}throw new Error(x.status+" "+m)}return true}
+
+/* 12.12.2026 Vladimir: firme koje su nam i kupci i dobavljači (Kerecki, Semex, Agrocampus…) – posebna kartica: šta smo prodali/kupili, šta je plaćeno, šta kompenzovano, saldo */
+const KD={god:String(new Date().getFullYear())};
+function kdLista(){plcUcitaj();const Fp=(PLC.doc&&PLC.doc.f)||{},L=svi().filter(d=>vazi(d)&&(!d.valuta||d.valuta==="RSD")&&(!KD.god||String(d.datum||"").startsWith(KD.god)));
+  return partneri(L).filter(p=>p.ul.length&&p.iz.length).map(p=>{const z=A=>A.reduce((a,d)=>{const iz=+d.iznos||0,pl=Fp[d.id]||[];a.f+=iz;pl.forEach(q=>{if(q[2])a.k+=+q[1]||0;else a.p+=+q[1]||0});return a},{f:0,p:0,k:0});
+    const I=z(p.iz),U=z(p.ul);I.o=I.f-I.p-I.k;U.o=U.f-U.p-U.k;return Object.assign(p,{I,U,saldo:I.o-U.o})}).sort((a,b)=>(b.I.f+b.U.f)-(a.I.f+a.U.f))}
+function kdHtml(){const P=kdLista(),god=[...new Set(svi().map(d=>String(d.datum||"").slice(0,4)).filter(y=>/^20\d\d$/.test(y)))].sort().reverse(),S=k=>P.reduce((a,p)=>a+k(p),0);
+  const sal=v=>Math.abs(v)<1?'<b>0 ✓</b>':v>0?'<b style="color:#1f5a32!important">duguju nama '+f0(v)+'</b>':'<b style="color:#c8102e!important">mi dugujemo '+f0(-v)+'</b>';
+  const tr=p=>'<tr class="kl" data-pk="kdo" data-v="'+esc(p.k)+'"><td title="'+esc(p.naziv)+'"><b>'+esc(p.naziv)+'</b></td><td class="r">'+f0(p.I.f)+'</td><td class="r">'+f0(p.I.p)+'</td><td class="r">'+(p.I.k?f0(p.I.k):'–')+'</td><td class="r">'+f0(p.U.f)+'</td><td class="r">'+f0(p.U.p)+'</td><td class="r">'+(p.U.k?f0(p.U.k):'–')+'</td><td class="r">'+sal(p.saldo)+'</td></tr>';
+  const od=PLC.doc&&PLC.doc.od?dIso(PLC.doc.od):"";
+  return '<div class="pk"><div class="pk-f"><b style="color:#111">Godina:</b><select data-pk="kdgod" aria-label="Godina"><option value="">Sve godine</option>'+god.map(y=>'<option'+(y===KD.god?' selected':'')+'>'+y+'</option>').join("")+'</select><span class="note" style="margin-left:8px">'+P.length+' firmi su nam i kupci i dobavljači · klik na firmu = sve fakture i plaćanja u oba smera</span></div>'+
+   '<div class="scr"><table class="gt pk-t" style="width:100%"><thead><tr><th rowspan="2">Firma</th><th colspan="3" style="text-align:center;background:#e8f3ea">Mi prodali njima (izlazne)</th><th colspan="3" style="text-align:center;background:#fdf3e1">Mi kupili od njih (ulazne)</th><th class="r" rowspan="2">Saldo</th></tr>'+
+   '<tr><th class="r" style="background:#e8f3ea">Fakturisano</th><th class="r" style="background:#e8f3ea">Oni platili</th><th class="r" style="background:#e8f3ea">Kompenz.</th><th class="r" style="background:#fdf3e1">Fakturisano</th><th class="r" style="background:#fdf3e1">Mi platili</th><th class="r" style="background:#fdf3e1">Kompenz.</th></tr></thead><tbody>'+
+   (P.map(tr).join("")||'<tr><td colspan="8">Nema firmi koje su nam i kupci i dobavljači u ovom periodu.</td></tr>')+
+   '<tr style="border-top:2px solid #111"><td><b>Ukupno</b></td><td class="r"><b>'+f0(S(p=>p.I.f))+'</b></td><td class="r"><b>'+f0(S(p=>p.I.p))+'</b></td><td class="r"><b>'+f0(S(p=>p.I.k))+'</b></td><td class="r"><b>'+f0(S(p=>p.U.f))+'</b></td><td class="r"><b>'+f0(S(p=>p.U.p))+'</b></td><td class="r"><b>'+f0(S(p=>p.U.k))+'</b></td><td class="r">'+sal(S(p=>p.saldo))+'</td></tr></tbody></table></div>'+
+   '<p class="note">Iznosi sa PDV-om, samo dinarske fakture (bez odbijenih i storniranih). Plaćeno i kompenzovano = iz izvoda'+(od?' (od '+od+')':'')+'. Saldo = (naše fakture − njihove uplate − kompenzacije) − (njihove fakture − naše uplate − kompenzacije). Kompenzacije se vide kad se ubaci izjava o kompenzaciji ili izvod sa kompenzacijom.</p></div>'}
+function kdCrtaj(){const i=$("#plInfo");if(i&&!i.hidden&&i.dataset.k==="kd")i.innerHTML=kdHtml()}
+document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.pk==="kdgod"){KD.god=e.target.value;kdCrtaj()}});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pk=kdo]");if(!b)return;arhiva();ST.smer="sve";ST.otv=b.dataset.v;ST.god=KD.god;ST.mes="";try{KPN="🔄 Kupci-dobavljači";plInfo("par")}catch(x){}});
+window.GLKD={html:kdHtml,crtaj:kdCrtaj,broj(){return kdLista().length}};
 /* 12.12.2026: 28 adresa u Klijentima je odsečeno pri uvozu (npr. @gmail.co, @delt) – na njih se ne šalje dok se ne isprave */
 const mlLos=m=>{m=String(m||"").trim();const d=(m.split("@")[1]||"").toLowerCase();return !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(m)||/^g?mail\./.test(d)&&!/^gmail\.com$/.test(d)||/^(yahoo|hotmail|outlook)\./.test(d)&&!/\.com$/.test(d)||/\.co$/.test(d)};
 const mlPredlog=m=>{m=String(m||"").trim();return m.replace(/@gm?a?i?l?\.?c?o?m?$/i,"@gmail.com").replace(/@gmail\.[a-z]{0,2}$/i,"@gmail.com").replace(/\.co$/i,".com").replace(/\.c$/i,".com").replace(/\.r$/i,".rs").replace(/\.$/,".rs")};
