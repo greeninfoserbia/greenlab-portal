@@ -14,6 +14,8 @@ const POZNATI={"ebankizvod@nlb.rs":"NLB banka – izvodi","devppnaknada@nlbkb.rs
 const DOMENI=/@(nlb\.rs|nlbkb\.rs|aktiv5\.rs)$/i; /* 11.12.2026: filter u wwsires prosleđuje sve adrese ovih domena */
 const NASI=/^(greenlab\.[a-z.]*serbia|wwsires\.serbia|greeninfoserbia)@gmail\.com$/i;
 const GUGL=/@([a-z0-9-]+\.)*google\.com$/i;
+/* komercijalisti: mejl → ime (podesavanja/komercijalisti: pristupMejl, mejl1, mejl2) */
+let KOM={};async function komUcitaj(){try{const d=await db.doc("podesavanja/komercijalisti").get();const o={};((d.exists&&d.data().lista)||[]).forEach(p=>{const ime=[p.ime,p.prezime].filter(Boolean).join(" ")||p.naziv||"";[p.pristupMejl,p.mejl1,p.mejl2].forEach(m=>{m=String(m||"").trim().toLowerCase();if(m&&ime)o[m]=ime})});KOM=o}catch(e){}}
 let db,auth,toast,S={dozvoljeni:{},spam:[],dnevnik:[],poslednje:null},UC=false,RADI=false,PORUKA="";
 
 /* ---------- Google prijava (posebna Firebase instanca, glavna prijava se ne menja) ---------- */
@@ -55,7 +57,7 @@ function qr(url){try{let vl=(String(url).match(/[?&]vl=([^&\s]+)/)||[])[1];if(!v
   const iznos=Number(dv.getBigUint64(25,true))/10000,d=new Date(Number(dv.getBigUint64(33,false)));if(!(iznos>0&&iznos<1e9)||isNaN(d)||d.getFullYear()<2020||d.getFullYear()>2100)return null;
   const p2=n=>String(n).padStart(2,"0");return{broj:asc(1,8)+"-"+asc(9,8)+"-"+dv.getUint32(17,true),iznos,datum:d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate()),vreme:p2(d.getHours())+":"+p2(d.getMinutes()),povracaj:b[42]===1,vrstaRacuna:["Promet","Predračun","Kopija","Obuka","Avans"][b[41]]||"",url}}catch(e){return null}}
 /* ---------- jedan mejl ---------- */
-async function greenscan(m,tekst,fajlovi){const url=(tekst.match(/https:\/\/suf\.purs\.gov\.rs\/v\/\?vl=[A-Za-z0-9%+\/=_-]+/)||[])[0];
+async function greenscan(m,tekst,fajlovi,od){const ko=KOM[od]||"";const url=(tekst.match(/https:\/\/suf\.purs\.gov\.rs\/v\/\?vl=[A-Za-z0-9%+\/=_-]+/)||[])[0];
   const q=url&&(qr(url)||G.fiskalQr(decodeURIComponent(url)));
   if(!q){if(fajlovi.length){const r=await GLU.dodaj(fajlovi,{tiho:true,auto:true});return r.map(x=>x.ime+": "+x.poruka)}return[url?"⚠ QR link nije pročitan – kliknite ↻ Obradi ponovo ili ubacite račun ručno":"GREENSCAN mejl bez QR linka i bez slike – preskočeno"]}
   const hash="pfr:"+q.broj;const ima=(GLU.lista()||[]).find(d=>d.hash===hash);if(ima)return["fiskalni "+q.broj+" je već upisan – preskočeno"];
@@ -63,18 +65,18 @@ async function greenscan(m,tekst,fajlovi){const url=(tekst.match(/https:\/\/suf\
   if(fajlovi[0]){try{putanja=await G.arhivaUpisi(fajlovi[0],"02 FISKALNI RACUNI",mesec,q.datum+" fiskalni "+q.broj.slice(-12)+" "+Math.round(q.iznos)+" din."+((fajlovi[0].name.split(".").pop())||"jpg"))}catch(e){}}
   const ref=db.collection("unos").doc(),b=db.batch();
   b.set(ref,{vrsta:"fiskalni",ime:fajlovi[0]?fajlovi[0].name:"GREENSCAN "+q.broj,putanja,hash,datum:q.datum,mesec,partner:"",pib:"",broj:q.broj,iznos:q.povracaj?-q.iznos:q.iznos,pdv:null,osnovica:null,valuta:"RSD",
-    svrha:(q.vrstaRacuna||"")+" · "+q.vreme,qr:url,status:"ok",razlog:"",ocr:false,uneo:"GREENSCAN (mejl)",vreme:Date.now()});
+    svrha:(q.vrstaRacuna||"")+" · "+q.vreme,qr:url,status:"ok",razlog:"",ocr:false,uneo:"GREENSCAN"+(ko?" – "+ko:" (mejl)"),poslao:ko,poslaoMejl:od||"",vreme:Date.now()});
   b.set(db.doc("unosDetalji/"+ref.id),{tekst:tekst.slice(0,20000),tabela:"",skraceno:false});await b.commit();
-  return["fiskalni "+G.fmtD(q.datum)+" "+q.vreme+" · "+q.iznos.toLocaleString("sr-Latn-RS",{minimumFractionDigits:2})+" din"+(putanja?" · 📁 slika sačuvana":"")]}
+  return[(ko?"👤 "+ko+" · ":"")+"fiskalni "+G.fmtD(q.datum)+" "+q.vreme+" · "+q.iznos.toLocaleString("sr-Latn-RS",{minimumFractionDigits:2})+" din"+(putanja?" · 📁 slika sačuvana":"")]}
 
 async function obradiMejl(id,LBL){const m=await gm("messages/"+id+"?format=full"),od=adresa(zag(m,"from")),naslov=zag(m,"subject")||"(bez naslova)";
   const zapis={id,od,naslov,datum:+m.internalDate,vreme:Date.now(),rez:[]};
   if(GUGL.test(od)){await gm("messages/"+id+"/modify",{method:"POST",body:{addLabelIds:[LBL]}});return null} /* Google obaveštenja – ne diramo */
-  const poznat=POZNATI[od]||S.dozvoljeni[od]||NASI.test(od)||DOMENI.test(od);
+  const poznat=KOM[od]||POZNATI[od]||S.dozvoljeni[od]||NASI.test(od)||DOMENI.test(od);
   if(!poznat){await gm("messages/"+id+"/modify",{method:"POST",body:{addLabelIds:["SPAM"],removeLabelIds:["INBOX"]}});
     S.spam.unshift({id,od,naslov,datum:zapis.datum,vreme:zapis.vreme});S.spam=S.spam.slice(0,150);return{spam:1}}
   const tekst=telo(m),fajlovi=await prilozi(m);
-  if(NASI.test(od)&&/fiskaln/i.test(naslov+" "+tekst.slice(0,200))&&/GREENSCAN|suf\.purs/i.test(tekst))zapis.rez=await greenscan(m,tekst,fajlovi);
+  if((NASI.test(od)||KOM[od])&&/fiskaln/i.test(naslov+" "+tekst.slice(0,200))&&/GREENSCAN|suf\.purs/i.test(tekst))zapis.rez=await greenscan(m,tekst,fajlovi,od);
   else if(fajlovi.length){const r=await GLU.dodaj(fajlovi,{tiho:true,auto:true});zapis.rez=r.map(x=>x.ime+": "+x.poruka)}
   else if(tekst.trim().length>40){const f=new File([naslov+"\n"+datum(zapis.datum)+"\nOd: "+od+"\n\n"+tekst],(naslov.replace(/[\\/:*?"<>|]+/g," ").slice(0,60)||"mejl")+".txt",{type:"text/plain"});
     const r=await GLU.dodaj([f],{tiho:true,auto:true});zapis.rez=r.map(x=>"tekst mejla: "+x.poruka)}
@@ -85,7 +87,7 @@ async function obradiMejl(id,LBL){const m=await gm("messages/"+id+"?format=full"
 async function preuzmi(){if(RADI)return;RADI=true;K=NAL.biz;PORUKA="Prijava na Google (nalog "+BIZ+")…";crtaj();
   let n={ok:0,spam:0,gr:0};
   try{TOK=await token(false);const ar=await G.arhivaStanje();if(ar.st!=="ok"&&ar.st!=="nema-podrske"&&!confirm("Folder C:\\GREENLAB APP nije povezan – originali iz mejlova se NEĆE sačuvati, samo podaci.\n\nNastaviti? (Otkaži, pa u „Šta je stiglo“ poveži folder.)")){RADI=false;PORUKA="";crtaj();return}
-    PORUKA="Čitam mejlove…";crtaj();
+    PORUKA="Čitam mejlove…";crtaj();await komUcitaj();
     const L=await gm("labels");let lb=(L.labels||[]).find(x=>x.name===OZN);if(!lb)lb=await gm("labels",{method:"POST",body:{name:OZN,labelListVisibility:"labelShow",messageListVisibility:"show"}});
     const R=await gm("messages?maxResults=40&q="+encodeURIComponent("in:inbox -label:"+OZN));const ids=(R.messages||[]).map(x=>x.id).reverse();
     if(!ids.length)PORUKA="Nema novih mejlova.";
@@ -136,7 +138,7 @@ function html(){const P=S.poslednje;
   ${(()=>{const K=t=>String(t).replace(/^[^:]*\.(pdf|xml|jpe?g|png|txt)[^:]*:\s*/i,"").replace(/br\. ([^,]+), (\d{2}\.\d{2})\.\d{4}\.?, novo stanje /,"Izvod $1 · $2. · stanje ").replace(/\s*·\s*📁 sačuvano/," ✓");const vid={};dn=dn.filter(d=>{const k=(d.od||"")+"|"+(d.rez||[]).join("|");if(vid[k]){vid[k].x=(vid[k].x||1)+1;return false}vid[k]=d;return true});dn.forEach(d=>d.rezK=(d.rez||[]).map(K));return""})()}${dn.length?`<h4>Šta je stiglo</h4><div class="scr" style="max-height:40vh"><table class="gt"><thead><tr><th>Stiglo</th><th>Od / naslov</th><th>Šta je program uradio</th></tr></thead><tbody>${dn.map(d=>`<tr><td style="white-space:nowrap">${esc(datum(d.datum))}</td><td><b>${esc(POZNATI[d.od]||d.od)}</b>${d.x?" <b>×"+d.x+"</b>":""} <span class="note">· ${esc(d.naslov)}</span></td><td class="note" style="white-space:nowrap">${(d.rezK||[]).map(esc).join(" · ")}${d.id&&!RADI?` <button class="u-b" style="padding:1px 8px;font-size:.78rem" data-ml="ponovo" data-id="${esc(d.id)}">↻ Obradi ponovo</button>`:""}</td></tr>`).join("")}</tbody></table></div>`:""}
   <h4>Poslato u spam ${S.spam.length?"("+S.spam.length+")":""}</h4>
   ${sp.length?`<div class="scr" style="max-height:30vh"><table class="gt"><tbody>${sp.map(s=>`<tr><td>${esc(datum(s.datum))}</td><td><b>${esc(s.od)}</b> <span class="note">· ${esc(s.naslov)}</span></td><td><button class="u-b" data-ml="vrati" data-id="${esc(s.id)}">↩ Vrati</button></td></tr>`).join("")}</tbody></table></div><p class="note">„Vrati“ vraća mejl u sanduče, a pošiljalac postaje poznat – njegovi prilozi se od tada upisuju.</p>`:'<p class="note">Ništa.</p>'}
-  <h4>Poznati pošiljaoci</h4><ul class="ml-poz">${Object.entries(POZNATI).map(([a,n])=>`<li><b>${esc(n)}</b> <span class="note">${esc(a)}</span></li>`).join("")}<li><b>Sve adrese</b> <span class="note">@nlb.rs, @nlbkb.rs, @aktiv5.rs</span></li><li><b>Naši nalozi</b> <span class="note">greenlab…serbia, wwsires.serbia – ono što sami prosledite, i GREENSCAN</span></li>${Object.keys(S.dozvoljeni).map(a=>`<li><b>${esc(a)}</b> <span class="note">vraćen iz spama</span> <button class="u-b cr" data-ml="ukloni" data-od="${esc(a)}">✕</button></li>`).join("")}</ul>
+  <h4>Poznati pošiljaoci</h4><ul class="ml-poz">${Object.entries(POZNATI).map(([a,n])=>`<li><b>${esc(n)}</b> <span class="note">${esc(a)}</span></li>`).join("")}<li><b>Sve adrese</b> <span class="note">@nlb.rs, @nlbkb.rs, @aktiv5.rs</span></li><li><b>Komercijalisti</b> <span class="note">mejlovi iz kartice Komercijalisti (GREENSCAN sa njihovih telefona)</span></li><li><b>Naši nalozi</b> <span class="note">greenlab…serbia, wwsires.serbia – ono što sami prosledite, i GREENSCAN</span></li>${Object.keys(S.dozvoljeni).map(a=>`<li><b>${esc(a)}</b> <span class="note">vraćen iz spama</span> <button class="u-b cr" data-ml="ukloni" data-od="${esc(a)}">✕</button></li>`).join("")}</ul>
   </div>`}
 function crtaj(){const i=$("#plInfo");if(i&&!i.hidden&&i.dataset.k==="mejl")i.innerHTML=html();
   const k=document.querySelector('[data-pl="mejl"]');if(k){const p=ploca(),v=k.querySelector(".pl-v"),s=k.querySelector(".pl-s");if(v)v.textContent=p.v;if(s)s.textContent=p.s}}
