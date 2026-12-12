@@ -1,0 +1,107 @@
+/* Greenlab · Poslovna baza · 📒 Kartice partnera (12.12.2026)
+   Ulazne (dobavljači) i izlazne (kupci) fakture na jednom mestu: ukupno za period, spisak partnera,
+   klik na partnera = njegova kartica (po mesecima + sve fakture). Izvor: dokumenti u bazi (SEF + ručno uneti).
+   Stornirane, odbijene i otkazane fakture se ne računaju. */
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f0=n=>Math.round(n||0).toLocaleString("sr-Latn-RS"),f2=n=>(n||0).toLocaleString("sr-Latn-RS",{minimumFractionDigits:2,maximumFractionDigits:2});
+const dIso=d=>d?String(d).slice(0,10).split("-").reverse().join(".")+".":"";
+const MES=["januar","februar","mart","april","maj","jun","jul","avgust","septembar","oktobar","novembar","decembar"];
+const BAD=/Storno|Cancel|Reject|Deleted|Mistake/i;
+const ST={smer:"sve",god:String(new Date().getFullYear()),mes:"",q:"",otv:null};
+
+const kljuc=d=>(d.pib&&String(d.pib).trim())||String(d.partner||"?").toUpperCase().replace(/\s+/g," ").trim();
+function svi(){let L=[];try{L=(window.GLU&&GLU.lista())||[]}catch(e){}return L.filter(d=>d.status==="ok"&&(d.vrsta==="ulazni"||d.vrsta==="izlazni"))}
+const vazi=d=>!BAD.test(d.sefStatus||"");
+const uPeriodu=d=>(!ST.god||String(d.datum||"").startsWith(ST.god))&&(!ST.mes||String(d.datum||"").slice(0,7)===ST.mes);
+const zbir=L=>L.reduce((a,d)=>{a.n++;a.iznos+=+d.iznos||0;a.osn+=+d.osnovica||0;a.pdv+=+d.pdv||0;return a},{n:0,iznos:0,osn:0,pdv:0});
+
+function partneri(L){const P={};L.forEach(d=>{const k=kljuc(d);const p=P[k]||(P[k]={k,naziv:d.partner||"?",pib:d.pib||"",ul:[],iz:[]});
+  if((d.partner||"").length>p.naziv.length)p.naziv=d.partner;(d.vrsta==="ulazni"?p.ul:p.iz).push(d)});return Object.values(P)}
+
+function filteri(godine){const meseci=ST.god?MES.map((m,i)=>[ST.god+"-"+String(i+1).padStart(2,"0"),m]):[];
+  return `<div class="pk-f">${[["sve","Sve fakture"],["ulazni","Ulazne · dobavljači"],["izlazni","Izlazne · kupci"]].map(([k,t])=>`<button class="yr" data-pk="smer" data-v="${k}" aria-pressed="${ST.smer===k}">${t}</button>`).join("")}
+   <select data-pk="god" aria-label="Godina"><option value="">Sve godine</option>${godine.map(g=>`<option${g===ST.god?" selected":""}>${g}</option>`).join("")}</select>
+   <select data-pk="mes" aria-label="Mesec"${ST.god?"":" disabled"}><option value="">Cela godina</option>${meseci.map(([v,m])=>`<option value="${v}"${v===ST.mes?" selected":""}>${m}</option>`).join("")}</select></div>`}
+function kartice(ul,iz){const U=zbir(ul),I=zbir(iz);const k=(t,z,c)=>`<div class="pk-z ${c}"><span>${t}</span><b>${f0(z.iznos)} din</b><small>${z.n} faktura · osnovica ${f0(z.osn)} · PDV ${f0(z.pdv)}</small></div>`;
+  return `<div class="pk-zr">${ST.smer!=="izlazni"?k("Ulazne fakture (troškovi, nabavka)",U,"ul"):""}${ST.smer!=="ulazni"?k("Izlazne fakture (prodaja)",I,"iz"):""}${ST.smer==="sve"?`<div class="pk-z"><span>Razlika (izlazne − ulazne, osnovica)</span><b>${f0(I.osn-U.osn)} din</b><small>samo fakture – bez plata, gotovine i uvoza</small></div>`:""}</div>`}
+
+function spisak(){const S=svi(),godine=[...new Set(S.map(d=>String(d.datum||"").slice(0,4)).filter(Boolean))].sort().reverse();
+  const L=S.filter(d=>vazi(d)&&uPeriodu(d)),ul=L.filter(d=>d.vrsta==="ulazni"),iz=L.filter(d=>d.vrsta==="izlazni"),izb=S.filter(d=>!vazi(d)&&uPeriodu(d)).length;
+  const q=ST.q.trim().toUpperCase();
+  let P=partneri(L).filter(p=>(ST.smer==="sve"||(ST.smer==="ulazni"?p.ul.length:p.iz.length))&&(!q||(p.naziv+" "+p.pib).toUpperCase().includes(q)));
+  P.forEach(p=>{p.U=zbir(p.ul);p.I=zbir(p.iz)});P.sort((a,b)=>(ST.smer==="ulazni"?b.U.iznos-a.U.iznos:ST.smer==="izlazni"?b.I.iznos-a.I.iznos:(b.U.iznos+b.I.iznos)-(a.U.iznos+a.I.iznos)));
+  const kol=ST.smer!=="izlazni",kol2=ST.smer!=="ulazni";
+  return filteri(godine)+kartice(ul,iz)+`
+   <div class="pk-q"><input type="search" id="pkQ" placeholder="🔍 Traži partnera ili PIB (npr. AKS)" value="${esc(ST.q)}"><span class="note">${P.length} partnera · klik na partnera = njegova kartica${izb?" · "+izb+" storniranih/odbijenih nije uračunato":""}</span></div>
+   <div class="scr" style="max-height:52vh"><table class="gt pk-t"><thead><tr><th>Partner</th>${kol?'<th class="r">Ulazne</th><th class="r">Iznos ulaznih</th>':""}${kol2?'<th class="r">Izlazne</th><th class="r">Iznos izlaznih</th>':""}</tr></thead><tbody>
+   ${P.slice(0,400).map(p=>`<tr class="kl" data-pk="otv" data-v="${esc(p.k)}"><td><b>${esc(p.naziv)}</b><br><span class="note">${p.pib?"PIB "+esc(p.pib):""}</span></td>${kol?`<td class="r">${p.U.n||""}</td><td class="r">${p.U.n?f0(p.U.iznos):""}</td>`:""}${kol2?`<td class="r">${p.I.n||""}</td><td class="r">${p.I.n?f0(p.I.iznos):""}</td>`:""}</tr>`).join("")||'<tr><td class="note" colspan="5">Nema faktura za izabrani period.</td></tr>'}
+   </tbody></table></div><p class="note">Iznosi su sa PDV-om, u dinarima, iz SEF-a i ručno unetih računa.</p>`}
+
+function kartica(k){const S=svi().filter(d=>kljuc(d)===k);if(!S.length){ST.otv=null;return spisak()}
+  const godine=[...new Set(svi().map(d=>String(d.datum||"").slice(0,4)).filter(Boolean))].sort().reverse();
+  const L=S.filter(d=>uPeriodu(d)).sort((a,b)=>String(b.datum||"").localeCompare(String(a.datum||""))),V=L.filter(vazi),ul=V.filter(d=>d.vrsta==="ulazni"),iz=V.filter(d=>d.vrsta==="izlazni");
+  const naz=S.reduce((a,d)=>(d.partner||"").length>a.length?d.partner:a,""),pib=(S.find(d=>d.pib)||{}).pib||"";
+  const M={};V.forEach(d=>{const m=String(d.datum||"").slice(0,7);const x=M[m]||(M[m]={u:0,i:0,nu:0,ni:0});if(d.vrsta==="ulazni"){x.u+=+d.iznos||0;x.nu++}else{x.i+=+d.iznos||0;x.ni++}});
+  const mm=Object.keys(M).sort().reverse(),sm=ST.smer;ST.smer=ul.length&&iz.length?"sve":ul.length?"ulazni":"izlazni";const kk=kartice(ul,iz);ST.smer=sm;
+  return `<p style="margin:0 0 8px"><button class="u-b" data-pk="nazad">‹ Svi partneri</button></p>
+   <h3 style="margin:0">${esc(naz)}</h3><p class="note" style="margin:2px 0 10px">${pib?"PIB "+esc(pib)+" · ":""}${ul.length&&iz.length?"i dobavljač i kupac":ul.length?"dobavljač":"kupac"}</p>
+   ${filteri(godine)}${kk}
+   ${mm.length>1?`<h4>Po mesecima</h4><div class="scr" style="max-height:30vh"><table class="gt"><thead><tr><th>Mesec</th>${ul.length?'<th class="r">Ulazne</th><th class="r">Iznos</th>':""}${iz.length?'<th class="r">Izlazne</th><th class="r">Iznos</th>':""}</tr></thead><tbody>${mm.map(m=>`<tr><td>${MES[+m.slice(5,7)-1]||""} ${m.slice(0,4)}</td>${ul.length?`<td class="r">${M[m].nu||""}</td><td class="r">${M[m].nu?f0(M[m].u):""}</td>`:""}${iz.length?`<td class="r">${M[m].ni||""}</td><td class="r">${M[m].ni?f0(M[m].i):""}</td>`:""}</tr>`).join("")}</tbody></table></div>`:""}
+   <h4>Fakture (${L.length})</h4><div class="scr" style="max-height:40vh"><table class="gt"><thead><tr><th>Datum</th><th>Vrsta</th><th>Broj</th><th class="r">Osnovica</th><th class="r">PDV</th><th class="r">Ukupno</th><th>Status</th></tr></thead><tbody>
+   ${L.map(d=>`<tr${vazi(d)?"":' style="opacity:.5;text-decoration:line-through"'}><td>${dIso(d.datum)}</td><td>${d.vrsta==="ulazni"?"ulazna":"izlazna"}${d.vrstaDok&&d.vrstaDok!=="faktura"?"<br><span class='note'>"+esc(d.vrstaDok)+"</span>":""}</td><td>${esc(d.broj||"")}</td><td class="r">${f2(d.osnovica)}</td><td class="r">${f2(d.pdv)}</td><td class="r"><b>${f2(d.iznos)}</b>${d.valuta&&d.valuta!=="RSD"?" "+esc(d.valuta):""}</td><td class="note">${esc(({Approved:"odobrena",Rejected:"odbijena",Storno:"stornirana",Sent:"stigla",Seen:"viđena",New:"nova",Cancelled:"otkazana"})[d.sefStatus]||d.sefStatus||(d.izvor==="SEF"?"":"ručno"))}</td></tr>`).join("")}
+   </tbody></table></div>`}
+
+function html(){return `<div class="pk">${ST.otv?kartica(ST.otv):spisak()}</div>`}
+function crtaj(){const i=$("#plInfo");if(!i||i.hidden||i.dataset.k!=="par")return;const f=document.activeElement&&document.activeElement.id,pos=f==="pkQ"?document.activeElement.selectionStart:0;
+  i.innerHTML=html();if(f==="pkQ"){const x=$("#pkQ");if(x){x.focus();try{x.setSelectionRange(pos,pos)}catch(e){}}}}
+function broj(v){const L=svi().filter(d=>vazi(d)&&(!v||d.vrsta===v)&&String(d.datum||"").startsWith(String(new Date().getFullYear())));return new Set(L.map(kljuc)).size}
+
+const CSS=`.pk-f{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.pk-f select{font:inherit;padding:6px 8px;border:1.5px solid #c8cfc6;border-radius:8px}
+.pk-zr{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-bottom:10px}.pk-z{border:1.5px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;background:#fff}
+.pk-z span{display:block;font-size:.8rem;color:var(--mut,#666)}.pk-z b{display:block;font-size:1.3rem;margin:2px 0}.pk-z small{color:var(--mut,#666)}.pk-z.ul{border-left:5px solid #c8102e}.pk-z.iz{border-left:5px solid #2e7d32}
+.pk-q{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.pk-q input{font:inherit;padding:8px 10px;border:1.5px solid #c8cfc6;border-radius:8px;min-width:260px;flex:0 1 380px}
+.pk-t tr.kl{cursor:pointer}.pk-t tr.kl:hover td{background:#f6f8f5}.pk h4{margin:14px 0 6px}`;
+window.GLK={init(){const s=document.createElement("style");s.textContent=CSS;document.head.appendChild(s);
+    document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pk]");if(!b||b.tagName==="SELECT")return;const a=b.dataset.pk;
+      if(a==="smer"){ST.smer=b.dataset.v;crtaj()}else if(a==="otv"){ST.otv=b.dataset.v;crtaj();const i=$("#plB");if(i)i.scrollTop=0}else if(a==="nazad"){ST.otv=null;crtaj()}});
+    document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.pk)return;if(t.dataset.pk==="god"){ST.god=t.value;ST.mes=""}else if(t.dataset.pk==="mes")ST.mes=t.value;crtaj()});
+    document.addEventListener("input",e=>{if(e.target.id==="pkQ"){ST.q=e.target.value;clearTimeout(ST._t);ST._t=setTimeout(crtaj,200)}})},
+  html,crtaj,broj,otvori(m){ST.otv=null;ST.q="";ST.smer=m||"sve"}};
+
+/* ===== 🌍 Devizni dobavljači – iz tabele Devize (poslovna/godine → deviz): fakture, uplate, avansi, dug ===== */
+const DS={otv:null};
+const dk=n=>String(n||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").trim().split(/\s+/)[0]||"?";
+function dev(){let G=null;try{G=(typeof GOD!=="undefined"&&GOD)||null}catch(e){}if(!G)return null;const g=Object.keys(G).sort().reverse().find(y=>G[y]&&G[y].deviz);return g?{god:g,d:G[g].deviz}:null}
+function dobavljaci(D){const P={};const uzmi=n=>{const k=dk(n);return P[k]||(P[k]={k,naziv:n,val:"",fak:[],upl:[],av:[]})};
+  (D.fakture||[]).forEach(r=>{const p=uzmi(r[0]);if(String(r[0]).length>p.naziv.length)p.naziv=r[0];p.val=p.val||r[1];p.fak.push(r)});
+  (D.placanja||[]).forEach(r=>{const p=uzmi(r[2]);p.val=p.val||r[1];p.upl.push(r)});
+  (D.avansi||[]).forEach(r=>uzmi(r[0]).av.push(r));
+  return Object.values(P).map(p=>{p.dug=p.fak.reduce((a,r)=>a+(+r[7]||0),0);p.fakt=p.fak.reduce((a,r)=>a+(+r[5]||0),0);p.uplS=p.upl.reduce((a,r)=>a+(+r[4]||0),0);p.din=p.upl.reduce((a,r)=>a+(+r[5]||0),0);
+    p.avO=p.av.filter(r=>/^Otvoren/i.test(r[6]||"")).reduce((a,r)=>a+(+r[4]||0),0);const dan=new Date().toISOString().slice(0,10);p.kasni=p.fak.filter(r=>+r[7]>0&&r[4]&&r[4]<dan).length;return p})}
+const fv=(n,v)=>(n||0).toLocaleString("sr-Latn-RS",{minimumFractionDigits:2,maximumFractionDigits:2})+" "+(v||"");
+function devHtml(){const x=dev();if(!x)return '<div class="pk"><p class="note">Tabela Devize još nije učitana (Uvoz podataka).</p></div>';const D=x.d,P=dobavljaci(D);
+  if(DS.otv){const p=P.find(q=>q.k===DS.otv);if(p)return devKartica(p,D,x.god);DS.otv=null}
+  P.sort((a,b)=>b.dug-a.dug||b.uplS-a.uplS);const sum=v=>P.filter(p=>p.val===v);const kurs=D.kurs||{};
+  const uk=["EUR","USD"].map(v=>{const L=sum(v),d=L.reduce((a,p)=>a+p.dug,0),u=L.reduce((a,p)=>a+p.uplS,0);return `<div class="pk-z ul"><span>Dug u ${v}</span><b>${fv(d,v)}</b><small>≈ ${f0(d*(kurs[v]||0))} din · uplaćeno ${x.god}: ${fv(u,v)}</small></div>`}).join("");
+  return `<div class="pk"><div class="pk-zr">${uk}</div>${D.stanje?'<p class="note" style="margin:0 0 8px">Stanje tabele: '+esc(D.stanje)+' · kurs EUR '+(kurs.EUR||"–")+' · USD '+(kurs.USD||"–")+'</p>':""}
+   <div class="scr" style="max-height:56vh"><table class="gt pk-t"><thead><tr><th>Dobavljač</th><th class="r">Fakturisano</th><th class="r">Uplaćeno ${x.god}</th><th class="r">Dug</th><th class="r">Avans otvoren</th><th>Napomena</th></tr></thead><tbody>
+   ${P.map(p=>`<tr class="kl" data-pk="dotv" data-v="${esc(p.k)}"><td><b>${esc(p.naziv)}</b><br><span class="note">${p.fak.length} faktura · ${p.upl.length} uplata</span></td><td class="r">${fv(p.fakt,p.val)}</td><td class="r">${fv(p.uplS,p.val)}</td><td class="r"${p.dug>0?' style="color:#c8102e;font-weight:700"':""}>${p.dug>0?fv(p.dug,p.val):"–"}</td><td class="r">${p.avO?fv(p.avO,p.val):""}</td><td class="note">${p.kasni?"⚠ "+p.kasni+" posle roka":""}${(D.pravila||{})[p.naziv]?" · rok plaćanja "+D.pravila[p.naziv]+" mes.":""}</td></tr>`).join("")}
+   </tbody></table></div><p class="note">Iz tabele „Banka i devize“. Nove uplate dolaze iz deviznih izvoda i SWIFT poruka.</p></div>`}
+function devKartica(p,D,god){const v=p.val;const dan=new Date().toISOString().slice(0,10);
+  const F=p.fak.slice().sort((a,b)=>String(b[3]||"").localeCompare(String(a[3]||""))),U=p.upl.slice().sort((a,b)=>String(b[0]).localeCompare(String(a[0])));
+  return `<div class="pk"><p style="margin:0 0 8px"><button class="u-b" data-pk="dnazad">‹ Svi devizni dobavljači</button></p><h3 style="margin:0">${esc(p.naziv)}</h3><p class="note" style="margin:2px 0 10px">valuta ${esc(v)}${(D.pravila||{})[p.naziv]?" · rok plaćanja "+D.pravila[p.naziv]+" mes.":""}</p>
+   <div class="pk-zr"><div class="pk-z ul"><span>Dug</span><b>${fv(p.dug,v)}</b><small>${p.kasni?"⚠ "+p.kasni+" faktura posle roka":"nema faktura posle roka"}</small></div>
+    <div class="pk-z iz"><span>Uplaćeno ${god}</span><b>${fv(p.uplS,v)}</b><small>${f0(p.din)} din · ${p.upl.length} uplata</small></div>
+    <div class="pk-z"><span>Fakturisano</span><b>${fv(p.fakt,v)}</b><small>${p.fak.length} faktura${p.avO?" · avans otvoren "+fv(p.avO,v):""}</small></div></div>
+   <h4>Fakture</h4><div class="scr" style="max-height:38vh"><table class="gt"><thead><tr><th>Datum</th><th>Broj</th><th class="r">Iznos</th><th class="r">Plaćeno</th><th class="r">Ostalo</th><th>Rok</th><th>JCI</th><th>Napomena</th></tr></thead><tbody>
+   ${F.map(r=>`<tr><td>${dIso(r[3])}</td><td>${esc(r[2])}</td><td class="r">${fv(r[5],"")}</td><td class="r">${fv(r[6],"")}</td><td class="r"${+r[7]>0?' style="color:#c8102e;font-weight:700"':""}>${+r[7]>0?fv(r[7],""):"–"}</td><td${+r[7]>0&&r[4]&&r[4]<dan?' style="color:#c8102e"':""}>${dIso(r[4])}</td><td class="note">${esc(r[10]||"")}</td><td class="note">${esc(r[9]||"")}</td></tr>`).join("")}</tbody></table></div>
+   <h4>Uplate</h4>${U.length?`<div class="scr" style="max-height:30vh"><table class="gt"><thead><tr><th>Datum</th><th>Za fakturu</th><th class="r">Iznos</th><th class="r">Dinara</th><th class="r">Kurs</th></tr></thead><tbody>
+   ${U.map(r=>`<tr><td>${dIso(r[0])}</td><td>${esc(r[3]||"")}</td><td class="r">${fv(r[4],v)}</td><td class="r">${r[5]?f0(r[5]):"<span class='note'>čeka izvod</span>"}</td><td class="r">${r[5]&&r[4]?(r[5]/r[4]).toFixed(4).replace(".",","):""}</td></tr>`).join("")}</tbody></table></div>`:'<p class="note">Nema uplata u tabeli.</p>'}
+   ${p.av.length?`<h4>Avansi</h4><table class="gt"><tbody>${p.av.map(r=>`<tr><td>${dIso(r[3])}</td><td>${esc(r[2])}</td><td class="r">${fv(r[4],v)}</td><td class="note">${esc(r[6]||"")}</td></tr>`).join("")}</tbody></table>`:""}</div>`}
+function devCrtaj(){const i=$("#plInfo");if(i&&!i.hidden&&i.dataset.k==="dvz")i.innerHTML=devHtml()}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pk]");if(!b)return;if(b.dataset.pk==="dotv"){DS.otv=b.dataset.v;devCrtaj();const i=$("#plB");if(i)i.scrollTop=0}else if(b.dataset.pk==="dnazad"){DS.otv=null;devCrtaj()}});
+window.GLD={html:devHtml,crtaj:devCrtaj,otvori(){DS.otv=null},ploca(){const x=dev();if(!x)return null;const P=dobavljaci(x.d);const e=P.filter(p=>p.val==="EUR").reduce((a,p)=>a+p.dug,0),u=P.filter(p=>p.val==="USD").reduce((a,p)=>a+p.dug,0);return{e,u,n:P.filter(p=>p.dug>0).length}}};
+})();

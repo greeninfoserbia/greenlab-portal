@@ -202,6 +202,9 @@ async function otvori(id){const d=U.lista.find(x=>x.id===id);if(!d)return;
 
 /* ---------- događaji ---------- */
 function veze(){const el=$("#unos");
+  /* 12.12.2026 Vladimir: ne klikati „Dozvoli pristup“ svaki put – dozvola za folder se traži sama na prvi klik bilo gde (Chrome nudi „Dozvoli pri svakoj poseti“) */
+  const prvi=async()=>{document.removeEventListener("pointerdown",prvi,true);try{const a=await G.arhivaStanje();if(a.st==="treba-dozvola"){await G.arhivaPovezi(false);U.ar=await G.arhivaStanje();if(aktivna())render()}}catch(e){}};
+  document.addEventListener("pointerdown",prvi,true);
   el.addEventListener("click",async e=>{const b=e.target.closest("[data-u]");if(!b)return;const a=b.dataset.u;
     if(a==="arpovezi"||a==="arnovi"){try{const h=await G.arhivaPovezi(a==="arnovi");if(h)toast("Folder povezan: "+h.name)}catch(x){if(x.name!=="AbortError")toast(x.message||String(x))}render();return}
     if(a==="ocisti"){U.obrada=U.obrada.filter(x=>!["ok","dup","zan","gr"].includes(x.st));render();return}
