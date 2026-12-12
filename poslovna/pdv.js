@@ -37,13 +37,13 @@ function uvoz(d){if(d.id in P.uv)return P.uv[d.id];if(!P.uvR.has(d.id)){P.uvR.ad
 /* grupe ulaznog (odbitnog) PDV-a – po dobavljaču */
 const GU=[["Uvoz robe – PDV plaćen na carini",null],["Sačma za MA KO",/DUNAVKA/i],["Gorivo",/KNEZ\s*PETROL|NIS\b|LUKOIL|OMV|MOL\b/i],["Tečni azot",/MESSER/i],["Seme – domaći dobavljači",/SEMEX|INSTITUT ZA STO[ČC]ARSTVO|GENETSK/i],
  ["Analize i genomski testovi",/NAU[ČC]NI INSTITUT|LABORATOR/i],["Špediteri, kuriri, transport",/AKTIV\s*5|SISTEM\s*[SŠ]PED|AKS|DHL|KURIR|PO[ŠS]TA|FEDEX|FLYING/i],["Telefon i internet",/\bA1\b|YETTEL|TELEKOM|\bMTS\b|SBB/i],
- ["Knjigovodstvo i konsalting",/GOODWILL|KNJIGOVOD|KONSALT|NEGOSAVA/i],["Oprema, kancelarija, štampa",/LAPTOP|METRO|MINI-BOJ|KANJEVAC|GRAFI|RAKI[ĆC] PLAST|KERECKI|VANAS/i],["Poslovni prostor",/ENERGOPROJEKT/i],["Fiskalni računi (gorivo, sitni troškovi)",null],["Ostali dobavljači",null]];
+ ["Knjigovodstvo i konsalting",/GOODWILL|KNJIGOVOD|KONSALT|NEGOSAVA/i],["Oprema, kancelarija, štampa",/LAPTOP|METRO|MINI-BOJ|KANJEVAC|GRAFI|RAKI[ĆC] PLAST|KERECKI|VANAS/i],["Poslovni prostor",/ENERGOPROJEKT/i],["(rezervisano)",null],["Ostali dobavljači",null]];
 const KR=[[/SEMEX/i,"Semex"],[/INSTITUT ZA STO/i,"Institut za stočarstvo"],[/NAU[ČC]NI INSTITUT/i,"Naučni institut za vet."],[/KNEZ PETROL/i,"Knez Petrol"],[/DUNAVKA/i,"Dunavka"],[/MESSER/i,"Messer"],[/AKS/i,"AKS"],[/DHL/i,"DHL"],[/\bA1\b/i,"A1"],[/YETTEL/i,"Yettel"],[/GOODWILL/i,"Goodwill (knjigovođa)"],[/NEGOSAVA/i,"Prevent Pro"],[/ENERGOPROJEKT/i,"Energoprojekt"],[/LAPTOP/i,"Laptop centar"],[/METRO/i,"Metro"],[/MINI-BOJ/i,"Mini-Boj"],[/RAKI[ĆC]/i,"Rakić plast"],[/KERECKI/i,"Kerecki"],[/VANAS/i,"Vanas"],[/KANJEVAC/i,"Duga (štampa)"],[/AKTIV/i,"Aktiv 5"],[/SISTEM/i,"Sistem Šped"]];
 const kratko=n=>{const k=KR.find(x=>x[0].test(n||""));return k?k[1]:kratko0(n)};
 const kratko0=n=>String(n||"?").replace(/DRUŠTVO ZA PROIZVODNJU[^A-Z]*PROMET I USLUGE\s*/i,"").replace(/PREDUZE[ĆC]E ZA PROIZVODNJU,?\s*TRGOVINU I USLUGE\s*/i,"").replace(/\b(DOO|D\.O\.O\.|AD|A\.D\.|BEOGRAD.*|ZEMUN.*)$/i,"").trim().slice(0,22);
 function ulGrupe(god,q){const od=god+"-"+String(q*3+1).padStart(2,"0"),do_=god+"-"+String(q*3+3).padStart(2,"0"),G=GU.map(g=>({n:g[0],p:0,k:0,d:new Set()}));
   lista().forEach(d=>{if(d.status!=="ok"||BAD.test(d.sefStatus||"")||(d.valuta||"RSD")!=="RSD")return;const m=String(d.datum||"").slice(0,7);if(m<od||m>do_)return;
-    if(d.vrsta==="fiskalni"){const g=G[11];g.p+=+d.pdv||0;g.k++;return}if(d.vrsta!=="ulazni")return;const ime=(d.partner||d.ime||"");
+    if(d.vrsta==="fiskalni")return;/* fiskalni isečak nije osnov za odbitak PDV-a */if(d.vrsta!=="ulazni")return;const ime=(d.partner||d.ime||"");
     if(spediter(d)){const v=uvoz(d);if(v){G[0].p+=v;G[0].k++;G[0].d.add(kratko(ime))}}
     if(!(+d.pdv))return;let i=GU.findIndex(g=>g[1]&&g[1].test(ime));if(i<0)i=12;G[i].p+=+d.pdv||0;G[i].k++;G[i].d.add(kratko(ime))});
   return G.filter(g=>Math.round(g.p))}
@@ -51,7 +51,7 @@ function racun(god){const L=lista().filter(d=>d.status==="ok"&&!BAD.test(d.sefSt
   const M=Array.from({length:12},()=>({iz:0,ul:0,uv:0})),dn={};let fali=0;
   for(const d of L){const m=+String(d.datum).slice(5,7)-1,p=+d.pdv||0,k=String(d.datum).slice(0,10);dn[k]=dn[k]||{iz:0,ul:0,uv:0};
     if(d.vrsta==="izlazni"){M[m].iz+=p;dn[k].iz+=p}
-    else if(d.vrsta==="ulazni"||d.vrsta==="fiskalni"){M[m].ul+=p;dn[k].ul+=p;if(spediter(d)){if(!(d.id in P.uv))fali++;const v=uvoz(d);M[m].uv+=v;dn[k].uv+=v}}}
+    else if(d.vrsta==="ulazni"){M[m].ul+=p;dn[k].ul+=p;if(spediter(d)){if(!(d.id in P.uv))fali++;const v=uvoz(d);M[m].uv+=v;dn[k].uv+=v}}}
   return {M,dn,fali}}
 function kv(god){const {M,dn,fali}=racun(god),dan=new Date().toISOString().slice(0,10),U=(P.doc&&P.doc.uplate||[]).filter(u=>u[2]==="PDV");
   return {fali,dn,Q:[0,1,2,3].map(i=>{const m=M.slice(i*3,i*3+3),s=k=>m.reduce((a,x)=>a+x[k],0),od=god+"-"+String(i*3+1).padStart(2,"0")+"-01",kraj=new Date(Date.UTC(+god,i*3+3,0)).toISOString().slice(0,10);
@@ -105,7 +105,7 @@ function html(){ucitaj();P.vreme=new Date();const god=P.god,{Q,fali,dn}=kv(god),
   return CSS+cips+pod+zag+upoz+ob+ak+'<div style="border:1.5px solid #ddd;border-radius:10px;padding:8px 10px;margin-bottom:10px;background:#fff"><b style="color:#111;display:block">Kretanje PDV-a kroz Q'+(S.i+1)+' '+god+'</b>'+graf(S,dn)+'</div>'+
    '<div style="overflow-x:auto"><table class="gt pdv-t"><thead><tr><th>Kvartal</th><th class="r">Ukupni PDV</th><th class="r">Odbitni PDV</th><th class="r">Razlika</th><th class="r">Preneti višak</th><th class="r">Za uplatu</th><th class="r">Plaćeno</th><th class="r">Razlika uplate</th><th>Rok</th><th>Stanje</th></tr></thead><tbody>'+Q.map(red).join("")+'</tbody></table></div>'+
    '<h4 style="margin:12px 0 4px;color:#111">Po mesecima</h4><div style="overflow-x:auto"><table class="gt pdv-t"><thead><tr><th>Mesec</th><th class="r">Ukupni PDV</th><th class="r">Odbitni PDV</th><th class="r">od toga uvoz</th><th class="r">PDV za uplatu</th></tr></thead><tbody>'+mes.map(x=>'<tr><td>'+MES[x.n]+' '+god+'</td><td class="r">'+f0(x.m.iz)+'</td><td class="r">'+f0(x.m.ul+x.m.uv)+'</td><td class="r">'+f0(x.m.uv)+'</td><td class="r"><b>'+f0(x.m.iz-x.m.ul-x.m.uv)+'</b></td></tr>').join("")+'</tbody></table></div>'+
-   '<p class="pdv-n">Ukupni PDV = PDV iz izlaznih SEF faktura. Odbitni PDV = ulazne SEF fakture + fiskalni računi + carinski PDV sa faktura špeditera. PDV za uplatu = ukupni − odbitni. Uplate iz izvoda (840-0000714112843). Razlika = plaćeno − izračunato.'+(fali?" Čitam carinski PDV ("+fali+" faktura)…":"")+'</p>'}
+   '<p class="pdv-n">Ukupni PDV = PDV iz izlaznih SEF faktura. Odbitni PDV = ulazne SEF fakture (nisu odbijene ni stornirane) + carinski PDV sa faktura špeditera. Fiskalni isečci nisu osnov za odbitak PDV-a. PDV za uplatu = ukupni − odbitni. Uplate iz izvoda (840-0000714112843). Razlika = plaćeno − izračunato.'+(fali?" Čitam carinski PDV ("+fali+" faktura)…":"")+'</p>'}
 function crtaj(){const i=$("#plInfo");if(i&&!i.hidden&&i.dataset.k==="pdv")i.innerHTML=html();document.dispatchEvent(new Event("gl-pdv"))}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pdvq]");if(b){P.q=+b.dataset.pdvq;crtaj()}const p=e.target.closest&&e.target.closest("[data-pdvpl]");if(p){const [v,k]=p.dataset.pdvpl.split("|");platio(v,k)}});
 document.addEventListener("change",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.pdv==="god"){P.god=t.value;P.q=null;crtaj()}});
