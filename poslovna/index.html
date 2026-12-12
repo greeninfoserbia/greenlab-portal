@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797062756"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797062837"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <title>Greenlab · Poslovna baza</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
@@ -195,6 +195,14 @@ main.wrap,.wrap:has(#pregled){max-width:1280px!important}.pl-g.mali .pl-r{grid-t
 .card summary{font-weight:700;font-size:.95rem}
 .card .gt td{font-weight:400!important;color:#111!important;font-size:.92rem!important;padding:5px 8px!important;line-height:1.35!important}.card .gt th{font-size:.84rem!important;padding:6px 8px!important;color:#111!important}
 @media(min-width:901px){#pregled>.pl-g:not(.pola) .pl-r{grid-template-columns:repeat(4,1fr)!important}#pregled>.pl-g.pola .pl-r{grid-template-columns:repeat(3,1fr)!important}}
+
+/* 12.12.2026: još niže – zaglavlje u jednom redu, pločice u jednom redu (naziv levo, vrednost desno) */
+.top .wrap{max-width:1280px!important;flex-wrap:nowrap!important;padding-top:6px!important;padding-bottom:4px!important}.top .wrap+.wrap{padding-top:0!important;padding-bottom:4px!important}
+.top .slogan{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.top .btn{padding:4px 10px!important;font-size:.8rem!important;white-space:nowrap}#stanje{font-size:.74rem}
+section.pl-g>h2{padding:4px 12px!important;margin-bottom:6px!important}.pl-g{padding-bottom:6px!important}#pregled:not([hidden]){gap:6px!important}main.wrap{padding-top:6px!important}
+.pl-g.mali .pl-k{flex-direction:row!important;align-items:center!important;justify-content:space-between;gap:8px!important;min-height:0!important;padding:6px 10px!important}
+.pl-g.mali .pl-t{flex:1 1 auto;min-width:0}.pl-g.mali .pl-v{white-space:nowrap;font-size:.95rem!important;text-align:right}
+@media(max-width:700px){.top .wrap{flex-wrap:wrap!important}.pl-g.mali .pl-k{flex-direction:column!important;align-items:flex-start!important}.pl-g.mali .pl-v{text-align:left}}
 </style></head><body>
 <div id="login" hidden><form id="lf">
 <div class="logo">Greenlab</div><div style="font-weight:600">Prijava · Poslovna baza</div>
@@ -694,4 +702,4 @@ auth.onAuthStateChanged(async u=>{if(!u){$("#app").hidden=true;$("#login").hidde
   if(s.exists)prikazi(s.data());else{setTab("pregled");prazno("<b>Izveštaj još nije učitan.</b><br>Kliknite <b>Uvoz podataka</b> gore desno i izaberite fajl <i>greenlab_poslovna_….json</i>.")}}
  catch(x){prazno(x.code==="permission-denied"?"<b>Firebase ne dozvoljava čitanje.</b><br>Proverite da su objavljena nova pravila i da vaš nalog ima polje <b>uloga = admin</b>.":"Greška pri čitanju: "+(x.code||x.message))}
 });
-</script><script src="../zajednicko/gl-citac.js?v=1797062756"></script><script src="unos.js?v=1797062756"></script><script src="partneri.js?v=1797062756"></script><script src="mejl.js?v=1797062756"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797062756"></script><script src="../zajednicko/gl-trazi.js?v=1797062756"></script><script src="../zajednicko/gl-osvezi.js?v=1797062756"></script></body></html>
+</script><script src="../zajednicko/gl-citac.js?v=1797062837"></script><script src="unos.js?v=1797062837"></script><script src="partneri.js?v=1797062837"></script><script src="mejl.js?v=1797062837"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797062837"></script><script src="../zajednicko/gl-trazi.js?v=1797062837"></script><script src="../zajednicko/gl-osvezi.js?v=1797062837"></script></body></html>
