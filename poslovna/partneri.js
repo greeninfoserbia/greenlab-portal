@@ -140,7 +140,7 @@ function spedHtml(F){const fal=F.filter(d=>!STAV[d.id]);if(fal.length&&!SPJ.radi
    + izlazne SEF fakture posle tog datuma, umanjene za uplate iz izvoda (kad izvodi stignu). Bez početnog stanja ništa se ne izmišlja. */
 const DG={doc:null,ucit:false,kor:"sve",lin:"",otv:{}};
 const KOR=[["sve","Svi dužnici",0],["30","Preko 30 dana",30],["60","Preko 60 dana",60],["90","Preko 90 dana",90],["120","Preko 120 dana",120],["150","Preko 150 dana",150],["365","Preko 1 godine",365],["730","Preko 2 godine",730]];
-function dugUcitaj(){if(DG.ucit)return;DG.ucit=true;let D=null;try{D=typeof db!=="undefined"?db:null}catch(e){}if(!D)return;D.doc("poslovna/dugovanja").get().then(x=>{DG.doc=x.exists?x.data():null;dugCrtaj()}).catch(()=>{})}
+function dugUcitaj(){if(DG.ucit)return;DG.ucit=true;let D=null;try{D=typeof db!=="undefined"?db:null}catch(e){}if(!D)return;D.doc("poslovna/dugovanja").get().then(x=>{DG.doc=x.exists?x.data():null;dugCrtaj();document.dispatchEvent(new Event("gl-dug"))}).catch(()=>{})}
 function dugStavke(){const d0=DG.doc;if(!d0||!d0.stanje)return null;const dan=new Date().toISOString().slice(0,10),dd=(a,b)=>Math.floor((new Date(a)-new Date(b))/864e5);
   const L=(d0.red||[]).map(q=>({pib:String(q[0]||""),naziv:q[1],broj:q[2],datum:q[3],rok:q[4]||q[3],iznos:+q[5]||0}));
   svi().filter(d=>d.vrsta==="izlazni"&&vazi(d)&&String(d.datum||"")>d0.stanje&&!d.placeno).forEach(d=>L.push({pib:String(d.pib||""),naziv:d.partner,broj:d.broj,datum:d.datum,rok:d.rok&&d.rok>=d.datum?d.rok:d.datum,iznos:+d.iznos||0,id:d.id}));
@@ -218,7 +218,7 @@ function dugPop(k){const p=DG.P&&DG.P[k];if(!p)return;DG.popK=k;let o=$("#pkPop"
 function dugCrtaj(){const i=$("#plInfo");if(i&&!i.hidden&&i.dataset.k==="dug")i.innerHTML=dugHtml()}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pk]");if(!b||e.target.closest("a"))return;if(b.dataset.pk==="dkor"){DG.kor=b.dataset.v;dugCrtaj()}else if(b.dataset.pk==="dotvk"){DG.otv[b.dataset.v]=!DG.otv[b.dataset.v];dugCrtaj()}else if(b.dataset.pk==="dusag"){dugUsag(b.dataset.v)}else if(b.dataset.pk==="dusagx"){dugUsag(b.dataset.v,true)}else if(b.dataset.pk==="dzvao"){dugZvao(b.dataset.v)}else if(b.dataset.pk==="dzvaox"){dugZvao(b.dataset.v,true)}else if(b.dataset.pk==="dpop"){dugPop(b.dataset.v)}else if(b.dataset.pk==="dmejl"){dugMejl(b.dataset.v)}else if(b.dataset.pk==="dstamp"){dugStampa(b.dataset.v)}else if(b.dataset.pk==="dkart"){dugKartica(b.dataset.v)}});
 document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.pk==="dlin"){DG.lin=e.target.value;dugCrtaj()}});
-window.GLDUG={html:dugHtml,crtaj:dugCrtaj,otvori(){arhiva();dugUcitaj()},ploca(){const L=dugStavke();if(!L)return null;const s=L.filter(x=>x.dana>30).reduce((a,x)=>a+x.iznos,0);return{s,n:new Set(L.filter(x=>x.dana>30).map(x=>x.pib||x.naziv)).size}}};
+window.GLDUG={html:dugHtml,crtaj:dugCrtaj,otvori(){arhiva();dugUcitaj()},ploca(){dugUcitaj();const L=dugStavke();if(!L)return null;const s=L.filter(x=>x.dana>30).reduce((a,x)=>a+x.iznos,0);return{s,n:new Set(L.filter(x=>x.dana>30).map(x=>x.pib||x.naziv)).size}}};
 window.GLK={init(){const s=document.createElement("style");s.textContent=CSS;document.head.appendChild(s);
     document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pk]");if(!b||b.tagName==="SELECT")return;const a=b.dataset.pk;
       if(a==="smer"){ST.smer=b.dataset.v;crtaj()}else if(a==="otv"){ST.otv=b.dataset.v;crtaj();const i=$("#plB");if(i)i.scrollTop=0}else if(a==="nazad"){ST.otv=null;crtaj()}});
