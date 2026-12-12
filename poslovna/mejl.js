@@ -15,7 +15,7 @@ const DOMENI=/@(nlb\.rs|nlbkb\.rs|aktiv5\.rs)$/i; /* 11.12.2026: filter u wwsire
 const NASI=/^(greenlab\.[a-z.]*serbia|wwsires\.serbia|greeninfoserbia)@gmail\.com$/i;
 const GUGL=/@([a-z0-9-]+\.)*google\.com$/i;
 /* komercijalisti: mejl → ime (podesavanja/komercijalisti: pristupMejl, mejl1, mejl2) */
-let KOM={};async function komUcitaj(){try{const d=await db.doc("podesavanja/komercijalisti").get();const o={};((d.exists&&d.data().lista)||[]).forEach(p=>{const ime=[p.ime,p.prezime].filter(Boolean).join(" ")||p.naziv||"";[p.pristupMejl,p.mejl1,p.mejl2].forEach(m=>{m=String(m||"").trim().toLowerCase();if(m&&ime)o[m]=ime})});KOM=o}catch(e){}}
+let KOM={};async function komUcitaj(){try{const d=await db.doc("podesavanja/komercijalisti").get();const o={};((d.exists&&d.data().lista)||[]).forEach(p=>{const ime=[p.ime,p.prezime].filter(Boolean).join(" ")||p.naziv||"";[p.gmail,p.pristupMejl,p.mejl1,p.mejl2].forEach(m=>{m=String(m||"").trim().toLowerCase();if(m&&ime)o[m]=ime})});KOM=o}catch(e){}}
 let db,auth,toast,S={dozvoljeni:{},spam:[],dnevnik:[],poslednje:null},UC=false,RADI=false,PORUKA="";
 
 /* ---------- Google prijava (posebna Firebase instanca, glavna prijava se ne menja) ---------- */
