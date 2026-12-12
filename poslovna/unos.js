@@ -48,13 +48,11 @@ const cist=o=>{const r={};Object.keys(o).forEach(k=>{if(o[k]!==undefined&&!(type
 /* ---------- prikaz ---------- */
 async function render(){const el=$("#unos");if(!el)return;U.ar=await G.arhivaStanje();
   const fok=document.activeElement&&document.activeElement.id;
-  el.innerHTML=podsetnikHtml()+arHtml()+`<div class="card">
-   <label class="u-drop" id="uDrop" tabindex="0"><b>📥 Prevuci fajlove ovde</b><p>ili klikni · PDF, Excel, Word, slike · više odjednom</p><input type="file" id="uFile" multiple hidden></label>
-   ${U.obrada.length?`<ul class="u-ob">${U.obrada.map(obHtml).join("")}</ul>${U.obrada.some(x=>["ok","dup","zan","gr"].includes(x.st))?'<p style="margin:8px 0 0"><button class="u-b" data-u="ocisti">Skloni završene sa spiska</button></p>':""}`:""}</div>
+  el.innerHTML=/* 12.12.2026 Vladimir: „Šta fali“ prebačeno u karticu Greške u fakturama */arHtml()+/* ubacivanje je traka „Ubaci dokumente“ na početnoj; ovde samo rezultat obrade */`${U.obrada.length?`<div class="card"><ul class="u-ob">${U.obrada.map(obHtml).join("")}</ul>${U.obrada.some(x=>["ok","dup","zan","gr"].includes(x.st))?'<p style="margin:8px 0 0"><button class="u-b" data-u="ocisti">Skloni završene sa spiska</button></p>':""}</div>`:""}
    ${cekaHtml()}${plociceHtml()}${obracunHtml()}${listaHtml()}`;
   if(fok&&document.getElementById(fok)){const x=document.getElementById(fok);x.focus();if(x.setSelectionRange&&x.value)x.setSelectionRange(x.value.length,x.value.length)}}
 function arHtml(){const a=U.ar;
-  if(a.st==="ok")return `<div class="u-ar ok">📁 Originali se čuvaju u folderu <b>${esc(a.ime)}</b> (po vrsti, godini i mesecu). <span style="flex:1"></span><button class="u-b" data-u="arnovi">Promeni folder</button></div>`;
+  if(a.st==="ok")return "";if(0)return `<div class="u-ar ok">📁 Originali se čuvaju u folderu <b>${esc(a.ime)}</b> (po vrsti, godini i mesecu). <span style="flex:1"></span><button class="u-b" data-u="arnovi">Promeni folder</button></div>`;
   if(a.st==="nema-podrske")return `<div class="u-ar siv">ℹ Na ovom uređaju se upisuju samo podaci, bez originala. Originali se čuvaju kada unosite sa računara u Chrome-u ili Edge-u (folder C:\\GREENLAB APP).</div>`;
   if(a.st==="treba-dozvola")return `<div class="u-ar ne">📁 Treba dozvola za folder <b>${esc(a.ime)}</b> da bi se sačuvali originali. <span style="flex:1"></span><button class="u-b pri" data-u="arpovezi">Dozvoli pristup</button></div>`;
   if(a.st==="nije-izabran")return `<div class="u-ar ne">📁 Povežite folder <b>C:\\GREENLAB APP</b> – samo jednom. Tu se čuvaju originali (PDF, slike, Excel). <span style="flex:1"></span><button class="u-b pri" data-u="arpovezi">Poveži folder</button></div>`;
@@ -92,7 +90,7 @@ function kasni(v){if(!G.VR[v].mesecno)return"";const d=danas(),m=d.slice(0,7),pm
   return poslednji(v).some(x=>pokriva(x,pm))?"":"Nema za "+mesNaz(pm)}
 function plociceHtml(){const t=danas().slice(0,7);const pl=g=>G.VRSTE.filter(v=>v.grupa===g).map(v=>{const L=poslednji(v.id),k=kasni(v.id),ov=L.filter(x=>pokriva(x,t)).length,za=L[0];
    return `<button data-u="pl" data-v="${v.id}" aria-pressed="${U.f.vrsta===v.id}" class="${k?"kasni":""}"><b>${esc(v.naziv)}</b><span>${za?"poslednje: "+esc(G.fmtD(za.datum)||"–"):"još ništa"}${ov?" · ovaj mesec: "+ov:""}</span>${k?`<span class="k">${esc(k)}</span>`:""}</button>`}).join("");
-  return `<div class="card"><h3>Šta je uneto <small>crveno = mesečni podatak za prošli mesec nije unet (rok 10. u mesecu) · klik = spisak</small></h3><div class="u-gr">Novac i troškovi</div><div class="u-pl">${pl("novac")}</div><div class="u-gr">Analiza (izvozi iz knjigovodstva)</div><div class="u-pl">${pl("analiza")}</div></div>`}
+  return `<div class="card"><h3>📂 Arhiva dokumenata <small>sve što je ubačeno, po vrsti · klik na pločicu = spisak (pogledaj, ispravi, obriši)</small></h3><div class="u-gr">Novac i troškovi</div><div class="u-pl">${pl("novac")}</div><div class="u-gr">Iz knjigovodstva – samo za poređenje (⚖ Kontrola)</div><div class="u-pl">${pl("analiza")}</div></div>`}
 
 /* PDV na uvoz = stavka „carinski PDV“ na fakturama špeditera (Aktiv 5 / Sistem Šped) – čita se iz unosDetalji, jednom po fakturi */
 const PDVU={},PDVUr=new Set();
@@ -121,11 +119,7 @@ function obracunHtml(){const m=U.mesec,BADS=/Storno|Cancel|Reject|Deleted|Mistak
    <div class="u-fl"><select id="uMes" aria-label="Mesec">${meseci.map(x=>`<option value="${x}"${x===m?" selected":""}>${mesNaz(x)}</option>`).join("")}</select></div>
    <div style="overflow-x:auto"><table class="gt"><thead><tr><th>Stavka</th><th class="r">Dok.</th><th class="r">Iznos / promet</th><th class="r">PDV</th><th>Napomena</th></tr></thead><tbody>
    ${R.map(r=>`<tr><td>${esc(r[0])}</td><td class="r">${r[1]||""}</td><td class="r">${esc(r[2])}</td><td class="r">${esc(r[3])}</td><td class="note">${esc(r[4])}</td></tr>`).join("")}
-   <tr><td>PDV ovaj mesec</td><td></td><td class="r">${f0(pdvIz)} − ${f0(pdvUl)}</td><td class="r">${f2(pdvIz-pdvUl)}</td><td class="note">informativno</td></tr>
-   ${(()=>{/* Greenlab plaća PDV tromesečno (Vladimir 12.12.2026) */const g=m.slice(0,4),q=Math.floor((+m.slice(5,7)-1)/3),M=[0,1,2].map(k=>g+"-"+String(q*3+k+1).padStart(2,"0")),NZ=["jan","feb","mar","apr","maj","jun","jul","avg","sep","okt","nov","dec"];
-     const rsd=d=>(d.valuta||"RSD")==="RSD",pI=ok.filter(d=>d.vrsta==="izlazni"&&M.includes(d.mesec)&&rsd(d)).reduce((a,d)=>a+(+d.pdv||0),0),pU0=ok.filter(d=>(d.vrsta==="ulazni"||d.vrsta==="fiskalni")&&M.includes(d.mesec)&&rsd(d)).reduce((a,d)=>a+(+d.pdv||0),0),
-       UV=pdvUvoz(ok.filter(d=>d.vrsta==="ulazni"&&M.includes(d.mesec)&&/AKTIV\s*5|SISTEM\s*[SŠ]PED/i.test(d.partner||d.ime||""))),pU=pU0+UV.s,r=pI-pU;
-     return `<tr style="border-top:2px solid #111"><td><b>PDV kvartal Q${q+1} (${NZ[q*3]}–${NZ[q*3+2]})</b></td><td></td><td class="r">${f0(pI)} − ${f0(pU0)} − uvoz ${f0(UV.s)}${UV.fali?" …":""}</td><td class="r"><b style="color:${r>0?"#c8102e":"#111"}!important">${f2(r)}</b></td><td class="note" title="Plaća se tromesečno. PDV na uvoz iz faktura špeditera. Zvaničnu prijavu radi knjigovođa.">${r>0?"za uplatu":"povraćaj"} · procena</td></tr>`})()}
+   <tr><td colspan="5" class="note">PDV (ukupni, odbitni, za uplatu, projekcija) je u kartici 🧾 PDV na početnoj.</td></tr>
    </tbody></table></div></div>`}
 
 function listaHtml(){const F=U.f,q=G.kljuc(F.q||"");
@@ -236,5 +230,5 @@ function veze(){const el=$("#unos");
 window.GLU={init(o){db=o.db;auth=o.auth;toast=o.toast;const s=document.createElement("style");s.textContent=CSS;document.head.appendChild(s);veze()},
   prikazi(){slusaj();render()},
   /* 11.12.2026: pločice Poslovne baze */
-  start(cb){U.cb=cb;slusaj()},lista(){return U.lista},filter(v){U.f.vrsta=v||""},dodaj(f,o){return dodaj(f,o)},obrada(){return U.obrada}};
+  start(cb){U.cb=cb;slusaj()},lista(){return U.lista},podsetnik(){slusaj();return (U.lista.length||U.ucitano)?podsetnik():null},filter(v){U.f.vrsta=v||""},dodaj(f,o){return dodaj(f,o)},obrada(){return U.obrada}};
 })();
