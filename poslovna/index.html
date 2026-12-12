@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797062837"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797062957"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <title>Greenlab · Poslovna baza</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
@@ -203,6 +203,9 @@ section.pl-g>h2{padding:4px 12px!important;margin-bottom:6px!important}.pl-g{pad
 .pl-g.mali .pl-k{flex-direction:row!important;align-items:center!important;justify-content:space-between;gap:8px!important;min-height:0!important;padding:6px 10px!important}
 .pl-g.mali .pl-t{flex:1 1 auto;min-width:0}.pl-g.mali .pl-v{white-space:nowrap;font-size:.95rem!important;text-align:right}
 @media(max-width:700px){.top .wrap{flex-wrap:wrap!important}.pl-g.mali .pl-k{flex-direction:column!important;align-items:flex-start!important}.pl-g.mali .pl-v{text-align:left}}
+
+/* 12.12.2026: uže pločice */
+main.wrap,.wrap:has(#pregled),.top .wrap{max-width:1100px!important}.top .logo,.top .ttl{white-space:nowrap}@media(min-width:901px){#pregled>section.pl-g.mali .pl-r.pl-r{grid-template-columns:repeat(4,minmax(0,1fr))!important}}.pl-g.mali .pl-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl-g.mali .pl-v{font-size:.9rem!important;flex:0 0 auto}
 </style></head><body>
 <div id="login" hidden><form id="lf">
 <div class="logo">Greenlab</div><div style="font-weight:600">Prijava · Poslovna baza</div>
@@ -274,7 +277,7 @@ function renderPregled(){const el=$("#pregled");if(!el)return;const U=plUnos(),o
     (izl.length?{k:"unos",v2:"izlazni",t:"📤 Izlazne fakture",v:fmt(sum(izl))+" din",s:izl.length+" faktura ovog meseca (SEF, sa PDV)",b:""}:{k:"izl",t:"📤 Izlazne fakture",v:"–",s:"stižu sa SEF-a svake noći",b:"s"}),
     {k:"kkup",t:"🧑‍🌾 Kartice kupaca",v:window.GLK?GLK.broj("izlazni")+" kupaca":"pregled",s:"izlazne fakture po kupcu, period, pretraga",b:""},
     {k:"kdob",t:"🏭 Kartice dobavljača",v:window.GLK?GLK.broj("ulazni")+" dobavljača":"pregled",s:"ulazne fakture po dobavljaču – npr. koliko nas je koštao AKS",b:""},
-    (()=>{const d=window.GLD&&GLD.ploca();return{k:"dvz",t:"🌍 Devizni dobavljači",v:d?(d.e?fmt(Math.round(d.e))+" €":"")+(d.e&&d.u?" · ":"")+(d.u?fmt(Math.round(d.u))+" $":""):"pregled",s:d?"dug kod "+d.n+" dobavljača · fakture, uplate, avansi":"fakture, uplate, avansi, dug",b:d&&(d.e||d.u)?"c":""}})(),
+    (()=>{const d=window.GLD&&GLD.ploca();return{k:"dvz",t:"🌍 Devizni dug",v:d?(d.e?fmt(Math.round(d.e))+" €":"")+(d.e&&d.u?" · ":"")+(d.u?fmt(Math.round(d.u))+" $":""):"pregled",s:d?"dug kod "+d.n+" dobavljača · fakture, uplate, avansi":"fakture, uplate, avansi, dug",b:d&&(d.e||d.u)?"c":""}})(),
     {k:"dev",t:"🌍 Devize i uvoz",v:jc.length||sw.length?(jc.length+" JCI · "+sw.length+" SWIFT"):(g&&g.deviz?"pregled":"–"),s:"plaćanja u inostranstvo, neplaćene fakture, kurs, špediteri",b:""},
     {k:"unos",v2:"kuf",t:"🧮 PDV i knjige",v:"KUF · KIF",s:"mesečni obračun i procena PDV-a",b:""},
     {k:"zar",t:"👥 Zarade",v:"pregled",s:"po sektorima i mesecima",b:""}];
@@ -290,7 +293,7 @@ function renderPregled(){const el=$("#pregled");if(!el)return;const U=plUnos(),o
   const grp=(id,nas,pod,L,kl)=>'<section class="pl-g '+(kl||"")+'" data-grp="'+id+'"><h2>'+nas+(pod?' <small>'+pod+'</small>':'')+'</h2><div class="pl-r">'+L.filter(Boolean).map(plKarta).join("")+'</div></section>';
   el.innerHTML=grp("auto","📥 Dokumenti","stižu sami – mejl, SEF, skener",[T("Šta je stiglo"),T("Fiskalni"),T("Mejl greenlab"),T("SEF fakture")],"mali")+(CEKA.length?grp("ceka","⚠ Čeka tebe","",CEKA,"crv mali"):"")+
     grp("fin","💰 Finansijsko","novac, fakture, porezi, plate",[T("Finansije"),T("Banka"),T("Ulazne fakture"),T("Izlazne fakture"),(()=>{const n=window.GLG?GLG.broj():0;return{k:"grs",t:"⚠ Greške u fakturama",v:n?n+" naših "+new Date().getFullYear():"✓ nema",s:"",b:n?"c":"z"}})(),T("PDV i knjige"),T("Zarade")],"mali")+
-    grp("kom","🤝 Kupci i dobavljači","dugovi, kartice, devizni",[DUG,T("Kartice kupaca"),T("Kartice dobavljača"),T("Devizni dobavljači"),T("🛒 Kupci")],"mali")+
+    grp("kom","🤝 Kupci i dobavljači","dugovi, kartice, devizni",[DUG,T("Kartice kupaca"),T("Kartice dobavljača"),T("Devizni dug"),T("🛒 Kupci")],"mali")+
     grp("mat","📦 Materijalno","roba, lager, uvoz",[T("Artikli i kategorije"),T("Lager robe"),T("Devize i uvoz")],"mali")+
     grp("ana","📊 Analiza","",[T("🐄 Klijenti"),T("Uporedi godine"),T("Izveštaj (PDF)")],"mali");return;
   el.innerHTML='<section class="pl-g"><h2>Unos i dokumenti</h2><div class="pl-r">'+U1.map(plKarta).join("")+'</div></section><section class="pl-g"><h2>Finansijski pregled</h2><div class="pl-r">'+F.map(plKarta).join("")+'</div></section><section class="pl-g"><h2>Materijalni pregled</h2><div class="pl-r">'+Mt.map(plKarta).join("")+'</div></section>'}
@@ -702,4 +705,4 @@ auth.onAuthStateChanged(async u=>{if(!u){$("#app").hidden=true;$("#login").hidde
   if(s.exists)prikazi(s.data());else{setTab("pregled");prazno("<b>Izveštaj još nije učitan.</b><br>Kliknite <b>Uvoz podataka</b> gore desno i izaberite fajl <i>greenlab_poslovna_….json</i>.")}}
  catch(x){prazno(x.code==="permission-denied"?"<b>Firebase ne dozvoljava čitanje.</b><br>Proverite da su objavljena nova pravila i da vaš nalog ima polje <b>uloga = admin</b>.":"Greška pri čitanju: "+(x.code||x.message))}
 });
-</script><script src="../zajednicko/gl-citac.js?v=1797062837"></script><script src="unos.js?v=1797062837"></script><script src="partneri.js?v=1797062837"></script><script src="mejl.js?v=1797062837"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797062837"></script><script src="../zajednicko/gl-trazi.js?v=1797062837"></script><script src="../zajednicko/gl-osvezi.js?v=1797062837"></script></body></html>
+</script><script src="../zajednicko/gl-citac.js?v=1797062957"></script><script src="unos.js?v=1797062957"></script><script src="partneri.js?v=1797062957"></script><script src="mejl.js?v=1797062957"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797062957"></script><script src="../zajednicko/gl-trazi.js?v=1797062957"></script><script src="../zajednicko/gl-osvezi.js?v=1797062957"></script></body></html>
