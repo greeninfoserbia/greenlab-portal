@@ -22,7 +22,7 @@ const telLink=x=>'<a href="tel:'+esc(x.t.replace(/[^0-9+]/g,""))+'" class="pk-te
 function arhiva(){if(ARH.ucitano)return;ARH.ucitano=true;let D=null;try{D=typeof db!=="undefined"?db:null}catch(e){}if(!D)return;
   Promise.all([D.collection("linije").get(),D.collection("klijenti").get()]).then(([L,K])=>{L.docs.forEach(x=>KL.lin[x.id]=x.data().naziv||x.id);K.docs.forEach(x=>{const o=x.data();if(o.pib)KL.pib[String(o.pib).trim()]=o;KL.ime[nIme(o.naziv)]=KL.ime[nIme(o.naziv)]||o});KL.ok=true;crtaj()}).catch(()=>{});const g0=new Date().getFullYear();
   Promise.all([2022,2023,2024,2025].filter(g=>g<g0).map(g=>D.doc("poslovna/sefArhiva-"+g).get().then(x=>x.exists?x.data().red||[]:[]).catch(()=>[]))).then(R=>{
-    ARH.L=[].concat(...R).map(q=>({id:"a-"+q[0]+"-"+q[1],arhiva:true,izvor:"SEF",status:"ok",vrsta:q[0]==="u"?"ulazni":"izlazni",sefId:q[1],datum:q[2],broj:q[3],partner:q[4],pib:q[5],iznos:q[6],osnovica:q[7],pdv:q[8],sefStatus:q[9],putanja:q[10],valuta:q[11]}));if(ARH.L.length)crtaj()})}
+    ARH.L=[].concat(...R).map(q=>({id:"a-"+q[0]+"-"+q[1],arhiva:true,izvor:"SEF",status:"ok",vrsta:q[0]==="u"?"ulazni":"izlazni",sefId:q[1],datum:q[2],broj:q[3],partner:q[4],pib:q[5],iznos:q[6],osnovica:q[7],pdv:q[8],sefStatus:q[9],putanja:q[10],valuta:q[11]}));if(ARH.L.length){crtaj();grsCrtaj()}})}
 function svi(){let L=[];try{L=(window.GLU&&GLU.lista())||[]}catch(e){}if(ARH.L.length){const ima=new Set(L.map(d=>d.sefId&&d.vrsta+d.sefId).filter(Boolean));L=L.concat(ARH.L.filter(d=>!ima.has(d.vrsta+d.sefId)))}return L.filter(d=>d.status==="ok"&&(d.vrsta==="ulazni"||d.vrsta==="izlazni"))}
 const vazi=d=>!BAD.test(d.sefStatus||"");
 const uPeriodu=d=>(!ST.god||String(d.datum||"").startsWith(ST.god))&&(!ST.mes||String(d.datum||"").slice(0,7)===ST.mes);
@@ -142,4 +142,29 @@ function devKartica(p,D,god){const v=p.val;const dan=new Date().toISOString().sl
 function devCrtaj(){const i=$("#plInfo");if(i&&!i.hidden&&i.dataset.k==="dvz")i.innerHTML=devHtml()}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pk]");if(!b)return;if(b.dataset.pk==="dotv"){DS.otv=b.dataset.v;devCrtaj();const i=$("#plB");if(i)i.scrollTop=0}else if(b.dataset.pk==="dnazad"){DS.otv=null;devCrtaj()}});
 window.GLD={html:devHtml,crtaj:devCrtaj,otvori(){DS.otv=null},ploca(){const x=dev();if(!x)return null;const P=dobavljaci(x.d);const e=P.filter(p=>p.val==="EUR").reduce((a,p)=>a+p.dug,0),u=P.filter(p=>p.val==="USD").reduce((a,p)=>a+p.dug,0);return{e,u,n:P.filter(p=>p.dug>0).length}}};
+/* ===== 12.12.2026 Vladimir: ⚠ Greške u fakturama – program sam proverava svaku fakturu ===== */
+const GS={smer:"izlazni"};
+function greske(d){const G=[],dan=864e5;
+  if(d.rok&&d.datum&&d.rok<d.datum)G.push("rok ("+dIso(d.rok)+") je pre datuma fakture");
+  else if(d.rok&&d.datum&&(new Date(d.rok)-new Date(d.datum))/dan>200)G.push("rok predugačak: "+Math.round((new Date(d.rok)-new Date(d.datum))/dan)+" dana");
+  if(!d.rok&&d.vrsta==="izlazni"&&(d.vrstaDok||"faktura")==="faktura")G.push("nema roka plaćanja");
+  if(d.osnovica!=null&&d.pdv!=null&&d.iznos!=null&&Math.abs((+d.osnovica)+(+d.pdv)-(+d.iznos))>1)G.push("osnovica + PDV ≠ ukupno (razlika "+f2((+d.osnovica)+(+d.pdv)-(+d.iznos))+")");
+  if(!(+d.iznos>0)&&!/knjižno|credit/i.test(d.vrstaDok||""))G.push("iznos je "+f2(+d.iznos||0));
+  if(!d.pib)G.push("nema PIB-a kupca/dobavljača");
+  return G}
+function grsLista(){const S=svi().filter(d=>vazi(d)&&d.izvor==="SEF"),L=[];const vid={};
+  S.forEach(d=>{const k=d.vrsta+"|"+(d.pib||d.partner)+"|"+String(d.broj||"").trim();if(d.broj)(vid[k]=vid[k]||[]).push(d)});
+  S.forEach(d=>{const G=greske(d);const k=d.vrsta+"|"+(d.pib||d.partner)+"|"+String(d.broj||"").trim();if(d.broj&&vid[k].length>1)G.push("isti broj fakture "+vid[k].length+" puta");if(G.length)L.push({d,G})});
+  return L.sort((a,b)=>String(b.d.datum||"").localeCompare(String(a.d.datum||"")))}
+function grsHtml(){const A=grsLista(),L=A.filter(x=>x.d.vrsta===GS.smer),nI=A.filter(x=>x.d.vrsta==="izlazni").length,nU=A.length-nI;
+  const tip={};L.forEach(x=>x.G.forEach(g=>{const t=g.replace(/\s*[\(:].*$/,"").replace(/\d+/g,"").trim();tip[t]=(tip[t]||0)+1}));
+  return `<div class="pk"><div class="pk-f"><button class="u-b${GS.smer==="izlazni"?" on":""}" data-pk="gsm" data-v="izlazni">Izlazne – naše greške (${nI})</button><button class="u-b${GS.smer==="ulazni"?" on":""}" data-pk="gsm" data-v="ulazni">Ulazne – greške dobavljača (${nU})</button></div>
+   <p>${Object.entries(tip).map(([t,n])=>"<b>"+n+"</b> × "+esc(t)).join(" · ")||"Nema grešaka."}</p>
+   <div class="scr" style="max-height:60vh"><table class="gt pk-t"><thead><tr><th>Datum</th><th>Broj</th><th>${GS.smer==="izlazni"?"Kupac":"Dobavljač"}</th><th class="r">Ukupno</th><th>Rok</th><th>Greška</th></tr></thead><tbody>
+   ${L.map(x=>`<tr class="kl" data-pk="fak" data-v="${esc(x.d.id)}"><td>${dIso(x.d.datum)}</td><td>${esc(x.d.broj||"")}</td><td>${esc(x.d.partner||"")}</td><td class="r">${f2(x.d.iznos)}</td><td>${dIso(x.d.rok)}</td><td style="color:#c8102e!important">${x.G.map(esc).join("<br>")}</td></tr>`).join("")||'<tr><td colspan="6">Nema grešaka.</td></tr>'}
+   </tbody></table></div><p>Klik na red = stavke i PDF fakture. Izlazne greške treba reći onome ko izdaje fakture; ulazne – dobavljaču.</p></div>`}
+function grsCrtaj(){const i=$("#plInfo");if(i&&!i.hidden&&i.dataset.k==="grs")i.innerHTML=grsHtml()}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pk=gsm]");if(b){GS.smer=b.dataset.v;grsCrtaj()}});
+window.GLG={html:grsHtml,crtaj:grsCrtaj,otvori(){arhiva()},broj(){const A=grsLista(),y=String(new Date().getFullYear());return A.filter(x=>x.d.vrsta==="izlazni"&&String(x.d.datum||"").startsWith(y)).length}};
+
 })();
