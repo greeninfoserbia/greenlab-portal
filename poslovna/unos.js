@@ -94,7 +94,7 @@ function plociceHtml(){const t=danas().slice(0,7);const pl=g=>G.VRSTE.filter(v=>
 
 /* PDV na uvoz = stavka „carinski PDV“ na fakturama špeditera (Aktiv 5 / Sistem Šped) – čita se iz unosDetalji, jednom po fakturi */
 const PDVU={},PDVUr=new Set();
-function pdvUvoz(L){let s=0,fali=0;L.forEach(d=>{if(d.id in PDVU)s+=PDVU[d.id];else{fali++;if(!PDVUr.has(d.id)){PDVUr.add(d.id);db.doc("unosDetalji/"+d.id).get().then(x=>{let v=0;try{const T=x.exists?JSON.parse(x.data().tabela||"null"):null;(T&&T.redovi||[]).forEach(q=>{if(/carinski\s*pdv/i.test(String(q[0])))v+=+q[4]||0})}catch(e){}PDVU[d.id]=v;if(aktivna())render()}).catch(()=>{PDVU[d.id]=0})}}});return{s,fali}}
+function pdvUvoz(L){let s=0,fali=0;L.forEach(d=>{if(d.id in PDVU)s+=PDVU[d.id];else{fali++;if(!PDVUr.has(d.id)){PDVUr.add(d.id);db.doc("unosDetalji/"+d.id).get().then(x=>{let v=0;try{const T=x.exists?JSON.parse(x.data().tabela||"null"):null;(T&&T.redovi||[]).forEach(q=>{if(/carinski\s*pdv|pdv\s*iz\s*obra[čc]una?\s*carinsk/i.test(String(q[0])))v+=+q[4]||0})}catch(e){}PDVU[d.id]=v;if(aktivna())render()}).catch(()=>{PDVU[d.id]=0})}}});return{s,fali}}
 /* mesečni obračun iz unetih podataka */
 function obracunHtml(){const m=U.mesec,BADS=/Storno|Cancel|Reject|Deleted|Mistake/i,vid=new Set(),ok=U.lista.filter(d=>{if(d.status!=="ok"||BADS.test(d.sefStatus||""))return false;
     if(/^izvod/.test(d.vrsta)){const k=d.vrsta+"|"+d.broj+"|"+d.datum+"|"+(d.valuta||"")+"|"+d.potrazuje+"|"+d.duguje;if(vid.has(k))return false;vid.add(k)}return true});
