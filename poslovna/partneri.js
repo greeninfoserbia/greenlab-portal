@@ -13,7 +13,12 @@ const BAD=/Storno|Cancel|Reject|Deleted|Mistake/i;
 const ST={smer:"sve",god:String(new Date().getFullYear()),mes:"",q:"",otv:null};
 
 const kljuc=d=>(d.pib&&String(d.pib).trim())||String(d.partner||"?").toUpperCase().replace(/\s+/g," ").trim();
-function svi(){let L=[];try{L=(window.GLU&&GLU.lista())||[]}catch(e){}return L.filter(d=>d.status==="ok"&&(d.vrsta==="ulazni"||d.vrsta==="izlazni"))}
+/* stare godine sa SEF-a (2022–2025): jedan sažet dokument po godini poslovna/sefArhiva-GGGG, čita se tek kad se otvori kartica */
+const ARH={L:[],ucitano:false};
+function arhiva(){if(ARH.ucitano)return;ARH.ucitano=true;let D=null;try{D=typeof db!=="undefined"?db:null}catch(e){}if(!D)return;const g0=new Date().getFullYear();
+  Promise.all([2022,2023,2024,2025].filter(g=>g<g0).map(g=>D.doc("poslovna/sefArhiva-"+g).get().then(x=>x.exists?x.data().red||[]:[]).catch(()=>[]))).then(R=>{
+    ARH.L=[].concat(...R).map(q=>({id:"a-"+q[0]+"-"+q[1],arhiva:true,izvor:"SEF",status:"ok",vrsta:q[0]==="u"?"ulazni":"izlazni",sefId:q[1],datum:q[2],broj:q[3],partner:q[4],pib:q[5],iznos:q[6],osnovica:q[7],pdv:q[8],sefStatus:q[9],putanja:q[10],valuta:q[11]}));if(ARH.L.length)crtaj()})}
+function svi(){let L=[];try{L=(window.GLU&&GLU.lista())||[]}catch(e){}if(ARH.L.length){const ima=new Set(L.map(d=>d.sefId&&d.vrsta+d.sefId).filter(Boolean));L=L.concat(ARH.L.filter(d=>!ima.has(d.vrsta+d.sefId)))}return L.filter(d=>d.status==="ok"&&(d.vrsta==="ulazni"||d.vrsta==="izlazni"))}
 const vazi=d=>!BAD.test(d.sefStatus||"");
 const uPeriodu=d=>(!ST.god||String(d.datum||"").startsWith(ST.god))&&(!ST.mes||String(d.datum||"").slice(0,7)===ST.mes);
 const zbir=L=>L.reduce((a,d)=>{a.n++;a.iznos+=+d.iznos||0;a.osn+=+d.osnovica||0;a.pdv+=+d.pdv||0;return a},{n:0,iznos:0,osn:0,pdv:0});
@@ -69,7 +74,7 @@ window.GLK={init(){const s=document.createElement("style");s.textContent=CSS;doc
       if(a==="smer"){ST.smer=b.dataset.v;crtaj()}else if(a==="otv"){ST.otv=b.dataset.v;crtaj();const i=$("#plB");if(i)i.scrollTop=0}else if(a==="nazad"){ST.otv=null;crtaj()}});
     document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.pk)return;if(t.dataset.pk==="god"){ST.god=t.value;ST.mes=""}else if(t.dataset.pk==="mes")ST.mes=t.value;crtaj()});
     document.addEventListener("input",e=>{if(e.target.id==="pkQ"){ST.q=e.target.value;clearTimeout(ST._t);ST._t=setTimeout(crtaj,200)}})},
-  html,crtaj,broj,otvori(m){ST.otv=null;ST.q="";ST.smer=m||"sve"}};
+  html,crtaj,broj,otvori(m){arhiva();ST.otv=null;ST.q="";ST.smer=m||"sve"}};
 
 /* ===== 🌍 Devizni dobavljači – iz tabele Devize (poslovna/godine → deviz): fakture, uplate, avansi, dug ===== */
 const DS={otv:null};
