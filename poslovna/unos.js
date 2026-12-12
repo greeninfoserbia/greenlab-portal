@@ -91,6 +91,9 @@ function plociceHtml(){const t=danas().slice(0,7);const pl=g=>G.VRSTE.filter(v=>
    return `<button data-u="pl" data-v="${v.id}" aria-pressed="${U.f.vrsta===v.id}" class="${k?"kasni":""}"><b>${esc(v.naziv)}</b><span>${za?"poslednje: "+esc(G.fmtD(za.datum)||"–"):"još ništa"}${ov?" · ovaj mesec: "+ov:""}</span>${k?`<span class="k">${esc(k)}</span>`:""}</button>`}).join("");
   return `<div class="card"><h3>Šta je uneto <small>crveno = mesečni podatak za prošli mesec nije unet (rok 10. u mesecu) · klik = spisak</small></h3><div class="u-gr">Novac i troškovi</div><div class="u-pl">${pl("novac")}</div><div class="u-gr">Analiza (izvozi iz knjigovodstva)</div><div class="u-pl">${pl("analiza")}</div></div>`}
 
+/* PDV na uvoz = stavka „carinski PDV“ na fakturama špeditera (Aktiv 5 / Sistem Šped) – čita se iz unosDetalji, jednom po fakturi */
+const PDVU={},PDVUr=new Set();
+function pdvUvoz(L){let s=0,fali=0;L.forEach(d=>{if(d.id in PDVU)s+=PDVU[d.id];else{fali++;if(!PDVUr.has(d.id)){PDVUr.add(d.id);db.doc("unosDetalji/"+d.id).get().then(x=>{let v=0;try{const T=x.exists?JSON.parse(x.data().tabela||"null"):null;(T&&T.redovi||[]).forEach(q=>{if(/carinski\s*pdv/i.test(String(q[0])))v+=+q[4]||0})}catch(e){}PDVU[d.id]=v;if(aktivna())render()}).catch(()=>{PDVU[d.id]=0})}}});return{s,fali}}
 /* mesečni obračun iz unetih podataka */
 function obracunHtml(){const m=U.mesec,BADS=/Storno|Cancel|Reject|Deleted|Mistake/i,vid=new Set(),ok=U.lista.filter(d=>{if(d.status!=="ok"||BADS.test(d.sefStatus||""))return false;
     if(/^izvod/.test(d.vrsta)){const k=d.vrsta+"|"+d.broj+"|"+d.datum+"|"+(d.valuta||"")+"|"+d.potrazuje+"|"+d.duguje;if(vid.has(k))return false;vid.add(k)}return true});
@@ -115,7 +118,11 @@ function obracunHtml(){const m=U.mesec,BADS=/Storno|Cancel|Reject|Deleted|Mistak
    <div class="u-fl"><select id="uMes" aria-label="Mesec">${meseci.map(x=>`<option value="${x}"${x===m?" selected":""}>${mesNaz(x)}</option>`).join("")}</select></div>
    <div style="overflow-x:auto"><table class="gt"><thead><tr><th>Stavka</th><th class="r">Dok.</th><th class="r">Iznos</th><th class="r">PDV</th><th>Napomena</th></tr></thead><tbody>
    ${R.map(r=>`<tr><td>${esc(r[0])}</td><td class="r">${r[1]||""}</td><td class="r">${esc(r[2])}</td><td class="r">${esc(r[3])}</td><td class="note">${esc(r[4])}</td></tr>`).join("")}
-   <tr><td><b>PDV – procena za mesec</b></td><td></td><td class="r">izlazni ${f2(pdvIz)} − ulazni ${f2(pdvUl)}</td><td class="r"><b>${f2(pdvIz-pdvUl)}</b></td><td class="note">${kif.length?"iz KIF/KUF":"iz SEF faktura (bez PDV-a na uvoz)"} · zvaničnu prijavu radi knjigovođa</td></tr>
+   <tr><td>PDV – samo ovaj mesec</td><td></td><td class="r">izlazni ${f2(pdvIz)} − ulazni ${f2(pdvUl)}</td><td class="r">${f2(pdvIz-pdvUl)}</td><td class="note">informativno</td></tr>
+   ${(()=>{/* Greenlab plaća PDV tromesečno (Vladimir 12.12.2026) */const g=m.slice(0,4),q=Math.floor((+m.slice(5,7)-1)/3),M=[0,1,2].map(k=>g+"-"+String(q*3+k+1).padStart(2,"0")),NZ=["jan","feb","mar","apr","maj","jun","jul","avg","sep","okt","nov","dec"];
+     const rsd=d=>(d.valuta||"RSD")==="RSD",pI=ok.filter(d=>d.vrsta==="izlazni"&&M.includes(d.mesec)&&rsd(d)).reduce((a,d)=>a+(+d.pdv||0),0),pU0=ok.filter(d=>(d.vrsta==="ulazni"||d.vrsta==="fiskalni")&&M.includes(d.mesec)&&rsd(d)).reduce((a,d)=>a+(+d.pdv||0),0),
+       UV=pdvUvoz(ok.filter(d=>d.vrsta==="ulazni"&&M.includes(d.mesec)&&/AKTIV\s*5|SISTEM\s*[SŠ]PED/i.test(d.partner||d.ime||""))),pU=pU0+UV.s,r=pI-pU;
+     return `<tr style="border-top:2px solid #111"><td><b>PDV za kvartal Q${q+1} (${NZ[q*3]}–${NZ[q*3+2]} ${g})</b></td><td></td><td class="r">izlazni ${f2(pI)} − ulazni ${f2(pU0)} − na uvoz ${f2(UV.s)}${UV.fali?" (učitavam…)":""}</td><td class="r"><b style="color:${r>0?"#c8102e":"#111"}!important">${f2(r)}</b></td><td class="note">${r>0?"za uplatu":"preplata / povraćaj"} · plaća se tromesečno · PDV na uvoz iz faktura špeditera · zvaničnu prijavu radi knjigovođa</td></tr>`})()}
    </tbody></table></div>${nema.length?'<p class="note">Još nije uneto od knjigovođe: '+esc(nema.join(", "))+'.</p>':""}</div>`}
 
 function listaHtml(){const F=U.f,q=G.kljuc(F.q||"");
