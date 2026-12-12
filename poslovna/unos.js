@@ -104,11 +104,11 @@ function obracunHtml(){const m=U.mesec,BADS=/Storno|Cancel|Reject|Deleted|Mistak
   const tab=v=>ok.filter(d=>d.vrsta===v&&pokriva(d,m));
   const R=[];
   const dok=(v,naz,bezPdv)=>{const L=u(v);if(!L.length&&bezPdv==="skrij")return;R.push([naz,L.length,L.length?poVal(L):"–",L.length&&!bezPdv?f2(sum(L.filter(d=>(d.valuta||"RSD")==="RSD"),"pdv")):"–",""])};
-  dok("izlazni","Izlazne fakture – prodaja (SEF)");dok("ulazni","Ulazne fakture – nabavka (SEF)");dok("fiskalni","Fiskalni računi");dok("predracun","Predračuni / avansi (devizno)",true);dok("jci","Uvoz – JCI",true);
+  dok("izlazni","Izlazne fakture");dok("ulazni","Ulazne fakture");dok("fiskalni","Fiskalni računi");dok("predracun","Predračuni (devizno)",true);dok("jci","Uvoz – JCI",true);
   {const L=u("swift");R.push(["SWIFT plaćanja",L.length,L.length?poVal(L):"–","",""])}
   ["izvod_din","izvod_dev"].forEach(v=>{const A=u(v).slice().sort((a,b)=>String(a.datum).localeCompare(String(b.datum))||(Number(a.broj)||0)-(Number(b.broj)||0));const V=[...new Set(A.map(d=>d.valuta||"RSD"))];
     if(!A.length){R.push([G.VR[v].naziv,0,"–","",""]);return}
-    V.forEach(val=>{const L=A.filter(d=>(d.valuta||"RSD")===val),z=L[L.length-1];R.push([G.VR[v].naziv+(v==="izvod_dev"?(val==="RSD"?" – dinarska strana konverzije":" – "+val):""),L.length,"priliv "+f2(sum(L,"potrazuje"))+" · odliv "+f2(sum(L,"duguje"))+" "+val,"","br. "+L.map(d=>d.broj).join(", ")+(z&&z.novo!=null?" · stanje "+f2(z.novo)+" "+val+" ("+G.fmtD(z.datum)+")":"")])})});
+    V.forEach(val=>{const L=A.filter(d=>(d.valuta||"RSD")===val),z=L[L.length-1];R.push([(v==="izvod_dev"?"Izvod devizni "+(val==="RSD"?"RSD":val):"Izvod dinarski"),L.length,"+"+f0(sum(L,"potrazuje"))+" / −"+f0(sum(L,"duguje"))+" "+val,"","br. "+(L.length>3?L[0].broj+"–"+L[L.length-1].broj:L.map(d=>d.broj).join(", "))+(z&&z.novo!=null?" · stanje "+f0(z.novo)+" ("+G.fmtD(z.datum).slice(0,6)+")":"")])})});
   const tb=(v)=>{const L=tab(v);const z=k=>L.reduce((a,d)=>a+(Number(d.zbir?.[k])||0),0);const ima=k=>L.some(d=>d.zbir&&k in d.zbir);
     R.push([G.VR[v].naziv,L.length,L.length?(ima("osnovica")?"osnovica "+f2(z("osnovica")):ima("iznos")?f2(z("iznos")):ima("kolicina")?"kol. "+f0(z("kolicina")):"–"):"–",L.length&&ima("pdv")?f2(z("pdv")):"–",L.length?L.reduce((a,d)=>a+(d.zbir?.redova||0),0)+" redova":""]);return L};
   const nR=R.length,kuf=tb("kuf"),kif=tb("kif");tb("promet_art");tb("promet_kl");const nema=R.slice(nR).filter(q=>!q[1]).map(q=>q[0]);for(let i=R.length-1;i>=nR;i--)if(!R[i][1])R.splice(i,1);
@@ -116,13 +116,13 @@ function obracunHtml(){const m=U.mesec,BADS=/Storno|Cancel|Reject|Deleted|Mistak
   const pdvIz=kif.length&&kif.some(d=>d.zbir&&"pdv" in d.zbir)?kif.reduce((a,d)=>a+(Number(d.zbir?.pdv)||0),0):sum(u("izlazni").filter(d=>(d.valuta||"RSD")==="RSD"),"pdv");
   return `<div class="card"><h3>Mesečni obračun <small>iz unetih dokumenata · osnova za obračun i analizu</small></h3>
    <div class="u-fl"><select id="uMes" aria-label="Mesec">${meseci.map(x=>`<option value="${x}"${x===m?" selected":""}>${mesNaz(x)}</option>`).join("")}</select></div>
-   <div style="overflow-x:auto"><table class="gt"><thead><tr><th>Stavka</th><th class="r">Dok.</th><th class="r">Iznos</th><th class="r">PDV</th><th>Napomena</th></tr></thead><tbody>
+   <div style="overflow-x:auto"><table class="gt"><thead><tr><th>Stavka</th><th class="r">Dok.</th><th class="r">Iznos / promet</th><th class="r">PDV</th><th>Napomena</th></tr></thead><tbody>
    ${R.map(r=>`<tr><td>${esc(r[0])}</td><td class="r">${r[1]||""}</td><td class="r">${esc(r[2])}</td><td class="r">${esc(r[3])}</td><td class="note">${esc(r[4])}</td></tr>`).join("")}
-   <tr><td>PDV – samo ovaj mesec</td><td></td><td class="r">izlazni ${f2(pdvIz)} − ulazni ${f2(pdvUl)}</td><td class="r">${f2(pdvIz-pdvUl)}</td><td class="note">informativno</td></tr>
+   <tr><td>PDV ovaj mesec</td><td></td><td class="r">${f0(pdvIz)} − ${f0(pdvUl)}</td><td class="r">${f2(pdvIz-pdvUl)}</td><td class="note">informativno</td></tr>
    ${(()=>{/* Greenlab plaća PDV tromesečno (Vladimir 12.12.2026) */const g=m.slice(0,4),q=Math.floor((+m.slice(5,7)-1)/3),M=[0,1,2].map(k=>g+"-"+String(q*3+k+1).padStart(2,"0")),NZ=["jan","feb","mar","apr","maj","jun","jul","avg","sep","okt","nov","dec"];
      const rsd=d=>(d.valuta||"RSD")==="RSD",pI=ok.filter(d=>d.vrsta==="izlazni"&&M.includes(d.mesec)&&rsd(d)).reduce((a,d)=>a+(+d.pdv||0),0),pU0=ok.filter(d=>(d.vrsta==="ulazni"||d.vrsta==="fiskalni")&&M.includes(d.mesec)&&rsd(d)).reduce((a,d)=>a+(+d.pdv||0),0),
        UV=pdvUvoz(ok.filter(d=>d.vrsta==="ulazni"&&M.includes(d.mesec)&&/AKTIV\s*5|SISTEM\s*[SŠ]PED/i.test(d.partner||d.ime||""))),pU=pU0+UV.s,r=pI-pU;
-     return `<tr style="border-top:2px solid #111"><td><b>PDV za kvartal Q${q+1} (${NZ[q*3]}–${NZ[q*3+2]} ${g})</b></td><td></td><td class="r">izlazni ${f2(pI)} − ulazni ${f2(pU0)} − na uvoz ${f2(UV.s)}${UV.fali?" (učitavam…)":""}</td><td class="r"><b style="color:${r>0?"#c8102e":"#111"}!important">${f2(r)}</b></td><td class="note">${r>0?"za uplatu":"preplata / povraćaj"} · plaća se tromesečno · PDV na uvoz iz faktura špeditera · zvaničnu prijavu radi knjigovođa</td></tr>`})()}
+     return `<tr style="border-top:2px solid #111"><td><b>PDV kvartal Q${q+1} (${NZ[q*3]}–${NZ[q*3+2]})</b></td><td></td><td class="r">${f0(pI)} − ${f0(pU0)} − uvoz ${f0(UV.s)}${UV.fali?" …":""}</td><td class="r"><b style="color:${r>0?"#c8102e":"#111"}!important">${f2(r)}</b></td><td class="note" title="Plaća se tromesečno. PDV na uvoz iz faktura špeditera. Zvaničnu prijavu radi knjigovođa.">${r>0?"za uplatu":"povraćaj"} · procena</td></tr>`})()}
    </tbody></table></div>${nema.length?'<p class="note">Još nije uneto od knjigovođe: '+esc(nema.join(", "))+'.</p>':""}</div>`}
 
 function listaHtml(){const F=U.f,q=G.kljuc(F.q||"");
