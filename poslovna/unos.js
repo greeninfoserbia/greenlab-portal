@@ -17,8 +17,8 @@ let db,auth,toast;
 const CSS=`#unos{margin:14px 0 40px}#unos .card h3 small{font-weight:400;color:var(--mut);font-size:.82rem}
 .u-ar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:.92rem}
 .u-ar.ok{background:#e8f5e9;color:#1b5e20}.u-ar.ne{background:#fff3cd;color:#5c3d00}.u-ar.siv{background:#f1f1f0;color:#555}
-.u-drop{display:block;border:2.5px dashed #9aa39a;border-radius:14px;background:#fff;padding:26px 16px;text-align:center;cursor:pointer;transition:.15s}
-.u-drop.na{border-color:var(--red);background:#fff5f6}.u-drop b{font-size:1.15rem}.u-drop p{margin:6px 0 0;color:var(--mut);font-size:.88rem}
+.u-drop{display:block;border:2px dashed #9aa39a;border-radius:10px;background:#fff;padding:8px 12px;text-align:left;cursor:pointer;transition:.15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u-drop.na{border-color:var(--red);background:#fff5f6}.u-drop b{font-size:1rem}.u-drop p{display:inline;margin:0 0 0 8px;color:var(--mut);font-size:.85rem}
 .u-ob{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.u-ob li{background:#fff;border:1px solid var(--line);border-left:5px solid #bbb;border-radius:9px;padding:8px 12px;font-size:.9rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .u-ob li.ok{border-left-color:#2e7d32}.u-ob li.nej{border-left-color:#e0a800;background:#fffaf0}.u-ob li.gr{border-left-color:var(--red)}.u-ob li.dup,.u-ob li.zan{opacity:.65}
 .u-ob .im{font-weight:600;word-break:break-all}.u-ob .st{color:var(--mut)}.u-ob .bt{margin-left:auto;display:flex;gap:6px}
@@ -48,8 +48,8 @@ const cist=o=>{const r={};Object.keys(o).forEach(k=>{if(o[k]!==undefined&&!(type
 /* ---------- prikaz ---------- */
 async function render(){const el=$("#unos");if(!el)return;U.ar=await G.arhivaStanje();
   const fok=document.activeElement&&document.activeElement.id;
-  el.innerHTML=podsetnikHtml()+arHtml()+`<div class="card"><h3>Ubaci dokumente <small>Excel, PDF, Word, fotografije · više fajlova odjednom · program sam prepozna i upiše</small></h3>
-   <label class="u-drop" id="uDrop" tabindex="0"><b>📥 Prevuci fajlove ovde</b><p>ili klikni da izabereš · ulazni računi, izvodi, SWIFT, fiskalni računi, KUF, KIF, promet, lager lista, cenovnik…</p><input type="file" id="uFile" multiple hidden></label>
+  el.innerHTML=podsetnikHtml()+arHtml()+`<div class="card">
+   <label class="u-drop" id="uDrop" tabindex="0"><b>📥 Prevuci fajlove ovde</b><p>ili klikni · PDF, Excel, Word, slike · više odjednom</p><input type="file" id="uFile" multiple hidden></label>
    ${U.obrada.length?`<ul class="u-ob">${U.obrada.map(obHtml).join("")}</ul>${U.obrada.some(x=>["ok","dup","zan","gr"].includes(x.st))?'<p style="margin:8px 0 0"><button class="u-b" data-u="ocisti">Skloni završene sa spiska</button></p>':""}`:""}</div>
    ${cekaHtml()}${plociceHtml()}${obracunHtml()}${listaHtml()}`;
   if(fok&&document.getElementById(fok)){const x=document.getElementById(fok);x.focus();if(x.setSelectionRange&&x.value)x.setSelectionRange(x.value.length,x.value.length)}}
@@ -139,7 +139,7 @@ function listaHtml(){const F=U.f,q=G.kljuc(F.q||"");
      return `<tr class="kl" data-u="otvori" data-id="${esc(d.id)}"><td>${esc(G.fmtD(d.datum))}</td><td>${esc(v?.naziv||"?")}</td><td>${esc(op)}</td><td class="r">${esc(iz)}${d.valuta&&d.valuta!=="RSD"&&v?.tip!=="tab"?" "+esc(d.valuta):""}</td><td class="r">${d.pdv!=null?f2(d.pdv):d.zbir?.pdv!=null?f2(d.zbir.pdv):""}</td><td>${d.status==="nejasno"?'<span class="u-st nej">čeka</span>':d.putanja?"📁":""}</td></tr>`}).join("")}</tbody></table></div>${L.length>400?'<p class="note">Prikazano prvih 400 – suzite izbor.</p>':""}`:'<p class="note">Nema dokumenata za ovaj izbor.</p>'}</div>`}
 
 /* ---------- obrada fajlova ---------- */
-async function dodaj(files,opt){files=[...files];opt=opt||{};if(!files.length)return[];
+async function dodaj(files,opt){files=[...files];opt=opt||{};if(!files.length)return[];if(!U.ar)U.ar=await G.arhivaStanje();
   if(!opt.tiho&&U.ar.st==="nije-izabran"||U.ar.st==="treba-dozvola"){if(!confirm("Folder C:\\GREENLAB APP nije povezan – originali se NEĆE sačuvati, samo podaci.\n\nNastaviti? (Otkaži, pa „"+(U.ar.st==="nije-izabran"?"Poveži folder":"Dozvoli pristup")+"“ gore.)"))return}
   const P=files.map(f=>new Promise(res=>U.obrada.push({ime:f.name,file:f,st:"ceka",poruka:"čeka…",auto:!!opt.auto,kraj:res})));render();if(!U.radi)red();return Promise.all(P)}
 async function red(){U.radi=true;
@@ -233,5 +233,5 @@ function veze(){const el=$("#unos");
 window.GLU={init(o){db=o.db;auth=o.auth;toast=o.toast;const s=document.createElement("style");s.textContent=CSS;document.head.appendChild(s);veze()},
   prikazi(){slusaj();render()},
   /* 11.12.2026: pločice Poslovne baze */
-  start(cb){U.cb=cb;slusaj()},lista(){return U.lista},filter(v){U.f.vrsta=v||""},dodaj(f,o){return dodaj(f,o)}};
+  start(cb){U.cb=cb;slusaj()},lista(){return U.lista},filter(v){U.f.vrsta=v||""},dodaj(f,o){return dodaj(f,o)},obrada(){return U.obrada}};
 })();
