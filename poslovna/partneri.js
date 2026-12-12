@@ -55,7 +55,7 @@ function kartica(k){const S=svi().filter(d=>kljuc(d)===k);if(!S.length){ST.otv=n
    ${filteri(godine)}${kk}
    ${mm.length>1?`<h4>Po mesecima</h4><div class="scr" style="max-height:30vh"><table class="gt"><thead><tr><th>Mesec</th>${ul.length?'<th class="r">Ulazne</th><th class="r">Iznos</th>':""}${iz.length?'<th class="r">Izlazne</th><th class="r">Iznos</th>':""}</tr></thead><tbody>${mm.map(m=>`<tr><td>${MES[+m.slice(5,7)-1]||""} ${m.slice(0,4)}</td>${ul.length?`<td class="r">${M[m].nu||""}</td><td class="r">${M[m].nu?f0(M[m].u):""}</td>`:""}${iz.length?`<td class="r">${M[m].ni||""}</td><td class="r">${M[m].ni?f0(M[m].i):""}</td>`:""}</tr>`).join("")}</tbody></table></div>`:""}
    <h4>Fakture (${L.length})</h4><div class="scr" style="max-height:40vh"><table class="gt"><thead><tr><th>Datum</th><th>Vrsta</th><th>Broj</th><th class="r">Osnovica</th><th class="r">PDV</th><th class="r">Ukupno</th><th>Status</th></tr></thead><tbody>
-   ${L.map(d=>`<tr${vazi(d)?"":' style="opacity:.5;text-decoration:line-through"'}><td>${dIso(d.datum)}</td><td>${d.vrsta==="ulazni"?"ulazna":"izlazna"}${d.vrstaDok&&d.vrstaDok!=="faktura"?"<br><span class='note'>"+esc(d.vrstaDok)+"</span>":""}</td><td>${esc(d.broj||"")}</td><td class="r">${f2(d.osnovica)}</td><td class="r">${f2(d.pdv)}</td><td class="r"><b>${f2(d.iznos)}</b>${d.valuta&&d.valuta!=="RSD"?" "+esc(d.valuta):""}</td><td class="note">${esc(({Approved:"odobrena",Rejected:"odbijena",Storno:"stornirana",Sent:"stigla",Seen:"viđena",New:"nova",Cancelled:"otkazana"})[d.sefStatus]||d.sefStatus||(d.izvor==="SEF"?"":"ručno"))}</td></tr>`).join("")}
+   ${L.map(d=>`<tr class="kl" data-pk="fak" data-v="${esc(d.id)}" title="Klik: stavke fakture"${vazi(d)?"":' style="opacity:.5;text-decoration:line-through"'}><td>${dIso(d.datum)}</td><td>${d.vrsta==="ulazni"?"ulazna":"izlazna"}${d.vrstaDok&&d.vrstaDok!=="faktura"?"<br><span class='note'>"+esc(d.vrstaDok)+"</span>":""}</td><td>${esc(d.broj||"")}</td><td class="r">${f2(d.osnovica)}</td><td class="r">${f2(d.pdv)}</td><td class="r"><b>${f2(d.iznos)}</b>${d.valuta&&d.valuta!=="RSD"?" "+esc(d.valuta):""}</td><td class="note">${esc(({Approved:"odobrena",Rejected:"odbijena",Storno:"stornirana",Sent:"stigla",Seen:"viđena",New:"nova",Cancelled:"otkazana"})[d.sefStatus]||d.sefStatus||(d.izvor==="SEF"?"":"ručno"))}</td></tr>`).join("")}
    </tbody></table></div>`}
 
 function html(){return `<div class="pk">${ST.otv?kartica(ST.otv):spisak()}</div>`}
@@ -68,9 +68,31 @@ const CSS=`.pk-f{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-b
 .pk-z span{display:block;font-size:.8rem;color:var(--mut,#666)}.pk-z b{display:block;font-size:1.3rem;margin:2px 0}.pk-z small{color:var(--mut,#666)}.pk-z.ul{border-left:5px solid #c8102e}.pk-z.iz{border-left:5px solid #2e7d32}
 .pk-q{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.pk-q input{font:inherit;padding:8px 10px;border:1.5px solid #c8cfc6;border-radius:8px;min-width:260px;flex:0 1 380px}
 .pk-t tr.kl{cursor:pointer}.pk-t tr.kl:hover td{background:#f6f8f5}.pk h4{margin:14px 0 6px}
+#pkPop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:flex-start;justify-content:center;padding:4vh 2vw}#pkPop[hidden]{display:none}
+.pkp-b{background:#fff;color:#111;border-radius:14px;width:min(760px,96vw);max-height:90vh;overflow:auto;padding:14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.3)}.pkp-h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px}.pkp-z{margin:0 0 10px;font-size:.9rem;display:flex;gap:8px;flex-wrap:wrap;align-items:center}#pkPop td,#pkPop th{color:#111;font-size:.85rem}
 .pk-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:0 0 8px}.pk-hn{text-align:right}.pk-hn h3{margin:0;font-size:1.25rem;color:#111}.pk-hn p{margin:2px 0 0;font-size:.8rem;color:#111}
 .pk-zr{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))!important;gap:6px!important;margin-bottom:8px!important}.pk-z{padding:6px 10px!important;border-radius:8px!important}.pk-z span{font-size:.74rem!important}.pk-z b{font-size:1.05rem!important;margin:1px 0!important}.pk-z small{font-size:.72rem}
 .pk,.pk .note,.pk-z span,.pk-z small,.pk td,.pk th,.pk p{color:#111!important}.pk-z.ul b{color:#111}`;
+/* 12.12.2026 Vladimir: klik na fakturu → prozor sa artiklima iz te fakture (2026: unosDetalji; 2022–2025: XML iz foldera) */
+const STAV={};
+function xmlStavke(tx){const x=new DOMParser().parseFromString(tx,"application/xml"),T=(e,n)=>{const q=e&&e.getElementsByTagNameNS("*",n);return q&&q[0]?q[0].textContent.trim():""};
+  const L=[...x.getElementsByTagNameNS("*","InvoiceLine"),...x.getElementsByTagNameNS("*","CreditNoteLine")];
+  return{kolone:["Artikal","Kol.","JM","Cena","Iznos","PDV %"],redovi:L.map(l=>{const q=l.getElementsByTagNameNS("*","InvoicedQuantity")[0]||l.getElementsByTagNameNS("*","CreditedQuantity")[0];
+    const it=l.getElementsByTagNameNS("*","Item")[0];return[T(it,"Name"),q?+q.textContent:"",q?q.getAttribute("unitCode")||"":"",+T(l.getElementsByTagNameNS("*","Price")[0],"PriceAmount")||"",+T(l,"LineExtensionAmount")||"",T(it,"Percent")]})}}
+async function stavke(d){if(STAV[d.id])return STAV[d.id];let T=null;
+  if(!d.arhiva){try{const D=typeof db!=="undefined"?db:null;const s=D&&await D.doc("unosDetalji/"+d.id).get();T=s&&s.exists?JSON.parse(s.data().tabela||"null"):null}catch(e){}}
+  if((!T||!T.redovi||!T.redovi.length)&&d.putanja&&window.GLC&&GLC.arhivaFajl){try{const f=await GLC.arhivaFajl(String(d.putanja).replace(/\.pdf$/i,".xml"));if(f)T=xmlStavke(await f.text())}catch(e){}}
+  return STAV[d.id]=T||{kolone:[],redovi:[],nema:true}}
+const n2=v=>v===""||v==null||isNaN(+v)?esc(v):(+v).toLocaleString("sr-Latn-RS",{maximumFractionDigits:2});
+async function fakPop(id){const d=svi().find(x=>x.id===id);if(!d)return;let o=$("#pkPop");if(!o){o=document.createElement("div");o.id="pkPop";document.body.appendChild(o)}
+  const glava=`<div class="pkp-b"><div class="pkp-h"><div><b>${esc(d.partner||"")}</b><br>${d.vrsta==="ulazni"?"Ulazna":"Izlazna"} faktura <b>${esc(d.broj||"")}</b> · ${dIso(d.datum)}</div><button class="u-b" data-pk="pzat" aria-label="Zatvori">✕</button></div>
+    <div class="pkp-z">Osnovica <b>${f2(d.osnovica)}</b> · PDV <b>${f2(d.pdv)}</b> · Ukupno <b>${f2(d.iznos)} ${esc(d.valuta&&d.valuta!=="RSD"?d.valuta:"din")}</b>${d.putanja?' <button class="u-b" data-pk="ppdf" data-v="'+esc(id)+'">📄 Otvori PDF</button>':""}</div><div id="pkpS"><p>učitavam stavke…</p></div></div>`;
+  o.innerHTML=glava;o.hidden=false;const T=await stavke(d);const el=$("#pkpS");if(!el)return;
+  if(T.nema||!T.redovi.length){el.innerHTML='<p>Stavke nisu dostupne'+(d.arhiva?' – XML fajl se čita iz foldera C:\\GREENLAB APP (radi na računaru sa povezanim folderom).':'.')+'</p>';return}
+  el.innerHTML=`<table class="gt"><thead><tr>${T.kolone.map((k,i)=>'<th'+(i?' class="r"':'')+'>'+esc(k)+'</th>').join("")}</tr></thead><tbody>${T.redovi.map(r=>'<tr>'+r.map((v,i)=>'<td'+(i?' class="r"':'')+'>'+(i?n2(v):esc(v))+'</td>').join("")+'</tr>').join("")}</tbody></table><p>${T.redovi.length} stavki</p>`}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-pk]");if(e.target.id==="pkPop"){e.target.hidden=true;return}if(!b)return;
+  if(b.dataset.pk==="fak")fakPop(b.dataset.v);else if(b.dataset.pk==="pzat"){$("#pkPop").hidden=true}
+  else if(b.dataset.pk==="ppdf"){const d=svi().find(x=>x.id===b.dataset.v);try{const f=await GLC.arhivaFajl(d.putanja);if(!f)throw 0;const u=URL.createObjectURL(f);window.open(u,"_blank");setTimeout(()=>URL.revokeObjectURL(u),60000)}catch(x){alert("PDF nije dostupan na ovom računaru (folder C:\\GREENLAB APP).")}}});
 window.GLK={init(){const s=document.createElement("style");s.textContent=CSS;document.head.appendChild(s);
     document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pk]");if(!b||b.tagName==="SELECT")return;const a=b.dataset.pk;
       if(a==="smer"){ST.smer=b.dataset.v;crtaj()}else if(a==="otv"){ST.otv=b.dataset.v;crtaj();const i=$("#plB");if(i)i.scrollTop=0}else if(a==="nazad"){ST.otv=null;crtaj()}});
