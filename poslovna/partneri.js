@@ -143,7 +143,7 @@ function devCrtaj(){const i=$("#plInfo");if(i&&!i.hidden&&i.dataset.k==="dvz")i.
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pk]");if(!b)return;if(b.dataset.pk==="dotv"){DS.otv=b.dataset.v;devCrtaj();const i=$("#plB");if(i)i.scrollTop=0}else if(b.dataset.pk==="dnazad"){DS.otv=null;devCrtaj()}});
 window.GLD={html:devHtml,crtaj:devCrtaj,otvori(){DS.otv=null},ploca(){const x=dev();if(!x)return null;const P=dobavljaci(x.d);const e=P.filter(p=>p.val==="EUR").reduce((a,p)=>a+p.dug,0),u=P.filter(p=>p.val==="USD").reduce((a,p)=>a+p.dug,0);return{e,u,n:P.filter(p=>p.dug>0).length}}};
 /* ===== 12.12.2026 Vladimir: ⚠ Greške u fakturama – program sam proverava svaku fakturu ===== */
-const GS={smer:"izlazni"};
+const GS={smer:"izlazni",god:String(new Date().getFullYear())};
 function greske(d){const G=[],dan=864e5;
   if(d.rok&&d.datum&&d.rok<d.datum)G.push("rok ("+dIso(d.rok)+") je pre datuma fakture");
   else if(d.rok&&d.datum&&(new Date(d.rok)-new Date(d.datum))/dan>200)G.push("rok predugačak: "+Math.round((new Date(d.rok)-new Date(d.datum))/dan)+" dana");
@@ -156,15 +156,15 @@ function grsLista(){const S=svi().filter(d=>vazi(d)&&d.izvor==="SEF"),L=[];const
   S.forEach(d=>{const k=d.vrsta+"|"+(d.pib||d.partner)+"|"+String(d.broj||"").trim();if(d.broj)(vid[k]=vid[k]||[]).push(d)});
   S.forEach(d=>{const G=greske(d);const k=d.vrsta+"|"+(d.pib||d.partner)+"|"+String(d.broj||"").trim();if(d.broj&&vid[k].length>1)G.push("isti broj fakture "+vid[k].length+" puta");if(G.length)L.push({d,G})});
   return L.sort((a,b)=>String(b.d.datum||"").localeCompare(String(a.d.datum||"")))}
-function grsHtml(){const A=grsLista(),L=A.filter(x=>x.d.vrsta===GS.smer),nI=A.filter(x=>x.d.vrsta==="izlazni").length,nU=A.length-nI;
+function grsHtml(){const SVE=grsLista(),god=[...new Set(svi().map(d=>String(d.datum||"").slice(0,4)).filter(Boolean))].sort().reverse(),A=SVE.filter(x=>String(x.d.datum||"").startsWith(GS.god)),L=A.filter(x=>x.d.vrsta===GS.smer),nI=A.filter(x=>x.d.vrsta==="izlazni").length,nU=A.length-nI;
   const tip={};L.forEach(x=>x.G.forEach(g=>{const t=g.replace(/\s*[\(:].*$/,"").replace(/\d+/g,"").trim();tip[t]=(tip[t]||0)+1}));
-  return `<div class="pk"><div class="pk-f"><button class="u-b${GS.smer==="izlazni"?" on":""}" data-pk="gsm" data-v="izlazni">Izlazne – naše greške (${nI})</button><button class="u-b${GS.smer==="ulazni"?" on":""}" data-pk="gsm" data-v="ulazni">Ulazne – greške dobavljača (${nU})</button></div>
+  return `<div class="pk"><div class="pk-f"><select data-pk="gsg" aria-label="Godina">${god.map(g=>'<option'+(g===GS.god?" selected":"")+'>'+g+'</option>').join("")}</select><button class="u-b${GS.smer==="izlazni"?" on":""}" data-pk="gsm" data-v="izlazni">Izlazne – naše greške (${nI})</button><button class="u-b${GS.smer==="ulazni"?" on":""}" data-pk="gsm" data-v="ulazni">Ulazne – greške dobavljača (${nU})</button></div>
    <p>${Object.entries(tip).map(([t,n])=>"<b>"+n+"</b> × "+esc(t)).join(" · ")||"Nema grešaka."}</p>
    <div class="scr" style="max-height:60vh"><table class="gt pk-t"><thead><tr><th>Datum</th><th>Broj</th><th>${GS.smer==="izlazni"?"Kupac":"Dobavljač"}</th><th class="r">Ukupno</th><th>Rok</th><th>Greška</th></tr></thead><tbody>
    ${L.map(x=>`<tr class="kl" data-pk="fak" data-v="${esc(x.d.id)}"><td>${dIso(x.d.datum)}</td><td>${esc(x.d.broj||"")}</td><td>${esc(x.d.partner||"")}</td><td class="r">${f2(x.d.iznos)}</td><td>${dIso(x.d.rok)}</td><td style="color:#c8102e!important">${x.G.map(esc).join("<br>")}</td></tr>`).join("")||'<tr><td colspan="6">Nema grešaka.</td></tr>'}
    </tbody></table></div><p>Klik na red = stavke i PDF fakture. Izlazne greške treba reći onome ko izdaje fakture; ulazne – dobavljaču.</p></div>`}
 function grsCrtaj(){const i=$("#plInfo");if(i&&!i.hidden&&i.dataset.k==="grs")i.innerHTML=grsHtml()}
-document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pk=gsm]");if(b){GS.smer=b.dataset.v;grsCrtaj()}});
-window.GLG={html:grsHtml,crtaj:grsCrtaj,otvori(){arhiva()},broj(){const A=grsLista(),y=String(new Date().getFullYear());return A.filter(x=>x.d.vrsta==="izlazni"&&String(x.d.datum||"").startsWith(y)).length}};
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-pk=gsm]");if(b){GS.smer=b.dataset.v;grsCrtaj()}});document.addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.pk==="gsg"){GS.god=e.target.value;grsCrtaj()}});
+window.GLG={html:grsHtml,crtaj:grsCrtaj,otvori(){arhiva();GS.god=String(new Date().getFullYear())},broj(){const A=grsLista(),y=String(new Date().getFullYear());return A.filter(x=>x.d.vrsta==="izlazni"&&String(x.d.datum||"").startsWith(y)).length}};
 
 })();
