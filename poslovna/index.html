@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797094313"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797096631"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <title>Greenlab · Poslovna baza</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
@@ -221,6 +221,7 @@ main.wrap,.wrap:has(#pregled),.top .wrap{max-width:1100px!important}.top .logo,.
 <div id="app" hidden>
 <div class="top"><div class="wrap"><a class="logo" href="../">Greenlab App</a><span class="sep">›</span><span class="ttl">Poslovna baza</span><span class="slogan" data-slogan></span>
 <span class="sp"></span>
+<a class="btn" id="nazadGL" href="../" style="text-decoration:none;font-weight:700;white-space:nowrap" title="Nazad na glavni meni Greenlab (moduli)">‹ Nazad na Greenlab</a>
 <button class="btn pri" id="pdf" hidden>Preuzmi PDF</button>
 <button class="btn" id="izvozG" type="button" hidden>Preuzmi podatke (za proveru)</button><label class="btn" id="uvozL" hidden>Uvoz podataka<input type="file" id="uvoz" accept=".json,application/json" hidden></label>
 </div><div class="wrap" style="padding-top:0"><span class="info" id="stanje"></span><div class="tabs" id="tabs" hidden><button class="tab" data-t="unos" aria-selected="false">📥 Unos podataka</button><button class="tab" data-t="fin" aria-selected="true">Finansije</button><button class="tab" data-t="art" aria-selected="false">Analiza po artiklima</button><button class="tab" data-t="dev" aria-selected="false">Devizno poslovanje</button><button class="tab" data-t="kli" aria-selected="false">Analiza klijenata</button><button class="tab" data-t="zar" aria-selected="false">Zarade zaposlenih</button><button class="tab" data-t="kup" aria-selected="false">Kupci</button><button class="tab" data-t="cmp" aria-selected="false">Uporedi</button><button class="tab" data-t="izv" aria-selected="false">Izveštaj (PDF)</button></div></div></div>
@@ -743,4 +744,4 @@ auth.onAuthStateChanged(async u=>{if(!u){$("#app").hidden=true;$("#login").hidde
   if(s.exists)prikazi(s.data());else{setTab("pregled");prazno("<b>Izveštaj još nije učitan.</b><br>Kliknite <b>Uvoz podataka</b> gore desno i izaberite fajl <i>greenlab_poslovna_….json</i>.")}}
  catch(x){prazno(x.code==="permission-denied"?"<b>Firebase ne dozvoljava čitanje.</b><br>Proverite da su objavljena nova pravila i da vaš nalog ima polje <b>uloga = admin</b>.":"Greška pri čitanju: "+(x.code||x.message))}
 });
-</script><script src="../zajednicko/gl-citac.js?v=1797094313"></script><script src="unos.js?v=1797094313"></script><script src="partneri.js?v=1797094313"></script><script src="pdv.js?v=1797094313"></script><script src="mejl.js?v=1797094313"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797094313"></script><script src="../zajednicko/gl-trazi.js?v=1797094313"></script><script src="../zajednicko/gl-osvezi.js?v=1797094313"></script></body></html>
+</script><script src="../zajednicko/gl-citac.js?v=1797096631"></script><script src="unos.js?v=1797096631"></script><script src="partneri.js?v=1797096631"></script><script src="pdv.js?v=1797096631"></script><script src="stampa.js?v=1"></script><script src="mejl.js?v=1797096631"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797096631"></script><script src="../zajednicko/gl-trazi.js?v=1797096631"></script><script src="../zajednicko/gl-osvezi.js?v=1797096631"></script></body></html>
