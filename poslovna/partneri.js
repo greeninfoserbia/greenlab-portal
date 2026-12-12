@@ -181,7 +181,7 @@ function dugObav(k,stampa){const p=DG.P[k],dan=new Date().toISOString().slice(0,
   const LOGO="https://greeninfoserbia.github.io/greenlab-portal/img/greenlab-logo.jpg",nd=p.uk-p.pr;
   return '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#111;max-width:720px">'
    +'<table style="width:100%;border-collapse:collapse;border-bottom:3px solid '+B+';margin-bottom:18px"><tr><td style="padding:0 0 10px;vertical-align:middle"><img src="'+LOGO+'" alt="Greenlab" style="height:54px"></td>'
-   +'<td style="padding:0 0 10px;text-align:right;font-size:12px;color:#333;vertical-align:middle"><b style="font-size:14px;color:'+B+'">GREENLAB DOO</b><br>Žiča 53, 36101 Kraljevo<br>PIB 104414747 · MB 20154870<br>Tel. 063 40 40 05</td></tr></table>'
+   +'<td style="padding:0 0 10px;text-align:right;font-size:12px;color:#333;vertical-align:middle"><b style="font-size:14px;color:'+B+'">GREENLAB DOO</b><br>Žiča 53, 36101 Kraljevo<br>PIB 104414747 · MB 20154870<br>Tel. 062 404 073</td></tr></table>'
    +'<p style="margin:0 0 4px;font-size:12px;color:#555">Kraljevo, '+dIso(dan)+'</p>'
    +'<p style="margin:0 0 16px">Za: <b>'+esc(p.naziv)+'</b></p>'
    +'<p class="dg-nas" style="margin:0 0 14px;font-size:16px;font-weight:700;color:'+B+';letter-spacing:.02em">Ljubazni podsetnik o otvorenim računima</p>'
@@ -196,7 +196,7 @@ function dugObav(k,stampa){const p=DG.P[k],dan=new Date().toISOString().slice(0,
    +'<p>Redovno izmirenje obaveza omogućava nam da i mi na vreme izmirujemo obaveze prema našim dobavljačima, kako bismo Vam i ubuduće obezbedili pouzdano snabdevanje i kvalitetnu uslugu.</p>'
    +'<p style="font-size:13px;color:#333">Uplate su proknjižene zaključno sa '+dIso(DG.doc.uplateDo||DG.doc.stanje)+' Ukoliko ste u međuvremenu izvršili uplatu, molimo Vas da ovaj podsetnik smatrate bespredmetnim, uz naše izvinjenje. Ako primetite bilo kakvo neslaganje, slobodno nas pozovite – rado ćemo zajedno uskladiti stanje.</p>'
    +'<p>Još jednom Vam zahvaljujemo i radujemo se nastavku uspešne saradnje.</p>'
-   +'<p style="margin-top:18px">S poštovanjem,<br><b>Greenlab doo Kraljevo</b><br><span style="font-size:13px">Tel. 063 40 40 05</span></p>'
+   +'<p style="margin-top:18px">S poštovanjem,<br><b>Greenlab doo Kraljevo</b><br><span style="font-size:13px">Tel. 062 404 073</span></p>'
    +(stampa?'<table style="width:100%;margin-top:36px;font-size:12px;color:#333"><tr><td style="width:50%"></td><td style="text-align:center;border-top:1px solid #333;padding-top:4px">M.P. &nbsp;&nbsp;&nbsp; Potpis ovlašćenog lica</td></tr></table>':'')
    +'</div>'}
 
