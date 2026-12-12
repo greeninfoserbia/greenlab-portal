@@ -188,8 +188,13 @@ function nlbIzvod(redovi,K,F,vrsta){const N=l=>(String(l||"").match(/-?\d{1,3}(?
   if(i>=0){ /* devizni NLB */
     const blizu=k=>{if(k<0)return null;for(const d of[0,-1,1,-2]){const n=N(redovi[k+d]);if(n.length===1&&!(d!==0&&/SALDO/.test(K[k+d]||"")))return n[0]}return null};
     R.prethodno=blizu(i);R.novo=blizu(nadji(/NOVI SALDO U VALUTI/));
-    const p=K.findIndex(l=>/(^|\s)PROMET(\s|$)/.test(l)&&N(l).length>=2);
-    if(p>=0){const a=N(redovi[p]),b=N(redovi[p+1]);const dev=/VALUTA:?\s*\d{3}\s+(EUR|USD|CHF|GBP)/.test(K.join(" "));const x=dev&&b.length>=2?b:a;R.duguje=x[0];R.potrazuje=x[1]}
+    /* 12.12.2026: „Promet“ = 4 kolone (din. teret, valuta teret, din. korist, valuta korist), često po jedna u redu */
+    const p=K.findIndex(l=>/^PROMET\b/.test(l)||/(^|\s)PROMET(\s|$)/.test(l)&&N(l).length>=1);
+    if(p>=0){const x=[];for(let k=p;k<Math.min(redovi.length,p+6)&&x.length<4;k++){if(k>p&&/SALDO/.test(K[k]))break;x.push(...N(redovi[k]))}
+      const dev=/VALUTA:?\s*\d{3}\s+(EUR|USD|CHF|GBP)/.test(K.join(" "));
+      const prob=x.length>=4?(dev?[[1,3],[0,2]]:[[0,2],[1,3]]):x.length>=2?[[0,1]]:[];
+      for(const[di,qi] of prob){if(R.prethodno==null||R.novo==null||Math.abs(R.prethodno-x[di]+x[qi]-R.novo)<0.05){R.duguje=x[di];R.potrazuje=x[qi];break}}}
+    else if(R.prethodno!=null&&R.prethodno===R.novo){R.duguje=0;R.potrazuje=0}
     const v=(K.join(" ").match(/VALUTA:?\s*\d{3}\s+([A-Z]{3})/)||[])[1];if(v)R.valuta=v;
     const bi=(K.join(" ").match(/BROJ IZVODA:?\s*(\d{1,4})/)||[])[1];if(bi)R.broj=bi}
   else{ /* dinarski NLB */
