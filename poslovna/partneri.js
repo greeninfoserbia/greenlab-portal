@@ -59,10 +59,15 @@ function kartica(k){const S=svi().filter(d=>kljuc(d)===k);if(!S.length){ST.otv=n
   return `<div class="pk-h"><button class="u-b" data-pk="nazad">‹ Svi partneri</button><div class="pk-hn"><h3>${esc(naz)}</h3>${(()=>{const k=kontakt({pib,partner:naz});if(!k)return"";const T=telovi(k),m=[k.mejl,...(k.kontakti||[]).map(c=>c.mejl1)].filter(Boolean);return'<div class="pk-kon">'+T.map(telLink).join("<br>")+(T.length?"":'<span style="color:#c8102e!important">nema telefona – upisati u Klijenti</span>')+(m.length?'<br>'+m.map(x=>'<a href="mailto:'+esc(x)+'">✉ '+esc(x)+'</a>').join(" "):"")+'<br><span>'+(k.linijaId?"🚚 "+esc(KL.lin[k.linijaId]||k.linijaId)+" · ":"")+"📍 "+esc([k.adresa,k.mesto].filter(Boolean).join(", "))+'</span></div>'})()}<p>${pib?"PIB "+esc(pib)+" · ":""}${ul.length&&iz.length?"i dobavljač i kupac":ul.length?"dobavljač":"kupac"}</p></div></div>
    ${filteri(godine)}${kk}
    ${/AKTIV\s*5|SISTEM\s*SPED|ŠPEDIC|SPEDIC/i.test(naz)?spedHtml(ul):""}
-   ${fakTab(L)}`}
+   ${pozTab(pib||k)}${fakTab(L)}`}
 /* 12.12.2026 Vladimir: po fakturi – faktura, uplate jedna ispod druge (plavo), preostali dug (crveno). Uplate: poslovna/placanja {do, f:{idFakture:[[datum,iznos,"komp"?]]}} iz izvoda */
 const PLC={doc:null,uc:false};
 function plcUcitaj(){if(PLC.uc)return;PLC.uc=true;let D=null;try{D=typeof db!=="undefined"?db:null}catch(e){}if(!D)return;D.doc("poslovna/placanja").get().then(x=>{PLC.doc=x.exists?x.data():null;crtaj()}).catch(()=>{})}
+/* Vladimir 12.12.: pozajmice Greenlab → kupac (likvidnost) i dodatne uplate (GPV troši kroz ambulantu pa plaća račune) – odvojeno od duga po fakturama */
+function pozTab(k){plcUcitaj();const L=PLC.doc&&PLC.doc.pozajmice&&PLC.doc.pozajmice[k];if(!L||!L.length)return"";const d=L.filter(q=>q[2]==="d"),v=L.filter(q=>q[2]==="v"),sd=d.reduce((a,q)=>a+q[1],0),sv=v.reduce((a,q)=>a+q[1],0);
+  return `<h4>Pozajmice za likvidnost – Greenlab je dao (odvojeno od duga po fakturama)</h4>
+   <p style="margin:2px 0 6px;font-size:1rem">Greenlab pozajmio <b>${f0(sd)}</b> · vraćeno <b style="color:#0b4fb3!important">${f0(sv)}</b> · ostalo da vrati <b style="color:#c8102e!important">${f0(Math.max(0,sd-sv))}</b> din</p>
+   <details><summary>Sve isplate i povrati (${L.length})</summary><div class="scr" style="max-height:30vh"><table class="gt"><thead><tr><th>Datum</th><th>Šta</th><th class="r">Iznos</th><th>Opis iz izvoda</th></tr></thead><tbody>${L.map(q=>'<tr><td>'+dIso(q[0])+'</td><td>'+(q[2]==="d"?"Greenlab dao":'<span style="color:#0b4fb3!important">vraćeno</span>')+'</td><td class="r"><b'+(q[2]==="v"?' style="color:#0b4fb3!important"':"")+'>'+f2(q[1])+'</b></td><td>'+esc(q[3]||"bez opisa")+'</td></tr>').join("")}</tbody></table></div></details>`}
 function fakTab(L){plcUcitaj();const P=PLC.doc,F=(P&&P.f)||{},od=P&&P.od||"9999",doo=P&&P.do||"";const obe=new Set(L.map(d=>d.vrsta)).size>1;let sF=0,sU=0,sD=0,nema=0;
   const red=L.map(d=>{const ok=vazi(d),dev=d.valuta&&d.valuta!=="RSD",iz=+d.iznos||0,pl=F[d.id]||[],u=pl.reduce((a,q)=>a+q[1],0);
     const pozn=ok&&!dev&&String(d.datum||"")>=od.slice(0,4)+"-01-01";const dug=pozn?Math.max(0,iz-u):0;if(ok&&!dev){sF+=iz;sU+=u;sD+=dug;if(!pozn)nema++}
