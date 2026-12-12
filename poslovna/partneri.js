@@ -176,16 +176,32 @@ function dugZvao(k,brisi){const Z=Object.assign({},DG.doc.pozvan||{}),dan=new Da
 /* 12.12.2026 Vladimir: obaveštenje o dugovanju – mejl kupcu (Gmail, dozvola gmail.send) i štampa */
 function dugUpl(x){plcUcitaj();const S=svi();const d=(x.id&&S.find(y=>y.id===x.id))||S.find(y=>y.vrsta==="izlazni"&&y.broj===x.broj&&(!x.pib||String(y.pib||"")===x.pib));const L=(d&&PLC.doc&&PLC.doc.f&&PLC.doc.f[d.id])||[];const i=d?Math.abs(+d.iznos||0):null;const u=L.length?L.reduce((a,q)=>a+(+q[1]||0),0):(i!=null?Math.max(0,i-x.iznos):0);return{L,u}}
 function dugIzn(x){const S=svi();const d=(x.id&&S.find(y=>y.id===x.id))||S.find(y=>y.vrsta==="izlazni"&&y.broj===x.broj&&(!x.pib||String(y.pib||"")===x.pib));return d?Math.abs(+d.iznos||0):null}
-function dugObav(k){const p=DG.P[k],dan=new Date().toISOString().slice(0,10),L=p.st.slice().sort((a,b)=>String(a.datum).localeCompare(String(b.datum)));
-  const td='style="border:1px solid #999;padding:4px 8px"',tr='style="border:1px solid #999;padding:4px 8px;text-align:right"';
-  return '<div style="font-family:Arial,sans-serif;font-size:14px;color:#111"><p>Poštovani,</p><p>prema evidenciji <b>Greenlab doo Kraljevo</b>, na dan <b>'+dIso(dan)+'</b> kupac <b>'+esc(p.naziv)+'</b> ima sledeće neizmirene fakture:</p>'
-   +'<table style="border-collapse:collapse;font-size:14px"><tr><th '+td+'>Faktura</th><th '+td+'>Datum</th><th '+td+'>Rok plaćanja</th><th '+tr+'>Kasni (dana)</th><th '+tr+'>Iznos računa</th><th '+tr+'>Duguje (RSD)</th></tr>'
-   +L.map(x=>'<tr><td '+td+'>'+esc(x.broj||"")+'</td><td '+td+'>'+dIso(x.datum)+'</td><td '+td+'>'+dIso(x.rok)+'</td><td '+tr+'>'+(x.dana>0?x.dana:"u roku")+'</td><td '+tr+'>'+(dugIzn(x)==null?"–":f2(dugIzn(x)))+'</td><td '+tr+'>'+f2(x.iznos)+'</td></tr>').join("")
-   +'<tr><td '+td+' colspan="5"><b>Ukupno</b></td><td '+tr+'><b>'+f2(p.uk)+'</b></td></tr></table>'
-   +'<p>Dospelo za plaćanje: <b>'+f2(p.pr)+' RSD</b>.</p><p>Molimo Vas da dospeli iznos uplatite na tekući račun <b>205-0000000173709-45</b> (NLB Komercijalna banka), sa brojem fakture u pozivu na broj.</p>'
-   +'<p>Uplate su proknjižene zaključno sa '+dIso(DG.doc.uplateDo||DG.doc.stanje)+' Ako ste u međuvremenu platili, molimo Vas da zanemarite ovu poruku ili nam pošaljete potvrdu o uplati.</p><p>Srdačan pozdrav,<br>Greenlab doo Kraljevo</p></div>'}
+function dugObav(k,stampa){const p=DG.P[k],dan=new Date().toISOString().slice(0,10),L=p.st.slice().sort((a,b)=>String(a.datum).localeCompare(String(b.datum)));
+  const B="#1f5a32",td='style="border-bottom:1px solid #d5ddd6;padding:6px 8px;white-space:nowrap"',tr='style="border-bottom:1px solid #d5ddd6;padding:6px 8px;text-align:right;white-space:nowrap"',th='style="background:'+B+';color:#fff;padding:7px 8px;text-align:left;font-weight:600;white-space:nowrap"',thr='style="background:'+B+';color:#fff;padding:7px 8px;text-align:right;font-weight:600;white-space:nowrap"';
+  const LOGO="https://greeninfoserbia.github.io/greenlab-portal/img/greenlab-logo.jpg",nd=p.uk-p.pr;
+  return '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#111;max-width:720px">'
+   +'<table style="width:100%;border-collapse:collapse;border-bottom:3px solid '+B+';margin-bottom:18px"><tr><td style="padding:0 0 10px;vertical-align:middle"><img src="'+LOGO+'" alt="Greenlab" style="height:54px"></td>'
+   +'<td style="padding:0 0 10px;text-align:right;font-size:12px;color:#333;vertical-align:middle"><b style="font-size:14px;color:'+B+'">GREENLAB DOO</b><br>Žiča 53, 36101 Kraljevo<br>PIB 104414747 · MB 20154870<br>Tel. 063 40 40 05</td></tr></table>'
+   +'<p style="margin:0 0 4px;font-size:12px;color:#555">Kraljevo, '+dIso(dan)+'</p>'
+   +'<p style="margin:0 0 16px">Za: <b>'+esc(p.naziv)+'</b></p>'
+   +'<p style="margin:0 0 14px;font-size:16px;font-weight:700;color:'+B+';letter-spacing:.02em">Ljubazni podsetnik o otvorenim računima</p>'
+   +'<p>Poštovani,</p>'
+   +'<p>pre svega želimo da Vam se zahvalimo na saradnji i poverenju koje nam ukazujete. Veoma cenimo što ste deo kruga naših partnera.</p>'
+   +'<p>Pregledom naše evidencije uočili smo da su sledeći računi još uvek otvoreni. Verujemo da je reč o nenamernom propustu, pa Vam ih ovim putem dostavljamo radi lakše provere:</p>'
+   +'<table style="border-collapse:collapse;font-size:13px;width:100%;margin:6px 0 12px"><tr><th '+th+'>Račun</th><th '+th+'>Datum</th><th '+th+'>Valuta plaćanja</th><th '+thr+'>Iznos računa</th><th '+thr+'>Preostalo za uplatu</th></tr>'
+   +L.map(x=>'<tr'+(x.dana>0?'':' style="color:#555"')+'><td '+td+'>'+esc(x.broj||"")+'</td><td '+td+'>'+dIso(x.datum)+'</td><td '+td+'>'+dIso(x.rok)+(x.dana>0?'':' <span style="font-size:11px">(nije dospelo)</span>')+'</td><td '+tr+'>'+(dugIzn(x)==null?"–":f2(dugIzn(x)))+'</td><td '+tr+'><b>'+f2(x.iznos)+'</b></td></tr>').join("")
+   +'<tr><td '+td+' colspan="4"><b>Ukupno otvoreno</b></td><td '+tr+'><b>'+f2(p.uk)+' RSD</b></td></tr>'
+   +(nd>0.5?'<tr><td '+td+' colspan="4">od toga dospelo za plaćanje</td><td '+tr+'><b style="color:'+B+'">'+f2(p.pr)+' RSD</b></td></tr>':'')+'</table>'
+   +'<p>Bili bismo Vam veoma zahvalni ako biste '+(nd>0.5?'dospeli iznos':'navedeni iznos')+' uplatili na naš tekući račun <b>205-0000000173709-45</b> (NLB Komercijalna banka), uz broj računa u pozivu na broj.</p>'
+   +'<p>Redovno izmirenje obaveza omogućava nam da i mi na vreme izmirujemo obaveze prema našim dobavljačima, kako bismo Vam i ubuduće obezbedili pouzdano snabdevanje i kvalitetnu uslugu.</p>'
+   +'<p style="font-size:13px;color:#333">Uplate su proknjižene zaključno sa '+dIso(DG.doc.uplateDo||DG.doc.stanje)+' Ukoliko ste u međuvremenu izvršili uplatu, molimo Vas da ovaj podsetnik smatrate bespredmetnim, uz naše izvinjenje. Ako primetite bilo kakvo neslaganje, slobodno nas pozovite – rado ćemo zajedno uskladiti stanje.</p>'
+   +'<p>Još jednom Vam zahvaljujemo i radujemo se nastavku uspešne saradnje.</p>'
+   +'<p style="margin-top:18px">S poštovanjem,<br><b>Greenlab doo Kraljevo</b><br><span style="font-size:13px">Tel. 063 40 40 05</span></p>'
+   +(stampa?'<table style="width:100%;margin-top:36px;font-size:12px;color:#333"><tr><td style="width:50%"></td><td style="text-align:center;border-top:1px solid #333;padding-top:4px">M.P. &nbsp;&nbsp;&nbsp; Potpis ovlašćenog lica</td></tr></table>':'')
+   +'</div>'}
+
 function dugStampa(k){const w=window.open("","_blank");if(!w)return alert("Pregledač je blokirao novi prozor – dozvolite iskačuće prozore.");
-  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Obaveštenje o dugovanju – '+esc(DG.P[k].naziv)+'</title></head><body style="margin:24px">'+dugObav(k)+'</body></html>');w.document.close();setTimeout(()=>{w.focus();w.print()},300)}
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Podsetnik – '+esc(DG.P[k].naziv)+'</title></head><body style="margin:28px">'+dugObav(k,true)+'</body></html>');w.document.close();setTimeout(()=>{w.focus();w.print()},300)}
 async function dugToken(nov){try{const o=JSON.parse(sessionStorage.getItem("glGm")||"null");if(!nov&&o&&o.t&&o.do>Date.now()+60000)return o.t}catch(e){}
   let a;try{a=firebase.app("gmail")}catch(e){a=firebase.initializeApp(firebase.app().options,"gmail")}
   const pr=new firebase.auth.GoogleAuthProvider();pr.addScope("https://www.googleapis.com/auth/gmail.send");pr.setCustomParameters({prompt:nov?"consent":"select_account"});
@@ -196,7 +212,7 @@ async function dugMejl(k){const p=DG.P[k],kon=p.kon||{},M=[kon.mejl,...(kon.kont
   const st=DG.doc.uplateDo||DG.doc.stanje,star=(Date.now()-new Date(st))/864e5>3;
   if(!confirm("Poslati obaveštenje o dugovanju ("+f0(p.uk)+" din, "+p.st.length+" faktura) na "+to+"?"+(star?"\n\n⚠ PAŽNJA: uplate su proverene samo do "+dIso(st)+" (nedostaju izvodi). Kupac je možda u međuvremenu platio.":"")))return;
   const NL="\r\n",b64=t=>{const u=new TextEncoder().encode(t);let x="";for(let i=0;i<u.length;i+=0x8000)x+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(x)};
-  const raw="To: "+to+NL+"Subject: =?UTF-8?B?"+b64("Greenlab – stanje dugovanja na dan "+dIso(new Date().toISOString().slice(0,10)))+"?="+NL+"MIME-Version: 1.0"+NL+"Content-Type: text/html; charset=UTF-8"+NL+"Content-Transfer-Encoding: base64"+NL+NL+b64(dugObav(k)).replace(/.{76}/g,"/* 12.12.2026 Vladimir: klik na dužnika → prozor sa njegovom karticom duga */"+NL);
+  const raw="To: "+to+NL+"Subject: =?UTF-8?B?"+b64("Greenlab – ljubazni podsetnik o otvorenim računima")+"?="+NL+"MIME-Version: 1.0"+NL+"Content-Type: text/html; charset=UTF-8"+NL+"Content-Transfer-Encoding: base64"+NL+NL+b64(dugObav(k)).replace(/.{76}/g,"/* 12.12.2026 Vladimir: klik na dužnika → prozor sa njegovom karticom duga */"+NL);
   const enc=b64(raw).replace(/[+]/g,"-").replace(/[/]/g,"_").replace(/=+$/,"");
   const sl=t=>fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({raw:enc})});
   try{let t=await dugToken(false),x=await sl(t);if(x.status===401){t=await dugToken(true);x=await sl(t)}if(!x.ok){let m="";try{m=(await x.json()).error.message}catch(e){}throw new Error(x.status+" "+m)}
