@@ -21,7 +21,7 @@ const MK_TIPOVI=[
  {id:"goveda_duplikati_bez_II",naziv:"Goveda – selekcijske (bez II)",vrsta:"Goveda",izvor:"klijenti",
   fajl:"Goveda_duplikati_bez_II.xls",list:"STAMPA",po:2,pref:"D",cif:10,kol:["DRZ","6","4","BAR","CEO"],vr:b=>["RS",b.slice(0,6),b.slice(6),"068800"+b+"07","RS"+b]},
  {id:"ovce_duplikati",naziv:"Ovce – duplikati",vrsta:"Ovce",izvor:"klijenti",
-  fajl:"Ovce_duplikati.xls",list:"Sheet1",po:4,pref:"M",kolPref:{CEO:"PAR"},cif:9,slovo:true,kol:["CEO","5","4","BAR"],vr:(b,s)=>[b,b.slice(0,5),b.slice(5),"173"+b]}, /* 10.12.2026 Vladimir: isti raspored kao Ovce_stampa (PARn_CEO, Mn_5, Mn_4, Mn_BAR) */ /* slovo je promenljivo (I, H, K…) i broj markica kako je naručeno – iz spiska */
+  fajl:"Ovce_duplikati.xls",list:"Sheet1",po:4,pref:"M",kolPref:{CEO:"PAR"},cif:9,slovo:true,kol:["SLOVO","CEO","5","4","BAR"],vr:(b,s)=>[String(s||"I").toUpperCase(),b,b.slice(0,5),b.slice(5),"173"+b]}, /* 13.12.2026 Vladimir: vraćena kolona Mn_SLOVO (slovo iz spiska, podrazumevano I) – EzCAD polje za slovo vezati za M1_SLOVO…M4_SLOVO */ /* 10.12.2026 Vladimir: isti raspored kao Ovce_stampa (PARn_CEO, Mn_5, Mn_4, Mn_BAR) */ /* slovo je promenljivo (I, H, K…) i broj markica kako je naručeno – iz spiska */
  /* 9.12.2026: selekcijske markice – štampa u dva reda; parametri se zadaju u Radnom fajlu (nema unosa tabela) */
  {id:"sel_okrugle",naziv:"Selekcijske – okrugle",vrsta:"Selekcijske markice",izvor:"parametri",sel:{max:2,samoSlova:true},
   fajl:"Okrugle.stampa.xls",list:"STAMPA",po:9,poFiks:true,pref:"S",cif:4,kol:["2","4"],vr:(b,s)=>[s,b]},
