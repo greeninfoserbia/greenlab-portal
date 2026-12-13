@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1797160748">
+<meta charset="utf-8"><meta name="gl-verzija" content="1797160960">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -1645,7 +1645,7 @@ body.vt-lin [data-lkmv]{display:none!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->13.12.2026 12:19<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->13.12.2026 12:22<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1813,7 +1813,7 @@ body.vt-lin [data-lkmv]{display:none!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->13.12.2026 12:19<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->13.12.2026 12:22<!--/GLVER--></div>
 
  </form>
 
@@ -4342,7 +4342,7 @@ function renderPorudzbine0(){
 
   let html=tip("porudzbine")+`
 
-  <div class="sec por-top"><h3>Porudžbine za ${esc(mLabel(S.mesec))} <small>${sve.length}</small></h3>${S.admin?'<div class="rb-w">'+(GL_TEST?'<button class="btn rb-b" data-act="resetbrzo" title="Faza testiranja: briše sve probne zapise jednim klikom (porudžbine, dostave, novac, obračuni, interni magacin…). Lager, cenovnik, klijenti i postavke ostaju. Sve obrisano ide u korpu i može da se vrati.">🗑 Obriši sve probne zapise</button>':'')+'<button class="btn rb-k" data-act="korpa" title="Obrisani zapisi – pregled i vraćanje">♻ Korpa</button>'+(GL_TEST?'<small>faza testiranja · pojedinačno: 🗑 pored porudžbine</small>':'')+'</div>':""}<p class="note" style="margin:0">Svaka porudžbina prolazi korake redom: prijem → priprema → dostava → status → potpisana otpremnica → fakturisanje. Mesec se bira gore.</p>
+  <div class="sec por-top"><h3>Porudžbine za ${esc(mLabel(S.mesec))} <small>${sve.length}</small></h3>${S.admin?'<div class="rb-w">'+(GL_TEST?'<button class="btn rb-b" data-act="resetbrzo" title="Faza testiranja: briše sve probne zapise jednim klikom (porudžbine, dostave, novac, obračuni, interni magacin…). Lager, cenovnik, klijenti, postavke i PORUDŽBINE IZ APLIKACIJE KLIJENATA ostaju. Sve obrisano ide u korpu i može da se vrati.">🗑 Obriši sve probne zapise</button>':'')+'<button class="btn rb-k" data-act="korpa" title="Obrisani zapisi – pregled i vraćanje">♻ Korpa</button>'+(GL_TEST?'<small>faza testiranja · pojedinačno: 🗑 pored porudžbine</small>':'')+'</div>':""}<p class="note" style="margin:0">Svaka porudžbina prolazi korake redom: prijem → priprema → dostava → status → potpisana otpremnica → fakturisanje. Mesec se bira gore.</p>
 
   <div class="grid2"><label class="f">Faza<select id="vF"><option value="">Sve faze</option>${VER_FAZA.map((t,i)=>`<option value="${i}"${fz!==""&&+fz===i?" selected":""}>${t}</option>`).join("")}</select></label>
 
@@ -7576,10 +7576,10 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 .kf .specUslov label{color:#111!important}
 .kf .item{border:1.5px solid #94a3b8!important}
 </style>
-<script src="markice.js?v=1797160748"></script>
-<script src="../zajednicko/gl-citac.js?v=1797160748"></script>
-<script src="lager-robe.js?v=1797160748"></script>
-<script src="mk-jezik.js?v=1797160748"></script>
+<script src="markice.js?v=1797160960"></script>
+<script src="../zajednicko/gl-citac.js?v=1797160960"></script>
+<script src="lager-robe.js?v=1797160960"></script>
+<script src="mk-jezik.js?v=1797160960"></script>
 <style>/* Linija – desno: kontakt u jednom širem redu, ispod šta je poručeno, ispod plavo polje za porudžbinu (8.12.2026) */
 .lin-right .lin-2{grid-template-columns:1fr!important;gap:6px!important}
 .lin-right .lin-box .lin-info{display:flex!important;flex-wrap:wrap;gap:4px 22px}
@@ -7641,8 +7641,8 @@ document.addEventListener("focusout",e=>{if(!S.rOdl||!e.target.closest||!e.targe
 document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches("#sheet [data-cg],#sheet [data-q]")||!document.querySelector("#sheet [data-cg]"))return;let uk=0;
  document.querySelectorAll("#sheet [data-cg]").forEach(c=>{const i=c.dataset.cg,q=document.querySelector('#sheet [data-q="'+i+'"]'),v=numIz(c.value)*num(q?q.value:0),b=document.querySelector('#sheet [data-cgu="'+i+'"]');uk+=v;if(b)b.textContent=v?"= "+din(v):""});
  let u=document.getElementById("cgUk");if(!u&&uk){const it=document.getElementById("items");if(it){it.insertAdjacentHTML("afterend",'<p class="note cg-uk" style="margin:0;font-weight:700">Ukupno za gotovinu (sa PDV-om): <span id="cgUk"></span></p>');u=document.getElementById("cgUk")}}if(u)u.textContent=din(uk)});</script>
-<script src="pomoc.js?v=1797160748"></script>
-<script src="tim.js?v=1797160748"></script>
+<script src="pomoc.js?v=1797160960"></script>
+<script src="tim.js?v=1797160960"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7663,8 +7663,8 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-prisustvo.js?v=1797160748"></script>
-<script src="../zajednicko/gl-trazi.js?v=1797160748"></script><script src="../zajednicko/gl-osvezi.js?v=1797160748"></script>
+<script src="../zajednicko/gl-prisustvo.js?v=1797160960"></script>
+<script src="../zajednicko/gl-trazi.js?v=1797160960"></script><script src="../zajednicko/gl-osvezi.js?v=1797160960"></script>
 <style>/* PRIPREMA – žuto polje kao plavo (8.12.2026) */
 .pk-sek{border:3px solid #eab308!important;background:#fde047!important;border-radius:12px!important;padding:8px 10px!important;margin:8px 0 0!important}
 .pk-sek>h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem!important;font-weight:800;color:#713f12;letter-spacing:.02em;margin:0 0 6px!important;text-transform:none}
@@ -8338,7 +8338,7 @@ window.glUklopi=uklopi})();
 <script>
 (function(){function postavi(){const v=document.querySelector(".hdr-r .gl-ver-h");if(!v)return;let d=document.getElementById("glAdm");
   if(!(typeof S!=="undefined"&&S.admin)){if(d)d.remove();return}
-  const h=(typeof GL_TEST!=="undefined"&&GL_TEST?'<button class="gl-adm-x" data-act="resetbrzo" title="Faza testiranja: briše sve probne zapise (porudžbine, dostave, novac, obračuni…). Lager, cenovnik, klijenti i postavke ostaju. Sve ide u korpu.">🗑 Obriši probne zapise</button>':'')
+  const h=(typeof GL_TEST!=="undefined"&&GL_TEST?'<button class="gl-adm-x" data-act="resetbrzo" title="Faza testiranja: briše sve probne zapise (porudžbine, dostave, novac, obračuni…). Lager, cenovnik, klijenti, postavke i PORUDŽBINE IZ APLIKACIJE KLIJENATA ostaju. Sve ide u korpu.">🗑 Obriši probne zapise</button>':'')
    +'<button data-act="korpa" title="Obrisani zapisi – pregled i vraćanje">♻ Korpa</button><button data-act="backup" title="Preuzmi rezervnu kopiju cele baze odmah (pored automatske kopije u 22:00)">💾 Rezervna kopija</button>';
   if(!d){d=document.createElement("div");d.id="glAdm";d.className="gl-adm";const sp=v.closest(".hdr-r>span")||v;sp.after(d)}
   if(d.innerHTML!==h)d.innerHTML=h}
