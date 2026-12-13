@@ -607,7 +607,16 @@ function mkSpremno(el){
     if(c==="stampa"){const f=samoNaRedu();if(!f)return;let gde;try{gde=await mkPreuzmiXls(t,f.brojevi,t.fajl)}catch(e){alert(e.message||e);return}
       await azur(f.id,{status:"na_stampi",naStampiOd:new Date().toISOString(),naStampiKo:S.me||""});
       alert((gde==="folder"?"✓ Upisano u folder "+S.mkDirIme+" kao „"+t.fajl+"“ (Excel 97-2003).":"✓ Preuzeto kao „"+t.fajl+"“ (Excel 97-2003) – premestite ga u folder koji EzCAD čita.")+"\n\nSada postavite Read only:\ndesni klik na "+t.fajl+" → Svojstva → čekirajte „Samo za čitanje“ → U redu.\n\nNa redu: "+f.ime);return}
-    if(c==="odst"){const f=samoNaRedu();if(!f)return;if(confirm("Da li je „"+f.ime+"“ odštampan do kraja?\n\nDA = ide u Odštampane fajlove, a sledeći fajl dolazi na red."))azur(f.id,{status:"odstampan",odstampanVreme:new Date().toISOString(),odstampao:S.me||""},"✓ "+f.ime+" → odštampani");return}
+    /* 13.12.2026 Vladimir: posle „Odštampan“ sledeći fajl ODMAH ide u folder za laser (zamenjuje odštampani) – bez ručnog „Za štampu“ */
+    if(c==="odst"){const f=samoNaRedu();if(!f)return;const nx=L.find(x=>x.id!==f.id&&x.status==="pripremljen");
+      if(!confirm("Da li je „"+f.ime+"“ odštampan do kraja?\n\nDA = ide u Odštampane fajlove"+(nx?", a sledeći „"+nx.ime+"“ se ODMAH upisuje u folder za laser kao „"+t.fajl+"“.":". Za ovu vrstu nema više pripremljenih fajlova.")))return;
+      let gde=null,gr=null;if(nx){try{gde=await mkPreuzmiXls(t,nx.brojevi,t.fajl)}catch(e){gr=e.message||String(e)}}
+      try{await db.doc("markiceFajlovi/"+f.id).update({status:"odstampan",odstampanVreme:new Date().toISOString(),odstampao:S.me||""});
+        if(nx&&!gr)await db.doc("markiceFajlovi/"+nx.id).update({status:"na_stampi",naStampiOd:new Date().toISOString(),naStampiKo:S.me||""})}catch(e){toast("Nije sačuvano: "+(e.message||e))}
+      CK.clear();await mkUcitaj(true);renderMarkice();
+      if(gr)alert("✓ "+f.ime+" → odštampani.\n\n✗ Sledeći fajl NIJE upisan u folder:\n"+gr);
+      else if(nx)gde==="folder"?toast("✓ "+f.ime+" → odštampani · na štampi: "+nx.ime):alert("✓ "+f.ime+" → odštampani.\n\nSledeći je preuzet kao „"+t.fajl+"“ – premestite ga u folder koji EzCAD čita (ili u Pripremljenim jednom kliknite „Za štampu“ i izaberite folder C:\\MARKICE, pa ide samo).");
+      else toast("✓ "+f.ime+" → odštampani · nema više pripremljenih");return}
     if(!sel.length){toast("Čekirajte red(ove)");return}
     if(c==="kop"){for(const f of sel)await mkPreuzmiXls(t,f.brojevi,A&&f.id===A.id?t.fajl:f.ime,true).catch(e=>toast(e.message||e));return}
     if(c==="mejl"){await mkMejl(t,sel);return}
