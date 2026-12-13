@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1797119014">
+<meta charset="utf-8"><meta name="gl-verzija" content="1797160748">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -1645,7 +1645,7 @@ body.vt-lin [data-lkmv]{display:none!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->13.12.2026 00:43<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->13.12.2026 12:19<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1813,7 +1813,7 @@ body.vt-lin [data-lkmv]{display:none!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->13.12.2026 00:43<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->13.12.2026 12:19<!--/GLVER--></div>
 
  </form>
 
@@ -1843,7 +1843,7 @@ body.vt-lin [data-lkmv]{display:none!important}
 
   document.getElementById("loginForm").addEventListener("submit",async e=>{e.preventDefault();msg.textContent="";try{await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);await auth.signInWithEmailAndPassword(document.getElementById("lgMail").value.trim(),document.getElementById("lgPass").value)}catch(x){msg.textContent=err(x.code)}});
 
-  document.getElementById("lgReset").addEventListener("click",async()=>{const m=document.getElementById("lgMail").value.trim();if(!m){msg.textContent="Upišite mejl, pa kliknite ponovo.";return}try{auth.languageCode="sr";await auth.sendPasswordResetEmail(m);msg.style.color="#111";msg.textContent="Poslat je mejl sa linkom za novu šifru."}catch(x){msg.style.color="#c8102e";msg.textContent=err(x.code)}});
+  document.getElementById("lgReset").addEventListener("click",async()=>{const m=document.getElementById("lgMail").value.trim();if(!m){msg.textContent="Upišite mejl, pa kliknite ponovo.";return}try{await (auth.languageCode="sr",auth).sendPasswordResetEmail(m);msg.style.color="#111";msg.textContent="Poslat je mejl sa linkom za novu šifru."}catch(x){msg.style.color="#c8102e";msg.textContent=err(x.code)}});
 
   window.odjava=async()=>{try{if(window.GLP)await GLP.odjava()}catch(e){}return auth.signOut().then(()=>{window.__glIzlaz=true;location.reload()})};
 
@@ -5046,7 +5046,7 @@ async function klAppUkini(kid){if(!S.admin)return;const k=(S.klijentiSvi||[]).fi
   if(await write(db.doc("klijenti/"+k.id),{appPristup:firebase.firestore.FieldValue.delete(),appUkinut:{mejl:m,ko:S.me||"",vreme:new Date().toISOString()}},"merge")){toast("Pristup ukinut: "+k.naziv);klAppOsvezi(kid)}}
 /* 8.12.2026: mejl za lozinku vodi posle postavljanja lozinke pravo u aplikaciju; posle davanja pristupa – poruka sa linkom za Viber/SMS/mejl */
 const GL_APP="https://greeninfoserbia.github.io/greenlab-portal/";
-async function glResetMejl(a2,m,url){try{a2.languageCode="sr";await a2.sendPasswordResetEmail(m,{url})}catch(e){if(/continue|domain|uri|url/i.test(e?.code||""))a2.languageCode="sr";await a2.sendPasswordResetEmail(m);else throw e}}
+async function glResetMejl(a2,m,url){try{await (a2.languageCode="sr",a2).sendPasswordResetEmail(m,{url})}catch(e){if(/continue|domain|uri|url/i.test(e?.code||""))await (a2.languageCode="sr",a2).sendPasswordResetEmail(m);else throw e}}
 function kmPozivTekst(p,m){const ime=String(p?.ime||kmIme(p)||"").trim();return["Zdravo"+(ime?" "+ime:"")+",","","dobio si pristup Greenlab App-u (Kretanje robe).","","1. Na mejl "+m+" stigla je poruka „Reset your password“ (pogledaj i Spam). Klikni link i postavi svoju lozinku – najmanje 6 znakova.","","2. Aplikacija je ovde:",GL_APP,"Prijavi se mejlom "+m+" i svojom lozinkom.","","3. Instaliraj je kao aplikaciju (jednom):","• računar (Chrome ili Edge) – ikonica za instaliranje desno u adresnoj traci","• Android – Chrome → ⋮ → Instaliraj aplikaciju","• iPhone / iPad – Safari → Deli → Dodaj na početni ekran","","Uputstvo: Kretanje robe → Uputstva → „Prijava: mejl i lozinka“.","","Pozdrav, Vladimir – Greenlab"].join("\n")}
 function kmPozivnica(p,m){if(!p||!m)return;const t=kmPozivTekst(p,m),tel=String(p.mob1||p.mob2||"").replace(/[^0-9+]/g,""),e=esc,enc=encodeURIComponent(t);
   const o=document.createElement("div");o.className="kmpz-o";o.innerHTML='<div class="kmpz" role="dialog" aria-label="Poruka za zaposlenog"><h3 style="margin:0 0 4px">📨 Pošalji poruku: '+e(kmIme(p))+'</h3><p class="note" style="margin:0 0 8px">Mejl za lozinku je poslat na <b>'+e(m)+'</b>. Pošalji mu i ovu poruku sa linkom aplikacije:</p><textarea readonly rows="12">'+e(t)+'</textarea><div class="kmpz-b"><button type="button" class="btn pri" data-kpz="kop">📋 Kopiraj</button><a class="btn" data-kpz="vib" href="viber://forward?text='+enc+'">Viber</a>'+(tel&&navigator.maxTouchPoints>0?'<a class="btn" data-kpz="sms" href="sms:'+e(tel)+'?body='+enc+'">SMS</a>':'')+'<a class="btn" data-kpz="gm" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(m)+'&su='+encodeURIComponent("Greenlab App – pristup")+'&body='+enc+'">✉ Gmail</a><button type="button" class="btn" data-kpz="x">Zatvori</button></div><p class="note kmpz-st" style="margin:6px 0 0">Viber: otvara Viber na ovom uređaju, izaberi kome šalješ. Ako se ništa ne otvori – „Kopiraj“, pa nalepi poruku u Viber.</p></div>';
@@ -5070,7 +5070,7 @@ async function kmPristupDaj(id){const p=kmNadji(id),m=kmMejl(p);if(!m)return;
 
     try{await a2.createUserWithEmailAndPassword(m,Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-")+"Aa!")}catch(e){if(e?.code!=="auth/email-already-in-use")throw e}
 
-    a2.languageCode="sr";await a2.sendPasswordResetEmail(m);try{await a2.signOut()}catch(e){}
+    await (a2.languageCode="sr",a2).sendPasswordResetEmail(m);try{await a2.signOut()}catch(e){}
 
     msg="Pristup dat. Na "+m+" je poslat mejl za postavljanje lozinke."}
 
@@ -7576,10 +7576,10 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 .kf .specUslov label{color:#111!important}
 .kf .item{border:1.5px solid #94a3b8!important}
 </style>
-<script src="markice.js?v=1797119014"></script>
-<script src="../zajednicko/gl-citac.js?v=1797119014"></script>
-<script src="lager-robe.js?v=1797119014"></script>
-<script src="mk-jezik.js?v=1797119014"></script>
+<script src="markice.js?v=1797160748"></script>
+<script src="../zajednicko/gl-citac.js?v=1797160748"></script>
+<script src="lager-robe.js?v=1797160748"></script>
+<script src="mk-jezik.js?v=1797160748"></script>
 <style>/* Linija – desno: kontakt u jednom širem redu, ispod šta je poručeno, ispod plavo polje za porudžbinu (8.12.2026) */
 .lin-right .lin-2{grid-template-columns:1fr!important;gap:6px!important}
 .lin-right .lin-box .lin-info{display:flex!important;flex-wrap:wrap;gap:4px 22px}
@@ -7641,8 +7641,8 @@ document.addEventListener("focusout",e=>{if(!S.rOdl||!e.target.closest||!e.targe
 document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches("#sheet [data-cg],#sheet [data-q]")||!document.querySelector("#sheet [data-cg]"))return;let uk=0;
  document.querySelectorAll("#sheet [data-cg]").forEach(c=>{const i=c.dataset.cg,q=document.querySelector('#sheet [data-q="'+i+'"]'),v=numIz(c.value)*num(q?q.value:0),b=document.querySelector('#sheet [data-cgu="'+i+'"]');uk+=v;if(b)b.textContent=v?"= "+din(v):""});
  let u=document.getElementById("cgUk");if(!u&&uk){const it=document.getElementById("items");if(it){it.insertAdjacentHTML("afterend",'<p class="note cg-uk" style="margin:0;font-weight:700">Ukupno za gotovinu (sa PDV-om): <span id="cgUk"></span></p>');u=document.getElementById("cgUk")}}if(u)u.textContent=din(uk)});</script>
-<script src="pomoc.js?v=1797119014"></script>
-<script src="tim.js?v=1797119014"></script>
+<script src="pomoc.js?v=1797160748"></script>
+<script src="tim.js?v=1797160748"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7663,8 +7663,8 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-prisustvo.js?v=1797119014"></script>
-<script src="../zajednicko/gl-trazi.js?v=1797119014"></script><script src="../zajednicko/gl-osvezi.js?v=1797119014"></script>
+<script src="../zajednicko/gl-prisustvo.js?v=1797160748"></script>
+<script src="../zajednicko/gl-trazi.js?v=1797160748"></script><script src="../zajednicko/gl-osvezi.js?v=1797160748"></script>
 <style>/* PRIPREMA – žuto polje kao plavo (8.12.2026) */
 .pk-sek{border:3px solid #eab308!important;background:#fde047!important;border-radius:12px!important;padding:8px 10px!important;margin:8px 0 0!important}
 .pk-sek>h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem!important;font-weight:800;color:#713f12;letter-spacing:.02em;margin:0 0 6px!important;text-transform:none}
