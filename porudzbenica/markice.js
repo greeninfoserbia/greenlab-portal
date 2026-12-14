@@ -221,13 +221,13 @@ async function mkOdstampaj(t,f){const L=mkRedTip(t),nx=L.find(x=>x.id!==f.id&&x.
   let gde=null,gr=null;if(nx){try{gde=await mkPreuzmiXls(t,nx.brojevi,t.fajl)}catch(e){gr=e.message||String(e)}}
   {const n=(f.brojevi||[]).length,pre=Math.min(n,Math.max(0,num(f.stampanoDo)));if(n>pre)await mkRlUpis(t,f,n-pre)}
   try{await db.doc("markiceFajlovi/"+f.id).update({status:"odstampan",odstampanVreme:new Date().toISOString(),odstampao:mkRadnik()||S.me||"",laser:mkLaser(),stampanoDo:(f.brojevi||[]).length});
-    if(nx&&!gr)await db.doc("markiceFajlovi/"+nx.id).update({status:"na_stampi",naStampiOd:new Date().toISOString(),naStampiKo:S.me||""})}catch(e){toast("Nije sačuvano: "+(e.message||e))}
+    if(nx&&!gr)await db.doc("markiceFajlovi/"+nx.id).update({status:"na_stampi",naStampiOd:new Date().toISOString(),naStampiKo:S.me||"",naStampiLaser:mkLaser()})}catch(e){toast("Nije sačuvano: "+(e.message||e))}
   await mkUcitaj(true);renderMarkice();
   if(gr)alert("✓ "+f.ime+" → odštampani.\n\n✗ Sledeći fajl NIJE upisan u folder:\n"+gr);
   else if(nx)gde==="folder"?toast("✓ "+f.ime+" → odštampani · na štampi: "+nx.ime):alert("✓ "+f.ime+" → odštampani.\n\nSledeći je preuzet kao „"+t.fajl+"“ – premestite ga u folder koji EzCAD čita (ili u Pripremljenim jednom kliknite „Za štampu“ i izaberite folder C:\\MARKICE, pa ide samo).");
   else toast("✓ "+f.ime+" → odštampani · nema više pripremljenih");return true}
 async function mkPosalji(t,f){let gde;try{gde=await mkPreuzmiXls(t,f.brojevi,t.fajl)}catch(e){alert(e.message||e);return}
-  try{await db.doc("markiceFajlovi/"+f.id).update({status:"na_stampi",naStampiOd:new Date().toISOString(),naStampiKo:S.me||""})}catch(e){toast("Nije sačuvano: "+(e.message||e))}
+  try{await db.doc("markiceFajlovi/"+f.id).update({status:"na_stampi",naStampiOd:new Date().toISOString(),naStampiKo:S.me||"",naStampiLaser:mkLaser()})}catch(e){toast("Nije sačuvano: "+(e.message||e))}
   await mkUcitaj(true);renderMarkice();toast(gde==="folder"?"✓ U laseru: "+f.ime:"✓ Preuzeto kao „"+t.fajl+"“ – premestite u C:\\MARKICE")}
 /* ilustracija kalupa: pozicije kao u tabeli za laser (D1–D2, M1–M4, S1–S6) sa brojevima koji su sledeći */
 function mkKalup(t,f){const b=f.brojevi||[],d=Math.min(b.length,Math.max(0,num(f.stampanoDo)));if(d>=b.length)return"";const pon=t.ponovi||1,mp=t.mpb||1,po=t.po||1;
@@ -264,7 +264,7 @@ function mkStampa(el){const F=S.mk.fajlovi||[],NS=F.filter(f=>f.status==="na_sta
   if(!NS.length)h+='<div '+K+'><div style="font-size:1.8rem;font-weight:800">🖨 Trenutno ništa nije na štampi</div><div style="font-size:1.2rem;margin-top:6px">Ispod su fajlovi koji su sledeći na redu – kliknite „Pošalji u laser“.</div></div>';
   NS.forEach(f=>{const t=mkT(f.tip);if(!t)return;const b=f.brojevi||[],L=mkRedTip(t),nx=L.find(x=>x.id!==f.id&&x.status==="pripremljen"),sp=S.mkStSp===f.id;
     h+='<div '+K.replace("#111","#0a7a3a")+'>'
-     +'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap"><div style="font-size:2.4rem;font-weight:900;text-transform:uppercase;letter-spacing:.02em">🖨 '+esc(t.naziv)+'</div><div '+mid+'>na štampi od '+esc(vr(f.naStampiOd))+(f.naStampiKo?' · '+esc(ime(f.naStampiKo)):"")+'</div></div>'
+     +'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap"><div style="font-size:2.4rem;font-weight:900;text-transform:uppercase;letter-spacing:.02em">🖨 '+esc(t.naziv)+'</div><div '+mid+'>na štampi od '+esc(vr(f.naStampiOd))+(f.naStampiLaser?' · <span style="color:#c8102e">'+esc(f.naStampiLaser)+'</span>':(f.naStampiKo?' · '+esc(ime(f.naStampiKo)):""))+'</div></div>'
      +'<div style="font-size:clamp(1.3rem,1.9vw,2rem);font-weight:800;margin:10px 0 4px">FAJL BR. '+(mkBRiz(f)?mkP2(mkBRiz(f)):"–")+' &nbsp;·&nbsp; '+esc(b.length?mkBrPrik(t,b[0]):"")+' – '+esc(b.length?mkBrPrik(t,b[b.length-1]):"")+'</div>'+'<div style="font-size:1.1rem;margin:0 0 14px;color:#333">Fajl za laser: <b>'+esc(t.fajl)+'</b> &nbsp;·&nbsp; '+esc(f.ime)+'</div>'
      +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 28px;align-items:end">'
      +'<div><div '+lab+'>Prvi broj</div><div '+big+'>'+esc(b.length?mkBrPrik(t,b[0]):"–")+'</div></div>'
@@ -720,14 +720,14 @@ function mkSpremno(el){
     if(sel.length>1||sel[0].id!==A.id){toast("Štampa ide po redu – čekirajte samo ▶ "+A.ime);return null}return A};
   el.querySelectorAll("[data-mkcmd]").forEach(b=>b.onclick=async()=>{const c=b.dataset.mkcmd,sel=L.filter(f=>CK.has(f.id));
     if(c==="stampa"){const f=samoNaRedu();if(!f)return;let gde;try{gde=await mkPreuzmiXls(t,f.brojevi,t.fajl)}catch(e){alert(e.message||e);return}
-      await azur(f.id,{status:"na_stampi",naStampiOd:new Date().toISOString(),naStampiKo:S.me||""});
+      await azur(f.id,{status:"na_stampi",naStampiOd:new Date().toISOString(),naStampiKo:S.me||"",naStampiLaser:mkLaser()});
       alert((gde==="folder"?"✓ Upisano u folder "+S.mkDirIme+" kao „"+t.fajl+"“ (Excel 97-2003).":"✓ Preuzeto kao „"+t.fajl+"“ (Excel 97-2003) – premestite ga u folder koji EzCAD čita.")+"\n\nSada postavite Read only:\ndesni klik na "+t.fajl+" → Svojstva → čekirajte „Samo za čitanje“ → U redu.\n\nNa redu: "+f.ime);return}
     /* 13.12.2026 Vladimir: posle „Odštampan“ sledeći fajl ODMAH ide u folder za laser (zamenjuje odštampani) – bez ručnog „Za štampu“ */
     if(c==="odst"){const f=samoNaRedu();if(!f)return;const nx=L.find(x=>x.id!==f.id&&x.status==="pripremljen");
       if(!confirm("Da li je „"+f.ime+"“ odštampan do kraja?\n\nDA = ide u Odštampane fajlove"+(nx?", a sledeći „"+nx.ime+"“ se ODMAH upisuje u folder za laser kao „"+t.fajl+"“.":". Za ovu vrstu nema više pripremljenih fajlova.")))return;
       let gde=null,gr=null;if(nx){try{gde=await mkPreuzmiXls(t,nx.brojevi,t.fajl)}catch(e){gr=e.message||String(e)}}
       try{await db.doc("markiceFajlovi/"+f.id).update({status:"odstampan",odstampanVreme:new Date().toISOString(),odstampao:S.me||""});
-        if(nx&&!gr)await db.doc("markiceFajlovi/"+nx.id).update({status:"na_stampi",naStampiOd:new Date().toISOString(),naStampiKo:S.me||""})}catch(e){toast("Nije sačuvano: "+(e.message||e))}
+        if(nx&&!gr)await db.doc("markiceFajlovi/"+nx.id).update({status:"na_stampi",naStampiOd:new Date().toISOString(),naStampiKo:S.me||"",naStampiLaser:mkLaser()})}catch(e){toast("Nije sačuvano: "+(e.message||e))}
       CK.clear();await mkUcitaj(true);renderMarkice();
       if(gr)alert("✓ "+f.ime+" → odštampani.\n\n✗ Sledeći fajl NIJE upisan u folder:\n"+gr);
       else if(nx)gde==="folder"?toast("✓ "+f.ime+" → odštampani · na štampi: "+nx.ime):alert("✓ "+f.ime+" → odštampani.\n\nSledeći je preuzet kao „"+t.fajl+"“ – premestite ga u folder koji EzCAD čita (ili u Pripremljenim jednom kliknite „Za štampu“ i izaberite folder C:\\MARKICE, pa ide samo).");
