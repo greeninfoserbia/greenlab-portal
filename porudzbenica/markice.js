@@ -198,6 +198,7 @@ async function renderMarkice(){
   if(jz)mkJezVezi(m);
   mkVisina();
   {const mo=document.querySelector(".top .month");if(mo)mo.style.display=S.mkSeg==="radnilist"?"":"none"} // Radni list (premešten u Markice 7.12.2026) bira mesec gore
+  {const sb=m.querySelector('[data-mkseg="stampa"]');if(sb&&(S.mk.fajlovi||[]).some(f=>f.status==="na_stampi")){sb.style.color="#c8102e";sb.style.fontWeight="900";sb.textContent="🖨 ŠTAMPA"}}
   m.querySelectorAll("[data-mkseg]").forEach(b=>b.onclick=()=>{S.mkSeg=b.dataset.mkseg;renderMarkice()});
   if(S.mkSeg!=="stampa")mkKamStop(); // kamera radi samo dok je otvorena Štampa
   const f={stampa:mkStampa,stanje:mkStanje,baza:mkBaza,radni:mkRadni,spremno:mkSpremno,odst:mkOdst,zaduz:el=>mkZaduz(el),radnilist:el=>renderRadniList(el),greske:mkGreske,matrice:mkMatrice,uputstvo:el=>typeof mkUputstvo==="function"?mkUputstvo(el):""}[S.mkSeg]||mkStanje;
@@ -243,7 +244,7 @@ function mkStampa(el){const F=S.mk.fajlovi||[],NS=F.filter(f=>f.status==="na_sta
   const lab='style="font-size:1.05rem;color:#444;font-weight:700;text-transform:uppercase;letter-spacing:.04em"';
   const big='style="font-size:clamp(1.5rem,2.3vw,2.6rem);font-weight:800;line-height:1.1;font-family:Tahoma,Arial,sans-serif;color:#000;white-space:nowrap"';
   const mid='style="font-size:1.5rem;font-weight:700;color:#000"';
-  let h='';
+  let h=NS.length?'<div style="font-size:clamp(2.2rem,4vw,3.4rem);font-weight:900;color:#c8102e;text-align:center;letter-spacing:.12em;margin:0 0 14px">● ŠTAMPA U TOKU</div>':'';
   if(!NS.length)h+='<div '+K+'><div style="font-size:1.8rem;font-weight:800">🖨 Trenutno ništa nije na štampi</div><div style="font-size:1.2rem;margin-top:6px">Ispod su fajlovi koji su sledeći na redu – kliknite „Pošalji u laser“.</div></div>';
   NS.forEach(f=>{const t=mkT(f.tip);if(!t)return;const b=f.brojevi||[],L=mkRedTip(t),nx=L.find(x=>x.id!==f.id&&x.status==="pripremljen"),sp=S.mkStSp===f.id;
     h+='<div '+K.replace("#111","#0a7a3a")+'>'
