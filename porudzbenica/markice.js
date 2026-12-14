@@ -291,7 +291,7 @@ function mkStampa(el){const F=S.mk.fajlovi||[],NS=F.filter(f=>f.status==="na_sta
     let d=-1;const cif=v.replace(/\D/g,"");
     if(cif.length>=7){const i=b.findIndex(k=>String(k).toUpperCase().replace(/^RS/,"")===v||String(k).replace(/\D/g,"")===cif);if(i<0){alert("Broj "+v+" nije u ovom fajlu.\n\nProverite broj na markici.");return}d=i+1}
     else{d=+cif;if(!(d>=0&&d<=b.length)){alert("U fajlu ima "+b.length+" brojeva – upišite broj od 0 do "+b.length+".");return}}
-    try{await db.doc("markiceFajlovi/"+id).update({stampanoDo:d,stampanoVreme:new Date().toISOString(),stampanoKo:S.me||""});f.stampanoDo=d;f.stampanoVreme=new Date().toISOString();toast("✓ Odštampano "+d+" od "+b.length);mkStampa(el)}catch(e){toast("Nije sačuvano: "+(e.message||e))}};
+    try{await db.doc("markiceFajlovi/"+id).update({stampanoDo:d,stampanoVreme:new Date().toISOString(),stampanoKo:S.me||""});f.stampanoDo=d;f.stampanoVreme=new Date().toISOString();toast("✓ Odštampano "+d+" od "+b.length);mkStampa(el);if(d===b.length&&b.length)await mkOdstampaj(t,f)}catch(e){toast("Nije sačuvano: "+(e.message||e))}};
   el.querySelectorAll("[data-mkst-upisi]").forEach(b=>b.onclick=()=>upisi(b.dataset.mkstUpisi));
   el.querySelectorAll("[data-mkst-in]").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")upisi(i.dataset.mkstIn)});
   el.querySelectorAll("[data-mkst-pos]").forEach(b=>b.onclick=async()=>{const f=nadji(b.dataset.mkstPos);if(!f)return;b.disabled=true;await mkPosalji(mkT(f.tip),f)});
