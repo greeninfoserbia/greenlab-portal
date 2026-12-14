@@ -200,7 +200,7 @@ async function renderMarkice(){
   {const mo=document.querySelector(".top .month");if(mo)mo.style.display=S.mkSeg==="radnilist"?"":"none"} // Radni list (premešten u Markice 7.12.2026) bira mesec gore
   {const sb=m.querySelector('[data-mkseg="stampa"]');if(sb&&(S.mk.fajlovi||[]).some(f=>f.status==="na_stampi")){sb.style.color="#c8102e";sb.style.fontWeight="900";sb.textContent="🖨 ŠTAMPA"}}
   m.querySelectorAll("[data-mkseg]").forEach(b=>b.onclick=()=>{S.mkSeg=b.dataset.mkseg;renderMarkice()});
-  if(S.mkSeg!=="stampa")mkKamStop(); // kamera radi samo dok je otvorena Štampa
+  if(S.mkSeg!=="stampa"){mkKamStop();mkGlasStop()} // kamera radi samo dok je otvorena Štampa
   const f={stampa:mkStampa,stanje:mkStanje,baza:mkBaza,radni:mkRadni,spremno:mkSpremno,odst:mkOdst,zaduz:el=>mkZaduz(el),radnilist:el=>renderRadniList(el),greske:mkGreske,matrice:mkMatrice,uputstvo:el=>typeof mkUputstvo==="function"?mkUputstvo(el):""}[S.mkSeg]||mkStanje;
   try{await f($("#mkSad"))}catch(e){$("#mkSad").innerHTML='<div class="sec"><p class="note" style="color:#c8102e">'+esc(e.message||e)+'</p></div>'}}
 
@@ -212,9 +212,9 @@ const mkKom=(t,f)=>(f.brojevi||[]).length*(t.mpb||t.ponovi||1);
 const MK_RL_ART={goveda_stampa:"MARKICA GOVEDA ULTRA",goveda_duplikati:"MARKICA GOVEDA DUPLIKAT",goveda_duplikati_bez_II:"SELEKCIJSKA MARKICA ULTRA GOVEDA",ovce_stampa:"MARKICA OVCE MINISHEEP",ovce_duplikati:"MARKICA OVCE DUPLIKAT",svinje_bele:"MARKICA SVINJE M10 BELA",svinje_zute:"MARKICA SVINJE M10 ŽUTA",svinje_stampa:"MARKICA SVINJE M10 BELA",sel_c76:"SELEKCIJSKA C-76",sel_okrugle:"SELEKCIJSKA OKRUGLA",sel_okrugle_farme:"SELEKCIJSKA OKRUGLA ZA FARME",sel_trakaste:"SELEKCIJSKA TRAKASTA"}; /* goveda_stampa: privremeno ULTRA – čeka Vladimirovu potvrdu */
 const mkLaser=()=>{const m=String((window.firebase&&firebase.auth().currentUser&&firebase.auth().currentUser.email)||"").toLowerCase();return m==="greenlab.serbia@gmail.com"?"LASER1":/\+laser2@/.test(m)?"LASER2":/\+laser(\d+)@/.test(m)?"LASER"+m.match(/\+laser(\d+)@/)[1]:(m.split("@")[0]||"?")};
 const mkRadnik=()=>String(localStorage.getItem("mkRadnik")||"").trim();
-async function mkRlUpis(t,f,brojeva){const mp=t.mpb||t.ponovi||1,k=Math.round(brojeva*mp);if(!k)return;
+async function mkRlUpis(t,f,brojeva,dod){const mp=t.mpb||t.ponovi||1,k=Math.round(brojeva*mp);if(!k)return;
   const v=new Date(),id="r"+v.getTime().toString(36)+Math.random().toString(36).slice(2,5),dat=typeof danas==="function"?danas():v.toISOString().slice(0,10);
-  const data={datum:dat,stavke:[{a:MK_RL_ART[t.id]||t.naziv,k}],ko:mkRadnik()||S.me||mkLaser(),laser:mkLaser(),tip:t.id,fajl:f.ime||"",fajlId:f.id,auto:true,vreme:v.toISOString()};
+  const data={datum:dat,stavke:[{a:MK_RL_ART[t.id]||t.naziv,k}],ko:mkRadnik()||S.me||mkLaser(),laser:mkLaser(),tip:t.id,fajl:f.ime||"",fajlId:f.id,auto:true,vreme:v.toISOString(),...(dod||{})};
   try{await db.doc("radnilist/"+id).set(data);S.mkDanas=null}catch(e){toast("Radni list nije upisan: "+(e.message||e))}}
 async function mkOdstampaj(t,f){const L=mkRedTip(t),nx=L.find(x=>x.id!==f.id&&x.status==="pripremljen");
   if(!confirm("Da li je „"+f.ime+"“ odštampan do kraja?\n\nDA = ide u Odštampane fajlove"+(nx?", a sledeći „"+nx.ime+"“ se ODMAH upisuje u folder za laser kao „"+t.fajl+"“.":". Za ovu vrstu nema više pripremljenih fajlova.")))return false;
@@ -281,11 +281,13 @@ function mkStampa(el){const F=S.mk.fajlovi||[],NS=F.filter(f=>f.status==="na_sta
         +'<input data-mkst-in="'+esc(f.id)+'" inputmode="numeric" placeholder="npr. 7152601900 ili 85" style="font-size:1.4rem;padding:8px 12px;width:260px;border:2px solid #111;border-radius:8px">'
         +'<button type="button" class="btn" data-mkst-upisi="'+esc(f.id)+'" style="font-size:1.2rem;padding:10px 20px;font-weight:700">Upiši</button>'
         +(f.stampanoVreme?'<span style="font-size:1rem;color:#555">upisano '+esc(vr(f.stampanoVreme))+'</span>':"")+'</div></div>'})()
-     +mkKalup(t,f)
+     +mkUmetakHtml(t,f)+mkKalup(t,f)
      +'<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:18px">'
      +'<button type="button" class="btn pri" data-mkst-odst="'+esc(f.id)+'" style="font-size:1.5rem;padding:14px 28px;font-weight:800">✓ ODŠTAMPANO – pošalji sledeći</button>'
      +'<button type="button" class="btn" data-mkst-sp="'+esc(f.id)+'" style="font-size:1.2rem;padding:14px 22px">'+(sp?"Sakrij spisak":"📋 Spisak brojeva")+'</button>'
-     +'<button type="button" class="btn" data-mkst-pon="'+esc(f.id)+'" style="font-size:1.2rem;padding:14px 22px" title="Ponovo upiši ovaj isti fajl u folder za laser">↻ Ponovo u laser</button></div>'
+     +'<button type="button" class="btn" data-mkst-pon="'+esc(f.id)+'" style="font-size:1.2rem;padding:14px 22px" title="Ponovo upiši ovaj isti fajl u folder za laser">↻ Ponovo u laser</button>'
+     +'<button type="button" class="btn" data-mkst-nazad="'+esc(f.id)+'" style="font-size:1.5rem;padding:14px 26px;font-weight:800;border:3px solid #b35c00;color:#b35c00" title="Kalup nije dobro odštampan – laser ga ponavlja, pa nastavlja gde je stao">↩ NAZAD</button>'
+     +(MK_HITNO?'<button type="button" class="btn" data-mkst-hitno="'+esc(f.id)+'" style="font-size:1.5rem;padding:14px 26px;font-weight:800;border:3px solid #c8102e;color:#c8102e" title="Upiši broj koji je promakao ili hitno treba da se odštampa">⚡ HITNO – unesi broj</button>':"")+'</div>'
      +(sp?'<div style="margin-top:14px;max-height:340px;overflow:auto;border:1px solid #ccc;border-radius:10px;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px;font-size:1.35rem;font-family:Tahoma,Arial,sans-serif">'+b.map((k,i)=>'<div style="white-space:nowrap"><span style="color:#888;font-size:1rem">'+(i+1)+'.</span> <b>'+esc(mkBrPrik(t,k))+'</b></div>').join("")+'</div>':"")
      +'<div style="font-size:1.25rem;margin-top:16px;padding-top:12px;border-top:2px dashed #bbb">Sledeći na redu: '+(nx?'<b>'+esc(nx.ime)+'</b> · '+mkBr((nx.brojevi||[]).length)+' brojeva · '+esc(mkBrPrik(t,(nx.brojevi||[])[0]||""))+' … '+esc(mkBrPrik(t,(nx.brojevi||[]).slice(-1)[0]||"")):'<b>nema više pripremljenih fajlova</b>')+'</div></div>'});
   const cek=MK_TIPOVI.filter(t=>!NS.some(f=>f.tip===t.id)).map(t=>[t,mkRedTip(t).find(x=>x.status==="pripremljen")]).filter(x=>x[1]);
@@ -293,11 +295,18 @@ function mkStampa(el){const F=S.mk.fajlovi||[],NS=F.filter(f=>f.status==="na_sta
     +cek.map(([t,f])=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 0;border-top:1px solid #ddd;flex-wrap:wrap"><div style="font-size:1.25rem"><b>'+esc(t.naziv)+'</b> · '+esc(f.ime)+' · '+mkBr((f.brojevi||[]).length)+' brojeva<br><span style="font-size:1.4rem;font-weight:800">'+esc(mkBrPrik(t,(f.brojevi||[])[0]||""))+' … '+esc(mkBrPrik(t,(f.brojevi||[]).slice(-1)[0]||""))+'</span></div><button type="button" class="btn" data-mkst-pos="'+esc(f.id)+'" style="font-size:1.2rem;padding:12px 20px;font-weight:700">⬇ Pošalji u laser</button></div>').join("")+'</div>';
   /* 📷 kalup uživo (14.12.2026): USB kamerica na laserskom računaru; uključenje se pamti na ovom računaru */
   const kamOn=localStorage.getItem("mkKam")==="1";
-  const kamBtn='<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><button type="button" class="btn" data-mkst-kam style="font-size:1.1rem;padding:8px 16px">'+(kamOn?"📷 Isključi kameru":"📷 Uključi kameru (kalup uživo)")+'</button></div>';
+  const glOn=localStorage.getItem("mkGlas")==="1";
+  const kamBtn='<div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap"><span id="mkGlasSt" style="font-size:1.1rem;font-weight:700;color:#0a7a3a"></span><button type="button" class="btn" data-mkst-glas style="font-size:1.1rem;padding:8px 16px'+(glOn?';background:#0a7a3a;color:#fff;border-color:#0a7a3a':'')+'" title="Izgovorite: ŠTAMPA ili NAZAD (ODUSTANI zatvara prozor)">'+(glOn?"🎤 Glasovne komande: UKLJUČENO":"🎤 Glasovne komande")+'</button><button type="button" class="btn" data-mkst-kam style="font-size:1.1rem;padding:8px 16px">'+(kamOn?"📷 Isključi kameru":"📷 Uključi kameru (kalup uživo)")+'</button></div>';
   const kamHtml='<div style="position:sticky;top:0;border:3px solid #111;border-radius:14px;padding:10px;background:#111"><div style="color:#fff;font-weight:800;font-size:1.3rem;margin:0 0 8px">📷 KALUP – UŽIVO</div><video id="mkKamV" autoplay muted playsinline style="width:100%;border-radius:8px;background:#333;min-height:200px"></video><div id="mkKamP" style="color:#ffb3b3;font-size:1rem;margin-top:6px"></div><select id="mkKamSel" style="margin-top:8px;width:100%;font-size:1rem;padding:4px" title="Izbor kamere"></select></div>';
   el.innerHTML='<div class="sec" style="padding:16px">'+kamBtn+'<div style="display:grid;grid-template-columns:'+(kamOn?'minmax(0,1fr) minmax(300px,32%)':'1fr')+';gap:18px;align-items:start"><div>'+h+'</div>'+(kamOn?kamHtml:"")+'</div></div>';
   el.querySelector("[data-mkst-kam]").onclick=()=>{if(kamOn){localStorage.setItem("mkKam","0");mkKamStop()}else localStorage.setItem("mkKam","1");mkStampa(el)};
   if(kamOn)mkKamStart();
+  el.querySelector("[data-mkst-glas]").onclick=()=>{if(glOn){localStorage.setItem("mkGlas","0");mkGlasStop()}else localStorage.setItem("mkGlas","1");mkStampa(el)};
+  if(glOn)mkGlasStart(el);
+  el.querySelectorAll("[data-mkst-nazad]").forEach(b=>b.onclick=()=>{const f=nadji(b.dataset.mkstNazad);if(f)mkNazadDlg(el,mkT(f.tip),f)});
+  el.querySelectorAll("[data-mkst-hitno]").forEach(b=>b.onclick=()=>{const f=nadji(b.dataset.mkstHitno);if(f)mkHitnoDlg(el,mkT(f.tip),f)});
+  el.querySelectorAll("[data-mkst-nast]").forEach(b=>b.onclick=async()=>{const f=nadji(b.dataset.mkstNast);if(!f)return;b.disabled=true;await mkUmetakKraj(el,mkT(f.tip),f,true)});
+  el.querySelectorAll("[data-mkst-odus]").forEach(b=>b.onclick=async()=>{const f=nadji(b.dataset.mkstOdus);if(!f)return;if(!confirm("Odustati od umetka? U laser se vraća ostatak fajla, ništa se ne upisuje u Radni list."))return;b.disabled=true;await mkUmetakKraj(el,mkT(f.tip),f,false)});
   {const ri=el.querySelector("#mkRadnikIn");if(ri)ri.onchange=()=>{localStorage.setItem("mkRadnik",ri.value.trim());toast(ri.value.trim()?"✓ Štampa: "+ri.value.trim():"Ime radnika obrisano");mkStampa(el)}}
   const nadji=id=>F.find(x=>x.id===id);
   el.querySelectorAll("[data-mkst-odst]").forEach(b=>b.onclick=async()=>{const f=nadji(b.dataset.mkstOdst);if(!f)return;b.disabled=true;const ok=await mkOdstampaj(mkT(f.tip),f);if(!ok)b.disabled=false});
@@ -315,6 +324,78 @@ function mkStampa(el){const F=S.mk.fajlovi||[],NS=F.filter(f=>f.status==="na_sta
   el.querySelectorAll("[data-mkst-in]").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")upisi(i.dataset.mkstIn)});
   el.querySelectorAll("[data-mkst-pos]").forEach(b=>b.onclick=async()=>{const f=nadji(b.dataset.mkstPos);if(!f)return;b.disabled=true;await mkPosalji(mkT(f.tip),f)});
 }
+
+/* ↩ NAZAD i ⚡ HITNO (14.12.2026 Vladimir): u laser se upisuje kratak fajl samo sa tim kalupom/brojevima;
+   kad se odštampa, „Nastavi“ vraća u laser OSTATAK fajla (od prvog neodštampanog broja) – laser kreće od prve strane i nastavlja gde je stao */
+const MK_HITNO=false; /* 14.12.2026 Vladimir: HITNO za sada ne – „idemo regularno“; kod ostaje spreman */
+const mkKb=t=>Math.max(1,Math.round((t.po||1)/(t.ponovi||1)));
+const mkMojNS=()=>{const N=(S.mk.fajlovi||[]).filter(f=>f.status==="na_stampi");return N.find(f=>f.naStampiLaser===mkLaser())||N[0]};
+function mkUmetakHtml(t,f){const u=f.umetak;if(!u||!(u.brojevi||[]).length)return"";const nz=u.vrsta==="nazad",c=nz?"#b35c00":"#c8102e";
+  return '<div style="margin-top:16px;border:4px solid '+c+';border-radius:14px;padding:14px 18px;background:'+(nz?"#fff4e5":"#fdecee")+'">'
+   +'<div style="font-size:clamp(1.6rem,2.6vw,2.4rem);font-weight:900;color:'+c+'">'+(nz?"↩ U LASERU JE PONOVLJENI KALUP":"⚡ U LASERU SU HITNI BROJEVI")+'</div>'
+   +'<div style="font-size:clamp(1.3rem,2vw,1.9rem);font-weight:800;margin:8px 0">'+u.brojevi.map(k=>esc(mkBrPrik(t,k))).join(" · ")+'</div>'
+   +'<div style="font-size:1.15rem;margin-bottom:10px">Odštampajte ovo na laseru, pa kliknite (ili recite „ŠTAMPA“) – u laser se vraća ostatak fajla od broja <b>'+esc(mkBrPrik(t,(f.brojevi||[])[Math.min((f.brojevi||[]).length-1,Math.max(0,num(f.stampanoDo)))]||""))+'</b>.</div>'
+   +'<div style="display:flex;gap:12px;flex-wrap:wrap"><button type="button" class="btn pri" data-mkst-nast="'+esc(f.id)+'" style="font-size:1.4rem;padding:12px 24px;font-weight:800">✓ ODŠTAMPANO – nastavi štampu</button>'
+   +'<button type="button" class="btn" data-mkst-odus="'+esc(f.id)+'" style="font-size:1.1rem;padding:12px 18px">✕ Odustani</button></div></div>'}
+async function mkUmetakSalji(el,t,f,brojevi,vrsta){if(!brojevi.length)return;
+  if(!mkRadnik()){alert("Prvo gore upišite ko štampa (ime radnika).");return}
+  let gde;try{gde=await mkPreuzmiXls(t,brojevi,t.fajl)}catch(e){alert(e.message||e);return}
+  const u={vrsta,brojevi,vreme:new Date().toISOString(),laser:mkLaser(),ko:mkRadnik()};
+  try{await db.doc("markiceFajlovi/"+f.id).update({umetak:u});f.umetak=u}catch(e){toast("Nije sačuvano: "+(e.message||e))}
+  mkDlgZatvori();
+  if(gde!=="folder")alert("Fajl je preuzet kao „"+t.fajl+"“ – premestite ga u C:\\MARKICE (zamenite stari).");else toast((vrsta==="nazad"?"↩ U laseru: ponovljeni kalup":"⚡ U laseru: hitni brojevi")+" ("+brojevi.length+")");
+  mkStampa(el)}
+async function mkUmetakKraj(el,t,f,odstampano){const u=f.umetak||{},b=f.brojevi||[],d=Math.min(b.length,Math.max(0,num(f.stampanoDo))),ost=b.slice(d);
+  let gr=null;if(ost.length){try{const g=await mkPreuzmiXls(t,ost,t.fajl);if(g!=="folder")alert("Ostatak fajla je preuzet kao „"+t.fajl+"“ – premestite ga u C:\\MARKICE.")}catch(e){gr=e.message||String(e)}}
+  if(odstampano&&(u.brojevi||[]).length)await mkRlUpis(t,f,u.brojevi.length,{napomena:u.vrsta==="nazad"?"ponovljen kalup (greška u štampi)":"hitno / naknadno",umetak:u.vrsta||"",brojevi:u.brojevi});
+  try{await db.doc("markiceFajlovi/"+f.id).update({umetak:firebase.firestore.FieldValue.delete(),...(odstampano?{umeci:firebase.firestore.FieldValue.arrayUnion({...u,gotovo:new Date().toISOString()})}:{})});delete f.umetak}catch(e){toast("Nije sačuvano: "+(e.message||e))}
+  if(gr)alert("✗ Ostatak fajla NIJE upisan u folder:\n"+gr);else toast(ost.length?"✓ Laser nastavlja od "+mkBrPrik(t,ost[0]):"✓ Gotovo – u fajlu nema više brojeva");
+  await mkUcitaj(true);mkStampa(el)}
+function mkDlgZatvori(){const o=document.getElementById("mkDlg");if(o)o.remove();S.mkDlgSalji=null}
+function mkDlg(naslov,boja,telo){mkDlgZatvori();const o=document.createElement("div");o.id="mkDlg";
+  o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px";
+  o.innerHTML='<div style="background:#fff;border:4px solid '+boja+';border-radius:16px;padding:20px 24px;max-width:900px;width:100%;max-height:90vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div style="font-size:2rem;font-weight:900;color:'+boja+'">'+naslov+'</div><button type="button" class="btn" data-dlg-x style="font-size:1.3rem;padding:6px 14px">✕</button></div>'+telo+'</div>';
+  document.body.appendChild(o);o.querySelector("[data-dlg-x]").onclick=mkDlgZatvori;o.onclick=e=>{if(e.target===o)mkDlgZatvori()};return o}
+function mkNazadDlg(el,t,f){const b=f.brojevi||[],d=Math.min(b.length,Math.max(0,num(f.stampanoDo))),kb=mkKb(t);
+  if(f.umetak){alert("U laseru je već umetak – prvo ga završite (Nastavi) ili odustanite.");return}
+  const K=[];for(let e=d;e>0&&K.length<12;e-=kb)K.push(b.slice(Math.max(0,e-kb),e));
+  if(!K.length){alert("Još ništa nije upisano kao odštampano.\n\nUpišite poslednji odštampani broj (polje „Upiši“), ili koristite ⚡ HITNO i ukucajte broj koji treba ponoviti.");return}
+  const o=mkDlg("↩ NAZAD – koji kalup ponovo?","#b35c00",'<div style="font-size:1.15rem;margin:8px 0 12px">Označen je <b>poslednji odštampani kalup</b>. Možete označiti i ranije. Kliknite „Pošalji u laser“ ili recite <b>„ŠTAMPA“</b>.</div>'
+    +'<div style="display:grid;gap:8px">'+K.map((g,i)=>'<label style="display:flex;gap:14px;align-items:center;border:2px solid #111;border-radius:10px;padding:10px 14px;font-size:1.5rem;font-weight:800;cursor:pointer"><input type="checkbox" data-k="'+i+'"'+(i?"":" checked")+' style="width:26px;height:26px"><span style="font-size:1rem;font-weight:400;color:#555;min-width:110px">'+(i?i+1+". unazad":"poslednji")+'</span>'+g.map(k=>esc(mkBrPrik(t,k))).join(" · ")+'</label>').join("")+'</div>'
+    +'<div style="display:flex;gap:12px;margin-top:16px"><button type="button" class="btn pri" data-dlg-ok style="font-size:1.5rem;padding:12px 26px;font-weight:800">↩ Pošalji u laser</button></div>');
+  const salji=()=>{const L=[];[...o.querySelectorAll("[data-k]")].filter(c=>c.checked).map(c=>+c.dataset.k).sort((a,b)=>b-a).forEach(i=>L.push(...K[i]));if(!L.length){alert("Označite bar jedan kalup.");return}mkUmetakSalji(el,t,f,L,"nazad")};
+  o.querySelector("[data-dlg-ok]").onclick=salji;S.mkDlgSalji=salji}
+function mkHitnoDlg(el,t,f){if(f.umetak){alert("U laseru je već umetak – prvo ga završite (Nastavi) ili odustanite.");return}
+  if(t.sel){alert("Za selekcijske markice HITNO još nije podešeno – napravite novi fajl u Pripremi.");return}
+  const o=mkDlg("⚡ HITNO – unesi broj","#c8102e",'<div style="font-size:1.15rem;margin:8px 0 12px">'+esc(t.naziv)+': upišite broj koji je promakao ili hitno treba – <b>svaki broj u novom redu</b> ('+t.cif+' cifara'+(t.slovo?', može sa slovom napred, npr. I710945001':'')+', RS nije potrebno).</div>'
+    +'<textarea data-dlg-in rows="5" style="width:100%;font-size:1.8rem;font-weight:800;padding:10px;border:3px solid #111;border-radius:10px;font-family:Tahoma,Arial,sans-serif"></textarea>'
+    +'<div data-dlg-gr style="color:#c8102e;font-size:1.2rem;font-weight:700;margin-top:6px"></div>'
+    +'<div style="display:flex;gap:12px;margin-top:14px"><button type="button" class="btn pri" data-dlg-ok style="font-size:1.5rem;padding:12px 26px;font-weight:800">⚡ Pošalji u laser</button></div>');
+  const ta=o.querySelector("[data-dlg-in]");setTimeout(()=>ta.focus(),50);
+  const salji=()=>{const L=[],G=[];String(ta.value||"").split(/[\n,;]+/).map(x=>x.trim().toUpperCase().replace(/^RS/,"").replace(/[\s.\-]/g,"")).filter(Boolean).forEach(x=>{const m=x.match(/^([A-Z]?)(\d+)$/);if(!m||m[2].length!==t.cif||(m[1]&&!t.slovo))G.push(x);else L.push(t.slovo?(m[1]||"I")+m[2]:m[2])});
+    if(G.length){o.querySelector("[data-dlg-gr]").textContent="Neispravno ("+t.cif+" cifara): "+G.join(", ");return}if(!L.length){o.querySelector("[data-dlg-gr]").textContent="Upišite bar jedan broj.";return}
+    const ima=new Set((f.brojevi||[]).map(String)),van=L.filter(k=>!ima.has(k));if(van.length&&!confirm("Ovi brojevi NISU u fajlu na štampi:\n"+van.join(", ")+"\n\nIpak štampati?"))return;
+    mkUmetakSalji(el,t,f,L,"hitno")};
+  o.querySelector("[data-dlg-ok]").onclick=salji;S.mkDlgSalji=salji}
+/* 🎤 glasovne komande (Chrome, srpski): ŠTAMPA = potvrdi/nastavi, NAZAD = ponovi kalup, HITNO = unos broja, ODUSTANI = zatvori prozor */
+function mkGlasStop(){S.mkGlasRadi=0;try{if(window.__mkGR)window.__mkGR.abort()}catch(e){}window.__mkGR=null}
+function mkGlasStart(el){const st=document.getElementById("mkGlasSt"),SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){if(st){st.style.color="#c8102e";st.textContent="Ovaj pregledač ne podržava glas – koristite Chrome."}return}
+  S.mkGlasEl=el;if(window.__mkGR){if(st)st.textContent="🎤 slušam…"+(S.mkGlasZad?" (čuo: „"+S.mkGlasZad+"“)":"");return}
+  const r=new SR();r.lang="sr-RS";r.continuous=true;r.interimResults=false;r.maxAlternatives=3;window.__mkGR=r;S.mkGlasRadi=1;
+  const pis=x=>{const s=document.getElementById("mkGlasSt");if(s)s.textContent=x};pis("🎤 slušam…");
+  r.onresult=e=>{const res=e.results[e.results.length-1];const alt=[...res].map(a=>a.transcript.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"dj")).join(" | ");
+    const k=MK_HITNO&&/hitn|хитн/.test(alt)?"hitno":/nazad|назад/.test(alt)?"nazad":/odust|otkaz|одуст|откаж/.test(alt)?"odustani":/stamp|штамп|shtamp/.test(alt)?"stampa":"";
+    S.mkGlasZad=res[0].transcript.trim();pis("🎤 čuo: „"+S.mkGlasZad+"“"+(k?" → "+k.toUpperCase():""));if(k)mkGlasKomanda(k)};
+  r.onerror=e=>{if(e.error==="not-allowed"){localStorage.setItem("mkGlas","0");pis("Mikrofon nije dozvoljen (ikonica 🎤 u adresnoj traci).");S.mkGlasRadi=0}};
+  r.onend=()=>{window.__mkGR=null;if(S.mkGlasRadi&&localStorage.getItem("mkGlas")==="1"&&S.tab==="markice"&&S.mkSeg==="stampa")setTimeout(()=>{if(!window.__mkGR&&S.mkGlasRadi)mkGlasStart(S.mkGlasEl)},300)};
+  try{r.start()}catch(e){}}
+function mkGlasKomanda(k){const el=S.mkGlasEl||$("#mkSad"),f=mkMojNS();
+  if(k==="odustani"){mkDlgZatvori();return}
+  if(k==="stampa"){if(S.mkDlgSalji){S.mkDlgSalji();return}if(f&&f.umetak){mkUmetakKraj(el,mkT(f.tip),f,true);return}
+    if(f){const t=mkT(f.tip),b=f.brojevi||[],d=Math.min(b.length,Math.max(0,num(f.stampanoDo)));toast("🖨 "+t.naziv+": sledeći "+(d<b.length?mkBrPrik(t,b[d]):"–")+" · još "+(b.length-d)+" br.")}else toast("Ništa nije na štampi.");return}
+  if(!f){toast("Ništa nije na štampi.");return}
+  if(k==="nazad")mkNazadDlg(el,mkT(f.tip),f);else if(k==="hitno")mkHitnoDlg(el,mkT(f.tip),f)}
 
 // STANJE: spisak vrsta (Vladimir 6.12.2026): Goveda, Ovce, Svinje, Svinje HID, Duplikati goveda, Duplikati ovce, Selekcijske goveda
 const MK_STANJE=[["Goveda",["goveda_stampa"]],["Ovce",["ovce_stampa"]],["Svinje",["svinje_stampa","svinje_zute","svinje_bele"]],["Duplikati goveda",["goveda_duplikati"]],["Duplikati ovce",["ovce_duplikati"]],["Selekcijske goveda",["goveda_duplikati_bez_II"]],["Selekcijske C-76",["sel_c76"],1],["Selekcijske okrugle",["sel_okrugle"],1],["Selekcijske okrugle selekcijske",["sel_okrugle_farme"],1],["Selekcijske trakaste",["sel_trakaste"],1]];
