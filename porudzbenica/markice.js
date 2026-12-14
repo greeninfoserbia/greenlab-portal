@@ -213,9 +213,14 @@ const MK_RL_ART={goveda_stampa:"MARKICA GOVEDA ULTRA",goveda_duplikati:"MARKICA 
 const mkLaser=()=>{const m=String((window.firebase&&firebase.auth().currentUser&&firebase.auth().currentUser.email)||"").toLowerCase();return m==="greenlab.serbia@gmail.com"?"LASER1":/\+laser2@/.test(m)?"LASER2":/\+laser(\d+)@/.test(m)?"LASER"+m.match(/\+laser(\d+)@/)[1]:(m.split("@")[0]||"?")};
 const mkRadnik=()=>String(localStorage.getItem("mkRadnik")||"").trim();
 async function mkRlUpis(t,f,brojeva,dod){const mp=t.mpb||t.ponovi||1,k=Math.round(brojeva*mp);if(!k)return;
-  const v=new Date(),id="r"+v.getTime().toString(36)+Math.random().toString(36).slice(2,5),dat=typeof danas==="function"?danas():v.toISOString().slice(0,10);
-  const data={datum:dat,stavke:[{a:MK_RL_ART[t.id]||t.naziv,k}],ko:mkRadnik()||S.me||mkLaser(),laser:mkLaser(),tip:t.id,fajl:f.ime||"",fajlId:f.id,auto:true,vreme:v.toISOString(),...(dod||{})};
-  try{await db.doc("radnilist/"+id).set(data);S.mkDanas=null}catch(e){toast("Radni list nije upisan: "+(e.message||e))}}
+  /* 14.12.2026: zbirno – jedan red po danu + fajlu + laseru + radniku (+1 kalup samo dodaje komade); umetak (NAZAD) ide u poseban red */
+  const v=new Date(),dat=typeof danas==="function"?danas():v.toISOString().slice(0,10),ko=mkRadnik()||S.me||mkLaser(),las=mkLaser();
+  const kl=String(ko).toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"").slice(0,20)||"x",id="a"+dat.replace(/-/g,"")+"_"+String(f.id||"f").slice(0,40)+"_"+las.replace(/[^A-Za-z0-9]/g,"")+"_"+kl+((dod&&dod.umetak)?"_"+dod.umetak+v.getTime().toString(36):"");
+  const ref=db.doc("radnilist/"+id),art=MK_RL_ART[t.id]||t.naziv;
+  try{await db.runTransaction(async tx=>{const d=await tx.get(ref);
+      if(d.exists){const x=d.data(),st=(x.stavke||[{a:art,k:0}]).slice();st[0]={a:st[0].a||art,k:num(st[0].k)+k};tx.update(ref,{stavke:st,vreme:v.toISOString(),...(dod&&dod.brojevi?{brojevi:(x.brojevi||[]).concat(dod.brojevi)}:{})})}
+      else tx.set(ref,{datum:dat,stavke:[{a:art,k}],ko,laser:las,tip:t.id,fajl:f.ime||"",fajlId:f.id,auto:true,vremeOd:v.toISOString(),vreme:v.toISOString(),...(dod||{})})});S.mkDanas=null}
+  catch(e){toast("Radni list nije upisan: "+(e.message||e))}}
 async function mkOdstampaj(t,f){const L=mkRedTip(t),nx=L.find(x=>x.id!==f.id&&x.status==="pripremljen");
   if(!confirm("Da li je „"+f.ime+"“ odštampan do kraja?\n\nDA = ide u Odštampane fajlove"+(nx?", a sledeći „"+nx.ime+"“ se ODMAH upisuje u folder za laser kao „"+t.fajl+"“.":". Za ovu vrstu nema više pripremljenih fajlova.")))return false;
   let gde=null,gr=null;if(nx){try{gde=await mkPreuzmiXls(t,nx.brojevi,t.fajl)}catch(e){gr=e.message||String(e)}}
@@ -225,7 +230,16 @@ async function mkOdstampaj(t,f){const L=mkRedTip(t),nx=L.find(x=>x.id!==f.id&&x.
   await mkUcitaj(true);renderMarkice();
   if(gr)alert("✓ "+f.ime+" → odštampani.\n\n✗ Sledeći fajl NIJE upisan u folder:\n"+gr);
   else if(nx)gde==="folder"?toast("✓ "+f.ime+" → odštampani · na štampi: "+nx.ime):alert("✓ "+f.ime+" → odštampani.\n\nSledeći je preuzet kao „"+t.fajl+"“ – premestite ga u folder koji EzCAD čita (ili u Pripremljenim jednom kliknite „Za štampu“ i izaberite folder C:\\MARKICE, pa ide samo).");
-  else toast("✓ "+f.ime+" → odštampani · nema više pripremljenih");return true}
+  else mkStopDlg(t,f);return true}
+/* 14.12.2026 Vladimir: najkritičnije – kraj fajla: sledeći se sam povlači iz baze; ako ga nema → STOP upozorenje (u laseru je još STARI fajl) */
+function mkBip(){try{const A=new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(t0=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=880;o.connect(g);g.connect(A.destination);g.gain.value=.25;o.start(A.currentTime+t0);o.stop(A.currentTime+t0+.22)})}catch(e){}}
+function mkStopDlg(t,f){mkBip();const o=mkDlg("⛔ STOP – SLEDEĆI FAJL NIJE NAPRAVLJEN","#c8102e",'<div style="font-size:1.4rem;line-height:1.45;margin-top:10px"><b>'+esc(t.naziv)+'</b>: fajl <b>'+esc(f.ime)+'</b> je odštampan do kraja.<br><br>'
+   +'<span style="color:#c8102e;font-weight:900">U bazi NEMA sledećeg napravljenog fajla.</span> U laseru je i dalje STARI fajl – <b>NE POKREĆITE LASER</b>, jer bi ponovo štampao iste brojeve.<br><br>'
+   +'Prvo napravite sledeći fajl (Markice → <b>Radni fajl</b> / <b>Pripremljeni fajlovi</b>). Čim bude napravljen, na ekranu Štampa kliknite „⬇ Pošalji u laser“.</div>'
+   +'<div style="margin-top:16px"><button type="button" class="btn pri" data-dlg-ok style="font-size:1.4rem;padding:12px 26px;font-weight:800">Razumem</button></div>');
+  o.querySelector("[data-dlg-ok]").onclick=mkDlgZatvori}
+/* vrste kod kojih je fajl danas završen, a ništa nije na štampi ni pripremljeno */
+const mkStopTipovi=()=>{const F=S.mk.fajlovi||[],sad=Date.now();return MK_TIPOVI.filter(t=>!F.some(x=>x.tip===t.id&&(x.status==="na_stampi"||x.status==="pripremljen"))).map(t=>[t,F.filter(x=>x.tip===t.id&&x.status==="odstampan"&&x.odstampanVreme&&sad-new Date(x.odstampanVreme)<14*3600e3).sort((a,b)=>String(b.odstampanVreme).localeCompare(String(a.odstampanVreme)))[0]]).filter(x=>x[1])};
 async function mkPosalji(t,f){let gde;try{gde=await mkPreuzmiXls(t,f.brojevi,t.fajl)}catch(e){alert(e.message||e);return}
   try{await db.doc("markiceFajlovi/"+f.id).update({status:"na_stampi",naStampiOd:new Date().toISOString(),naStampiKo:S.me||"",naStampiLaser:mkLaser()})}catch(e){toast("Nije sačuvano: "+(e.message||e))}
   await mkUcitaj(true);renderMarkice();toast(gde==="folder"?"✓ U laseru: "+f.ime:"✓ Preuzeto kao „"+t.fajl+"“ – premestite u C:\\MARKICE")}
@@ -283,6 +297,7 @@ function mkStampa(el){const F=S.mk.fajlovi||[],NS=F.filter(f=>f.status==="na_sta
    +'<div style="text-align:right"><div style="font-size:1rem;font-weight:700;color:#444;text-transform:uppercase">Danas odštampano</div><div style="font-size:clamp(2rem,3.4vw,3rem);font-weight:900;color:#0a7a3a;line-height:1">'+(DS.ucitava?"…":mkBr(DS.n||0))+' <span style="font-size:1.3rem">markica</span></div>'
    +'<div style="font-size:1rem;color:#333">'+Object.entries(DS.A||{}).map(([a,k])=>esc(a.replace(/^MARKICA /,""))+': <b>'+mkBr(k)+'</b>').join(" · ")+(Object.keys(DS.L||{}).length>1?'<br>'+Object.entries(DS.L).map(([l,k])=>esc(l)+': <b>'+mkBr(k)+'</b>').join(" · "):"")+'</div></div></div>';
   let h=NS.length?'<div style="font-size:clamp(2.2rem,4vw,3.4rem);font-weight:900;color:#c8102e;text-align:center;letter-spacing:.12em;margin:0 0 14px">● ŠTAMPA U TOKU</div>':'';h=zag+h;
+  mkStopTipovi().forEach(([t,f])=>{h+='<div '+K.replace("#111","#c8102e").replace("#fff","#fdecee")+'><div style="font-size:clamp(1.8rem,3vw,2.6rem);font-weight:900;color:#c8102e">⛔ STOP – '+esc(t.naziv.toUpperCase())+'</div><div style="font-size:1.35rem;margin-top:8px;line-height:1.4">Fajl <b>'+esc(f.ime)+'</b> je odštampan do kraja ('+esc(vr(f.odstampanVreme))+').<br><b style="color:#c8102e">Sledeći fajl NIJE napravljen u bazi.</b> U laseru je još STARI fajl – <b>ne pokrećite laser</b>. Prvo napravite sledeći fajl (Radni fajl / Pripremljeni).</div></div>'});
   if(!NS.length)h+='<div '+K+'><div style="font-size:1.8rem;font-weight:800">🖨 Trenutno ništa nije na štampi</div><div style="font-size:1.2rem;margin-top:6px">Ispod su fajlovi koji su sledeći na redu – kliknite „Pošalji u laser“.</div></div>';
   NS.forEach(f=>{const t=mkT(f.tip);if(!t)return;const b=f.brojevi||[],L=mkRedTip(t),nx=L.find(x=>x.id!==f.id&&x.status==="pripremljen"),sp=S.mkStSp===f.id;
     h+='<div '+K.replace("#111","#0a7a3a")+'>'
@@ -313,7 +328,8 @@ function mkStampa(el){const F=S.mk.fajlovi||[],NS=F.filter(f=>f.status==="na_sta
      +'<button type="button" class="btn" data-mkst-nazad="'+esc(f.id)+'" style="font-size:1.5rem;padding:14px 26px;font-weight:800;border:3px solid #b35c00;color:#b35c00" title="Kalup nije dobro odštampan – laser ga ponavlja, pa nastavlja gde je stao">↩ NAZAD</button>'
      +(MK_HITNO?'<button type="button" class="btn" data-mkst-hitno="'+esc(f.id)+'" style="font-size:1.5rem;padding:14px 26px;font-weight:800;border:3px solid #c8102e;color:#c8102e" title="Upiši broj koji je promakao ili hitno treba da se odštampa">⚡ HITNO – unesi broj</button>':"")+'</div>'
      +(sp?'<div style="margin-top:14px;max-height:340px;overflow:auto;border:1px solid #ccc;border-radius:10px;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 18px;font-size:1.35rem;font-family:Tahoma,Arial,sans-serif">'+b.map((k,i)=>'<div style="white-space:nowrap"><span style="color:#888;font-size:1rem">'+(i+1)+'.</span> <b>'+esc(mkBrPrik(t,k))+'</b></div>').join("")+'</div>':"")
-     +'<div style="font-size:1.25rem;margin-top:16px;padding-top:12px;border-top:2px dashed #bbb">Sledeći na redu: '+(nx?'<b>'+esc(nx.ime)+'</b> · '+mkBr((nx.brojevi||[]).length)+' brojeva · '+esc(mkBrPrik(t,(nx.brojevi||[])[0]||""))+' … '+esc(mkBrPrik(t,(nx.brojevi||[]).slice(-1)[0]||"")):'<b>nema više pripremljenih fajlova</b>')+'</div></div>'});
+     +'<div style="font-size:1.25rem;margin-top:16px;padding-top:12px;border-top:2px dashed #bbb">Sledeći na redu: '+(nx?'<b>'+esc(nx.ime)+'</b> · '+mkBr((nx.brojevi||[]).length)+' brojeva · '+esc(mkBrPrik(t,(nx.brojevi||[])[0]||""))+' … '+esc(mkBrPrik(t,(nx.brojevi||[]).slice(-1)[0]||"")):'<b>nema više pripremljenih fajlova</b>')+'</div>'
+     +(nx?'':'<div style="margin-top:12px;border:4px solid #c8102e;border-radius:12px;padding:12px 16px;background:#fdecee;font-size:clamp(1.2rem,1.8vw,1.6rem);font-weight:900;color:#c8102e">⚠ SLEDEĆI FAJL NIJE NAPRAVLJEN U BAZI<div style="font-size:1.1rem;font-weight:600;color:#000;margin-top:4px">Napravite ga pre kraja ovog fajla (Markice → Radni fajl), inače se štampa '+esc(t.naziv)+' zaustavlja.</div></div>')+'</div>'});
   const cek=MK_TIPOVI.filter(t=>!NS.some(f=>f.tip===t.id)).map(t=>[t,mkRedTip(t).find(x=>x.status==="pripremljen")]).filter(x=>x[1]);
   if(cek.length)h+='<div '+K.replace("#111","#bbb")+'><div style="font-size:1.4rem;font-weight:800;margin-bottom:10px">Sledeće za laser (nije na štampi)</div>'
     +cek.map(([t,f])=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 0;border-top:1px solid #ddd;flex-wrap:wrap"><div style="font-size:1.25rem"><b>'+esc(t.naziv)+'</b> · '+esc(f.ime)+' · '+mkBr((f.brojevi||[]).length)+' brojeva<br><span style="font-size:1.4rem;font-weight:800">'+esc(mkBrPrik(t,(f.brojevi||[])[0]||""))+' … '+esc(mkBrPrik(t,(f.brojevi||[]).slice(-1)[0]||""))+'</span></div><button type="button" class="btn" data-mkst-pos="'+esc(f.id)+'" style="font-size:1.2rem;padding:12px 20px;font-weight:700">⬇ Pošalji u laser</button></div>').join("")+'</div>';
