@@ -276,8 +276,10 @@ function mkStampa(el){const F=S.mk.fajlovi||[],NS=F.filter(f=>f.status==="na_sta
         +'<div><div '+lab+'>Odštampano</div><div '+big.replace("#000","#0a7a3a")+'>'+mkBr(d)+' br.</div><div style="font-size:1.25rem;font-weight:700">'+mkBr(d*mp)+' markica</div></div>'
         +'<div><div '+lab+'>Još za štampu</div><div '+big.replace("#000","#c8102e")+'>'+mkBr(n-d)+' br.</div><div style="font-size:1.25rem;font-weight:700">'+mkBr((n-d)*mp)+' markica</div></div>'
         +'<div><div '+lab+'>Poslednji odštampan</div><div '+mid+'>'+(d?esc(mkBrPrik(t,b[d-1])):"–")+(d<n?'<br><span style="font-size:1.1rem;font-weight:400">sledeći: <b>'+esc(mkBrPrik(t,b[d]))+'</b></span>':"")+'</div></div></div>'
+        +(()=>{const kb=mkKb(t),uk=Math.ceil(n/kb),kn=Math.ceil(d/kb);return '<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding:12px 16px;border:3px solid #0a7a3a;border-radius:12px;background:#fff"><div><div '+lab+'>Kalup po redu</div><div '+big+'>'+mkBr(kn)+' <span style="font-size:.55em;font-weight:700">od '+mkBr(uk)+'</span></div><div style="font-size:1.1rem">sledeći kalup: <b>'+(kn<uk?mkBr(kn+1):"–")+'</b>'+(kb>1?' · '+kb+' broja u kalupu':'')+'</div></div>'
+          +(d<n?'<button type="button" class="btn pri" data-mkst-plus="'+esc(f.id)+'" style="font-size:clamp(1.3rem,2vw,1.9rem);padding:16px 26px;font-weight:900" title="Kliknite posle svakog odštampanog kalupa (ili recite ŠTAMPA)">✓ KALUP ODŠTAMPAN (+1)</button>':'')+'</div>'})()
         +'<div style="height:16px;background:#ddd;border-radius:8px;margin:12px 0 10px;overflow:hidden"><div style="height:100%;width:'+pr+'%;background:#0a7a3a"></div></div>'
-        +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-size:1.15rem;font-weight:700">Upiši poslednji odštampani broj ili koliko je brojeva gotovo:</span>'
+        +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-size:1.05rem;font-weight:700">Ispravka (ako treba): poslednji odštampani broj ili koliko je brojeva gotovo:</span>'
         +'<input data-mkst-in="'+esc(f.id)+'" inputmode="numeric" placeholder="npr. 7152601900 ili 85" style="font-size:1.4rem;padding:8px 12px;width:260px;border:2px solid #111;border-radius:8px">'
         +'<button type="button" class="btn" data-mkst-upisi="'+esc(f.id)+'" style="font-size:1.2rem;padding:10px 20px;font-weight:700">Upiši</button>'
         +(f.stampanoVreme?'<span style="font-size:1rem;color:#555">upisano '+esc(vr(f.stampanoVreme))+'</span>':"")+'</div></div>'})()
@@ -296,7 +298,7 @@ function mkStampa(el){const F=S.mk.fajlovi||[],NS=F.filter(f=>f.status==="na_sta
   /* 📷 kalup uživo (14.12.2026): USB kamerica na laserskom računaru; uključenje se pamti na ovom računaru */
   const kamOn=localStorage.getItem("mkKam")==="1";
   const glOn=localStorage.getItem("mkGlas")==="1";
-  const kamBtn='<div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap"><span id="mkGlasSt" style="font-size:1.1rem;font-weight:700;color:#0a7a3a"></span><button type="button" class="btn" data-mkst-glas style="font-size:1.1rem;padding:8px 16px'+(glOn?';background:#0a7a3a;color:#fff;border-color:#0a7a3a':'')+'" title="Izgovorite: ŠTAMPA ili NAZAD (ODUSTANI zatvara prozor)">'+(glOn?"🎤 Glasovne komande: UKLJUČENO":"🎤 Glasovne komande")+'</button><button type="button" class="btn" data-mkst-kam style="font-size:1.1rem;padding:8px 16px">'+(kamOn?"📷 Isključi kameru":"📷 Uključi kameru (kalup uživo)")+'</button></div>';
+  const kamBtn='<div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap"><span id="mkGlasSt" style="font-size:1.1rem;font-weight:700;color:#0a7a3a"></span><button type="button" class="btn" data-mkst-glas style="font-size:1.1rem;padding:8px 16px'+(glOn?';background:#0a7a3a;color:#fff;border-color:#0a7a3a':'')+'" title="Izgovorite: ŠTAMPA (kalup gotov, +1) ili NAZAD (ODUSTANI zatvara prozor)">'+(glOn?"🎤 Glasovne komande: UKLJUČENO":"🎤 Glasovne komande")+'</button><button type="button" class="btn" data-mkst-kam style="font-size:1.1rem;padding:8px 16px">'+(kamOn?"📷 Isključi kameru":"📷 Uključi kameru (kalup uživo)")+'</button></div>';
   const kamHtml='<div style="position:sticky;top:0;border:3px solid #111;border-radius:14px;padding:10px;background:#111"><div style="color:#fff;font-weight:800;font-size:1.3rem;margin:0 0 8px">📷 KALUP – UŽIVO</div><video id="mkKamV" autoplay muted playsinline style="width:100%;border-radius:8px;background:#333;min-height:200px"></video><div id="mkKamP" style="color:#ffb3b3;font-size:1rem;margin-top:6px"></div><select id="mkKamSel" style="margin-top:8px;width:100%;font-size:1rem;padding:4px" title="Izbor kamere"></select></div>';
   el.innerHTML='<div class="sec" style="padding:16px">'+kamBtn+'<div style="display:grid;grid-template-columns:'+(kamOn?'minmax(0,1fr) minmax(300px,32%)':'1fr')+';gap:18px;align-items:start"><div>'+h+'</div>'+(kamOn?kamHtml:"")+'</div></div>';
   el.querySelector("[data-mkst-kam]").onclick=()=>{if(kamOn){localStorage.setItem("mkKam","0");mkKamStop()}else localStorage.setItem("mkKam","1");mkStampa(el)};
@@ -318,8 +320,8 @@ function mkStampa(el){const F=S.mk.fajlovi||[],NS=F.filter(f=>f.status==="na_sta
     if(cif.length>=7){const i=b.findIndex(k=>String(k).toUpperCase().replace(/^RS/,"")===v||String(k).replace(/\D/g,"")===cif);if(i<0){alert("Broj "+v+" nije u ovom fajlu.\n\nProverite broj na markici.");return}d=i+1}
     else{d=+cif;if(!(d>=0&&d<=b.length)){alert("U fajlu ima "+b.length+" brojeva – upišite broj od 0 do "+b.length+".");return}}
     if(!mkRadnik()){alert("Prvo gore upišite ko štampa (ime radnika).");return}
-    {const pre=Math.min(b.length,Math.max(0,num(f.stampanoDo)));if(d!==pre)await mkRlUpis(t,f,d-pre)}
-    try{await db.doc("markiceFajlovi/"+id).update({stampanoDo:d,stampanoVreme:new Date().toISOString(),stampanoKo:S.me||""});f.stampanoDo=d;f.stampanoVreme=new Date().toISOString();toast("✓ Odštampano "+d+" od "+b.length);mkStampa(el);if(d===b.length&&b.length)await mkOdstampaj(t,f)}catch(e){toast("Nije sačuvano: "+(e.message||e))}};
+    await mkStNapred(el,t,f,d)};
+  el.querySelectorAll("[data-mkst-plus]").forEach(b=>b.onclick=async()=>{const f=nadji(b.dataset.mkstPlus);if(!f)return;b.disabled=true;await mkPlusKalup(el,f)});
   el.querySelectorAll("[data-mkst-upisi]").forEach(b=>b.onclick=()=>upisi(b.dataset.mkstUpisi));
   el.querySelectorAll("[data-mkst-in]").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")upisi(i.dataset.mkstIn)});
   el.querySelectorAll("[data-mkst-pos]").forEach(b=>b.onclick=async()=>{const f=nadji(b.dataset.mkstPos);if(!f)return;b.disabled=true;await mkPosalji(mkT(f.tip),f)});
@@ -327,6 +329,13 @@ function mkStampa(el){const F=S.mk.fajlovi||[],NS=F.filter(f=>f.status==="na_sta
 
 /* ↩ NAZAD i ⚡ HITNO (14.12.2026 Vladimir): u laser se upisuje kratak fajl samo sa tim kalupom/brojevima;
    kad se odštampa, „Nastavi“ vraća u laser OSTATAK fajla (od prvog neodštampanog broja) – laser kreće od prve strane i nastavlja gde je stao */
+/* 14.12.2026 Vladimir: „ti automatski zapamti koji je zadnji broj odštampan i koji je kalup po redu“ – EzCAD ne javlja nazad, pa svaki kalup = klik „+1“ ili glas ŠTAMPA */
+async function mkStNapred(el,t,f,d){const b=f.brojevi||[];
+  if(!mkRadnik()){alert("Prvo gore upišite ko štampa (ime radnika).");return}
+  {const pre=Math.min(b.length,Math.max(0,num(f.stampanoDo)));if(d!==pre)await mkRlUpis(t,f,d-pre)}
+  try{const v=new Date().toISOString();await db.doc("markiceFajlovi/"+f.id).update({stampanoDo:d,stampanoVreme:v,stampanoKo:mkRadnik()||S.me||""});f.stampanoDo=d;f.stampanoVreme=v;
+    const kb=mkKb(t);toast("✓ Kalup "+Math.ceil(d/kb)+" od "+Math.ceil(b.length/kb)+" · poslednji "+(d?mkBrPrik(t,b[d-1]):"–"));mkStampa(el);if(d===b.length&&b.length)await mkOdstampaj(t,f)}catch(e){toast("Nije sačuvano: "+(e.message||e))}}
+async function mkPlusKalup(el,f){const t=mkT(f.tip),b=f.brojevi||[],d=Math.min(b.length,Math.max(0,num(f.stampanoDo)));if(d>=b.length)return;await mkStNapred(el,t,f,Math.min(b.length,d+mkKb(t)))}
 const MK_HITNO=false; /* 14.12.2026 Vladimir: HITNO za sada ne – „idemo regularno“; kod ostaje spreman */
 const mkKb=t=>Math.max(1,Math.round((t.po||1)/(t.ponovi||1)));
 const mkMojNS=()=>{const N=(S.mk.fajlovi||[]).filter(f=>f.status==="na_stampi");return N.find(f=>f.naStampiLaser===mkLaser())||N[0]};
@@ -393,7 +402,7 @@ function mkGlasStart(el){const st=document.getElementById("mkGlasSt"),SR=window.
 function mkGlasKomanda(k){const el=S.mkGlasEl||$("#mkSad"),f=mkMojNS();
   if(k==="odustani"){mkDlgZatvori();return}
   if(k==="stampa"){if(S.mkDlgSalji){S.mkDlgSalji();return}if(f&&f.umetak){mkUmetakKraj(el,mkT(f.tip),f,true);return}
-    if(f){const t=mkT(f.tip),b=f.brojevi||[],d=Math.min(b.length,Math.max(0,num(f.stampanoDo)));toast("🖨 "+t.naziv+": sledeći "+(d<b.length?mkBrPrik(t,b[d]):"–")+" · još "+(b.length-d)+" br.")}else toast("Ništa nije na štampi.");return}
+    if(f){if(S.mkGlasZadnje&&Date.now()-S.mkGlasZadnje<4000){toast("Već upisano – sačekajte sledeći kalup.");return}S.mkGlasZadnje=Date.now();mkPlusKalup(el,f)}else toast("Ništa nije na štampi.");return}
   if(!f){toast("Ništa nije na štampi.");return}
   if(k==="nazad")mkNazadDlg(el,mkT(f.tip),f);else if(k==="hitno")mkHitnoDlg(el,mkT(f.tip),f)}
 
