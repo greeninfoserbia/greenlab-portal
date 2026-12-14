@@ -235,6 +235,17 @@ function mkStampa(el){const F=S.mk.fajlovi||[],NS=F.filter(f=>f.status==="na_sta
      +'<div><div '+lab+'>Prvi broj</div><div '+big+'>'+esc(b.length?mkBrPrik(t,b[0]):"–")+'</div></div>'
      +'<div><div '+lab+'>Poslednji broj</div><div '+big+'>'+esc(b.length?mkBrPrik(t,b[b.length-1]):"–")+'</div></div>'
      +'<div><div '+lab+'>Brojeva / markica</div><div '+big+'>'+mkBr(b.length)+' / '+mkBr(mkKom(t,f))+'</div></div></div>'
+     +(()=>{const n=b.length,d=Math.min(n,Math.max(0,num(f.stampanoDo))),mp=t.mpb||t.ponovi||1,pr=n?Math.round(d/n*100):0;
+       return '<div style="margin-top:18px;border:2px solid #111;border-radius:12px;padding:14px 18px;background:#f6f8f6">'
+        +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 28px;align-items:end">'
+        +'<div><div '+lab+'>Odštampano</div><div '+big.replace("#000","#0a7a3a")+'>'+mkBr(d)+' br. · '+mkBr(d*mp)+' kom.</div></div>'
+        +'<div><div '+lab+'>Još za štampu</div><div '+big.replace("#000","#c8102e")+'>'+mkBr(n-d)+' br. · '+mkBr((n-d)*mp)+' kom.</div></div>'
+        +'<div><div '+lab+'>Poslednji odštampan</div><div '+mid+'>'+(d?esc(mkBrPrik(t,b[d-1])):"–")+(d<n?'<br><span style="font-size:1.1rem;font-weight:400">sledeći: <b>'+esc(mkBrPrik(t,b[d]))+'</b></span>':"")+'</div></div></div>'
+        +'<div style="height:16px;background:#ddd;border-radius:8px;margin:12px 0 10px;overflow:hidden"><div style="height:100%;width:'+pr+'%;background:#0a7a3a"></div></div>'
+        +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-size:1.15rem;font-weight:700">Upiši poslednji odštampani broj ili koliko je brojeva gotovo:</span>'
+        +'<input data-mkst-in="'+esc(f.id)+'" inputmode="numeric" placeholder="npr. 7152601900 ili 85" style="font-size:1.4rem;padding:8px 12px;width:260px;border:2px solid #111;border-radius:8px">'
+        +'<button type="button" class="btn" data-mkst-upisi="'+esc(f.id)+'" style="font-size:1.2rem;padding:10px 20px;font-weight:700">Upiši</button>'
+        +(f.stampanoVreme?'<span style="font-size:1rem;color:#555">upisano '+esc(vr(f.stampanoVreme))+'</span>':"")+'</div></div>'})()
      +'<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:18px">'
      +'<button type="button" class="btn pri" data-mkst-odst="'+esc(f.id)+'" style="font-size:1.5rem;padding:14px 28px;font-weight:800">✓ ODŠTAMPANO – pošalji sledeći</button>'
      +'<button type="button" class="btn" data-mkst-sp="'+esc(f.id)+'" style="font-size:1.2rem;padding:14px 22px">'+(sp?"Sakrij spisak":"📋 Spisak brojeva")+'</button>'
@@ -249,6 +260,14 @@ function mkStampa(el){const F=S.mk.fajlovi||[],NS=F.filter(f=>f.status==="na_sta
   el.querySelectorAll("[data-mkst-odst]").forEach(b=>b.onclick=async()=>{const f=nadji(b.dataset.mkstOdst);if(!f)return;b.disabled=true;const ok=await mkOdstampaj(mkT(f.tip),f);if(!ok)b.disabled=false});
   el.querySelectorAll("[data-mkst-sp]").forEach(b=>b.onclick=()=>{S.mkStSp=S.mkStSp===b.dataset.mkstSp?null:b.dataset.mkstSp;mkStampa(el)});
   el.querySelectorAll("[data-mkst-pon]").forEach(b=>b.onclick=async()=>{const f=nadji(b.dataset.mkstPon);if(!f)return;const t=mkT(f.tip);try{const g=await mkPreuzmiXls(t,f.brojevi,t.fajl);toast(g==="folder"?"✓ Ponovo upisano: "+t.fajl:"✓ Preuzeto kao „"+t.fajl+"“")}catch(e){alert(e.message||e)}});
+  /* napredak: poslednji broj (7+ cifara, može sa RS/slovom) → redni broj u fajlu; kratak broj = koliko brojeva je gotovo */
+  const upisi=async id=>{const f=nadji(id);if(!f)return;const t=mkT(f.tip),b=f.brojevi||[],v=String(el.querySelector('[data-mkst-in="'+id+'"]').value||"").trim().toUpperCase().replace(/^RS/,"").replace(/\s/g,"");if(!v)return;
+    let d=-1;const cif=v.replace(/\D/g,"");
+    if(cif.length>=7){const i=b.findIndex(k=>String(k).toUpperCase().replace(/^RS/,"")===v||String(k).replace(/\D/g,"")===cif);if(i<0){alert("Broj "+v+" nije u ovom fajlu.\n\nProverite broj na markici.");return}d=i+1}
+    else{d=+cif;if(!(d>=0&&d<=b.length)){alert("U fajlu ima "+b.length+" brojeva – upišite broj od 0 do "+b.length+".");return}}
+    try{await db.doc("markiceFajlovi/"+id).update({stampanoDo:d,stampanoVreme:new Date().toISOString(),stampanoKo:S.me||""});f.stampanoDo=d;f.stampanoVreme=new Date().toISOString();toast("✓ Odštampano "+d+" od "+b.length);mkStampa(el)}catch(e){toast("Nije sačuvano: "+(e.message||e))}};
+  el.querySelectorAll("[data-mkst-upisi]").forEach(b=>b.onclick=()=>upisi(b.dataset.mkstUpisi));
+  el.querySelectorAll("[data-mkst-in]").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")upisi(i.dataset.mkstIn)});
   el.querySelectorAll("[data-mkst-pos]").forEach(b=>b.onclick=async()=>{const f=nadji(b.dataset.mkstPos);if(!f)return;b.disabled=true;await mkPosalji(mkT(f.tip),f)});
 }
 
