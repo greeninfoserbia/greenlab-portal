@@ -230,13 +230,35 @@ async function mkPosalji(t,f){let gde;try{gde=await mkPreuzmiXls(t,f.brojevi,t.f
   try{await db.doc("markiceFajlovi/"+f.id).update({status:"na_stampi",naStampiOd:new Date().toISOString(),naStampiKo:S.me||"",naStampiLaser:mkLaser()})}catch(e){toast("Nije sačuvano: "+(e.message||e))}
   await mkUcitaj(true);renderMarkice();toast(gde==="folder"?"✓ U laseru: "+f.ime:"✓ Preuzeto kao „"+t.fajl+"“ – premestite u C:\\MARKICE")}
 /* ilustracija kalupa: pozicije kao u tabeli za laser (D1–D2, M1–M4, S1–S6) sa brojevima koji su sledeći */
+/* 14.12.2026 Vladimir: kalup kao slika – markice poređane kao na laseru, sa onim što laser upisuje (iz tabele za laser); tačka kontrole uz kameru */
+const mkCrte=v=>{let h=0,o="";const z=String(v);for(let i=0;i<z.length*3+18;i++){h=(h*31+z.charCodeAt(i%z.length)+i)%997;o+='<i style="display:inline-block;height:100%;width:'+(1+h%3)+'px;margin-right:'+(1+(h>>2)%2)+'px;background:#111"></i>'}return o};
+/* goveda (D): prava markica po slici iz ZA CLAUDE (20261203_122551.jpg) – ženska: rupa, MPŠV, RS+6 cifara, krupno 4 cifre; muška: dugme, isto + barkod */
+function mkGovSvg(pol,muska,poz){const B=String(pol.BAR||"");let x=22,h=7,bar="";if(muska)for(let i=0;x<178;i++){h=(h*37+B.charCodeAt(i%Math.max(1,B.length))+i)%101;const w=1+h%3;if(i%2===0)bar+='<rect x="'+x+'" y="157" width="'+w+'" height="22" fill="#2a2a12"/>';x+=w+(1+(h>>3)%2)}
+  return '<svg viewBox="0 0 200 236" style="width:100%;max-width:240px;display:block;margin:0 auto" role="img" aria-label="'+(muska?"muška":"ženska")+' markica '+esc(pol.CEO||"")+'">'
+   +'<path d="M62,96 L62,42 Q62,6 100,6 Q138,6 138,42 L138,96 Q190,96 193,122 L193,222 Q193,232 183,232 L17,232 Q7,232 7,222 L7,122 Q10,96 68,96 Z" fill="#f2df1c" stroke="#9a8a00" stroke-width="2"/>'
+   +(muska?'<circle cx="100" cy="40" r="20" fill="#e6d10e" stroke="#9a8a00" stroke-width="2"/><circle cx="100" cy="36" r="11" fill="#f2df1c" stroke="#9a8a00" stroke-width="1.5"/>':'<circle cx="100" cy="42" r="7" fill="#6b5f00"/>')
+   +'<text x="100" y="'+(muska?120:126)+'" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="19" fill="#2a2a12">MPŠV</text>'
+   +'<text x="100" y="'+(muska?152:162)+'" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="'+(muska?31:33)+'" fill="#2a2a12">'+esc(String(pol.DRZ||"RS")+(pol["6"]||""))+'</text>'+bar
+   +'<text x="100" y="'+(muska?226:224)+'" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="'+(muska?50:64)+'" fill="#2a2a12">'+esc(pol["4"]||"")+'</text>'
+   +'<text x="10" y="112" font-family="Arial" font-weight="700" font-size="12" fill="#0a5a2a">'+poz+'</text></svg>'}
+function mkMarkica(t,poz,k,i){if(k&&t.pref==="D"){const z=mkRazdvoji(t,k),V=t.vr(z.b,z.s),pol={};t.kol.forEach((c,j)=>pol[c]=V[j]);
+    return '<div style="text-align:center">'+mkGovSvg(pol,(i||0)%2===1,poz)+'<div style="color:#fff;font-size:.95rem;margin-top:2px">'+((i||0)%2===1?"muška (dugme)":"ženska (rupa)")+'</div></div>'}
+  if(!k)return '<div style="border:2px dashed #aaa;border-radius:18px;min-height:150px;display:flex;align-items:center;justify-content:center;color:#888;font-size:1.1rem;background:#f4f4f4">'+poz+'<br>prazno</div>';
+  const z=mkRazdvoji(t,k),V=t.vr(z.b,z.s),K=t.kol,pol={};K.forEach((c,i)=>pol[c]=V[i]);
+  const bela=t.id==="svinje_bele",boja=bela?"#ffffff":"#f5d90a",ok=t.sel&&t.sel.samoSlova;
+  const sit=K.filter(c=>!["4","BAR","SLOVO","CEO","DRZ"].includes(c)).map(c=>pol[c]).filter(x=>x&&String(x).trim());
+  return '<div style="position:relative;border:2px solid #333;border-radius:'+(ok?"50%":"18px 18px 26px 26px")+';background:'+boja+';padding:12px 10px 10px;text-align:center;min-height:150px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.08)">'
+   +'<div style="position:absolute;top:6px;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #333"></div>'
+   +'<div style="display:flex;justify-content:space-between;font-size:.85rem;font-weight:800;color:#0a5a2a;margin-top:8px"><span>'+poz+'</span>'+(pol.DRZ?'<span style="color:#000;font-size:1rem">'+esc(pol.DRZ)+'</span>':'')+(pol.SLOVO?'<span style="color:#000;font-size:1.2rem;border:2px solid #000;border-radius:6px;padding:0 6px">'+esc(pol.SLOVO)+'</span>':'')+'</div>'
+   +(sit.length?'<div style="font-size:clamp(.9rem,1.2vw,1.15rem);font-weight:700;font-family:Arial,sans-serif;margin-top:4px">'+sit.map(esc).join(" ")+'</div>':'')
+   +(pol["4"]?'<div style="font-size:clamp(1.6rem,2.6vw,2.4rem);font-weight:900;font-family:Arial,sans-serif;line-height:1.05;letter-spacing:.04em">'+esc(pol["4"])+'</div>':'')
+   +(pol.BAR?'<div style="height:30px;margin:6px auto 0;display:flex;justify-content:center;overflow:hidden;max-width:96%">'+mkCrte(pol.BAR)+'</div><div style="font-size:.72rem;font-family:monospace">'+esc(pol.BAR)+'</div>':'')
+   +(pol.CEO&&pol.CEO!==pol.BAR?'<div style="font-size:.8rem;font-weight:700;margin-top:2px">'+esc(pol.CEO)+'</div>':'')+'</div>'}
 function mkKalup(t,f){const b=f.brojevi||[],d=Math.min(b.length,Math.max(0,num(f.stampanoDo)));if(d>=b.length)return"";const pon=t.ponovi||1,mp=t.mpb||1,po=t.po||1;
   const P=[];for(let i=0;i<po;i++){const k=b[d+Math.floor(i/pon)];P.push([t.pref+(i+1),k])}
-  const kol=Math.min(po,po===6?3:4);
-  return '<div style="margin-top:16px;border:3px dashed #555;border-radius:14px;padding:12px 14px;background:#fafafa"><div style="font-size:1.15rem;font-weight:800;margin-bottom:8px">🧩 KALUP – sledeće na laseru'+(mp>1?' <span style="font-weight:400">(svaki broj ×'+mp+': gornja i donja ploča)</span>':"")+'</div>'
-   +'<div style="display:grid;grid-template-columns:repeat('+kol+',minmax(0,1fr));gap:10px">'
-   +P.map(([poz,k])=>'<div style="border:2px solid #111;border-radius:12px;background:'+(k?"#fff":"#eee")+';padding:10px 8px;text-align:center;min-height:86px"><div style="font-size:.95rem;font-weight:800;color:#0a7a3a">'+poz+'</div>'
-     +(k?'<div style="font-size:clamp(1rem,1.4vw,1.35rem);font-weight:800;white-space:nowrap">'+esc(mkBrPrik(t,k))+'</div>':'<div style="color:#888;font-size:1rem">prazno</div>')+'</div>').join("")+'</div></div>'}
+  const kol=t.pref==="D"?2:Math.min(po,po===6?3:po===9?5:4),kb=mkKb(t),kn=Math.floor(d/kb)+1;
+  return '<div style="margin-top:16px;border:3px solid #555;border-radius:14px;padding:12px 14px;background:#5b6168"><div style="font-size:1.2rem;font-weight:800;margin-bottom:10px;color:#fff">🧩 KALUP BR. '+mkBr(kn)+' – SLEDEĆE NA LASERU <span style="font-weight:400;font-size:1rem">· uporedite sa kamerom'+(mp>1?' · svaki broj ×'+mp+' (gornja i donja ploča)':"")+'</span></div>'
+   +'<div style="display:grid;grid-template-columns:repeat('+kol+',minmax(0,1fr));gap:12px">'+P.map(([poz,k],i)=>mkMarkica(t,poz,k,i)).join("")+'</div></div>'}
 function mkKamStop(){try{if(window.__mkKS)window.__mkKS.getTracks().forEach(t=>t.stop())}catch(e){}window.__mkKS=null}
 async function mkKamStart(){const v=document.getElementById("mkKamV"),p=document.getElementById("mkKamP"),sel=document.getElementById("mkKamSel");if(!v)return;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){p.textContent="Ovaj pregledač ne podržava kameru.";return}
