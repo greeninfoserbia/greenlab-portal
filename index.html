@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797418340"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797418650"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab App</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111"><link rel="apple-touch-icon" href="porudzbenica/ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,6 +52,10 @@ h2.cap::before{display:none}
 .lnk code{font-family:Consolas,monospace;font-size:.82rem;word-break:break-all}.lnk .kp{font:inherit;font-size:.72rem;border:1px solid #ccc;background:#fff;border-radius:6px;padding:3px 8px;cursor:pointer;white-space:nowrap}
 .lnk .kp:hover{border-color:var(--red);color:var(--red)}.lnk .gr td{padding-top:10px;font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);border-bottom:1px solid var(--ink)}
 @media(max-width:560px){.lnk td:first-child{white-space:normal}}
+.lnk-ov{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}.lnk-ov .lnk{margin:0;width:100%;max-width:820px}
+.lnk-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}.lnk-h h2.cap{margin:0;flex:1}.lnk-b{font:inherit;font-size:.8rem;border:1px solid #ccc;background:#fff;border-radius:8px;padding:5px 12px;cursor:pointer;white-space:nowrap}.lnk-b:hover{border-color:var(--red);color:var(--red)}.lnk-naz{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}.lnk-naz:hover{color:#fff;opacity:.9}
+#lnk .kv{display:none;margin:0;border:0;padding:0;max-width:none;box-shadow:none}#lnk[data-f="prava"] .kv{display:block}#lnk[data-f="prava"] .kv>h2.cap{display:none}.lnk-mt td{white-space:nowrap}.lnk-mt td:nth-child(2){color:#000}.lnk-pz{font-size:.8rem;background:#fff7ed;border:1px solid #fdba74;border-radius:8px;padding:8px 10px;margin:0 0 8px;color:#000}.lnk-ov .lnk{overflow-x:auto}
+.lnk-f{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.lnk-fo{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;color:#000}.lnk-fo:hover{border-color:var(--red);box-shadow:0 6px 18px rgba(0,0,0,.07)}.lnk-fi{font-size:1.6rem}.lnk-fo b{font-size:.92rem}.lnk-fo small{color:var(--mut);font-size:.75rem}
 .kv{margin-top:26px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px}
 .kv .os{border-top:1px solid #eee;padding:10px 0}.kv .os:first-of-type{border-top:0}.kv .ime{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
 .kv .ime b{font-size:.95rem}.kv .ime small{color:var(--mut);font-size:.76rem}.kv .st{font-size:.72rem;padding:1px 8px;border-radius:999px;background:#f1f1f0}.kv .st.pr{background:var(--red2);color:var(--red)}
@@ -78,8 +82,8 @@ h2.cap::before{display:none}
 <section id="gleS" hidden style="margin:0 0 26px"></section>
 <h2 class="cap" style="margin-bottom:12px">Moduli</h2>
 <div class="grid" id="tiles"></div>
-<section class="kv" id="kv" hidden><h2 class="cap">👥 Ko šta vidi u Kretanju robe</h2><p style="margin:6px 0 4px;color:var(--mut);font-size:.8rem">Čekirajte kartice koje osoba vidi. Čuva se odmah, a važi kad ta osoba sledeći put otvori ili osveži aplikaciju. Statistika, Komercijalisti i Podešavanja su uvek samo vaši; Poslovna baza takođe.</p><div id="kvL"></div></section>
-<section class="lnk" id="lnk" hidden><h2 class="cap">🔗 Važni linkovi</h2><table id="lnkT"></table></section>
+
+<div class="lnk-ov" id="lnk" hidden><section class="lnk"><div class="lnk-h"><button type="button" class="lnk-b lnk-naz" id="lnkNaz" hidden>‹ Nazad</button><h2 class="cap" id="lnkNas">🔗 Važni linkovi</h2><button type="button" class="lnk-b" id="lnkX">✕ Zatvori</button></div><div class="lnk-f" id="lnkF"></div><table id="lnkT"></table><div id="lnkM" hidden></div><section class="kv" id="kv" hidden><h2 class="cap">👥 Ko šta vidi u Kretanju robe</h2><p style="margin:6px 0 4px;color:var(--mut);font-size:.8rem">Čekirajte kartice koje osoba vidi. Čuva se odmah, a važi kad ta osoba sledeći put otvori ili osveži aplikaciju. Statistika, Komercijalisti i Podešavanja su uvek samo vaši; Poslovna baza takođe.</p><div id="kvL"></div></section></section></div>
 <p class="foot">GREENLAB DOO · SEDIŠTE KRALJEVO (ŽIČA 53) · PREDSTAVNIŠTVO BEOGRAD, PRERADOVIĆEVA 4</p>
 </main></div>
 <script src="brend.js"></script>
@@ -97,11 +101,12 @@ h2.cap::before{display:none}
 firebase.initializeApp({apiKey:"AIzaSyDjWv7luSD_DvKiKS-DXdWQ8Q0rj7gB0K8",authDomain:"greenlab-porudzbenica.firebaseapp.com",projectId:"greenlab-porudzbenica",storageBucket:"greenlab-porudzbenica.firebasestorage.app",messagingSenderId:"880740970339",appId:"1:880740970339:web:ac89061c2b7d304c736d56"});
 const auth=firebase.auth(),db=firebase.firestore();
 const $=s=>document.querySelector(s);
-const ICO={chart:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',list:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.5"/><circle cx="4" cy="12" r="1.5"/><circle cx="4" cy="18" r="1.5"/></svg>',calc:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v4"/></svg>',box:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>'};
+const ICO={link:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',chart:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',list:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.5"/><circle cx="4" cy="12" r="1.5"/><circle cx="4" cy="18" r="1.5"/></svg>',calc:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v4"/></svg>',box:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>'};
 const MODULI=[
  {id:"poslovna",naziv:"Poslovna baza",opis:"Unos podataka (računi, izvodi, SWIFT, KUF, KIF, promet, lager) sa podsetnikom šta fali, mesečni obračun i analiza poslovanja. PDF jednim klikom.",href:"poslovna/",ico:"chart",samoAdmin:true},
  {id:"kalkulacije",naziv:"Kalkulacije",opis:"Kalkulacije uvoza (nabavna cena, kurs, zavisni troškovi, cena koštanja i dobit po dozi) i plate zaposlenih.",href:"kalkulacije/",ico:"calc",samoAdmin:true},
  {id:"porudzbenica",naziv:"Kretanje robe",opis:"Pozivi, porudžbine, isporuke, paking lista, dostave po linijama, gotovina, markice i lager robe.",href:"porudzbenica/",ico:"list"},
+ {id:"linkovi",naziv:"Važni linkovi",opis:"Svi linkovi i folderi na jednom mestu, razvrstani po folderima: aplikacije, prava pristupa, mejlovi, baza podataka, Claude, kod, folderi na računaru.",href:"#linkovi",ico:"link",samoAdmin:true},
 ];
 const err=c=>({"auth/invalid-credential":"Pogrešan mejl ili šifra.","auth/too-many-requests":"Previše pokušaja. Sačekajte par minuta.","auth/network-request-failed":"Nema interneta."}[c]||"Prijava nije uspela ("+c+").");
 $("#lf").addEventListener("submit",async e=>{e.preventDefault();$("#msg").textContent="";try{await auth.signInWithEmailAndPassword($("#lm").value.trim(),$("#lp").value)}catch(x){$("#msg").textContent=err(x.code)}});
@@ -139,13 +144,36 @@ const LINKOVI=[["Aplikacije"],
  ["Originali dokumenata",null,"C:\\GREENLAB APP"],
  ["Fajlovi za Claude",null,"C:\\Claude\\Greenlab_Vladimir\\Greenlab_Vladimir\\ZA CLAUDE (prečica na Desktopu)"],
  ["Program za markice",null,"Desktop\\GREENLAB PROGRAM MARKICE"]];
-function linkovi(){const T=$("#lnkT");T.innerHTML="";LINKOVI.forEach(([n,u,o])=>{const tr=document.createElement("tr");
+function linkovi(G){const T=$("#lnkT");T.innerHTML="";(G||LINKOVI).forEach(([n,u,o])=>{const tr=document.createElement("tr");
   if(u===undefined){tr.className="gr";const td=document.createElement("td");td.colSpan=3;td.textContent=n;tr.append(td);T.append(tr);return}
   const a=document.createElement("td");a.textContent=n;const b=document.createElement("td"),c=document.createElement("td");c.style.width="1%";const txt=u||o;
   if(u){const l=document.createElement("a");l.href=u;if(/^https?:/.test(u))l.target="_blank";l.rel="noopener";l.textContent=u.replace(/^https:\/\//,"");b.append(l);if(o){const sm=document.createElement("div");sm.style.cssText="color:var(--mut);font-size:.74rem;margin-top:2px";sm.textContent=o;b.append(sm)}}
   else{const cd=document.createElement("code");cd.textContent=o;b.append(cd)}
   const k=document.createElement("button");k.className="kp";k.type="button";k.textContent="Kopiraj";k.addEventListener("click",async()=>{const v=u||o.replace(/ \(.*\)$/,"");try{await navigator.clipboard.writeText(v);k.textContent="✓ Kopirano"}catch(e){prompt("Kopirajte:",v)}setTimeout(()=>k.textContent="Kopiraj",1800)});c.append(k);
-  tr.append(a,b,c);T.append(tr)});$("#lnk").hidden=false}
+  tr.append(a,b,c);T.append(tr)})}
+/* 🔗 Važni linkovi kao kartica sa folderima (16.12.2026) */
+const LNK_IKO={"Prava pristupa":"👥","Mejlovi i lozinke":"✉️","Aplikacije":"📱","Baza podataka (Firebase)":"🗄️","Claude":"🤖","Kod i objavljivanje":"💻","Folderi na računaru":"📁"};
+function lnkGrupe(){const G=[];G.push({n:"Prava pristupa",sp:"prava"},{n:"Mejlovi i lozinke",sp:"mejl"});LINKOVI.forEach(r=>{if(r.length===1)G.push({n:r[0],L:[]});else if(G.length)G[G.length-1].L.push(r)});const sp=G.splice(0,2);G.splice(1,0,...sp);return G}
+function lnkMeni(){$("#lnk").hidden=false;document.body.style.overflow="hidden";$("#lnkNaz").hidden=true;$("#lnkNas").textContent="🔗 Važni linkovi";$("#lnkT").innerHTML="";$("#lnk").dataset.f="";$("#lnkM").hidden=true;const F=$("#lnkF");F.innerHTML="";F.hidden=false;
+ lnkGrupe().forEach(g=>{const b=document.createElement("button");b.type="button";b.className="lnk-fo";b.innerHTML='<span class="lnk-fi">'+(LNK_IKO[g.n]||"📁")+'</span>';const t=document.createElement("b");t.textContent=g.n;const m=document.createElement("small");m.textContent=g.sp==="prava"?"koje kartice ko vidi":g.sp==="mejl"?"svi naši nalozi":g.L.length+(g.L.length===1?" link":g.L.length<5?" linka":" linkova");b.append(t,m);b.addEventListener("click",()=>lnkFolder(g));F.append(b)})}
+function lnkFolder(g){$("#lnkF").hidden=true;$("#lnkNaz").hidden=false;$("#lnkNas").textContent=(LNK_IKO[g.n]||"📁")+" "+g.n;$("#lnk").dataset.f=g.sp||"";if(g.sp==="mejl")return lnkMejlovi();if(g.sp==="prava")return;linkovi(g.L)}
+/* ✉️ svi naši mejl nalozi – iz baze pristupa i kartice Komercijalisti (klijenti nisu tu). Lozinke se NE čuvaju u programu. */
+async function lnkMejlovi(){const M=$("#lnkM");M.hidden=false;M.innerHTML='<p style="color:var(--mut)">Učitavam…</p>';const N={};
+ const dod=(m,ime,izv)=>{m=String(m||"").trim().toLowerCase();if(!m||!m.includes("@"))return;const x=N[m]||(N[m]={m:m,ime:new Set(),izv:new Set(),pr:false});if(ime)x.ime.add(ime);if(izv)x.izv.add(izv)};
+ try{const [s,k]=await Promise.all([db.collection("dozvoljeni").get(),db.doc("podesavanja/komercijalisti").get()]);
+  s.docs.forEach(d=>{const z=d.data();if(z.uloga==="klijent")return;dod(d.id,z.ime||z.IME,z.uloga==="admin"?"administrator":"");N[d.id.toLowerCase()].pr=true});
+  (k.exists?(k.data().lista||[]):[]).forEach(p=>{const ime=[p.prezime,p.ime].filter(Boolean).join(" ")||p.naziv||"";["pristupMejl","mejl1","mejl2","gmail"].forEach(f=>dod(p[f],ime))})}
+ catch(e){M.innerHTML='<p style="color:var(--red)">Spisak nije učitan ('+(e.code||"greška")+').</p>';return}
+ const R=Object.values(N).sort((a,b)=>([...a.ime][0]||a.m).localeCompare([...b.ime][0]||b.m,"sr"));
+ const t=document.createElement("table");t.className="lnk-mt";t.innerHTML='<tr class="gr"><td>Osoba / nalog</td><td>Mejl</td><td>Prijava u aplikaciju</td><td></td></tr>';
+ R.forEach(x=>{const tr=document.createElement("tr");const a=document.createElement("td");a.textContent=[...x.ime].join(" · ")||"–";const b=document.createElement("td");b.textContent=x.m;const c=document.createElement("td");c.textContent=x.pr?("✓ ima pristup"+(x.izv.size?" ("+[...x.izv].join(", ")+")":"")):"nema";if(!x.pr)c.style.color="var(--mut)";
+  const d=document.createElement("td");d.style.width="1%";const k=document.createElement("button");k.className="kp";k.type="button";k.textContent="Kopiraj";k.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(x.m);k.textContent="✓ Kopirano"}catch(e){prompt("Kopirajte:",x.m)}setTimeout(()=>k.textContent="Kopiraj",1800)});d.append(k);tr.append(a,b,c,d);t.append(tr)});
+ M.innerHTML='<p class="lnk-pz"><b>Lozinke se ne čuvaju u programu</b> – ni baza ne zna lozinke (čuva ih Google šifrovano). Ko zaboravi lozinku: na prijavi upiše mejl i klikne „Zaboravljena šifra“, ili je promenite u Firebase → <a href="'+FB+'authentication/users" target="_blank" rel="noopener">Korisnici i lozinke</a>.</p>';M.append(t)}
+function lnkZatvori(){$("#lnk").hidden=true;document.body.style.overflow=""}
+$("#lnkX").addEventListener("click",lnkZatvori);$("#lnkNaz").addEventListener("click",lnkMeni);
+$("#lnk").addEventListener("click",e=>{if(e.target.id==="lnk")lnkZatvori()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#lnk").hidden)lnkZatvori()});
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href="#linkovi"]');if(a){e.preventDefault();lnkMeni()}});
 /* 👥 Ko šta vidi – kartice Kretanja robe po osobi (samo administrator, 8.12.2026) */
 const KARTICE=[["porudzbine","Prijem (porudžbine)"],["utovar","Linija i Ruta"],["klijenti","Klijenti"],["poruke","Poruke"],["beleske","Notes"],["uputstva","Uputstva"],["cenovnik","Cenovnik"],["bikovi","HB / ID bikovi"],["novac","Novac"],["problemi","Problemi i pregled"],["lager","Lager"],["interno","Interno"],["markice","Markice"],["radnilist","Radni list"],["brojevi","Brojevi"]];
 const POD_KOM=["porudzbine","utovar","klijenti","beleske","uputstva","cenovnik","interno","bikovi","poruke"],POD_OFF=["porudzbine","radnilist","klijenti","uputstva","cenovnik","brojevi","markice"];
@@ -170,4 +198,4 @@ async function koVidi(){const L=$("#kvL");L.innerHTML='<p style="color:var(--mut
   vr.addEventListener("click",()=>{cur=null;sacuvaj(null)});
   if(x.nema){st.className="st pr";st.textContent="Nema pristup – dajte ga u Kretanje robe → Komercijalisti";h.append(b,sm,st);box.append(h);L.append(box);return}
   h.append(b,sm,st,ok,vr);box.append(h,ch);L.append(box);crtaj()})}
-</script><script src="zajednicko/gl-eksterni.js?v=1797418340"></script><script src="zajednicko/gl-prisustvo.js?v=1797418340"></script><script src="zajednicko/gl-osvezi.js?v=1797418340"></script></body></html>
+</script><script src="zajednicko/gl-eksterni.js?v=1797418650"></script><script src="zajednicko/gl-prisustvo.js?v=1797418650"></script><script src="zajednicko/gl-osvezi.js?v=1797418650"></script></body></html>
