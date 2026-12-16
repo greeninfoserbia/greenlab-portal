@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797423896"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797424364"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab App</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111"><link rel="apple-touch-icon" href="porudzbenica/ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,6 +41,8 @@ h1{font-family:Tahoma,Verdana,sans-serif;font-weight:400}
 h2.cap{font-weight:700;padding-bottom:5px;border-bottom:1px solid var(--ink);display:block}
 h2.cap::before{display:none}
 .tile h2{font-weight:700;font-size:.98rem;padding-bottom:4px;border-bottom:2px solid var(--red);align-self:flex-start}[hidden]{display:none!important}
+/* početna: moduli gore i sabijeni (16.12.2026) */
+.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.tile{display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto 1fr auto;column-gap:10px;row-gap:4px;padding:12px 14px;min-height:0;border-radius:10px}.tile .ico{grid-row:1/4;width:36px;height:36px;border-radius:8px}.tile .ico svg{width:18px;height:18px}.tile h2{font-size:.92rem;padding-bottom:2px}.tile p{font-size:.76rem;line-height:1.35}.tile .tag{font-size:.58rem;padding:2px 7px;justify-self:start}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:2px;position:relative;overflow:hidden}
 .stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
@@ -78,10 +80,9 @@ h2.cap::before{display:none}
 <div id="app" hidden>
 <div class="top"><div class="wrap"><span class="logo">Greenlab<i></i></span><span class="slogan" data-slogan></span><a class="btn" id="glClaude" hidden href="vscode://anthropic.claude-code/open" title="Otvara razgovor sa Claude-om (VS Code na ovom računaru)" style="min-height:34px;padding:6px 12px;text-decoration:none;display:inline-flex;align-items:center">🤖 Claude</a><button class="btn gl-inst" type="button" hidden style="min-height:34px;padding:6px 12px">⬇ Instaliraj</button><span class="who" id="who"></span><button class="btn" id="out">Odjavi se</button></div></div>
 <main class="wrap">
-<section id="glpS" hidden style="margin:0 0 26px"><h2 class="cap" style="margin-bottom:10px">🟢 Ko je sada u aplikaciji</h2><div id="glpU"></div></section>
-<section id="gleS" hidden style="margin:0 0 26px"></section>
-<h2 class="cap" style="margin-bottom:12px">Moduli</h2>
 <div class="grid" id="tiles"></div>
+<section id="glpS" hidden style="margin:18px 0 14px"><h2 class="cap" style="margin-bottom:10px">🟢 Ko je sada u aplikaciji</h2><div id="glpU"></div></section>
+<section id="gleS" hidden style="margin:0 0 14px"></section>
 
 <div class="lnk-ov" id="lnk" hidden><section class="lnk"><div class="lnk-h"><button type="button" class="lnk-b lnk-naz" id="lnkNaz" hidden>‹ Nazad</button><h2 class="cap" id="lnkNas">🔗 Važni linkovi</h2><button type="button" class="lnk-b" id="lnkX">✕ Zatvori</button></div><div class="lnk-f" id="lnkF"></div><table id="lnkT"></table><div id="lnkM" hidden></div><section class="kv" id="kv" hidden><h2 class="cap">👥 Ko šta vidi u Kretanju robe</h2><p style="margin:6px 0 4px;color:var(--mut);font-size:.8rem">Čekirajte kartice koje osoba vidi. Čuva se odmah, a važi kad ta osoba sledeći put otvori ili osveži aplikaciju. Statistika, Komercijalisti i Podešavanja su uvek samo vaši; Poslovna baza takođe.</p><div id="kvL"></div></section></section></div>
 <p class="foot">GREENLAB DOO · SEDIŠTE KRALJEVO (ŽIČA 53) · PREDSTAVNIŠTVO BEOGRAD, PRERADOVIĆEVA 4</p>
@@ -199,4 +200,4 @@ async function koVidi(){const L=$("#kvL");L.innerHTML='<p style="color:var(--mut
   vr.addEventListener("click",()=>{cur=null;sacuvaj(null)});
   if(x.nema){st.className="st pr";st.textContent="Nema pristup – dajte ga u Kretanje robe → Komercijalisti";h.append(b,sm,st);box.append(h);L.append(box);return}
   h.append(b,sm,st,ok,vr);box.append(h,ch);L.append(box);crtaj()})}
-</script><script src="zajednicko/gl-eksterni.js?v=1797423896"></script><script src="zajednicko/gl-prisustvo.js?v=1797423896"></script><script src="zajednicko/gl-osvezi.js?v=1797423896"></script></body></html>
+</script><script src="zajednicko/gl-eksterni.js?v=1797424364"></script><script src="zajednicko/gl-prisustvo.js?v=1797424364"></script><script src="zajednicko/gl-osvezi.js?v=1797424364"></script></body></html>

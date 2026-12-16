@@ -15,8 +15,8 @@ const mb=b=>(b/1048576).toFixed(1).replace(".",",")+" MB";
 const fmt=t=>{const d=new Date(t),p=n=>String(n).padStart(2,"0");return p(d.getDate())+"."+p(d.getMonth()+1)+"."+d.getFullYear()+" u "+p(d.getHours())+":"+p(d.getMinutes())};
 
 const st=document.createElement("style");st.textContent=`
-.gle{background:#fff;border:1px solid #e5e5e3;border-radius:12px;padding:14px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-.gle .t{flex:1;min-width:220px}.gle .t b{display:block;font-size:.95rem}.gle .t small{color:#6b6b6b;font-size:.8rem;display:block;margin-top:2px}
+.gle{background:#fff;border:1px solid #e5e5e3;border-radius:10px;padding:8px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.gle .t{flex:1;min-width:200px}.gle .op{max-width:330px;font-size:.68rem;line-height:1.3;color:#6b6b6b;text-align:right}.gle .t b{display:block;font-size:.88rem}.gle .t small{color:#6b6b6b;font-size:.8rem;display:block;margin-top:2px}
 .gle .pr{height:6px;background:#eee;border-radius:3px;overflow:hidden;margin-top:6px}.gle .pr span{display:block;height:100%;background:#16a34a;width:0;transition:width .2s}
 .gle .ok{color:#16a34a}.gle .err{color:#c8102e}.gle .mn{font:inherit;font-size:.75rem;border:0;background:none;text-decoration:underline;color:#555;cursor:pointer;padding:2px}
 `;document.head.appendChild(st);
@@ -56,7 +56,7 @@ async function kreni(nov){if(radi)return;radi=true;const b=el.querySelector(".kp
   finally{radi=false;b.disabled=false}}
 function postavi(kontejner){if(!kontejner)return;el=kontejner;
   if(!window.showDirectoryPicker){el.innerHTML='<div class="gle"><div class="t"><b>💾 Kopija na eksterni disk</b><small>Radi samo na računaru, u Chrome-u ili Edge-u.</small></div></div>';return}
-  el.innerHTML='<div class="gle"><div class="t"><b>💾 Kopija na eksterni disk</b><small>Ceo C:\\GREENLAB APP: dokumenti, kopije baze (svako veče u 22:00) i arhitektura. Kopiraju se samo novi i promenjeni fajlovi.</small><small class="st">'+osnovno()+'</small><div class="pr" hidden><span></span></div></div><div style="display:grid;gap:4px;justify-items:end"><button class="btn pri kp" type="button">💾 Kopiraj podatke na eksterni disk</button><button class="mn" type="button">izaberi drugi disk / folder</button></div></div>';
+  el.innerHTML='<div class="gle"><div class="t"><b>💾 Kopija na eksterni disk</b><small class="st">'+osnovno()+'</small><div class="pr" hidden><span></span></div></div><small class="op">Ceo C:\\GREENLAB APP: dokumenti, kopije baze (svako veče u 22:00) i arhitektura. Kopiraju se samo novi i promenjeni fajlovi.</small><div style="display:grid;gap:2px;justify-items:end"><button class="btn pri kp" type="button" style="min-height:30px;padding:4px 12px;font-size:.8rem">💾 Kopiraj podatke</button><button class="mn" type="button">izaberi drugi disk / folder</button></div></div>';
   el.querySelector(".kp").onclick=()=>kreni(false);el.querySelector(".mn").onclick=()=>kreni(true)}
 window.GLEks={postavi};
 })();
