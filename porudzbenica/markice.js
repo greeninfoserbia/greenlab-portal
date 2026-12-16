@@ -856,7 +856,7 @@ function mkSpremno(el){
     +'<span class="note" id="mkCekN">'+(CK.size?"čekirano: "+CK.size:"čekirajte red")+'</span>'
     +(A?'<span class="note" style="margin-left:auto">na redu: <b class="mk-mono">▶ '+esc(A.ime)+'</b> → štampa se kao <b class="mk-mono">'+esc(t.fajl)+'</b>'+(ns?' · na štampi od '+esc(mkVreme(A.naStampiOd)):"")+'</span>':"")
     +'</div></th></tr>';
-  let h=mkSegHtml(MK_TIPOVI.map(x=>[x.id,MK_KRATKO[x.id]+' ('+ce(x).length+(F.some(f=>f.tip===x.id&&f.status==="na_stampi")?' · ⎙':'')+')']),t.id,"mksp","mk-mali")
+  let h='<div style="margin:0 0 8px"><select data-mkspsel data-bez-trazi style="font:inherit;font-size:1rem;padding:5px 10px;border:1.5px solid #111;border-radius:8px;min-width:280px">'+MK_TIPOVI.map(x=>'<option value="'+x.id+'"'+(x.id===t.id?" selected":"")+'>'+esc(MK_KRATKO[x.id]+' ('+ce(x).length+(F.some(f=>f.tip===x.id&&f.status==="na_stampi")?' · na štampi':'')+')')+'</option>').join("")+'</select></div>' /* 16.12.2026 Vladimir: vrste kao padajući meni */
    +(t.kontingent&&L.some(f=>MK_STARO.test(f.ime))?'<div class="mk-msg warn">'+L.filter(f=>MK_STARO.test(f.ime)).length+' fajlova ima stari naziv (npr. '+esc(L.find(f=>MK_STARO.test(f.ime)).ime)+'). <button class="btn sitno pri" id="mkPreim">Preimenuj po novom pravilu</button></div>':"")
    +'<div class="sec"><h3>Čekaju na štampu ('+L.length+') <small>štampa se po redu – beo je fajl koji je na redu</small></h3>'+(t.id==="svinje_stampa"?mkRaspHtml(L.filter(f=>f.status==="pripremljen")):"")+(t.kontingent&&L.length>1?mkRefHtml(t,L.filter(f=>f.status==="pripremljen")):"")
    +(L.length?'<div class="mk-sk mk-sk2"><table class="mk-t"><thead>'+traka+'<tr><th class="mk-ck"><input type="checkbox" id="mkCkSve" title="Čekiraj sve"'+(CK.size&&CK.size===L.length?" checked":"")+'></th><th>Fajl</th><th class="n">Brojeva</th><th>Od – do</th><th>Napravio</th></tr></thead><tbody>'
@@ -869,7 +869,7 @@ function mkSpremno(el){
     const b=$("#mkDirBtn");if(b)b.onclick=async()=>{await mkFolder(true);crtajF()}};
   if(S.mkDirIme===undefined)mkFolderIme().then(crtajF);else crtajF();
   const nadji=id=>F.find(f=>f.id===id),azur=async(id,o,poruka)=>{try{await db.doc("markiceFajlovi/"+id).update(o);if(poruka)toast(poruka)}catch(e){toast("Nije sačuvano: "+(e.message||e))}CK.clear();await mkUcitaj(true);renderMarkice()};
-  el.querySelectorAll("[data-mksp]").forEach(b=>b.onclick=()=>{S.mkSpTip=b.dataset.mksp;renderMarkice()});
+  el.querySelectorAll("[data-mkspsel]").forEach(b=>b.onchange=()=>{S.mkSpTip=b.value;renderMarkice()});
   // čekiranje
   const brojac=()=>{const n=$("#mkCekN");if(n)n.textContent=CK.size?"čekirano: "+CK.size:"čekirajte red";const sv=$("#mkCkSve");if(sv)sv.checked=CK.size&&CK.size===L.length};
   el.querySelectorAll("[data-mkck]").forEach(c=>c.onchange=()=>{const id=c.dataset.mkck;if(c.checked)CK.add(id);else CK.delete(id);c.closest("tr").classList.toggle("mk-cek",c.checked);brojac()});
