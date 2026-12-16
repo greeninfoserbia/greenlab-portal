@@ -328,8 +328,7 @@ function mkStampa(el){const F=S.mk.fajlovi||[],NS=F.filter(f=>f.status==="na_sta
      +'<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:12px">'
      +'<button type="button" class="btn pri" data-mkst-odst="'+esc(f.id)+'" style="font-size:1.5rem;padding:14px 28px;font-weight:800">✓ ODŠTAMPANO – pošalji sledeći</button>'
      +'<button type="button" class="btn" data-mkst-sp="'+esc(f.id)+'" style="font-size:1.2rem;padding:14px 22px">'+(sp?"Sakrij spisak":"📋 Spisak brojeva")+'</button>'
-     +'<button type="button" class="btn" data-mkst-pon="'+esc(f.id)+'" style="font-size:1.2rem;padding:14px 22px" title="Ponovo upiši ovaj isti fajl u folder za laser">↻ Ponovo u laser</button>'
-     +'<button type="button" class="btn" data-mkst-nazad="'+esc(f.id)+'" style="font-size:1.5rem;padding:14px 26px;font-weight:800;border:3px solid #b35c00;color:#b35c00" title="Kalup nije dobro odštampan – laser ga ponavlja, pa nastavlja gde je stao">↩ NAZAD</button>'
+     +'<button type="button" class="btn" data-mkst-gr="'+esc(f.id)+'" style="font-size:1.5rem;padding:14px 26px;font-weight:800;border:3px solid #c8102e;color:#c8102e;background:#fff5f5" title="Nešto nije dobro odštampano – izaberite grešku">⚠ GREŠKA U ŠTAMPI</button>'
      +(MK_HITNO?'<button type="button" class="btn" data-mkst-hitno="'+esc(f.id)+'" style="font-size:1.5rem;padding:14px 26px;font-weight:800;border:3px solid #c8102e;color:#c8102e" title="Upiši broj koji je promakao ili hitno treba da se odštampa">⚡ HITNO – unesi broj</button>':"")+'</div>'+'</div><div>'
      +(()=>{const n=b.length,d=Math.min(n,Math.max(0,num(f.stampanoDo))),mp=t.mpb||t.ponovi||1,pr=n?Math.round(d/n*100):0;
        return '<div style="margin-top:0;border:2px solid #111;border-radius:12px;padding:14px 18px;background:#f6f8f6">'
@@ -373,6 +372,7 @@ function mkStampa(el){const F=S.mk.fajlovi||[],NS=F.filter(f=>f.status==="na_sta
   if(!document.fullscreenElement&&typeof mkVisina==="function")mkVisina();
   el.querySelector("[data-mkst-glas]").onclick=()=>{if(glOn){localStorage.setItem("mkGlas","0");mkGlasStop()}else localStorage.setItem("mkGlas","1");mkStampa(el)};
   if(glOn)mkGlasStart(el);
+  el.querySelectorAll("[data-mkst-gr]").forEach(b=>b.onclick=()=>{const f=nadji(b.dataset.mkstGr);if(f)mkGreskaDlg(el,mkT(f.tip),f)});
   el.querySelectorAll("[data-mkst-nazad]").forEach(b=>b.onclick=()=>{const f=nadji(b.dataset.mkstNazad);if(f)mkNazadDlg(el,mkT(f.tip),f)});
   el.querySelectorAll("[data-mkst-hitno]").forEach(b=>b.onclick=()=>{const f=nadji(b.dataset.mkstHitno);if(f)mkHitnoDlg(el,mkT(f.tip),f)});
   el.querySelectorAll("[data-mkst-nast]").forEach(b=>b.onclick=async()=>{const f=nadji(b.dataset.mkstNast);if(!f)return;b.disabled=true;await mkUmetakKraj(el,mkT(f.tip),f,true)});
@@ -434,6 +434,25 @@ function mkDlg(naslov,boja,telo){mkDlgZatvori();const o=document.createElement("
   o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px";
   o.innerHTML='<div style="background:#fff;border:4px solid '+boja+';border-radius:16px;padding:20px 24px;max-width:900px;width:100%;max-height:90vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div style="font-size:2rem;font-weight:900;color:'+boja+'">'+naslov+'</div><button type="button" class="btn" data-dlg-x style="font-size:1.3rem;padding:6px 14px">✕</button></div>'+telo+'</div>';
   document.body.appendChild(o);o.querySelector("[data-dlg-x]").onclick=mkDlgZatvori;o.onclick=e=>{if(e.target===o)mkDlgZatvori()};return o}
+/* 16.12.2026 Vladimir: ⚠ GREŠKA U ŠTAMPI – iskačući prozor: koja greška → „Ponavljamo lošu štampu ovog kalupa“ ili „U redu je, idemo dalje“.
+   Kasnije ga otvara i kamera sama (mkGreskaDlg(el,t,f,vrsta)). Greška se beleži u markiceFajlovi/{id}.greskeStampe[] */
+const MK_GRESKE=[["deo","Nije odštampan deo markice","npr. RS broj, MPŠV, barkod"],["pomeren","Pomeren kalup","cela štampa pomerena"],["bled","Bled ili slab otisak","laser slabo pekao"],["broj","Pogrešan broj","broj ne odgovara spisku"],["stao","Laser stao usred kalupa","nije završio kalup"],["drugo","Nešto drugo","upišite šta"]];
+const MK_GR_PORUKA={deo:"Nije odštampan deo markice (npr. RS broj)!",pomeren:"Pomeren kalup – nije dobra štampa!",bled:"Bled ili slab otisak – nije dobra štampa!",broj:"Pogrešan broj na markici!",stao:"Laser je stao usred kalupa!"};
+function mkGreskaDlg(el,t,f,vrsta){document.getElementById("mkGrD")?.remove();const kb=mkKb(t),d=Math.max(0,num(f.stampanoDo)),kal=Math.max(1,Math.ceil(d/kb));
+  const o=document.createElement("div");o.id="mkGrD";o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;font-family:Tahoma,Arial,sans-serif";
+  const B="font:inherit;font-size:1.15rem;padding:12px 16px;border:2px solid #111;border-radius:10px;background:#fff;cursor:pointer;text-align:left";
+  const korak1=()=>'<div style="font-size:1.4rem;font-weight:800;color:#c8102e;margin-bottom:4px">⚠ Šta nije u redu?</div><div style="color:#333;margin-bottom:10px">'+esc(t.naziv)+' · kalup '+mkBr(kal)+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+MK_GRESKE.map(([k,n,o2])=>'<button type="button" data-grv="'+k+'" style="'+B+'"><b>'+n+'</b><br><small style="color:#555">'+o2+'</small></button>').join("")+'</div>'
+    +'<div style="display:flex;gap:8px;justify-content:space-between;margin-top:14px;flex-wrap:wrap"><button type="button" data-grceo style="'+B+';font-size:1rem">↻ Ceo fajl ponovo u laser</button><button type="button" data-grx style="'+B+';font-size:1rem">Zatvori</button></div>';
+  const korak2=(v,tx)=>'<div style="font-size:1.5rem;font-weight:900;color:#c8102e;margin-bottom:6px">⚠ '+esc(v==="drugo"?(tx||"Greška u štampi"):MK_GR_PORUKA[v])+'</div><div style="color:#333;margin-bottom:14px">'+esc(t.naziv)+' · kalup '+mkBr(kal)+'</div>'
+    +(v==="drugo"&&!tx?'<input id="mkGrTx" placeholder="Šta nije u redu?" style="font:inherit;font-size:1.15rem;padding:10px;border:2px solid #111;border-radius:8px;width:100%;box-sizing:border-box;margin-bottom:12px">':"")
+    +'<div style="display:grid;gap:10px"><button type="button" data-grpon style="'+B+';border-color:#b35c00;color:#b35c00;font-weight:900;font-size:1.3rem;text-align:center">↩ Ponavljamo lošu štampu ovog kalupa</button><button type="button" data-grok style="'+B+';border-color:#0a7a3a;color:#0a7a3a;font-weight:900;font-size:1.3rem;text-align:center">✓ U redu je, idemo dalje</button></div>';
+  const kutija=h=>{o.innerHTML='<div style="background:#fff;border:3px solid #c8102e;border-radius:16px;padding:18px 22px;width:min(640px,100%)">'+h+'</div>'};
+  const beleži=async(v,tx,odluka)=>{try{await db.doc("markiceFajlovi/"+f.id).update({greskeStampe:firebase.firestore.FieldValue.arrayUnion({vrsta:v,tekst:tx||"",kalup:kal,odluka,vreme:new Date().toISOString(),ko:(typeof mkRadnik==="function"&&mkRadnik())||S.me||"",laser:typeof mkLaser==="function"?mkLaser():""})})}catch(e){console.warn("greska upis",e)}};
+  const idi2=v=>{kutija(korak2(v));o.querySelector("[data-grpon]").onclick=async()=>{const tx=o.querySelector("#mkGrTx")?.value||"";o.remove();await beleži(v,tx,"ponovljen kalup");mkNazadDlg(el,t,f)};
+    o.querySelector("[data-grok]").onclick=async()=>{const tx=o.querySelector("#mkGrTx")?.value||"";o.remove();await beleži(v,tx,"nastavljeno");toast("✓ Zabeleženo – idemo dalje")}};
+  kutija(korak1());o.querySelectorAll("[data-grv]").forEach(b=>b.onclick=()=>idi2(b.dataset.grv));o.querySelector("[data-grx]").onclick=()=>o.remove();
+  o.querySelector("[data-grceo]").onclick=async()=>{o.remove();try{const g=await mkPreuzmiXls(t,f.brojevi,t.fajl);toast(g==="folder"?"✓ Ponovo upisano: "+t.fajl:"✓ Preuzeto kao „"+t.fajl+"“")}catch(e){alert(e.message||e)}};
+  document.body.appendChild(o);if(vrsta)idi2(vrsta)}
 function mkNazadDlg(el,t,f){const b=f.brojevi||[],d=Math.min(b.length,Math.max(0,num(f.stampanoDo))),kb=mkKb(t);
   if(f.umetak){alert("U laseru je već umetak – prvo ga završite (Nastavi) ili odustanite.");return}
   const K=[];for(let e=d;e>0&&K.length<12;e-=kb)K.push(b.slice(Math.max(0,e-kb),e));
