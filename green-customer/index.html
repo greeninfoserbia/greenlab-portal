@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797419154"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797421499"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab · Green Customer</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
 <style>
@@ -28,6 +28,8 @@ input.u{font:inherit;font-size:.9rem;padding:7px 8px;border:1.5px solid #d9cf9a;
 table.ko th{background:#334155}table.ko td{padding:3px 3px;border-bottom:0}table.ko input.u{min-width:90px}table.ko tbody tr{cursor:default}table.ko tbody tr:hover td{background:none}
 .x{font:inherit;border:1px solid #e3b3bb;color:var(--red);background:#fff;border-radius:6px;cursor:pointer;padding:4px 9px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;z-index:30}
+.ft{display:flex;gap:6px;margin-top:12px;border-bottom:2px solid var(--zel)}.ftb{font:inherit;font-weight:700;padding:8px 16px;border:1.5px solid var(--zel);border-bottom:none;border-radius:10px 10px 0 0;background:var(--zel);color:#fff;cursor:default}.ftb small{font-weight:400;opacity:.85;margin-left:4px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}select.u{font:inherit;font-size:.9rem;padding:7px 8px;border:1.5px solid #d9cf9a;background:var(--zut);border-radius:6px;width:100%;color:#000}
 @media(max-width:760px){.g{grid-template-columns:1fr}}
 [hidden]{display:none!important}
 </style></head><body>
@@ -48,14 +50,44 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const toast=t=>{const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,2400)};
 const KF=[["prezime","Prezime"],["ime","Ime"],["pozicija","Pozicija"],["tel1","Telefon"],["tel2","Telefon 2"],["mejl1","Mejl 1"],["mejl2","Mejl 2"]];
 let F=[],Q="",ED=null;
+/* Farma kao posebna celina (16.12.2026): klik na farmu otvara njen radni deo; prva kartica je Životinje.
+   Baza: zivotinje/{id} = {farmaId, kategorija, idBroj, tetovir, markica, rfid, kreirano, izmenjeno, ko} */
+const KAT=["Tele","Junica do 6 meseci","Junica do 12 meseci","Steona junica","Prvotelka"];
+const ZF=[["idBroj","ID broj"],["tetovir","Tetovir broj"],["markica","Broj ušne markice"],["rfid","RFID broj"]];
+let FA=null,FT="zivotinje",Z=[],ZQ="",ZK="",ZED=null,zOff=null;
 
 function glavni(f){const k=(f.kontakti||[])[0];return k?[k.prezime,k.ime].filter(Boolean).join(" "):""}
-function render(){
+function render(){if(FA)return renderFarma();
  const q=Q.trim().toLowerCase(),L=F.filter(f=>!q||JSON.stringify([f.naziv,f.adresa,f.pib,f.kontakti]).toLowerCase().includes(q));
  $("#main").innerHTML=`<div class="card"><div class="bar"><h2>🌾 Farme <small style="font-weight:400;color:var(--mut)">(${F.length})</small></h2><input class="trazi" id="tr" placeholder="Traži farmu, PIB, osobu, telefon…" value="${esc(Q)}"><button class="btn pri" data-act="nova">+ Nova farma</button></div></div>
  <div class="card">${L.length?`<table><thead><tr><th>Naziv farme</th><th>Adresa</th><th>PIB</th><th>U PDV-u</th><th>Kontakt osoba</th><th>Telefon</th><th>Mejl</th><th>Osoba</th></tr></thead><tbody>${L.map(f=>{const k=(f.kontakti||[])[0]||{};return`<tr data-id="${esc(f.id)}"><td><b>${esc(f.naziv)}</b></td><td>${esc(f.adresa)}</td><td>${esc(f.pib)}</td><td>${f.pdv?`<span class="pdv ${f.pdv==="DA"?"da":"ne"}">${esc(f.pdv)}</span>`:""}</td><td>${esc(glavni(f))}${k.pozicija?` <small style="color:var(--mut)">· ${esc(k.pozicija)}</small>`:""}</td><td>${esc(k.tel1||"")}</td><td>${esc(k.mejl1||"")}</td><td>${(f.kontakti||[]).length}</td></tr>`}).join("")}</tbody></table>`:`<div class="prazno">${F.length?"Nema farme za ovu pretragu.":"Još nema upisanih farmi. Kliknite „+ Nova farma“."}</div>`}</div>`;
  const t=$("#tr");t.oninput=()=>{Q=t.value;const p=t.selectionStart;render();const n=$("#tr");n.focus();n.setSelectionRange(p,p)}}
 
+function farma(){return F.find(f=>f.id===FA)}
+function otvoriFarmu(id){FA=id;FT="zivotinje";ZQ="";ZK="";Z=[];if(zOff)zOff();zOff=db.collection("zivotinje").where("farmaId","==",id).onSnapshot(s=>{Z=s.docs.map(d=>({id:d.id,...d.data()})).filter(z=>z.farmaId===id);render()},e=>toast("Životinje nisu učitane ("+(e.code||e.message)+")"));render();window.scrollTo(0,0)}
+function zatvoriFarmu(){FA=null;if(zOff){zOff();zOff=null}Z=[];render()}
+function renderFarma(){const f=farma();if(!f){zatvoriFarmu();return}
+ const q=ZQ.trim().toLowerCase(),cnt=k=>Z.filter(z=>z.kategorija===k).length;
+ const L=Z.filter(z=>(!ZK||z.kategorija===ZK)&&(!q||ZF.some(([k])=>String(z[k]||"").toLowerCase().includes(q)))).sort((a,b)=>(KAT.indexOf(a.kategorija)-KAT.indexOf(b.kategorija))||String(a.markica||a.idBroj||"").localeCompare(String(b.markica||b.idBroj||""),"sr",{numeric:true}));
+ $("#main").innerHTML=`<div class="card"><div class="bar"><button class="btn naz" data-act="fnazad">‹ Nazad</button><h2>🌾 ${esc(f.naziv)} <small style="font-weight:400;color:var(--mut)">${esc([f.adresa,f.pib?"PIB "+f.pib:""].filter(Boolean).join(" · "))}</small></h2><button class="btn" data-act="fedit">✏ Podaci o farmi</button></div>
+ <div class="ft"><button class="ftb" aria-selected="true">🐄 Životinje <small>${Z.length}</small></button></div></div>
+ <div class="card"><div class="bar"><select class="trazi" id="zk" style="min-width:0"><option value="">Sve kategorije (${Z.length})</option>${KAT.map(k=>`<option${k===ZK?" selected":""} value="${esc(k)}">${esc(k)} (${cnt(k)})</option>`).join("")}</select><input class="trazi" id="zq" placeholder="Traži ID, tetovir, markicu, RFID…" value="${esc(ZQ)}" style="flex:1"><button class="btn pri" data-act="znova">+ Nova životinja</button></div></div>
+ <div class="card">${L.length?`<table><thead><tr><th>Kategorija</th>${ZF.map(([,n])=>`<th>${n}</th>`).join("")}</tr></thead><tbody>${L.map(z=>`<tr data-z="${esc(z.id)}"><td><b>${esc(z.kategorija)}</b></td>${ZF.map(([k])=>`<td>${esc(z[k]||"")}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<div class="prazno">${Z.length?"Nema životinje za ovaj izbor.":"Još nema upisanih životinja na ovoj farmi. Kliknite „+ Nova životinja“."}</div>`}</div>`;
+ $("#zk").onchange=e=>{ZK=e.target.value;render()};const t=$("#zq");t.oninput=()=>{ZQ=t.value;const p=t.selectionStart;render();const n=$("#zq");n.focus();n.setSelectionRange(p,p)}}
+function zOtvori(z){ZED=JSON.parse(JSON.stringify(z||{kategorija:""}));const e=ZED;
+ $("#dlg").innerHTML=`<div class="ov" id="ov"><div class="box" style="max-width:720px" role="dialog" aria-modal="true">
+ <div class="bh"><h3>🐄 ${e.id?"Životinja":"Nova životinja"} <small style="font-weight:400;color:var(--mut)">· ${esc(farma().naziv)}</small></h3><button class="btn sm" data-act="zatvori">✕ Zatvori</button></div>
+ <div class="bb"><div class="g2"><label>Kategorija<select class="u" id="zKat"><option value="">Izaberi…</option>${KAT.map(k=>`<option${k===e.kategorija?" selected":""}>${esc(k)}</option>`).join("")}</select></label>
+ ${ZF.map(([k,n])=>`<label>${n}<input class="u" data-zf="${k}" value="${esc(e[k]||"")}"></label>`).join("")}</div></div>
+ <div class="bf">${e.id?'<button class="btn del" data-act="zdel" style="margin-right:auto">🗑 Obriši</button>':""}<button class="btn" data-act="zatvori">Otkaži</button>${e.id?"":'<button class="btn" data-act="zsnimi" data-jos="1">💾 Sačuvaj i sledeća</button>'}<button class="btn pri" data-act="zsnimi">💾 Sačuvaj</button></div></div></div>`;
+ (e.id?document.querySelector("[data-zf=idBroj]"):$("#zKat")).focus()}
+async function zSnimi(jos){const e=ZED;e.kategorija=$("#zKat").value;document.querySelectorAll("[data-zf]").forEach(i=>e[i.dataset.zf]=i.value.trim());
+ if(!e.kategorija){toast("Izaberite kategoriju.");$("#zKat").focus();return}
+ if(!ZF.some(([k])=>e[k])){toast("Upišite bar jedan broj (ID, tetovir, markicu ili RFID).");return}
+ for(const [k,n] of ZF){if(!e[k])continue;const d=Z.find(z=>z.id!==e.id&&String(z[k]||"").toLowerCase()===e[k].toLowerCase());if(d&&!confirm(n+" „"+e[k]+"“ već postoji na ovoj farmi ("+d.kategorija+"). Sačuvati ipak?"))return}
+ const sad=new Date().toISOString(),d={farmaId:FA,kategorija:e.kategorija,izmenjeno:sad,ko:auth.currentUser.email};ZF.forEach(([k])=>d[k]=e[k]||"");
+ try{if(e.id)await db.doc("zivotinje/"+e.id).set(d,{merge:true});else{d.kreirano=sad;await db.collection("zivotinje").add(d)}}catch(x){toast("Nije sačuvano ("+(x.code||x.message)+")");return}
+ toast("✓ Sačuvano");if(jos){const k=e.kategorija;zOtvori({kategorija:k})}else{ZED=null;$("#dlg").innerHTML=""}}
 function kRed(k,i){return`<tr>${KF.map(([f,n])=>`<td><input class="u" data-k="${i}" data-f="${f}" value="${esc(k[f]||"")}" placeholder="${n}" aria-label="${n}"${/mejl/.test(f)?' type="email"':/tel/.test(f)?' inputmode="tel"':""}></td>`).join("")}<td><button type="button" class="x" data-act="kdel" data-i="${i}" title="Ukloni ovu osobu">✕</button></td></tr>`}
 function otvori(f){ED=JSON.parse(JSON.stringify(f||{naziv:"",adresa:"",pib:"",pdv:"",kontakti:[{}]}));if(!ED.kontakti||!ED.kontakti.length)ED.kontakti=[{}];crtaj()}
 function crtaj(){const e=ED;$("#dlg").innerHTML=`<div class="ov" id="ov"><div class="box" role="dialog" aria-modal="true">
@@ -79,18 +111,23 @@ async function snimi(){pokupi();const e=ED;if(!e.naziv){toast("Upišite naziv fa
  toast("✓ Sačuvano");ED=null;$("#dlg").innerHTML=""}
 
 document.addEventListener("click",async ev=>{const t=ev.target.closest("[data-act]");
- if(!t){const tr=ev.target.closest("tbody tr[data-id]");if(tr){const f=F.find(x=>x.id===tr.dataset.id);if(f)otvori(f)}if(ev.target.id==="ov"){ED=null;$("#dlg").innerHTML=""}return}
+ if(!t){const tr=ev.target.closest("tbody tr[data-id]");if(tr){otvoriFarmu(tr.dataset.id);return}const zr=ev.target.closest("tbody tr[data-z]");if(zr){const z=Z.find(x=>x.id===zr.dataset.z);if(z)zOtvori(z);return}if(ev.target.id==="ov"){ED=null;ZED=null;$("#dlg").innerHTML=""}return}
  const a=t.dataset.act;
  if(a==="nova")otvori(null);
- else if(a==="zatvori"){ED=null;$("#dlg").innerHTML=""}
+ else if(a==="zatvori"){ED=null;ZED=null;$("#dlg").innerHTML=""}
+ else if(a==="fnazad")zatvoriFarmu();
+ else if(a==="fedit")otvori(farma());
+ else if(a==="znova")zOtvori(null);
+ else if(a==="zsnimi")zSnimi(!!t.dataset.jos);
+ else if(a==="zdel"){const e=ZED;if(!confirm("Obrisati životinju "+(e.markica||e.idBroj||e.tetovir||e.rfid||"")+" ("+e.kategorija+")? Ovo se ne može vratiti."))return;try{await db.doc("zivotinje/"+e.id).delete();toast("Obrisano");ZED=null;$("#dlg").innerHTML=""}catch(x){toast("Nije obrisano ("+(x.code||x.message)+")")}}
  else if(a==="kadd"){pokupi();ED.kontakti.push({});crtaj();const n=document.querySelectorAll('table.ko input[data-f=prezime]');n[n.length-1].focus()}
  else if(a==="kdel"){pokupi();const k=ED.kontakti[+t.dataset.i];if(KF.some(([f])=>k[f])&&!confirm("Ukloniti kontakt osobu "+([k.prezime,k.ime].filter(Boolean).join(" ")||"")+"?"))return;ED.kontakti.splice(+t.dataset.i,1);if(!ED.kontakti.length)ED.kontakti.push({});crtaj()}
  else if(a==="snimi")snimi();
- else if(a==="fdel"){if(!confirm("Obrisati farmu „"+ED.naziv+"“ sa svim kontaktima? Ovo se ne može vratiti."))return;try{await db.doc("farme/"+ED.id).delete();toast("Farma obrisana");ED=null;$("#dlg").innerHTML=""}catch(x){toast("Nije obrisano ("+(x.code||x.message)+")")}}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ED){ED=null;$("#dlg").innerHTML=""}});
+ else if(a==="fdel"){if(FA===ED.id&&Z.length){alert("Farma ima upisane životinje ("+Z.length+"). Prvo se moraju obrisati životinje.");return}if(!confirm("Obrisati farmu „"+ED.naziv+"“ sa svim kontaktima? Ovo se ne može vratiti."))return;try{await db.doc("farme/"+ED.id).delete();toast("Farma obrisana");ED=null;$("#dlg").innerHTML="";if(FA)zatvoriFarmu()}catch(x){toast("Nije obrisano ("+(x.code||x.message)+")")}}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(ED||ZED)){ED=null;ZED=null;$("#dlg").innerHTML=""}});
 
 auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;location.href="../";return}
  let dz=null;try{const s=await db.doc("dozvoljeni/"+u.email.toLowerCase()).get();dz=s.exists?s.data():null}catch(e){}
  if(!dz||dz.uloga!=="admin"){$("#main").innerHTML='<div class="card"><b>Ovaj modul je za sada samo za administratora.</b><br><a href="../">‹ Nazad na Greenlab</a></div>';return}
  db.collection("farme").onSnapshot(s=>{F=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.naziv).localeCompare(String(b.naziv),"sr"));render()},e=>{$("#main").innerHTML='<div class="card" style="color:var(--red)"><b>Podaci nisu učitani ('+esc(e.code||e.message)+').</b></div>'})});
-</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797419154"></script><script src="../zajednicko/gl-trazi.js?v=1797419154"></script><script src="../zajednicko/gl-osvezi.js?v=1797419154"></script></body></html>
+</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797421499"></script><script src="../zajednicko/gl-trazi.js?v=1797421499"></script><script src="../zajednicko/gl-osvezi.js?v=1797421499"></script></body></html>
