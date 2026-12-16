@@ -196,9 +196,9 @@ async function renderMarkice(){
   /* 16.12.2026 Vladimir: bez reda podkartica – glavni meni (pločice), u kartici samo ‹ NAZAD + naziv */
   if(!S.mkSeg||!MK_SEG.some(x=>x[0]===S.mkSeg))S.mkSeg="meni";const naSt=(S.mk.fajlovi||[]).some(f=>f.status==="na_stampi");
   let h=(S.mkSeg==="meni"?'<div class="mk-mh"><h2>Markice</h2>'+(jz?mkJezHtml():"")+'</div><div class="mk-meni">'+MK_SEG.map(([id,nz])=>'<button type="button" class="mk-pl'+(id==="stampa"&&naSt?" mk-pl-c":"")+'" data-mkseg="'+id+'"><b>'+esc(id==="stampa"&&naSt?"🖨 ŠTAMPA – u toku":nz)+'</b><small>'+esc(MK_OPIS[id]||"")+'</small></button>').join("")+'</div>'
-   :'<div class="mk-nav"><button type="button" class="btn mk-naz" data-mkseg="meni">‹ NAZAD</button><h2>'+esc((MK_SEG.find(x=>x[0]===S.mkSeg)||["",""])[1])+'</h2></div>')
+   :'<div class="mk-nav"><h2>'+esc((MK_SEG.find(x=>x[0]===S.mkSeg)||["",""])[1])+'</h2></div>')
    +(S.mk.greska?'<div class="sec"><p class="note" style="color:#c8102e;margin:0">Kolekcija markica nije dostupna: '+esc(S.mk.greska)+'</p></div>':"")+'<div id="mkSad"></div>';
-  m.innerHTML='<div class="mk-wrap">'+h+'</div>';
+  m.innerHTML='<div class="mk-wrap">'+h+'</div>';if(typeof nazadBar==="function")nazadBar();
   if(jz)mkJezVezi(m);
   mkVisina();
   {const mo=document.querySelector(".top .month");if(mo)mo.style.display=S.mkSeg==="radnilist"?"":"none"} // Radni list (premešten u Markice 7.12.2026) bira mesec gore
