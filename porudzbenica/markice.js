@@ -46,6 +46,7 @@ const MK_PO={svinje_stampa:{k:1000,max:10000,def:1000},svinje_zute:{k:1000,max:1
 const mkPoVr=t=>{let v=0;try{v=+JSON.parse(localStorage.getItem("mkPo")||"{}")[t.id]}catch(e){}return v>0?v:(MK_PO[t.id]?.def||t.poFajlu)};
 const mkPoSnimi=(t,v)=>{try{const o=JSON.parse(localStorage.getItem("mkPo")||"{}");o[t.id]=v;localStorage.setItem("mkPo",JSON.stringify(o))}catch(e){}};
 const MK_SEG=[["stampa","🖨 Štampa"],["stanje","Stanje"],["baza","Baza brojeva"],["radni","Radni fajl"],["spremno","Pripremljeni fajlovi"],["odst","Odštampani fajlovi"],["zaduz","Zaduživanje brojeva"],["radnilist","Radni list"],["greske","Greške"],["matrice","Matrice"],["uputstvo","📖 Uputstvo"]];
+const MK_OPIS={stampa:"šta je sada na laseru",stanje:"zaduženo, odštampano, preostalo",baza:"fajlovi od Uprave",radni:"izrada fajlova za laser",spremno:"spremni za štampu, po redu",odst:"gotovi fajlovi",zaduz:"zaduživanje brojeva",radnilist:"koliko je odštampano, ko, laser",greske:"greške u spiskovima klijenata",matrice:"kako izgledaju tabele za laser",uputstvo:"kako se radi"};
 const mkT=id=>MK_TIPOVI.find(t=>t.id===id);
 const mkBr=n=>num(n).toLocaleString("sr");
 const mkP2=n=>String(n).padStart(2,"0");
@@ -192,16 +193,20 @@ async function renderMarkice(){
   if(!S.mkSegAuto){S.mkSegAuto=1;if((S.mk.fajlovi||[]).some(f=>f.status==="na_stampi"))S.mkSeg="stampa"}
   // izgled kao ostale kartice (npr. Novac): crno-beli prekidači podkartica, pa okviri .sec
   const jz=typeof mkJezHtml==="function"; // jezik (mk-jezik.js, 7.12.2026)
-  let h='<div class="mk-jr">'+mkSegHtml(MK_SEG,S.mkSeg,"mkseg")+(jz?mkJezHtml():"")+'</div>'
+  /* 16.12.2026 Vladimir: bez reda podkartica – glavni meni (pločice), u kartici samo ‹ NAZAD + naziv */
+  if(!S.mkSeg||!MK_SEG.some(x=>x[0]===S.mkSeg))S.mkSeg="meni";const naSt=(S.mk.fajlovi||[]).some(f=>f.status==="na_stampi");
+  let h=(S.mkSeg==="meni"?'<div class="mk-mh"><h2>Markice</h2>'+(jz?mkJezHtml():"")+'</div><div class="mk-meni">'+MK_SEG.map(([id,nz])=>'<button type="button" class="mk-pl'+(id==="stampa"&&naSt?" mk-pl-c":"")+'" data-mkseg="'+id+'"><b>'+esc(id==="stampa"&&naSt?"🖨 ŠTAMPA – u toku":nz)+'</b><small>'+esc(MK_OPIS[id]||"")+'</small></button>').join("")+'</div>'
+   :'<div class="mk-nav"><button type="button" class="btn mk-naz" data-mkseg="meni">‹ NAZAD</button><h2>'+esc((MK_SEG.find(x=>x[0]===S.mkSeg)||["",""])[1])+'</h2></div>')
    +(S.mk.greska?'<div class="sec"><p class="note" style="color:#c8102e;margin:0">Kolekcija markica nije dostupna: '+esc(S.mk.greska)+'</p></div>':"")+'<div id="mkSad"></div>';
   m.innerHTML='<div class="mk-wrap">'+h+'</div>';
   if(jz)mkJezVezi(m);
   mkVisina();
   {const mo=document.querySelector(".top .month");if(mo)mo.style.display=S.mkSeg==="radnilist"?"":"none"} // Radni list (premešten u Markice 7.12.2026) bira mesec gore
-  {const sb=m.querySelector('[data-mkseg="stampa"]');if(sb&&(S.mk.fajlovi||[]).some(f=>f.status==="na_stampi")){sb.style.color="#c8102e";sb.style.fontWeight="900";sb.textContent="🖨 ŠTAMPA"}}
+  
   m.querySelectorAll("[data-mkseg]").forEach(b=>b.onclick=()=>{S.mkSeg=b.dataset.mkseg;renderMarkice()});
   if(S.mkSeg!=="stampa"){mkKamStop();mkGlasStop()}
   $("#mkSad").classList.toggle("mk-pop",S.mkSeg==="stampa"); /* 14.12.2026 Vladimir: Štampa = veliki iskačući prozor preko celog programa */ // kamera radi samo dok je otvorena Štampa
+  if(S.mkSeg==="meni"){$("#mkSad").innerHTML="";return}
   const f={stampa:mkStampa,stanje:mkStanje,baza:mkBaza,radni:mkRadni,spremno:mkSpremno,odst:mkOdst,zaduz:el=>mkZaduz(el),radnilist:el=>renderRadniList(el),greske:mkGreske,matrice:mkMatrice,uputstvo:el=>typeof mkUputstvo==="function"?mkUputstvo(el):""}[S.mkSeg]||mkStanje;
   try{await f($("#mkSad"))}catch(e){$("#mkSad").innerHTML='<div class="sec"><p class="note" style="color:#c8102e">'+esc(e.message||e)+'</p></div>'}}
 
@@ -362,7 +367,7 @@ function mkStampa(el){const F=S.mk.fajlovi||[],NS=F.filter(f=>f.status==="na_sta
   el.querySelectorAll("[data-mkst-izb]").forEach(b=>b.onclick=()=>{S.mkStIzb=b.dataset.mkstIzb;mkStampa(el)});
   {const v=el.querySelector("#mkKamV");if(v)v.onloadedmetadata=()=>mkFit(el)}
   mkFit(el);
-  el.querySelector("[data-mkst-zat]").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}S.mkSeg="stanje";renderMarkice()};
+  el.querySelector("[data-mkst-zat]").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}S.mkSeg="meni";renderMarkice()};
   el.querySelector("[data-mkst-ceo]").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await el.requestFullscreen()}}catch(e){toast("Ceo ekran nije dozvoljen: "+(e.message||e))}};
   if(!window.__mkFsV){window.__mkFsV=1;document.addEventListener("fullscreenchange",()=>{if(S.tab==="markice"&&S.mkSeg==="stampa"&&$("#mkSad"))mkStampa($("#mkSad"));else if(typeof mkVisina==="function")mkVisina()})}
   if(!document.fullscreenElement&&typeof mkVisina==="function")mkVisina();
