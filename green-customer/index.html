@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797419154"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greenlab · Green Customer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
+<style>
+:root{--ink:#111;--mut:#6b6b6b;--line:#e5e5e3;--red:#c8102e;--bg:#f6f6f4;--zut:#fff8d6;--zel:#15803d}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Verdana,"Segoe UI",Arial,sans-serif;color:#000;background:var(--bg)}
+.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.wrap{max-width:1300px;margin:0 auto;padding:12px 16px}
+.top .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.logo{font-weight:800;font-size:1.3rem;color:var(--ink);text-decoration:none}.sep{color:var(--mut)}.ttl{font-weight:700;color:var(--zel)}.sp{margin-left:auto}
+.btn{font:inherit;font-weight:700;border-radius:10px;padding:8px 14px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
+.btn.pri{background:var(--zel);border-color:var(--zel);color:#fff}.btn.sm{min-height:32px;padding:4px 10px;font-size:.85rem}.btn.del{border-color:#e3b3bb;color:var(--red)}.btn.naz{background:var(--red);border-color:var(--red);color:#fff}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0;overflow-x:auto}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.bar h2{margin:0;font-size:1.1rem;flex:1;white-space:nowrap}
+.trazi{font:inherit;padding:8px 10px;border:1.5px solid #ccc;border-radius:8px;min-width:240px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th{background:var(--zel);color:#fff;text-align:left;padding:7px 8px;font-weight:400;white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid #ecece9;white-space:nowrap;color:#000}tbody tr{cursor:pointer}tbody tr:hover td{background:#f0fdf4}
+.pdv{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px}.pdv.da{background:#dcfce7;color:#166534}.pdv.ne{background:#f1f1f0;color:#555}
+.prazno{color:var(--mut);padding:18px 4px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:3vh 12px;overflow:auto}
+.box{background:#fff;border-radius:14px;width:100%;max-width:1100px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.bh{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:2px solid var(--zel)}.bh h3{margin:0;font-size:1.1rem;flex:1}
+.bb{padding:14px 16px}.bf{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line)}
+.sek{font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid #000;padding-bottom:3px;margin:4px 0 10px}
+.g{display:grid;grid-template-columns:2fr 2fr 1fr auto;gap:10px;align-items:end;margin-bottom:16px}
+label{font-size:.78rem;color:#333;display:grid;gap:3px}
+input.u{font:inherit;font-size:.9rem;padding:7px 8px;border:1.5px solid #d9cf9a;background:var(--zut);border-radius:6px;width:100%;color:#000}
+.rad{display:flex;gap:6px}.rad label{display:flex;align-items:center;gap:4px;font-size:.9rem;color:#000;border:1.5px solid #ccc;border-radius:8px;padding:6px 12px;cursor:pointer}.rad label:has(input:checked){background:var(--zel);border-color:var(--zel);color:#fff}
+table.ko th{background:#334155}table.ko td{padding:3px 3px;border-bottom:0}table.ko input.u{min-width:90px}table.ko tbody tr{cursor:default}table.ko tbody tr:hover td{background:none}
+.x{font:inherit;border:1px solid #e3b3bb;color:var(--red);background:#fff;border-radius:6px;cursor:pointer;padding:4px 9px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;z-index:30}
+@media(max-width:760px){.g{grid-template-columns:1fr}}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="top"><div class="wrap"><a class="logo" href="../">Greenlab</a><span class="sep">·</span><span class="ttl">GREEN CUSTOMER</span><span class="sp"></span><a class="btn" href="../">‹ Greenlab App</a></div></div>
+<main class="wrap"><div id="main"><div class="card">Učitavam…</div></div></main>
+<div id="dlg"></div>
+<div id="toast" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+/* GREEN CUSTOMER – podaci o farmama sa kojima radimo (16.12.2026).
+   Baza: kolekcija farme/{id} = {naziv, adresa, pib, pdv:"DA"|"NE", kontakti:[{prezime,ime,pozicija,tel1,tel2,mejl1,mejl2}], kreirano, izmenjeno, ko}
+   Briše se samo ručno, uz potvrdu. */
+firebase.initializeApp({apiKey:"AIzaSyDjWv7luSD_DvKiKS-DXdWQ8Q0rj7gB0K8",authDomain:"greenlab-porudzbenica.firebaseapp.com",projectId:"greenlab-porudzbenica",storageBucket:"greenlab-porudzbenica.firebasestorage.app",messagingSenderId:"880740970339",appId:"1:880740970339:web:ac89061c2b7d304c736d56"});
+const auth=firebase.auth(),db=firebase.firestore(),$=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=t=>{const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,2400)};
+const KF=[["prezime","Prezime"],["ime","Ime"],["pozicija","Pozicija"],["tel1","Telefon"],["tel2","Telefon 2"],["mejl1","Mejl 1"],["mejl2","Mejl 2"]];
+let F=[],Q="",ED=null;
+
+function glavni(f){const k=(f.kontakti||[])[0];return k?[k.prezime,k.ime].filter(Boolean).join(" "):""}
+function render(){
+ const q=Q.trim().toLowerCase(),L=F.filter(f=>!q||JSON.stringify([f.naziv,f.adresa,f.pib,f.kontakti]).toLowerCase().includes(q));
+ $("#main").innerHTML=`<div class="card"><div class="bar"><h2>🌾 Farme <small style="font-weight:400;color:var(--mut)">(${F.length})</small></h2><input class="trazi" id="tr" placeholder="Traži farmu, PIB, osobu, telefon…" value="${esc(Q)}"><button class="btn pri" data-act="nova">+ Nova farma</button></div></div>
+ <div class="card">${L.length?`<table><thead><tr><th>Naziv farme</th><th>Adresa</th><th>PIB</th><th>U PDV-u</th><th>Kontakt osoba</th><th>Telefon</th><th>Mejl</th><th>Osoba</th></tr></thead><tbody>${L.map(f=>{const k=(f.kontakti||[])[0]||{};return`<tr data-id="${esc(f.id)}"><td><b>${esc(f.naziv)}</b></td><td>${esc(f.adresa)}</td><td>${esc(f.pib)}</td><td>${f.pdv?`<span class="pdv ${f.pdv==="DA"?"da":"ne"}">${esc(f.pdv)}</span>`:""}</td><td>${esc(glavni(f))}${k.pozicija?` <small style="color:var(--mut)">· ${esc(k.pozicija)}</small>`:""}</td><td>${esc(k.tel1||"")}</td><td>${esc(k.mejl1||"")}</td><td>${(f.kontakti||[]).length}</td></tr>`}).join("")}</tbody></table>`:`<div class="prazno">${F.length?"Nema farme za ovu pretragu.":"Još nema upisanih farmi. Kliknite „+ Nova farma“."}</div>`}</div>`;
+ const t=$("#tr");t.oninput=()=>{Q=t.value;const p=t.selectionStart;render();const n=$("#tr");n.focus();n.setSelectionRange(p,p)}}
+
+function kRed(k,i){return`<tr>${KF.map(([f,n])=>`<td><input class="u" data-k="${i}" data-f="${f}" value="${esc(k[f]||"")}" placeholder="${n}" aria-label="${n}"${/mejl/.test(f)?' type="email"':/tel/.test(f)?' inputmode="tel"':""}></td>`).join("")}<td><button type="button" class="x" data-act="kdel" data-i="${i}" title="Ukloni ovu osobu">✕</button></td></tr>`}
+function otvori(f){ED=JSON.parse(JSON.stringify(f||{naziv:"",adresa:"",pib:"",pdv:"",kontakti:[{}]}));if(!ED.kontakti||!ED.kontakti.length)ED.kontakti=[{}];crtaj()}
+function crtaj(){const e=ED;$("#dlg").innerHTML=`<div class="ov" id="ov"><div class="box" role="dialog" aria-modal="true">
+ <div class="bh"><h3>${e.id?"🌾 "+esc(e.naziv||"Farma"):"🌾 Nova farma"}</h3><button class="btn sm" data-act="zatvori">✕ Zatvori</button></div>
+ <div class="bb"><div class="sek">Podaci o farmi</div>
+ <div class="g"><label>Naziv farme<input class="u" id="fN" value="${esc(e.naziv)}"></label><label>Adresa<input class="u" id="fA" value="${esc(e.adresa)}"></label><label>PIB<input class="u" id="fP" inputmode="numeric" value="${esc(e.pib)}"></label>
+ <label>U PDV-u<span class="rad"><label><input type="radio" name="pdv" value="DA"${e.pdv==="DA"?" checked":""}>DA</label><label><input type="radio" name="pdv" value="NE"${e.pdv==="NE"?" checked":""}>NE</label></span></label></div>
+ <div class="sek">Kontakt osobe</div>
+ <div style="overflow-x:auto"><table class="ko"><thead><tr>${KF.map(([,n])=>`<th>${n}</th>`).join("")}<th></th></tr></thead><tbody>${e.kontakti.map(kRed).join("")}</tbody></table></div>
+ <button type="button" class="btn sm" data-act="kadd" style="margin-top:8px">+ Dodaj kontakt osobu</button></div>
+ <div class="bf">${e.id?'<button class="btn del" data-act="fdel" style="margin-right:auto">🗑 Obriši farmu</button>':""}<button class="btn" data-act="zatvori">Otkaži</button><button class="btn pri" data-act="snimi">💾 Sačuvaj</button></div></div></div>`;
+ if(!e.id)$("#fN").focus()}
+function pokupi(){const e=ED;e.naziv=$("#fN").value.trim();e.adresa=$("#fA").value.trim();e.pib=$("#fP").value.trim();const r=document.querySelector('input[name=pdv]:checked');e.pdv=r?r.value:"";
+ document.querySelectorAll("table.ko input.u").forEach(i=>{e.kontakti[+i.dataset.k][i.dataset.f]=i.value.trim()})}
+async function snimi(){pokupi();const e=ED;if(!e.naziv){toast("Upišite naziv farme.");$("#fN").focus();return}
+ if(e.pib&&!/^\d{9}$/.test(e.pib)&&!confirm("PIB obično ima 9 cifara, a upisano je „"+e.pib+"“. Sačuvati ipak?"))return;
+ const dup=F.find(f=>f.id!==e.id&&((e.pib&&f.pib===e.pib)||f.naziv.toLowerCase()===e.naziv.toLowerCase()));if(dup&&!confirm("Već postoji farma „"+dup.naziv+"“"+(dup.pib?" (PIB "+dup.pib+")":"")+". Sačuvati ipak kao novu?"))return;
+ const kontakti=e.kontakti.filter(k=>KF.some(([f])=>k[f])),sad=new Date().toISOString(),ko=auth.currentUser.email;
+ const d={naziv:e.naziv,adresa:e.adresa,pib:e.pib,pdv:e.pdv,kontakti,izmenjeno:sad,ko};
+ try{if(e.id)await db.doc("farme/"+e.id).set(d,{merge:true});else{d.kreirano=sad;const r=await db.collection("farme").add(d);e.id=r.id}}catch(x){toast("Nije sačuvano ("+(x.code||x.message)+")");return}
+ toast("✓ Sačuvano");ED=null;$("#dlg").innerHTML=""}
+
+document.addEventListener("click",async ev=>{const t=ev.target.closest("[data-act]");
+ if(!t){const tr=ev.target.closest("tbody tr[data-id]");if(tr){const f=F.find(x=>x.id===tr.dataset.id);if(f)otvori(f)}if(ev.target.id==="ov"){ED=null;$("#dlg").innerHTML=""}return}
+ const a=t.dataset.act;
+ if(a==="nova")otvori(null);
+ else if(a==="zatvori"){ED=null;$("#dlg").innerHTML=""}
+ else if(a==="kadd"){pokupi();ED.kontakti.push({});crtaj();const n=document.querySelectorAll('table.ko input[data-f=prezime]');n[n.length-1].focus()}
+ else if(a==="kdel"){pokupi();const k=ED.kontakti[+t.dataset.i];if(KF.some(([f])=>k[f])&&!confirm("Ukloniti kontakt osobu "+([k.prezime,k.ime].filter(Boolean).join(" ")||"")+"?"))return;ED.kontakti.splice(+t.dataset.i,1);if(!ED.kontakti.length)ED.kontakti.push({});crtaj()}
+ else if(a==="snimi")snimi();
+ else if(a==="fdel"){if(!confirm("Obrisati farmu „"+ED.naziv+"“ sa svim kontaktima? Ovo se ne može vratiti."))return;try{await db.doc("farme/"+ED.id).delete();toast("Farma obrisana");ED=null;$("#dlg").innerHTML=""}catch(x){toast("Nije obrisano ("+(x.code||x.message)+")")}}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ED){ED=null;$("#dlg").innerHTML=""}});
+
+auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;location.href="../";return}
+ let dz=null;try{const s=await db.doc("dozvoljeni/"+u.email.toLowerCase()).get();dz=s.exists?s.data():null}catch(e){}
+ if(!dz||dz.uloga!=="admin"){$("#main").innerHTML='<div class="card"><b>Ovaj modul je za sada samo za administratora.</b><br><a href="../">‹ Nazad na Greenlab</a></div>';return}
+ db.collection("farme").onSnapshot(s=>{F=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.naziv).localeCompare(String(b.naziv),"sr"));render()},e=>{$("#main").innerHTML='<div class="card" style="color:var(--red)"><b>Podaci nisu učitani ('+esc(e.code||e.message)+').</b></div>'})});
+</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797419154"></script><script src="../zajednicko/gl-trazi.js?v=1797419154"></script><script src="../zajednicko/gl-osvezi.js?v=1797419154"></script></body></html>
