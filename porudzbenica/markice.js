@@ -978,7 +978,7 @@ function mkMatrice(el){
 document.addEventListener("click",e=>{if(e.target.closest?.('[data-tab="markice"]'))S.mkSeg="meni"},true);
 document.addEventListener("click",e=>{if(S.tab==="markice"&&e.target.closest?.("[data-tab]"))S.mkScroll=($("#main")||{}).scrollTop||window.scrollY},true);
 const _mkNazadBar=nazadBar;
-nazadBar=function(){_mkNazadBar();const b=$("#nazadBar");if(!b||S.tab==="markice")return;
+nazadBar=function(){_mkNazadBar();document.body.classList.toggle("gl-rl",S.tab==="markice"&&S.mkSeg==="radnilist"); /* 16.12.2026 Radni list: bez traka za pomeranje, okvir najširi */const b=$("#nazadBar");if(!b||S.tab==="markice")return;
   if(S.hist?.length&&S.hist[S.hist.length-1]==="markice"){const n=b.querySelector('[data-act="nazad"]');if(n){n.classList.add("mk-zatv");n.innerHTML="✕ Zatvori<small> · nazad u Markice</small>"}}};
 const _mkRender=renderMarkice;
 renderMarkice=async function(){const y=S.mkScroll;S.mkScroll=0;await _mkRender();if(y)setTimeout(()=>window.scrollTo(0,y),0)};
