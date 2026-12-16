@@ -1,13 +1,13 @@
 /* Greenlab App – prijave zaposlenih (8.12.2026)
-   Svaki zaposleni (ne klijent) dok je aplikacija otvorena šalje „znak života“ na 90 s u kolekciju prijave/{sesija}:
+   Svaki zaposleni (ne klijent) dok je aplikacija otvorena šalje „znak života“ na 3 min u kolekciju prijave/{sesija}:
    {mejl, ime, uredjaj, modul, od, do, kraj}. Jedna sesija = neprekidan rad na jednom uređaju (pauza > 10 min = nova sesija).
-   Na mreži = poslednji znak pre manje od 4 min i aplikacija nije zatvorena.
+   Na mreži = poslednji znak pre manje od 7 min i aplikacija nije zatvorena.
    Administrator: početna strana „🟢 Ko je sada u aplikaciji“ (GLP.uzivo) i Podešavanja „Prijave zaposlenih“ (GLP.podesavanja). */
 (function(){
 "use strict";
 if(!window.firebase||!firebase.apps||!firebase.apps.length)return;
 const db=firebase.firestore(),auth=firebase.auth();
-const KORAK=90e3,PRAG=4*60e3,PAUZA=10*60e3;
+const KORAK=180e3,PRAG=7*60e3,PAUZA=10*60e3; /* 16.12.2026: znak na 3 min (bilo 90 s) – upola manje upisa i čitanja */
 const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const p2=n=>String(n).padStart(2,"0");
 const vr=t=>{const d=new Date(t);return p2(d.getHours())+":"+p2(d.getMinutes())};
