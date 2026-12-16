@@ -53,7 +53,7 @@ const mkP2=n=>String(n).padStart(2,"0");
 const mkDanas=()=>{const d=new Date();return mkP2(d.getDate())+"-"+mkP2(d.getMonth()+1)+"-"+d.getFullYear()};
 const mkDatT=v=>{if(!v)return"";const d=new Date(v);return mkP2(d.getDate())+"."+mkP2(d.getMonth()+1)+"."+d.getFullYear()};
 const mkVreme=v=>{if(!v)return"";const d=new Date(v);return d.toLocaleDateString("sr")+" "+mkP2(d.getHours())+":"+mkP2(d.getMinutes())};
-S.mkSeg=S.mkSeg||"stanje";S.mkTip=S.mkTip||"goveda_stampa";S.mkSpTip=S.mkSpTip||"goveda_stampa";
+S.mkSeg=S.mkSeg||"meni"; /* 16.12.2026: Markice se uvek otvaraju na glavnom meniju (i kao modul) */ S.mkTip=S.mkTip||"goveda_stampa";S.mkSpTip=S.mkSpTip||"goveda_stampa";
 
 // ---------- SheetJS (učitava se tek kad zatreba) ----------
 let _mkX=null;
