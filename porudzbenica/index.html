@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1797413340">
+<meta charset="utf-8"><meta name="gl-verzija" content="1797413456">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -1651,7 +1651,7 @@ body.vt-lin [data-lkmv]{display:none!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->16.12.2026 10:29<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->16.12.2026 10:30<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1819,7 +1819,7 @@ body.vt-lin [data-lkmv]{display:none!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->16.12.2026 10:29<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->16.12.2026 10:30<!--/GLVER--></div>
 
  </form>
 
@@ -3289,6 +3289,21 @@ function rlVisina(){const m=document.querySelector(".mk-wrap")||document.getElem
 function rlStrana(RLS,R,dani,dSel){const kom=x=>num(x).toLocaleString("sr-RS"),y0=S.mesec.slice(0,4),m0=S.mesec.slice(5,7),G=[...new Set(RLS.map(x=>String(x.datum||"").slice(0,4)).filter(Boolean).concat([y0,danas().slice(0,4)]))].sort().reverse();
   return '<div style="display:flex;gap:6px;flex-wrap:wrap"><select onchange="rlMesIzb(this.value,null)" data-bez-trazi style="font:inherit;padding:4px 6px">'+G.map(y=>'<option'+(y===y0?" selected":"")+'>'+y+'</option>').join("")+'</select><select onchange="rlMesIzb(null,this.value)" data-bez-trazi style="font:inherit;padding:4px 6px">'+MESECI.map((n,i)=>{const v=String(i+1).padStart(2,"0");return'<option value="'+v+'"'+(v===m0?" selected":"")+'>'+n+'</option>'}).join("")+'</select>'
    +(dani.length?'<select onchange="rlDanIzb(this.value)" data-bez-trazi style="font:inherit;padding:4px 6px;min-width:220px">'+[...dani].sort().reverse().map(d=>{const k=R.filter(r=>r.d===d).reduce((a,r)=>a+r.k,0);return'<option value="'+d+'"'+(d===dSel?" selected":"")+'>'+esc(rlDanT(d))+' · '+kom(k)+' kom.</option>'}).join("")+'</select>':'<span class="m" style="align-self:center;font-size:.85rem">nema štampe u ovom mesecu</span>')+'</div>'}
+/* 16.12.2026 Vladimir: 🖨 Štampa pita – dan, mesec ili godina */
+function rlStDlg(){document.getElementById("rlStD")?.remove();const RLS=rlSve(),G=[...new Set(RLS.map(x=>String(x.datum||"").slice(0,4)).filter(Boolean).concat([S.mesec.slice(0,4)]))].sort().reverse();
+  const o=document.createElement("div");o.id="rlStD";o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9500;display:flex;align-items:center;justify-content:center;padding:16px";
+  const sel="font:inherit;padding:5px 8px;border:1.5px solid #111;border-radius:8px";
+  o.innerHTML='<div style="background:#fff;border:2px solid #111;border-radius:14px;padding:16px 20px;min-width:340px;display:grid;gap:12px;font-family:Tahoma,Arial,sans-serif"><b style="font-size:1.15rem">🖨 Šta štampate?</b>'
+   +'<div style="display:flex;gap:16px">'+[["dan","Dan"],["mes","Mesec"],["god","Godina"]].map(([v,n])=>'<label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="radio" name="rlSv" value="'+v+'"'+(v==="mes"?" checked":"")+'>'+n+'</label>').join("")+'</div>'
+   +'<div style="display:flex;gap:8px;flex-wrap:wrap"><select id="rlSg" style="'+sel+'">'+G.map(y=>'<option'+(y===S.mesec.slice(0,4)?" selected":"")+'>'+y+'</option>').join("")+'</select><select id="rlSm" style="'+sel+'">'+MESECI.map((n,i)=>{const v=String(i+1).padStart(2,"0");return'<option value="'+v+'"'+(v===S.mesec.slice(5,7)?" selected":"")+'>'+n+'</option>'}).join("")+'</select><select id="rlSd" style="'+sel+'"></select></div>'
+   +'<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="rlSx">Otkaži</button><button type="button" class="btn pri" id="rlSok" style="font-weight:800">🖨 Štampaj</button></div></div>';
+  document.body.appendChild(o);const $o=q=>o.querySelector(q),vr=()=>(o.querySelector("[name=rlSv]:checked")||{}).value;
+  const osv=()=>{const p=$o("#rlSg").value+"-"+$o("#rlSm").value,D=[...new Set(RLS.map(x=>String(x.datum||"")).filter(x=>x.startsWith(p)))].sort().reverse();
+    $o("#rlSd").innerHTML=D.length?D.map(d=>'<option value="'+d+'"'+(d===S.rlDan?" selected":"")+'>'+esc(rlDanT(d))+'</option>').join(""):'<option value="">nema štampe</option>';
+    const v=vr();$o("#rlSm").style.display=v==="god"?"none":"";$o("#rlSd").style.display=v==="dan"?"":"none"};
+  o.querySelectorAll("[name=rlSv]").forEach(r=>r.onchange=osv);$o("#rlSg").onchange=osv;$o("#rlSm").onchange=osv;osv();
+  $o("#rlSx").onclick=()=>o.remove();o.onclick=e=>{if(e.target===o)o.remove()};
+  $o("#rlSok").onclick=()=>{const v=vr(),y=$o("#rlSg").value,m=$o("#rlSm").value,d=$o("#rlSd").value;if(v==="dan"&&!d){toast("Za taj mesec nema štampe po danima");return}o.remove();rlStampaj(v==="dan"?d:v==="mes"?y+"-"+m:y)}}
 function rlMesIzb(y,m){S.mesec=(y||S.mesec.slice(0,4))+"-"+(m||S.mesec.slice(5,7));S.rlDan=null;render()}
 function rlDanIzb(d){S.rlDan=d;render()}
 addEventListener("resize",()=>rlVisina());
@@ -3310,14 +3325,14 @@ function renderRadniList(cilj){if(!rlSub){rlSub=db.collection("radnilist").onSna
     +F.st.map((r,i)=>'<tr data-rlr="'+i+'"><td>'+(i===0?'<input type="date" id="rlDat" value="'+esc(F.datum)+'" max="'+danas()+'">':"")+'</td><td><select><option value="">Izaberi artikal…</option>'+rlArtOpt(r.a)+'</select></td><td class="n"><input inputmode="numeric" value="'+esc(r.k)+'" placeholder="0"></td><td>'+(F.st.length>1?'<button class="x" data-act="rldel" data-i="'+i+'" aria-label="Ukloni red">×</button>':"")+'</td></tr>').join("")
     +'<tr><td></td><td><button class="rl-lk" data-act="rladd">+ još jedan artikal</button></td><td class="n" colspan="2"><button class="btn sitno rl-ok" data-act="rlsave">Sačuvaj</button></td></tr></tbody></table></div></div>':"";
   (cilj||$("#main")).innerHTML='<div class="rl-w" style="max-width:1300px!important"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 6px"><div style="display:flex;align-items:baseline;gap:12px;min-width:0"><h2 style="margin:0;white-space:nowrap">Radni list · '+esc(mLabel(S.mesec))+'</h2></div>'
-    +'<div style="display:flex;gap:8px;flex-shrink:0"><button type="button" class="btn pri" data-act="rlprint" style="padding:4px 14px;font-weight:800;white-space:nowrap">🖨 Štampa</button>'+'</div></div>'
+    +'<div style="display:flex;gap:8px;flex-shrink:0"><button type="button" class="btn pri" onclick="rlStDlg()" style="padding:4px 14px;font-weight:800;white-space:nowrap">🖨 Štampa</button>'+'</div></div>'
     +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px">'+rlGrp("Mesec "+esc(mLabel(S.mesec)),R,uk,"#111")+rlGrp("Godina "+g,rlRedovi(RLS.filter(x=>String(x.datum||"").startsWith(g))),ukG,"#64748b")+'</div>'
     +'<div class="rl-lay" style="grid-template-columns:minmax(0,1fr)">'+rlStrana(RLS,R,dani,dSel)+'<div id="rlDan" style="overflow-y:auto">'+(dSel?dan(dSel):'<div class="sec"><p class="m">U ovom mesecu još nema štampe.</p></div>')+'</div>'
     +'</div></div>' /* 16.12.2026 Vladimir: zbirni prikaz desno za sada izbrisan (box, rlZbir, rlGodina ostaju u kodu) */+forma;requestAnimationFrame(rlVisina);setTimeout(rlVisina,300)}
-function rlStampaj(d){const kom=x=>num(x).toLocaleString("sr-RS"),e=esc,L=rlSve().filter(x=>d?x.datum===d:String(x.datum||"").startsWith(S.mesec)),R=rlRedovi(L).sort((p,q)=>String(p.d).localeCompare(String(q.d))||String(p.od).localeCompare(String(q.od))),uk=R.reduce((a,r)=>a+r.k,0);
+function rlStampaj(d){const kom=x=>num(x).toLocaleString("sr-RS"),e=esc,P=d||S.mesec,PL=P.length===10?rlDanT(P):P.length===7?mLabel(P):"godina "+P,L=rlSve().filter(x=>String(x.datum||"").startsWith(P)),R=rlRedovi(L).sort((p,q)=>String(p.d).localeCompare(String(q.d))||String(p.od).localeCompare(String(q.od))),uk=R.reduce((a,r)=>a+r.k,0);
   const tb=(n,Z)=>'<h3>'+n+'</h3><table><tbody>'+Z.map(([a,k])=>'<tr><td>'+e(a)+'</td><td class="n"><b>'+kom(k)+'</b></td></tr>').join("")+'<tr><td><b>Ukupno</b></td><td class="n"><b>'+kom(uk)+'</b></td></tr></tbody></table>';
-  const html='<!DOCTYPE html><html lang="sr"><head><meta charset="utf-8"><title>Radni list '+e(d?datC(d):mLabel(S.mesec))+'</title><style>@page{size:A4;margin:12mm}body{font:10.5pt/1.35 Arial,sans-serif;color:#000;margin:16px}h1{font-size:16pt;margin:0}h3{margin:12px 0 4px;font-size:11pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #777;padding:3px 6px;text-align:left;white-space:nowrap}th{background:#eee;font-size:9pt}.n{text-align:right}.dn td{background:#f1f1f1;font-weight:700}.kol{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}.bar{margin-bottom:10px}.bar button{font-size:15px;padding:8px 16px;border:0;border-radius:8px;background:#111;color:#fff}@media print{.bar{display:none}}.pot{display:flex;justify-content:space-between;margin-top:36px}.pot div{width:40%;border-top:1px solid #000;padding-top:4px;text-align:center}</style></head><body><div class="bar"><button onclick="window.print()">🖨 Štampaj / Sačuvaj kao PDF</button></div>'
-   +'<h1>GREENLAB · Radni list – štampa markica</h1><div>'+(d?e(rlDanT(d)):e(mLabel(S.mesec)))+' · ukupno <b>'+kom(uk)+'</b> kom. · odštampano '+e(datC(danas()))+'</div>'
+  const html='<!DOCTYPE html><html lang="sr"><head><meta charset="utf-8"><title>Radni list '+e(P.length===10?datC(P):PL)+'</title><style>@page{size:A4;margin:12mm}body{font:10.5pt/1.35 Arial,sans-serif;color:#000;margin:16px}h1{font-size:16pt;margin:0}h3{margin:12px 0 4px;font-size:11pt}table{border-collapse:collapse;width:100%}td,th{border:1px solid #777;padding:3px 6px;text-align:left;white-space:nowrap}th{background:#eee;font-size:9pt}.n{text-align:right}.dn td{background:#f1f1f1;font-weight:700}.kol{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}.bar{margin-bottom:10px}.bar button{font-size:15px;padding:8px 16px;border:0;border-radius:8px;background:#111;color:#fff}@media print{.bar{display:none}}.pot{display:flex;justify-content:space-between;margin-top:36px}.pot div{width:40%;border-top:1px solid #000;padding-top:4px;text-align:center}</style></head><body><div class="bar"><button onclick="window.print()">🖨 Štampaj / Sačuvaj kao PDF</button></div>'
+   +'<h1>GREENLAB · Radni list – štampa markica</h1><div>'+e(PL)+' · ukupno <b>'+kom(uk)+'</b> kom. · odštampano '+e(datC(danas()))+'</div>'
    +'<div class="kol"><div>'+tb("Po artiklu",rlZbir(R,"a"))+'</div><div>'+tb("Po laseru",rlZbir(R,"laser").map(([l,k])=>[l==="—"?"ručno":l,k]))+'</div><div>'+tb("Ko je štampao",rlZbir(R,"ko"))+'</div></div>'
    +'<h3>Po danima</h3><table><thead><tr><th>Datum</th><th>Vreme</th><th>Artikal</th><th class="n">Kom.</th><th>Laser</th><th>Štampao</th><th>Fajl / napomena</th></tr></thead><tbody>'
    +[...new Set(R.map(r=>r.d))].map(dd=>{const Rd=R.filter(r=>r.d===dd);return '<tr class="dn"><td colspan="3">'+e(rlDanT(dd))+'</td><td class="n">'+kom(Rd.reduce((a,r)=>a+r.k,0))+'</td><td colspan="3"></td></tr>'+Rd.map(r=>'<tr><td></td><td>'+e(rlVr(r.od))+(r.do&&rlVr(r.do)!==rlVr(r.od)?"–"+e(rlVr(r.do)):"")+'</td><td>'+e(r.a)+'</td><td class="n">'+kom(r.k)+'</td><td>'+e(r.laser||"ručno")+'</td><td>'+e(r.ko)+'</td><td>'+e(rlFajl(r.fajl))+(r.nap?" · "+e(r.nap):"")+'</td></tr>').join("")}).join("")
@@ -7615,10 +7630,10 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 .kf .specUslov label{color:#111!important}
 .kf .item{border:1.5px solid #94a3b8!important}
 </style>
-<script src="markice.js?v=1797413340"></script>
-<script src="../zajednicko/gl-citac.js?v=1797413340"></script>
-<script src="lager-robe.js?v=1797413340"></script>
-<script src="mk-jezik.js?v=1797413340"></script>
+<script src="markice.js?v=1797413456"></script>
+<script src="../zajednicko/gl-citac.js?v=1797413456"></script>
+<script src="lager-robe.js?v=1797413456"></script>
+<script src="mk-jezik.js?v=1797413456"></script>
 <style>/* Linija – desno: kontakt u jednom širem redu, ispod šta je poručeno, ispod plavo polje za porudžbinu (8.12.2026) */
 .lin-right .lin-2{grid-template-columns:1fr!important;gap:6px!important}
 .lin-right .lin-box .lin-info{display:flex!important;flex-wrap:wrap;gap:4px 22px}
@@ -7680,8 +7695,8 @@ document.addEventListener("focusout",e=>{if(!S.rOdl||!e.target.closest||!e.targe
 document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches("#sheet [data-cg],#sheet [data-q]")||!document.querySelector("#sheet [data-cg]"))return;let uk=0;
  document.querySelectorAll("#sheet [data-cg]").forEach(c=>{const i=c.dataset.cg,q=document.querySelector('#sheet [data-q="'+i+'"]'),v=numIz(c.value)*num(q?q.value:0),b=document.querySelector('#sheet [data-cgu="'+i+'"]');uk+=v;if(b)b.textContent=v?"= "+din(v):""});
  let u=document.getElementById("cgUk");if(!u&&uk){const it=document.getElementById("items");if(it){it.insertAdjacentHTML("afterend",'<p class="note cg-uk" style="margin:0;font-weight:700">Ukupno za gotovinu (sa PDV-om): <span id="cgUk"></span></p>');u=document.getElementById("cgUk")}}if(u)u.textContent=din(uk)});</script>
-<script src="pomoc.js?v=1797413340"></script>
-<script src="tim.js?v=1797413340"></script>
+<script src="pomoc.js?v=1797413456"></script>
+<script src="tim.js?v=1797413456"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7702,8 +7717,8 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-prisustvo.js?v=1797413340"></script>
-<script src="../zajednicko/gl-trazi.js?v=1797413340"></script><script src="../zajednicko/gl-osvezi.js?v=1797413340"></script>
+<script src="../zajednicko/gl-prisustvo.js?v=1797413456"></script>
+<script src="../zajednicko/gl-trazi.js?v=1797413456"></script><script src="../zajednicko/gl-osvezi.js?v=1797413456"></script>
 <style>/* PRIPREMA – žuto polje kao plavo (8.12.2026) */
 .pk-sek{border:3px solid #eab308!important;background:#fde047!important;border-radius:12px!important;padding:8px 10px!important;margin:8px 0 0!important}
 .pk-sek>h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem!important;font-weight:800;color:#713f12;letter-spacing:.02em;margin:0 0 6px!important;text-transform:none}
