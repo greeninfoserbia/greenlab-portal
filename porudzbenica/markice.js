@@ -158,7 +158,7 @@ function mkRedovi(t,brojevi){
   for(let i=0;i<zap.length;i+=t.po){const r=[];for(let j=0;j<t.po;j++){const z=zap[i+j];r.push(...(z?t.vr(z.b,z.s):t.kol.map(()=>" ")))}rows.push(r)}
   rows.push(prazan.slice());return rows}
 async function mkPreuzmiXls(t,brojevi,ime,samoPreuzmi){
-  const X=await mkXlsx(),ws=X.utils.aoa_to_sheet(mkRedovi(t,brojevi));
+  const X=await mkXlsx(),ws=X.utils.aoa_to_sheet(brojevi&&brojevi.redovi?brojevi.redovi:mkRedovi(t,brojevi));
   Object.keys(ws).forEach(k=>{if(k[0]!=="!"){ws[k].t="s";ws[k].v=String(ws[k].v);ws[k].z="@"}});
   const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,t.list);
   // za štampu (stalno ime koje EzCAD čita) upis direktno u izabrani folder – prepisuje stari fajl (bez „(1)“ u imenu)
@@ -425,7 +425,7 @@ async function mkUmetakSalji(el,t,f,brojevi,vrsta){if(!brojevi.length)return;
   mkStampa(el)}
 async function mkUmetakKraj(el,t,f,odstampano){const u=f.umetak||{},b=f.brojevi||[],d=Math.min(b.length,Math.max(0,num(f.stampanoDo))),ost=b.slice(d);
   let gr=null;if(ost.length){try{const g=await mkPreuzmiXls(t,ost,t.fajl);if(g!=="folder")alert("Ostatak fajla je preuzet kao „"+t.fajl+"“ – premestite ga u C:\\MARKICE.")}catch(e){gr=e.message||String(e)}}
-  if(odstampano&&(u.brojevi||[]).length)await mkRlUpis(t,f,u.brojevi.length,{napomena:u.vrsta==="nazad"?"ponovljen kalup (greška u štampi)":"hitno / naknadno",umetak:u.vrsta||"",brojevi:u.brojevi});
+  if(odstampano&&(u.brojevi||[]).length)await mkRlUpis(t,f,u.kom?u.kom/(t.mpb||t.ponovi||1):u.brojevi.length,{napomena:u.vrsta==="nazad"?"ponovljen kalup (greška u štampi)":"hitno / naknadno",umetak:u.vrsta||"",brojevi:u.brojevi});
   try{await db.doc("markiceFajlovi/"+f.id).update({umetak:firebase.firestore.FieldValue.delete(),...(odstampano?{umeci:firebase.firestore.FieldValue.arrayUnion({...u,gotovo:new Date().toISOString()})}:{})});delete f.umetak}catch(e){toast("Nije sačuvano: "+(e.message||e))}
   if(gr)alert("✗ Ostatak fajla NIJE upisan u folder:\n"+gr);else toast(ost.length?"✓ Laser nastavlja od "+mkBrPrik(t,ost[0]):"✓ Gotovo – u fajlu nema više brojeva");
   await mkUcitaj(true);mkStampa(el)}
@@ -438,19 +438,37 @@ function mkDlg(naslov,boja,telo){mkDlgZatvori();const o=document.createElement("
    Kasnije ga otvara i kamera sama (mkGreskaDlg(el,t,f,vrsta)). Greška se beleži u markiceFajlovi/{id}.greskeStampe[] */
 const MK_GRESKE=[["deo","Nije odštampan deo markice","npr. RS broj, MPŠV, barkod"],["pomeren","Pomeren kalup","cela štampa pomerena"],["bled","Bled ili slab otisak","laser slabo pekao"],["broj","Pogrešan broj","broj ne odgovara spisku"],["stao","Laser stao usred kalupa","nije završio kalup"],["drugo","Nešto drugo","upišite šta"]];
 const MK_GR_PORUKA={deo:"Nije odštampan deo markice (npr. RS broj)!",pomeren:"Pomeren kalup – nije dobra štampa!",bled:"Bled ili slab otisak – nije dobra štampa!",broj:"Pogrešan broj na markici!",stao:"Laser je stao usred kalupa!"};
-function mkGreskaDlg(el,t,f,vrsta){document.getElementById("mkGrD")?.remove();const kb=mkKb(t),d=Math.max(0,num(f.stampanoDo)),kal=Math.max(1,Math.ceil(d/kb));
+function mkGreskaDlg(el,t,f,vrsta){document.getElementById("mkGrD")?.remove();const kb=mkKb(t),b=f.brojevi||[],d=Math.min(b.length,Math.max(0,num(f.stampanoDo))),kal=Math.max(1,Math.ceil(d/kb)),pon=t.ponovi||1;
+  const kb0=Math.max(0,(kal-1)*kb),KB=b.slice(kb0,Math.min(kb0+kb,b.length)),POZ=[];for(let p=0;p<(t.po||1);p++){const k=KB[Math.floor(p/pon)];if(k!=null)POZ.push({p,k,ime:(t.pref||"")+(p+1)+(t.pref==="D"?(p%2?" · muška":" · ženska"):"")})}
+  const sel=new Set();let tx="";
   const o=document.createElement("div");o.id="mkGrD";o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;font-family:Tahoma,Arial,sans-serif";
   const B="font:inherit;font-size:1.15rem;padding:12px 16px;border:2px solid #111;border-radius:10px;background:#fff;cursor:pointer;text-align:left";
   const korak1=()=>'<div style="font-size:1.4rem;font-weight:800;color:#c8102e;margin-bottom:4px">⚠ Šta nije u redu?</div><div style="color:#333;margin-bottom:10px">'+esc(t.naziv)+' · kalup '+mkBr(kal)+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+MK_GRESKE.map(([k,n,o2])=>'<button type="button" data-grv="'+k+'" style="'+B+'"><b>'+n+'</b><br><small style="color:#555">'+o2+'</small></button>').join("")+'</div>'
     +'<div style="display:flex;gap:8px;justify-content:space-between;margin-top:14px;flex-wrap:wrap"><button type="button" data-grceo style="'+B+';font-size:1rem">↻ Ceo fajl ponovo u laser</button><button type="button" data-grx style="'+B+';font-size:1rem">Zatvori</button></div>';
-  const korak2=(v,tx)=>'<div style="font-size:1.5rem;font-weight:900;color:#c8102e;margin-bottom:6px">⚠ '+esc(v==="drugo"?(tx||"Greška u štampi"):MK_GR_PORUKA[v])+'</div><div style="color:#333;margin-bottom:14px">'+esc(t.naziv)+' · kalup '+mkBr(kal)+'</div>'
-    +(v==="drugo"&&!tx?'<input id="mkGrTx" placeholder="Šta nije u redu?" style="font:inherit;font-size:1.15rem;padding:10px;border:2px solid #111;border-radius:8px;width:100%;box-sizing:border-box;margin-bottom:12px">':"")
-    +'<div style="display:grid;gap:10px"><button type="button" data-grpon style="'+B+';border-color:#b35c00;color:#b35c00;font-weight:900;font-size:1.3rem;text-align:center">↩ Ponavljamo lošu štampu ovog kalupa</button><button type="button" data-grok style="'+B+';border-color:#0a7a3a;color:#0a7a3a;font-weight:900;font-size:1.3rem;text-align:center">✓ U redu je, idemo dalje</button></div>';
-  const kutija=h=>{o.innerHTML='<div style="background:#fff;border:3px solid #c8102e;border-radius:16px;padding:18px 22px;width:min(640px,100%)">'+h+'</div>'};
-  const beleži=async(v,tx,odluka)=>{try{await db.doc("markiceFajlovi/"+f.id).update({greskeStampe:firebase.firestore.FieldValue.arrayUnion({vrsta:v,tekst:tx||"",kalup:kal,odluka,vreme:new Date().toISOString(),ko:(typeof mkRadnik==="function"&&mkRadnik())||S.me||"",laser:typeof mkLaser==="function"?mkLaser():""})})}catch(e){console.warn("greska upis",e)}};
-  const idi2=v=>{kutija(korak2(v));o.querySelector("[data-grpon]").onclick=async()=>{const tx=o.querySelector("#mkGrTx")?.value||"";o.remove();await beleži(v,tx,"ponovljen kalup");mkNazadDlg(el,t,f)};
-    o.querySelector("[data-grok]").onclick=async()=>{const tx=o.querySelector("#mkGrTx")?.value||"";o.remove();await beleži(v,tx,"nastavljeno");toast("✓ Zabeleženo – idemo dalje")}};
-  kutija(korak1());o.querySelectorAll("[data-grv]").forEach(b=>b.onclick=()=>idi2(b.dataset.grv));o.querySelector("[data-grx]").onclick=()=>o.remove();
+  const korak2=v=>{const svi=sel.size===POZ.length,deo=sel.size>0&&!svi&&!t.goreDole;
+    return '<div style="font-size:1.45rem;font-weight:900;color:#c8102e;margin-bottom:2px">⚠ '+esc(v==="drugo"?(tx||"Greška u štampi"):MK_GR_PORUKA[v])+'</div><div style="color:#333;margin-bottom:10px">'+esc(t.naziv)+' · kalup '+mkBr(kal)+'</div>'
+    +(v==="drugo"?'<input id="mkGrTx" value="'+esc(tx)+'" placeholder="Šta nije u redu?" style="font:inherit;font-size:1.1rem;padding:8px 10px;border:2px solid #111;border-radius:8px;width:100%;box-sizing:border-box;margin-bottom:10px">':"")
+    +'<div style="font-weight:700;margin:4px 0 6px">Na kojoj markici je greška? <span style="font-weight:400;color:#555">(kliknite jednu ili više)</span> <button type="button" data-grsve style="font:inherit;font-size:.9rem;padding:2px 10px;border:1px solid #111;border-radius:6px;background:#fff;cursor:pointer">'+(svi?"Poništi":"Sve")+'</button></div>'
+    +'<div style="display:grid;grid-template-columns:repeat('+Math.min(POZ.length,t.pref==="D"?2:3)+',1fr);gap:8px;margin-bottom:12px">'+POZ.map(z=>{const on=sel.has(z.p);return '<button type="button" data-grp="'+z.p+'" style="font:inherit;padding:10px;border:3px solid '+(on?"#c8102e":"#999")+';border-radius:10px;background:'+(on?"#fee2e2":"#fffbe6")+';cursor:pointer"><div style="font-size:.85rem;color:#555">'+esc(z.ime)+'</div><div style="font-size:1.15rem;font-weight:800">'+esc(mkBrPrik(t,z.k))+'</div>'+(on?'<div style="color:#c8102e;font-weight:800">✗ greška</div>':"")+'</button>'}).join("")+'</div>'
+    +(deo?'<div style="display:grid;gap:4px;margin-bottom:12px;font-size:1rem"><label style="cursor:pointer"><input type="radio" name="mkGrSt" value="oznacene" checked> <b>Štampaj samo označene markice</b> – praznu markicu stavite samo na označeno mesto</label><label style="cursor:pointer"><input type="radio" name="mkGrSt" value="ceo"> <b>Štampaj ceo kalup</b> – dobre markice izvadite iz kalupa</label></div>':"")
+    +'<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><button type="button" data-grpon style="'+B+';border-color:#b35c00;color:#b35c00;font-weight:900;text-align:center">↩ Ponavljamo štampu</button><button type="button" data-grsn style="'+B+';border-color:#0a7a3a;color:#0a7a3a;font-weight:900;text-align:center">💾 Snimi i idi dalje</button><button type="button" data-grdalje style="'+B+';text-align:center">Idi dalje</button></div>'};
+  const kutija=h=>{o.innerHTML='<div style="background:#fff;border:3px solid #c8102e;border-radius:16px;padding:18px 22px;width:min(680px,100%);max-height:92vh;overflow:auto">'+h+'</div>'};
+  const beleži=async(v,odluka)=>{try{await db.doc("markiceFajlovi/"+f.id).update({greskeStampe:firebase.firestore.FieldValue.arrayUnion({vrsta:v,naziv:v==="drugo"?tx:MK_GR_PORUKA[v],tekst:tx||"",kalup:kal,markice:POZ.filter(z=>sel.has(z.p)).map(z=>z.ime.split(" ")[0]+" "+z.k),odluka,vreme:new Date().toISOString(),ko:mkRadnik()||S.me||"",laser:mkLaser()})})}catch(e){console.warn("greska upis",e)}};
+  const idi2=v=>{kutija(korak2(v));const tI=o.querySelector("#mkGrTx");if(tI)tI.oninput=()=>{tx=tI.value};
+    o.querySelectorAll("[data-grp]").forEach(x=>x.onclick=()=>{const p=+x.dataset.grp;sel.has(p)?sel.delete(p):sel.add(p);idi2(v)});
+    o.querySelector("[data-grsve]").onclick=()=>{if(sel.size===POZ.length)sel.clear();else POZ.forEach(z=>sel.add(z.p));idi2(v)};
+    o.querySelector("[data-grdalje]").onclick=()=>o.remove();
+    o.querySelector("[data-grsn]").onclick=async()=>{if(!sel.size&&!confirm("Niste označili markicu sa greškom. Snimiti ipak?"))return;o.remove();await beleži(v,"snimljeno, nastavljeno");toast("💾 Greška snimljena – idemo dalje")};
+    o.querySelector("[data-grpon]").onclick=async()=>{if(!sel.size){alert("Označite markicu (ili „Sve“) na kojoj je greška.");return}if(!d){alert("Još ništa nije upisano kao odštampano – nema kalupa za ponavljanje.");return}
+      const samo=(o.querySelector("[name=mkGrSt]:checked")||{}).value==="oznacene";o.remove();await beleži(v,samo?"ponovljene označene markice":"ponovljen ceo kalup");
+      if(!samo){mkUmetakSalji(el,t,f,KB,"nazad");return}
+      if(!mkRadnik()){alert("Prvo gore upišite ko štampa (ime radnika).");return}
+      const R=mkRedovi(t,KB),H=R[0],red=[];for(let p=0;p<t.po;p++){const z=POZ.find(q=>q.p===p);const c=t.kol.length;for(let c0=0;c0<c;c0++)red.push(z&&sel.has(p)?R[2][p*c+c0]:" ")}
+      let gde;try{gde=await mkPreuzmiXls(t,{redovi:[H,R[1],red,R[R.length-1]]},t.fajl)}catch(e){alert(e.message||e);return}
+      const u={vrsta:"nazad",brojevi:[...new Set(POZ.filter(z=>sel.has(z.p)).map(z=>z.k))],kom:sel.size,vreme:new Date().toISOString(),laser:mkLaser(),ko:mkRadnik()};
+      try{await db.doc("markiceFajlovi/"+f.id).update({umetak:u});f.umetak=u}catch(e){toast("Nije sačuvano: "+(e.message||e))}
+      if(gde!=="folder")alert("Fajl je preuzet kao „"+t.fajl+"“ – premestite ga u C:\\MARKICE (zamenite stari).");else toast("↩ U laseru: samo označene markice ("+sel.size+")");mkStampa(el)}};
+  kutija(korak1());o.querySelectorAll("[data-grv]").forEach(x=>x.onclick=()=>idi2(x.dataset.grv));o.querySelector("[data-grx]").onclick=()=>o.remove();
   o.querySelector("[data-grceo]").onclick=async()=>{o.remove();try{const g=await mkPreuzmiXls(t,f.brojevi,t.fajl);toast(g==="folder"?"✓ Ponovo upisano: "+t.fajl:"✓ Preuzeto kao „"+t.fajl+"“")}catch(e){alert(e.message||e)}};
   document.body.appendChild(o);if(vrsta)idi2(vrsta)}
 function mkNazadDlg(el,t,f){const b=f.brojevi||[],d=Math.min(b.length,Math.max(0,num(f.stampanoDo))),kb=mkKb(t);
