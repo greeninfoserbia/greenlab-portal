@@ -190,7 +190,7 @@ const mkSegHtml=(L,izb,atr,kl)=>'<div class="seg-l nv-seg'+(kl?" "+kl:"")+'">'+L
 const mkPlocice=L=>'<div class="tiles st-tiles">'+L.map(([v,n,c,sub])=>'<div class="tile st-t" style="--c:'+(c||"#111")+'"><b>'+v+'</b><span>'+n+'</span>'+(sub?'<small>'+sub+'</small>':"")+'</div>').join("")+'</div>';
 async function renderMarkice(){
   const m=$("#main");if(!S.mk||!S.brBaza){m.innerHTML='<div class="sec"><p class="note">Učitavanje…</p></div>';await Promise.all([mkUcitaj(),brBazaUcitaj()]);if(S.tab!=="markice")return}
-  if(!S.mkSegAuto){S.mkSegAuto=1;if((S.mk.fajlovi||[]).some(f=>f.status==="na_stampi"))S.mkSeg="stampa"}
+  /* 16.12.2026 Vladimir: Markice se uvek otvaraju na glavnom meniju (ne same na Štampi) */
   // izgled kao ostale kartice (npr. Novac): crno-beli prekidači podkartica, pa okviri .sec
   const jz=typeof mkJezHtml==="function"; // jezik (mk-jezik.js, 7.12.2026)
   /* 16.12.2026 Vladimir: bez reda podkartica – glavni meni (pločice), u kartici samo ‹ NAZAD + naziv */
@@ -975,6 +975,7 @@ function mkMatrice(el){
 
 // POVRATAK U MARKICE: iz Markica otvorena druga kartica → gore „✕ Zatvori · nazad u Markice“;
 // vraća na istu podkarticu (S.mkSeg) i isto mesto na strani (Vladimir 6.12.2026)
+document.addEventListener("click",e=>{if(e.target.closest?.('[data-tab="markice"]'))S.mkSeg="meni"},true);
 document.addEventListener("click",e=>{if(S.tab==="markice"&&e.target.closest?.("[data-tab]"))S.mkScroll=($("#main")||{}).scrollTop||window.scrollY},true);
 const _mkNazadBar=nazadBar;
 nazadBar=function(){_mkNazadBar();const b=$("#nazadBar");if(!b||S.tab==="markice")return;
