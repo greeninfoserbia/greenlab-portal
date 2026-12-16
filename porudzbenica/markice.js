@@ -188,6 +188,8 @@ const mkTipZaVrstu=v=>({Goveda:"goveda_stampa",Ovce:"ovce_stampa",Svinje:"svinje
 // ---------- crtanje (u stilu ostalih kartica) ----------
 const mkSegHtml=(L,izb,atr,kl)=>'<div class="seg-l nv-seg'+(kl?" "+kl:"")+'">'+L.map(([k,n])=>'<button type="button" data-'+atr+'="'+k+'" aria-pressed="'+(izb===k)+'">'+n+'</button>').join("")+'</div>';
 const mkPlocice=L=>'<div class="tiles st-tiles">'+L.map(([v,n,c,sub])=>'<div class="tile st-t" style="--c:'+(c||"#111")+'"><b>'+v+'</b><span>'+n+'</span>'+(sub?'<small>'+sub+'</small>':"")+'</div>').join("")+'</div>';
+/* 16.12.2026 Vladimir: u svakoj kartici Markica dugme ‹ NAZAD na glavni meni Markica */
+const MK_NAZ='<button type="button" class="btn mk-naz" data-mkseg="meni" title="Nazad na glavni meni Markica">‹ NAZAD</button>';
 async function renderMarkice(){
   const m=$("#main");if(!S.mk||!S.brBaza){m.innerHTML='<div class="sec"><p class="note">Učitavanje…</p></div>';await Promise.all([mkUcitaj(),brBazaUcitaj()]);if(S.tab!=="markice")return}
   /* 16.12.2026 Vladimir: Markice se uvek otvaraju na glavnom meniju (ne same na Štampi) */
@@ -196,7 +198,7 @@ async function renderMarkice(){
   /* 16.12.2026 Vladimir: bez reda podkartica – glavni meni (pločice), u kartici samo ‹ NAZAD + naziv */
   if(!S.mkSeg||!MK_SEG.some(x=>x[0]===S.mkSeg))S.mkSeg="meni";const naSt=(S.mk.fajlovi||[]).some(f=>f.status==="na_stampi");
   let h=(S.mkSeg==="meni"?'<div class="mk-mh"><h2>Markice</h2>'+(jz?mkJezHtml():"")+'</div><div class="mk-meni">'+MK_SEG.map(([id,nz])=>'<button type="button" class="mk-pl'+(id==="stampa"&&naSt?" mk-pl-c":"")+'" data-mkseg="'+id+'"><b>'+esc(id==="stampa"&&naSt?"🖨 ŠTAMPA – u toku":nz)+'</b><small>'+esc(MK_OPIS[id]||"")+'</small></button>').join("")+'</div>'
-   :S.mkSeg==="radnilist"?"":'<div class="mk-nav"><h2>'+esc((MK_SEG.find(x=>x[0]===S.mkSeg)||["",""])[1])+'</h2></div>')
+   :S.mkSeg==="radnilist"?'<div class="mk-nav">'+MK_NAZ+'</div>':'<div class="mk-nav">'+MK_NAZ+'<h2>'+esc((MK_SEG.find(x=>x[0]===S.mkSeg)||["",""])[1])+'</h2></div>')
    +(S.mk.greska?'<div class="sec"><p class="note" style="color:#c8102e;margin:0">Kolekcija markica nije dostupna: '+esc(S.mk.greska)+'</p></div>':"")+'<div id="mkSad"></div>';
   m.innerHTML='<div class="mk-wrap">'+h+'</div>';if(typeof nazadBar==="function")nazadBar();
   if(jz)mkJezVezi(m);
