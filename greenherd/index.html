@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797536874"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greenlab · GreenHerd</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
+<style>
+:root{--ink:#111;--mut:#6b6b6b;--line:#e5e5e3;--red:#c8102e;--bg:#f6f6f4;--zut:#fff8d6;--zel:#15803d;--pl:#7c3aed}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Verdana,"Segoe UI",Arial,sans-serif;color:#000;background:var(--bg)}
+.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.wrap{max-width:1400px;margin:0 auto;padding:10px 14px}
+.top .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.logo{font-weight:800;font-size:1.2rem;color:var(--ink);text-decoration:none}.sep{color:var(--mut)}.ttl{font-weight:700;color:var(--pl)}.sp{margin-left:auto}
+.btn{font:inherit;font-weight:700;border-radius:9px;padding:6px 12px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
+.btn.pri{background:var(--zel);border-color:var(--zel);color:#fff}.btn.sm{min-height:30px;padding:3px 9px;font-size:.84rem}.btn.del{border-color:#e3b3bb;color:var(--red)}.btn.naz{background:var(--red);border-color:var(--red);color:#fff}.btn:disabled{opacity:.5}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;overflow-x:auto}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bar h2{margin:0;font-size:1.05rem}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tab{font:inherit;font-weight:700;padding:7px 13px;border:1.5px solid var(--pl);border-radius:9px;background:#fff;color:var(--pl);cursor:pointer}.tab[aria-selected=true]{background:var(--pl);color:#fff}
+.flt{font:inherit;font-size:.85rem;padding:4px 10px;border:1px solid #cbd5e1;border-radius:999px;background:#fff;cursor:pointer}.flt[aria-pressed=true]{background:#ede9fe;border-color:var(--pl);color:#4c1d95;font-weight:700}
+.trazi{font:inherit;padding:8px 10px;border:2px solid var(--pl);border-radius:9px;min-width:0;flex:1;font-size:1rem}
+table{border-collapse:collapse;font-size:14px}th{background:var(--pl);color:#fff;text-align:left;padding:6px 8px;font-weight:400;white-space:nowrap;cursor:default}th[data-so]{cursor:pointer}
+td{padding:4px 8px;border-bottom:1px solid #ecece9;white-space:nowrap;color:#000}tr[data-g]{cursor:pointer}tr[data-g]:hover td{background:#f5f3ff}td.wr{white-space:normal;min-width:180px;max-width:420px}
+.prazno{color:var(--mut);padding:14px 4px}.zn{font-size:.82rem;color:var(--mut)}
+.pill{font-size:.75rem;padding:1px 8px;border-radius:999px;background:#f1f1f0;color:#333;white-space:nowrap}.pill.r{background:#fee2e2;color:#991b1b}.pill.z{background:#dcfce7;color:#166534}.pill.y{background:#fef9c3;color:#854d0e}.pill.p{background:#ede9fe;color:#5b21b6}.pill.b{background:#dbeafe;color:#1e40af}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:2vh 10px;overflow:auto}
+.box{background:#fff;border-radius:14px;width:100%;max-width:980px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.bh{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:2px solid var(--pl)}.bh h3{margin:0;font-size:1.05rem;flex:1}
+.bb{padding:12px 14px}.bf{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line)}
+.sek{font-size:.74rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid #000;padding-bottom:3px;margin:12px 0 8px}
+.g{display:grid;gap:8px 10px;grid-template-columns:repeat(4,1fr)}.g .s2{grid-column:span 2}.g .s4{grid-column:1/-1}
+label{font-size:.78rem;color:#333;display:grid;gap:3px}
+.u{font:inherit;font-size:.92rem;padding:6px 8px;border:1.5px solid #d9cf9a;background:var(--zut);border-radius:6px;width:100%;color:#000}textarea.u{min-height:54px;resize:vertical}
+.kt{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 18px;font-size:.92rem}.kt div small{color:var(--mut);display:block;font-size:.74rem}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.kp div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}.kp b{display:block;font-size:1.5rem;color:var(--pl)}.kp small{color:var(--mut)}
+.upoz{border:2px solid #f59e0b;background:#fffbeb;border-radius:10px;padding:8px 12px;margin:8px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;z-index:30;max-width:90vw}
+.up details{border-bottom:1px solid var(--line);padding:8px 2px}.up summary{font-weight:700;cursor:pointer;color:var(--pl)}.up details div{padding:6px 4px;line-height:1.5;font-size:.92rem}
+@media(max-width:760px){.g{grid-template-columns:1fr 1fr}.g .s2,.g .s4{grid-column:1/-1}}
+@media print{.top,.tabs,.nopr,.btn{display:none!important}.card{border:0;margin:0;padding:4px 0}body{background:#fff}}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="top"><div class="wrap"><a class="logo" href="../">Greenlab</a><span class="sep">·</span><span class="ttl">GREENHERD</span><span id="stSel"></span><span class="sp"></span><a class="btn sm" href="../">‹ Greenlab App</a></div></div>
+<main class="wrap"><div id="main"><div class="card">Učitavam…</div></div></main>
+<div id="dlg"></div><div id="toast" hidden></div><div id="dls"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="sifre.js?v=1797536874"></script>
+<script>
+/* GREENHERD (17.12.2026) – program za upravljanje stadom, struktura po DairyQuest-u (polja grla, događaji, šifarnici, pokazatelji).
+   Poseban program: svoje tabele, ne dira Green Customer ni GreenVet.
+   ghStada/{id}      = {naziv, mesto, vlasnik, tel, par:{vwp,gest,suvo,potvrda,puerOd,puerDo,junVO}}
+   ghGrla/{id}       = {stadoId, ib, markica, ime, rasa, pol, datumRodjenja, majka, otac, grupa, napomena}   – samo stalni podaci
+   ghDogadjaji/{id}  = {stadoId, grloId, ib, datum, vrsta, p:{polja vrste}, izvrsio, komentar, ko, kreirano}
+   ghSifarnici/glavni = {kljuc:[spisak]}  (izmene administratora; podrazumevano ST_SIF0 iz sifre.js)
+   STANJE GRLA (laktacija, DIM, steonost, očekivano teljenje, karenca…) program RAČUNA iz događaja – ništa se ne upisuje ručno, pa je uvek tačno i posle brisanja događaja. */
+firebase.initializeApp({apiKey:"AIzaSyDjWv7luSD_DvKiKS-DXdWQ8Q0rj7gB0K8",authDomain:"greenlab-porudzbenica.firebaseapp.com",projectId:"greenlab-porudzbenica",storageBucket:"greenlab-porudzbenica.firebasestorage.app",messagingSenderId:"880740970339",appId:"1:880740970339:web:ac89061c2b7d304c736d56"});
+const auth=firebase.auth(),db=firebase.firestore(),$=s=>document.querySelector(s);try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dmy=d=>{const m=String(d||"").match(/^(\d{4})-(\d\d)-(\d\d)/);return m?+m[3]+"."+m[2]+"."+m[1]+".":String(d||"")};
+const toast=t=>{const e=$("#toast");e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,3200)};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const danas=()=>iso(new Date()),plus=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+Math.round(+n||0));return iso(x)},razl=(a,b)=>Math.round((new Date(a+"T12:00:00")-new Date(b+"T12:00:00"))/864e5);
+const num=v=>{const x=parseFloat(String(v??"").replace(",","."));return isNaN(x)?null:x},zr=(x,d)=>x==null||x===""||isNaN(x)?"":(d!=null?(+x).toFixed(d):String(x)).replace(".",",");
+const norm=s=>String(s??"").toUpperCase().replace(/[^0-9A-ZČĆŠŽĐ]/g,"");
+const PAR0={vwp:50,gest:280,suvo:60,potvrda:35,puerOd:21,puerDo:35,junVO:13,problem:150};
+const PARN={vwp:"Dobrovoljni period čekanja posle teljenja (dana) – pre toga se krava ne osemenjava",gest:"Trajanje steonosti (dana)",suvo:"Suvostaj pre teljenja (dana)",potvrda:"Potvrda steonosti posle VO (od dana)",puerOd:"Puerperalni pregled od (dana posle teljenja)",puerDo:"Puerperalni pregled do (dana)",junVO:"Junice se osemenjavaju od uzrasta (meseci)",problem:"Problematična krava: neosemenjena/nesteona posle (dana u laktaciji)"};
+/* ---------- vrste događaja (DairyQuest „upisi“) – tip: s=šifarnik, o=izbor, n=broj, t=tekst, d=da/ne, dt=datum; 5. član 1 = obavezno ---------- */
+const EV=[
+ {k:"teljenje",n:"Teljenje",i:"🐮",f:[["lakoca","Lakoća teljenja","s","lakoca"],["pobacaj","Pobačaj (bez nove laktacije)","d"],["t1pol","Tele 1 – pol","o",["žensko","muško"]],["t1ib","Tele 1 – broj (upisuje se kao novo grlo)","t"],["t1nam","Tele 1 – namena","s","namenaTeleta"],["t2pol","Tele 2 – pol","o",["žensko","muško"]],["t2ib","Tele 2 – broj","t"],["t2nam","Tele 2 – namena","s","namenaTeleta"]]},
+ {k:"estrus",n:"Estrus (uočen)",i:"🔥",f:[["znaci","Znaci","s","znaciEstrusa"],["neOsem","Nije osemenjena – razlog","s","razloziNeosem"]]},
+ {k:"vo",n:"VO – osemenjavanje",i:"💉",f:[["bik","Bik","s","bikovi",1],["doze","Broj doza","n"],["seks","Seksirano seme","d"],["hormon","Hormon / sinhronizacija","s","hormoni"]]},
+ {k:"pripust",n:"Prirodni pripust",i:"🐂",f:[["bik","Bik","s","bikovi",1]]},
+ {k:"vet",n:"Vet pregled (ginekološki)",i:"🩺",f:[["razlog","Razlog","s","vetRazlog"],["nacin","Način","s","vetNacin"],["rezultat","Rezultat","s","vetRezultat",1],["danaST","Dana steonosti (ako je steona)","n"],["materica","Materica","s","materica"],["lj","Levi jajnik","s","jajnici"],["dj","Desni jajnik","s","jajnici"],["grlic","Grlić","s","grlic"],["terapija","Terapija / hormon","s","hormoni"]]},
+ {k:"tretman",n:"Tretman / lečenje",i:"💊",f:[["dijagnoza","Dijagnoza","s","dijagnoze",1],["temp","Temperatura °C","n"],["lek","Lek","s","lekovi"],["doza","Doza","t"],["nacin","Način davanja","s","nacinDavanja"],["lek2","Lek 2","s","lekovi"],["karM","Karenca mleko (dana)","n"],["karS","Karenca meso (dana)","n"],["kontrola","Kontrola (datum)","dt"]]},
+ {k:"mastitis",n:"Mastitis",i:"🥛",f:[["cetvrt","Četvrt","o",["PL","PD","ZL","ZD","više četvrti"]],["nacin","Način tretmana","s","mastitisNacin"],["lek","Lek","s","lekovi"],["karM","Karenca mleko (dana)","n"],["karS","Karenca meso (dana)","n"]]},
+ {k:"kmt",n:"Mastitis test / uzorak mleka",i:"🧪",f:[["pl","PL","s","kmt"],["pd","PD","s","kmt"],["zl","ZL","s","kmt"],["zd","ZD","s","kmt"],["uzrocnik","Uzročnik","s","uzrocnici"]]},
+ {k:"vakcinacija",n:"Vakcinacija",i:"🛡",f:[["vakcina","Vakcina","s","vakcine",1],["revak","Revakcinacija (datum)","dt"]]},
+ {k:"papci",n:"Obrada papaka",i:"🦶",f:[["pl","Prednja leva","s","papci"],["pd","Prednja desna","s","papci"],["zl","Zadnja leva","s","papci"],["zd","Zadnja desna","s","papci"]]},
+ {k:"otk",n:"OTK – telesna kondicija",i:"📏",f:[["otk","OTK (1–5)","n",null,1]]},
+ {k:"zasusenje",n:"Zasušenje",i:"⏸",f:[["tretman","Tretman zasušenja","s","lekovi"],["otk","OTK","n"]]},
+ {k:"kontrola",n:"Kontrola mleka",i:"🥛",f:[["mleko","Mleko kg/dan","n",null,1],["mm","Mlečna mast %","n"],["prot","Protein %","n"],["scc","Somatske ćelije (000/ml)","n"],["urea","Urea mg/dl","n"]]},
+ {k:"uzorak",n:"Uzorak / analiza",i:"🧫",f:[["vrsta","Vrsta uzorka","s","uzorci",1],["nalaz","Nalaz","t"]]},
+ {k:"premestaj",n:"Premeštaj u grupu",i:"↔",f:[["grupa","Nova grupa","s","grupe",1],["razlog","Razlog","t"]]},
+ {k:"neosem",n:"Ne osemenjavati više",i:"⛔",f:[["razlog","Razlog","s","razloziIskl"]]},
+ {k:"zalucenje",n:"Zalučenje (tele)",i:"🍼",f:[["tezina","Težina (kg)","n"]]},
+ {k:"iskljucenje",n:"Isključenje iz stada",i:"🚪",f:[["nacin","Način","s","nacinIskl",1],["razlog","Razlog 1","s","razloziIskl",1],["razlog2","Razlog 2","s","razloziIskl"],["odrediste","Kupac / odredište","t"],["cena","Cena / masa","t"]]},
+ {k:"pocetno",n:"Početno stanje",i:"🏁",f:[["lakt","Laktacija","n"],["datumTeljenja","Datum poslednjeg teljenja","dt"],["datumVO","Datum poslednjeg VO","dt"],["bik","Bik poslednjeg VO","s","bikovi"],["brojVO","Broj VO u ovoj laktaciji","n"],["steona","Steona","d"],["suvo","U suvostaju","d"]]}];
+const evd=k=>EV.find(e=>e.k===k)||{k,n:k,i:"•",f:[]};
+let ME={},STADA=[],SID=localStorage.getItem("ghStado")||"",G=[],D=[],EVG={},SIFX={},TAB="grla",Q="",FLT="aktivna",SO={k:"ib",d:1},KG=null,ED=null,UP={vrsta:"vo",datum:"",p:{}},unsub=[];
+const SIF=k=>(SIFX[k]||((ST_SIF0[k]||[])[1])||[]);const SIFN=k=>(ST_SIF0[k]||[k])[0];
+const st=()=>STADA.find(s=>s.id===SID),par=()=>Object.assign({},PAR0,(st()||{}).par||{});
+const gv=id=>{const e=$("#"+id);return e?e.value.trim():""};
+
+/* ---------- STANJE GRLA iz događaja (srce programa) ---------- */
+const SC={};
+function stanje(g){if(SC[g.id])return SC[g.id];const P=par(),dan=danas(),E=EVG[g.id]||[];
+ const s={lakt:0,dt:null,tel:[],vo:[],voN:0,st:false,konc:null,ocek:null,suvo:false,datZas:null,otv:false,ne:false,estrus:null,otk:null,ml:null,karM:null,karS:null,iskl:null,grupa:g.grupa||"",vet:null,rok:[],pob:null};
+ for(const e of E){const p=e.p||{},d=e.datum;switch(e.vrsta){
+  case"pocetno":if(p.lakt!=null&&p.lakt!=="")s.lakt=+p.lakt;if(p.datumTeljenja){s.dt=p.datumTeljenja;s.tel.push(p.datumTeljenja)}if(p.datumVO){s.vo=[{d:p.datumVO,b:p.bik||""}];s.voN=Math.max(0,(+p.brojVO||1)-1)}
+   if(p.steona==="da"){s.st=true;s.konc=p.datumVO||null;s.ocek=s.konc?plus(s.konc,P.gest):null}if(p.suvo==="da")s.suvo=true;break;
+  case"teljenje":if(p.pobacaj==="da"){s.pob=d;s.st=false;s.konc=s.ocek=null;s.vo=[];s.voN=0;s.suvo=false;s.otv=false}else{s.lakt++;s.dt=d;s.tel.push(d);s.vo=[];s.voN=0;s.st=false;s.konc=s.ocek=null;s.suvo=false;s.otv=false;s.ne=false;s.datZas=null}break;
+  case"estrus":s.estrus=d;break;
+  case"vo":case"pripust":s.vo.push({d,b:p.bik||""});s.st=false;s.konc=s.ocek=null;s.otv=false;break;
+  case"vet":s.vet=d;{const r=String(p.rezultat||"");if(/^steona/i.test(r)){s.st=true;s.otv=false;const lv=s.vo.length?s.vo[s.vo.length-1].d:null;s.konc=+p.danaST>0?plus(d,-p.danaST):lv;s.ocek=s.konc?plus(s.konc,P.gest):null}
+   else if(/^nije steona/i.test(r)){s.st=false;s.konc=s.ocek=null;s.otv=true}else if(/nije za/i.test(r))s.ne=true}break;
+  case"tretman":case"mastitis":if(+p.karM>0){const x=plus(d,+p.karM);if(!s.karM||x>s.karM)s.karM=x}if(+p.karS>0){const x=plus(d,+p.karS);if(!s.karS||x>s.karS)s.karS=x}if(p.kontrola)s.rok.push({d:p.kontrola,r:"Kontrola – "+(p.dijagnoza||"lečenje")});break;
+  case"vakcinacija":if(p.revak)s.rok.push({d:p.revak,r:"Revakcinacija – "+(p.vakcina||"")});break;
+  case"zasusenje":s.suvo=true;s.datZas=d;if(p.otk)s.otk=p.otk;break;
+  case"otk":s.otk=p.otk;break;
+  case"kontrola":s.ml={d,...p};break;
+  case"premestaj":s.grupa=p.grupa||s.grupa;break;
+  case"neosem":s.ne=true;break;
+  case"iskljucenje":s.iskl={d,...p};break}}
+ const uz=g.datumRodjenja?razl(dan,g.datumRodjenja)/30.44:null;s.uz=uz;s.lv=s.vo.length?s.vo[s.vo.length-1]:null;s.brVO=s.vo.length+s.voN;s.fv=s.vo.find(v=>v.d)||null;
+ s.dim=s.dt?razl(dan,s.dt):null;s.dodVO=s.lv&&s.lv.d?razl(dan,s.lv.d):null;s.dST=s.st&&s.konc?razl(dan,s.konc):null;
+ const m=/^m/i.test(g.pol||"");s.kat=s.iskl?"Isključena":m?(uz!=null&&uz<12?"Muško tele":"Bik"):(s.lakt>0||s.dt)?"Krava":(uz!=null&&uz<6?"Žensko tele":"Junica");
+ s.zaZas=s.st&&!s.suvo&&s.kat==="Krava"&&s.ocek?plus(s.ocek,-P.suvo):null;
+ s.rep=s.iskl?"Isključena":s.st?(s.suvo?"Steona – suvostaj":"Steona"):s.ne?"Ne osemenjavati":s.otv?"Nije steona – za VO":s.lv?"Osemenjena":s.kat==="Krava"?(s.dim!=null&&s.dim<P.vwp?"Sveže oteljena":"Za osemenjavanje"):s.kat==="Junica"?(uz!=null&&uz>=P.junVO?"Junica za VO":"Junica – rast"):"–";
+ s.proizv=s.kat!=="Krava"?"":s.suvo?"Suvostaj":"U laktaciji";
+ return SC[g.id]=s}
+const repCls=r=>/^Steona/.test(r)?"z":/Osemenjena/.test(r)?"b":/za VO|Za osemenjavanje/.test(r)?"y":/Ne osem|Isklj|Nije steona/.test(r)?"r":"";
+const aktivna=g=>!stanje(g).iskl;
+function nadji(b){const n=norm(b);if(!n)return null;let x=G.find(g=>norm(g.ib)===n)||G.find(g=>norm(g.markica)===n);if(x)return x;const L=G.filter(g=>n.length>=3&&(norm(g.markica).endsWith(n)||norm(g.ib).endsWith(n)));return L.length===1?L[0]:null}
+
+/* ---------- prikaz ---------- */
+function stSelHtml(){$("#stSel").innerHTML=STADA.length?`<select class="u" id="stS" style="width:auto;margin-left:8px">${STADA.map(s=>`<option value="${esc(s.id)}"${s.id===SID?" selected":""}>${esc(s.naziv)}</option>`).join("")}</select> <button class="btn sm" data-act="snovo">+ Stado</button>`:""}
+function render(){stSelHtml();Object.keys(SC).forEach(k=>delete SC[k]);
+ if(!STADA.length){$("#main").innerHTML=`<div class="card"><h2 style="margin-top:0">Dobro došli u GreenHerd</h2><p>Program za vođenje stada: grla, događaji (teljenje, VO, vet pregled, lečenje…), akcione liste i pokazatelji. Prvo napravite stado (farmu).</p><button class="btn pri" data-act="snovo">+ Novo stado</button></div>`+uputstva();return}
+ const T=[["grla","🐄 Grla"],["upis","✍ Upis događaja"],["liste","📋 Akcione liste"],["pokaz","📊 Pokazatelji"],["sif","📚 Šifarnici"],["par","⚙ Parametri"],["uput","❓ Uputstva"]];
+ let h=`<div class="card nopr"><div class="tabs">${T.map(([k,n])=>`<button class="tab" data-act="tab" data-t="${k}" aria-selected="${TAB===k}">${n}</button>`).join("")}</div></div>`;
+ h+=TAB==="grla"?(KG?karton():grla()):TAB==="upis"?upis():TAB==="liste"?liste():TAB==="pokaz"?pokazatelji():TAB==="sif"?sifarnici():TAB==="par"?parametri():uputstva();
+ $("#main").innerHTML=h;const t=$("#q");if(t){t.oninput=()=>{Q=t.value;clearTimeout(window.__qT);window.__qT=setTimeout(()=>{const p=t.selectionStart;render();const n=$("#q");if(n){n.focus();n.setSelectionRange(p,p)}},220)}}
+ if(TAB==="upis")upVeze()}
+const FLTS=[["aktivna","Aktivna"],["krave","Krave"],["lakt","U laktaciji"],["suve","Suvostaj"],["junice","Junice"],["telad","Telad"],["steone","Steone"],["zaVO","Za VO"],["iskl","Isključena"],["sva","Sva"]];
+function fltOk(g){const s=stanje(g);switch(FLT){case"aktivna":return!s.iskl;case"krave":return s.kat==="Krava";case"lakt":return s.kat==="Krava"&&!s.suvo;case"suve":return s.kat==="Krava"&&s.suvo;case"junice":return s.kat==="Junica";case"telad":return/tele/.test(s.kat);case"steone":return s.st&&!s.iskl;case"zaVO":return/za VO|Za osemenjavanje/.test(s.rep);case"iskl":return!!s.iskl;default:return true}}
+const KOL=[["ib","Broj",g=>g.ib],["markica","Ušna markica",g=>g.markica],["kat","Kategorija",(g,s)=>s.kat],["grupa","Grupa",(g,s)=>s.grupa],["lakt","Lakt.",(g,s)=>s.kat==="Krava"?s.lakt:null],["dim","DIM",(g,s)=>s.kat==="Krava"&&!s.suvo?s.dim:null],["rep","Repro status",(g,s)=>s.rep],["brVO","Br. VO",(g,s)=>s.brVO||null],["lv","Posl. VO",(g,s)=>s.lv&&s.lv.d],["dST","Dana stean.",(g,s)=>s.dST],["ocek","Očekivano teljenje",(g,s)=>s.ocek],["uz","Uzrast (mes.)",(g,s)=>s.uz!=null?Math.round(s.uz*10)/10:null]];
+function grla(){const q=norm(Q);let L=G.filter(g=>fltOk(g)&&(!q||[g.ib,g.markica,g.ime].some(x=>norm(x).includes(q))));const k=KOL.find(c=>c[0]===SO.k)||KOL[0];
+ L.sort((a,b)=>{const x=k[2](a,stanje(a)),y=k[2](b,stanje(b));if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return-1;return(typeof x==="number"&&typeof y==="number"?x-y:String(x).localeCompare(String(y),"sr",{numeric:true}))*SO.d});
+ const cnt=f=>{const o=FLT;FLT=f;const n=G.filter(fltOk).length;FLT=o;return n};
+ return`<div class="card nopr"><div class="bar"><input class="trazi" id="q" placeholder="🔎 Broj grla, ušna markica ili ime…" value="${esc(Q)}"><button class="btn pri" data-act="gnovo">+ Novo grlo</button><button class="btn" data-act="xtab">📄 Tabela za unos grla</button><button class="btn" data-act="xuvoz">📥 Uvezi grla iz Excel-a</button></div>
+ <div class="bar" style="margin-top:8px">${FLTS.map(([f,n])=>`<button class="flt" data-act="flt" data-f="${f}" aria-pressed="${FLT===f}">${n} (${cnt(f)})</button>`).join("")}</div></div>
+ <div class="card">${L.length?`<table><thead><tr>${KOL.map(c=>`<th data-so="${c[0]}">${c[1]}${SO.k===c[0]?(SO.d>0?" ▲":" ▼"):""}</th>`).join("")}<th></th></tr></thead><tbody>${L.slice(0,800).map(g=>{const s=stanje(g),kar=(s.karM&&s.karM>=danas())||(s.karS&&s.karS>=danas());
+  return`<tr data-g="${esc(g.id)}"><td><b>${esc(g.ib)}</b></td><td>${esc(g.markica||"")}</td><td>${esc(s.kat)}</td><td>${esc(s.grupa||"")}</td><td>${s.kat==="Krava"?s.lakt:""}</td><td>${s.kat==="Krava"&&!s.suvo&&s.dim!=null?s.dim:""}</td><td><span class="pill ${repCls(s.rep)}">${esc(s.rep)}</span></td><td>${s.brVO||""}</td><td>${s.lv&&s.lv.d?esc(dmy(s.lv.d)):""}</td><td>${s.dST!=null?s.dST:""}</td><td>${s.ocek?esc(dmy(s.ocek)):""}</td><td>${s.uz!=null?zr(s.uz,1):""}</td><td>${kar?'<span class="pill r">⏳ karenca</span>':""}</td></tr>`}).join("")}</tbody></table>${L.length>800?`<p class="zn">Prikazano 800 od ${L.length} – suzite pretragu.</p>`:""}`:`<div class="prazno">${G.length?"Nema grla za ovaj izbor.":"Stado još nema grla. Dodajte ih sa „+ Novo grlo“ ili uvezite iz Excel-a („📄 Tabela za unos grla“ pa „📥 Uvezi“)."}</div>`}</div>`}
+function karton(){const g=G.find(x=>x.id===KG);if(!g){KG=null;return grla()}const s=stanje(g),E=(EVG[g.id]||[]).slice().reverse(),dec=G.filter(x=>x.majka&&(norm(x.majka)===norm(g.ib)||(g.markica&&norm(x.majka)===norm(g.markica))));
+ const kar=[s.karM&&s.karM>=danas()?"mleko do "+dmy(s.karM):"",s.karS&&s.karS>=danas()?"meso do "+dmy(s.karS):""].filter(Boolean).join(" · ");
+ const f=(n,v)=>`<div><small>${n}</small>${v===""||v==null?"–":v}</div>`;
+ return`<div class="card"><div class="bar"><button class="btn naz sm nopr" data-act="knazad">‹ Nazad</button><h2>🐄 ${esc(g.ib)} ${g.ime?"· "+esc(g.ime):""} <span class="zn">${esc(g.markica||"")}</span></h2><span class="pill ${repCls(s.rep)}">${esc(s.rep)}</span><span class="sp"></span><button class="btn sm nopr" data-act="gedit">✏ Podaci o grlu</button><button class="btn pri nopr" data-act="dnovi">+ Događaj</button></div>
+ ${kar?`<div class="upoz" style="border-color:var(--red);background:#fef2f2;color:#7f1d1d"><b>⏳ KARENCA:</b> ${esc(kar)}</div>`:""}${s.iskl?`<div class="upoz"><b>Isključena ${esc(dmy(s.iskl.d))}</b> – ${esc([s.iskl.nacin,s.iskl.razlog,s.iskl.razlog2].filter(Boolean).join(", "))}</div>`:""}
+ <div class="sek">Stalni podaci</div><div class="kt">${f("Broj (IB)",esc(g.ib))}${f("Ušna markica",esc(g.markica||""))}${f("Rasa",esc(g.rasa||""))}${f("Pol",esc(g.pol||""))}${f("Datum rođenja",g.datumRodjenja?esc(dmy(g.datumRodjenja))+" ("+zr(s.uz,1)+" mes.)":"")}${f("Majka",esc(g.majka||""))}${f("Otac",esc(g.otac||""))}${f("Grupa",esc(s.grupa||""))}${g.napomena?f("Napomena",esc(g.napomena)):""}</div>
+ <div class="sek">Stanje (računa program iz događaja)</div><div class="kt">${f("Kategorija",esc(s.kat))}${s.kat==="Krava"?f("Laktacija",s.lakt)+f("Poslednje teljenje",s.dt?esc(dmy(s.dt)):"")+f("Dana u laktaciji (DIM)",s.dim)+f("Proizvodnja",esc(s.proizv)):""}
+ ${f("Broj VO",s.brVO||"")}${f("Poslednji VO",s.lv&&s.lv.d?esc(dmy(s.lv.d))+(s.lv.b?" · "+esc(s.lv.b):""):"")}${f("Dana od VO",s.dodVO)}${f("Steona",s.st?"da – "+s.dST+" dana":"ne")}${f("Očekivano teljenje",s.ocek?esc(dmy(s.ocek)):"")}${s.zaZas?f("Zasušiti",esc(dmy(s.zaZas))):""}${f("Poslednji estrus",s.estrus?esc(dmy(s.estrus)):"")}${f("OTK",s.otk!=null?zr(s.otk):"")}${f("Poslednja kontrola mleka",s.ml?esc(dmy(s.ml.d))+" · "+zr(s.ml.mleko)+" kg":"")}</div>
+ ${pedHtml(g)}${dec.length?`<div class="sek">Potomci (${dec.length})</div><p>${dec.map(x=>`<a href="#" data-act="kotv" data-id="${esc(x.id)}">${esc(x.ib)}</a> <span class="zn">${esc(dmy(x.datumRodjenja))}</span>`).join(" · ")}</p>`:""}</div>
+ <div class="card"><div class="sek" style="margin-top:0">Istorija – ${E.length} događaja</div>${E.length?`<table><thead><tr><th>Datum</th><th>Događaj</th><th>Detalji</th><th>Izvršio</th><th>Komentar</th><th class="nopr"></th></tr></thead><tbody>${E.map(e=>`<tr><td>${esc(dmy(e.datum))}</td><td>${evd(e.vrsta).i} ${esc(evd(e.vrsta).n)}</td><td class="wr">${esc(evOpis(e))}</td><td>${esc(e.izvrsio||"")}</td><td class="wr">${esc(e.komentar||"")}</td><td class="nopr"><button class="btn sm del" data-act="ddel" data-id="${esc(e.id)}">🗑</button></td></tr>`).join("")}</tbody></table>`:'<div class="prazno">Nema događaja. Kliknite „+ Događaj“.</div>'}</div>`}
+/* pedigre (struktura iz WMS/DairyQuest: otac, majka, otac majke, majka majke, otac oca) – iz grla u stadu */
+const grIb=b=>b?G.find(x=>norm(x.ib)===norm(b)||(x.markica&&norm(x.markica)===norm(b))):null;
+function ped(g){const m=grIb(g.majka),mm=m?grIb(m.majka):null;return{o:g.otac||"",m:g.majka||"",om:m?m.otac||"":"",mm:m?m.majka||"":"",omm:mm?mm.otac||"":""}}
+function pedHtml(g){const p=ped(g);if(!p.o&&!p.m)return"";const c=(n,v,id)=>`<div><small>${n}</small>${v?(id?`<a href="#" data-act="kotv" data-id="${esc(id)}">${esc(v)}</a>`:esc(v)):"–"}</div>`,m=grIb(g.majka);
+ return`<div class="sek">Pedigre</div><div class="kt">${c("Otac",p.o)}${c("Majka",p.m,m&&m.id)}${c("Otac majke",p.om)}${c("Majka majke",p.mm,(grIb(p.mm)||{}).id)}${c("Otac majke majke",p.omm)}</div>`}
+const evOpis=e=>{const d=evd(e.vrsta),p=e.p||{};return d.f.filter(f=>p[f[0]]!=null&&p[f[0]]!=="").map(f=>f[1].replace(/ \(.*\)$/,"")+": "+(f[2]==="dt"?dmy(p[f[0]]):f[2]==="d"?(p[f[0]]==="da"?"da":"ne"):String(p[f[0]]).replace(".",","))).join(" · ")};
+
+/* ---------- upis događaja (jedno grlo ili grupni upis) ---------- */
+function polja(def,P,pref){return def.f.map(([k,n,t,s,ob])=>{const id=pref+k,v=P[k]??"",lab=esc(n)+(ob?" *":"");
+ if(t==="s")return`<label>${lab}<input class="u" id="${id}" list="dl_${s}" value="${esc(v)}"></label>`;
+ if(t==="o")return`<label>${lab}<select class="u" id="${id}"><option value=""></option>${s.map(o=>`<option${o===v?" selected":""}>${esc(o)}</option>`).join("")}</select></label>`;
+ if(t==="d")return`<label>${lab}<select class="u" id="${id}"><option value="">ne</option><option value="da"${v==="da"?" selected":""}>da</option></select></label>`;
+ return`<label>${lab}<input class="u" id="${id}" ${t==="n"?'inputmode="decimal"':t==="dt"?'type="date"':""} value="${esc(t==="n"?zr(v):v)}"></label>`}).join("")}
+function pokupi(def,pref){const p={};for(const[k,,t]of def.f){let v=gv(pref+k);if(v==="")continue;if(t==="n"){const x=num(v);if(x==null)continue;v=x}p[k]=v}return p}
+function dlSve(){$("#dls").innerHTML=Object.keys(ST_SIF0).map(k=>`<datalist id="dl_${k}">${SIF(k).map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`).join("")}
+function upis(){const def=evd(UP.vrsta);return`<div class="card"><div class="bar"><h2>✍ Upis događaja</h2><span class="zn">jedno grlo ili više njih odjednom (grupni upis – npr. vakcinacija cele grupe)</span></div>
+ <div class="g" style="margin-top:10px"><label class="s2">Događaj *<select class="u" id="uV">${EV.filter(e=>e.k!=="pocetno").map(e=>`<option value="${e.k}"${e.k===UP.vrsta?" selected":""}>${e.i} ${esc(e.n)}</option>`).join("")}</select></label><label>Datum *<input class="u" type="date" id="uD" value="${esc(UP.datum||danas())}" max="${danas()}"></label><label>Izvršio (veterinar / osemenitelj)<input class="u" id="uI" value="${esc(UP.izvrsio||"")}"></label></div>
+ <div class="sek">${def.i} ${esc(def.n)}</div><div class="g">${polja(def,UP.p||{},"uf_")}<label class="s4">Komentar<input class="u" id="uK" value="${esc(UP.komentar||"")}"></label></div>
+ <div class="sek">Grla</div><label>Brojevi grla ili ušne markice – svaki u novom redu, ili odvojeni zarezom/razmakom (može i kraj markice)<textarea class="u" id="uG" style="min-height:90px">${esc(UP.grla||"")}</textarea></label>
+ <div id="uProv" class="zn" style="margin-top:6px"></div><div class="bar" style="margin-top:10px"><span class="sp"></span><button class="btn pri" data-act="usnimi">💾 Snimi događaj</button></div></div>`}
+function upVeze(){const v=$("#uV");if(!v)return;v.onchange=()=>{upPokupi();UP.vrsta=v.value;UP.p={};render()};const g=$("#uG");const pr=()=>{const R=upGrla();$("#uProv").innerHTML=R.length?`Prepoznato: <b>${R.filter(x=>x.g).length}</b>${R.some(x=>!x.g)?` · <span style="color:var(--red)">nije nađeno: ${R.filter(x=>!x.g).map(x=>esc(x.b)).join(", ")}</span>`:""}`:""};g.oninput=pr;pr()}
+function upPokupi(){UP.datum=gv("uD");UP.izvrsio=gv("uI");UP.komentar=gv("uK");UP.grla=$("#uG")?$("#uG").value:"";UP.p=pokupi(evd(UP.vrsta),"uf_")}
+const upGrla=()=>[...new Set(String($("#uG")?$("#uG").value:UP.grla||"").split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean))].map(b=>({b,g:nadji(b)}));
+/* provera logike pre upisa – vraća [greške, upozorenja] */
+function provera(g,vr,p,datum){const s=stanje(g),E=[],W=[];
+ if(s.iskl)E.push(g.ib+": grlo je isključeno "+dmy(s.iskl.d));
+ if(g.datumRodjenja&&datum<g.datumRodjenja)E.push(g.ib+": datum je pre rođenja");
+ if((vr==="vo"||vr==="pripust")&&s.st)W.push(g.ib+": grlo je STEONO ("+s.dST+" dana) – osemenjavanje steonog grla?");
+ if((vr==="vo"||vr==="pripust")&&s.ne)W.push(g.ib+": označeno „ne osemenjavati“");
+ if((vr==="vo"||vr==="pripust")&&s.kat==="Krava"&&s.dim!=null&&s.dim<par().vwp&&!s.lv)W.push(g.ib+": samo "+s.dim+" dana posle teljenja (dobrovoljni period "+par().vwp+")");
+ if((vr==="vo"||vr==="pripust")&&p.bik){const P=ped(g),b=norm(p.bik),k=[["otac",P.o],["otac majke",P.om],["otac majke majke",P.omm]].filter(x=>x[1]&&norm(x[1])===b);if(k.length)W.push(g.ib+": SRODNO PARENJE – bik "+p.bik+" je "+k.map(x=>x[0]).join(" i ")+" ovog grla")}
+ if((vr==="vo"||vr==="pripust")&&/^m/i.test(g.pol||""))E.push(g.ib+": muško grlo");
+ if(vr==="teljenje"&&p.pobacaj!=="da"&&!s.st)W.push(g.ib+": nije vođena kao steona");
+ if(vr==="teljenje"&&s.st&&s.dST!=null&&s.dST<250&&p.pobacaj!=="da")W.push(g.ib+": tek "+s.dST+" dana steonosti – da nije pobačaj?");
+ if(vr==="teljenje"&&/^m/i.test(g.pol||""))E.push(g.ib+": muško grlo");
+ if(vr==="zasusenje"&&s.kat!=="Krava")E.push(g.ib+": nije krava");if(vr==="zasusenje"&&s.suvo)W.push(g.ib+": već je u suvostaju");
+ if(vr==="vet"&&/^steona/i.test(p.rezultat||"")&&!s.lv&&!(+p.danaST>0))E.push(g.ib+": steona bez upisanog VO – upišite „Dana steonosti“");
+ return[E,W]}
+async function upSnimi(b){upPokupi();const def=evd(UP.vrsta),R=upGrla();if(!UP.datum){toast("Upišite datum.");return}if(UP.datum>danas()){toast("Datum ne može biti u budućnosti.");return}
+ const fal=def.f.filter(f=>f[4]&&(UP.p[f[0]]==null||UP.p[f[0]]===""));if(fal.length){toast("Popunite: "+fal.map(f=>f[1]).join(", "));return}
+ if(!R.length){toast("Upišite bar jedno grlo.");return}const nn=R.filter(x=>!x.g);if(nn.length){toast("Nisu nađena grla: "+nn.map(x=>x.b).join(", "));return}
+ if(UP.vrsta==="teljenje"&&R.length>1){toast("Teljenje se upisuje za jedno grlo (zbog teladi).");return}
+ let E=[],W=[];R.forEach(x=>{const[e,w]=provera(x.g,UP.vrsta,UP.p,UP.datum);E.push(...e);W.push(...w)});if(E.length){alert("Ne može:\n• "+E.join("\n• "));return}if(W.length&&!confirm("Upozorenje:\n• "+W.join("\n• ")+"\n\nIpak upisati?"))return;
+ b.disabled=true;try{await upisi(R.map(x=>x.g),UP.vrsta,UP.datum,UP.p,UP.izvrsio,UP.komentar);toast("💾 Upisano: "+def.n+" – "+R.length+" grla");UP.grla="";UP.komentar="";UP.p={};render()}catch(x){toast("Nije upisano ("+(x.code||x.message)+")");b.disabled=false}}
+async function upisi(L,vr,datum,p,izvrsio,komentar){const sad=new Date().toISOString();let b=db.batch(),n=0;
+ for(const g of L){b.set(db.collection("ghDogadjaji").doc(),{stadoId:SID,grloId:g.id,ib:g.ib,datum,vrsta:vr,p,izvrsio:izvrsio||"",komentar:komentar||"",ko:ME.mejl,kreirano:sad});if(++n%400===0){await b.commit();b=db.batch()}}
+ /* teljenje: telad se sama upisuju kao nova grla (majka, otac = bik poslednjeg VO) */
+ if(vr==="teljenje"&&p.pobacaj!=="da"){const g=L[0],s=stanje(g);for(const i of[1,2]){const ib=String(p["t"+i+"ib"]||"").trim();if(!ib||/mrtvo|uginul/i.test(p["t"+i+"nam"]||""))continue;if(G.some(x=>norm(x.ib)===norm(ib))){toast("Tele "+ib+" već postoji – nije dodato");continue}
+  b.set(db.collection("ghGrla").doc(),{stadoId:SID,ib,markica:"",ime:"",rasa:g.rasa||"",pol:/^m/.test(p["t"+i+"pol"]||"")?"muški":"ženski",datumRodjenja:datum,majka:g.ib,otac:s.lv?s.lv.b:"",grupa:"",napomena:p["t"+i+"nam"]||"",ko:ME.mejl,kreirano:sad})}}
+ await b.commit()}
+
+/* ---------- dijalozi ---------- */
+const dlg=(nas,tel,dug)=>{$("#dlg").innerHTML=`<div class="ov" id="ov"><div class="box" role="dialog" aria-modal="true"><div class="bh"><h3>${nas}</h3><button class="btn sm" data-act="zat">✕ Zatvori</button></div><div class="bb">${tel}</div><div class="bf">${dug}</div></div></div>`};
+const zat=()=>{ED=null;$("#dlg").innerHTML=""};
+const fi=(id,lab,val,cls,ex)=>`<label class="${cls||""}">${lab}<input class="u" id="${id}" value="${esc(val??"")}"${ex||""}></label>`;
+function gForma(g){ED={t:"g",...(g||{})};const e=ED;dlg(e.id?"✏ Podaci o grlu":"+ Novo grlo",`<div class="g">${fi("gIb","Broj grla (IB) *",e.ib)}${fi("gMk","Ušna markica",e.markica)}${fi("gIme","Ime",e.ime)}${fi("gRasa","Rasa",e.rasa,"",' list="dl_rase"')}
+ <label>Pol<select class="u" id="gPol"><option value="ženski">ženski</option><option value="muški"${/^m/.test(e.pol||"")?" selected":""}>muški</option></select></label>${fi("gDr","Datum rođenja",e.datumRodjenja,"",' type="date"')}${fi("gMaj","Majka (broj)",e.majka)}${fi("gOt","Otac (bik)",e.otac,"",' list="dl_bikovi"')}
+ ${fi("gGr","Grupa (početna)",e.grupa,"",' list="dl_grupe"')}${fi("gNap","Napomena",e.napomena,"s2")}</div>${e.id?"":`<p class="zn">Krava koja već ima laktacije: posle snimanja upišite događaj „Teljenje“ (ili uvezite početno stanje iz Excel-a).</p>`}`,
+ `${e.id&&!(EVG[e.id]||[]).length?`<button class="btn del" data-act="gdel" style="margin-right:auto">🗑 Obriši (upisano greškom)</button>`:""}<button class="btn" data-act="zat">Otkaži</button><button class="btn pri" data-act="gsnimi">💾 Snimi</button>`)}
+async function gSnimi(b){const e=ED,ib=gv("gIb");if(!ib){toast("Upišite broj grla.");return}if(G.some(x=>x.id!==e.id&&norm(x.ib)===norm(ib))){toast("Grlo "+ib+" već postoji u stadu.");return}
+ const d={stadoId:SID,ib,markica:gv("gMk"),ime:gv("gIme"),rasa:gv("gRasa"),pol:gv("gPol"),datumRodjenja:gv("gDr"),majka:gv("gMaj"),otac:gv("gOt"),grupa:gv("gGr"),napomena:gv("gNap"),ko:ME.mejl,izmenjeno:new Date().toISOString()};
+ b.disabled=true;try{let id=e.id;if(id)await db.doc("ghGrla/"+id).set(d,{merge:true});else{const r=db.collection("ghGrla").doc();d.kreirano=d.izmenjeno;await r.set(d);id=r.id}toast("💾 Snimljeno");zat();KG=id;TAB="grla";render()}catch(x){toast("Nije snimljeno ("+(x.code||x.message)+")");b.disabled=false}}
+function dForma(){const g=G.find(x=>x.id===KG);ED={t:"d",vrsta:"vet"};dCrtaj(g)}
+function dCrtaj(g){const e=ED,def=evd(e.vrsta);dlg(`+ Događaj · ${esc(g.ib)}`,`<div class="g"><label class="s2">Događaj<select class="u" id="dV">${EV.map(x=>`<option value="${x.k}"${x.k===e.vrsta?" selected":""}>${x.i} ${esc(x.n)}</option>`).join("")}</select></label><label>Datum *<input class="u" type="date" id="dD" value="${esc(e.datum||danas())}" max="${danas()}"></label><label>Izvršio<input class="u" id="dI" value="${esc(e.izvrsio||"")}"></label></div>
+ <div class="sek">${def.i} ${esc(def.n)}</div><div class="g">${polja(def,e.p||{},"df_")}<label class="s4">Komentar<input class="u" id="dK" value="${esc(e.komentar||"")}"></label></div>`,`<button class="btn" data-act="zat">Otkaži</button><button class="btn pri" data-act="dsnimi">💾 Snimi događaj</button>`);
+ $("#dV").onchange=x=>{e.datum=gv("dD");e.izvrsio=gv("dI");e.komentar=gv("dK");e.vrsta=x.target.value;e.p={};dCrtaj(g)}}
+async function dSnimi(b){const e=ED,g=G.find(x=>x.id===KG),def=evd(e.vrsta),p=pokupi(def,"df_"),datum=gv("dD");if(!datum||datum>danas()){toast("Proverite datum.");return}
+ const fal=def.f.filter(f=>f[4]&&(p[f[0]]==null||p[f[0]]===""));if(fal.length){toast("Popunite: "+fal.map(f=>f[1]).join(", "));return}
+ const[E,W]=provera(g,e.vrsta,p,datum);if(E.length){alert("Ne može:\n• "+E.join("\n• "));return}if(W.length&&!confirm("Upozorenje:\n• "+W.join("\n• ")+"\n\nIpak upisati?"))return;
+ b.disabled=true;try{await upisi([g],e.vrsta,datum,p,gv("dI"),gv("dK"));toast("💾 Upisano");zat()}catch(x){toast("Nije upisano ("+(x.code||x.message)+")");b.disabled=false}}
+function sForma(s){ED={t:"s",...(s||{})};const e=ED;dlg(e.id?"✏ Stado":"+ Novo stado",`<div class="g">${fi("sN","Naziv stada / farme *",e.naziv,"s2")}${fi("sM","Mesto",e.mesto)}${fi("sV","Vlasnik",e.vlasnik)}${fi("sT","Telefon",e.tel)}</div>`,`<button class="btn" data-act="zat">Otkaži</button><button class="btn pri" data-act="ssnimi">💾 Snimi</button>`)}
+async function sSnimi(b){const e=ED;if(!gv("sN")){toast("Upišite naziv.");return}const d={naziv:gv("sN"),mesto:gv("sM"),vlasnik:gv("sV"),tel:gv("sT"),ko:ME.mejl,izmenjeno:new Date().toISOString()};
+ b.disabled=true;try{if(e.id)await db.doc("ghStada/"+e.id).set(d,{merge:true});else{const r=db.collection("ghStada").doc();d.par=PAR0;await r.set(d);izborStada(r.id)}zat();toast("💾 Snimljeno")}catch(x){toast("Nije snimljeno ("+(x.code||x.message)+")");b.disabled=false}}
+
+/* ---------- akcione liste (kao standardni izveštaji DairyQuest-a) ---------- */
+function liste(){const P=par(),d=danas(),A=G.filter(aktivna).map(g=>({g,s:stanje(g)}));
+ const L=[
+  ["🐮 Za teljenje – narednih 30 dana","Steona grla kojima je očekivano teljenje do "+dmy(plus(d,30)),A.filter(x=>x.s.st&&x.s.ocek&&x.s.ocek<=plus(d,30)).sort((a,b)=>a.s.ocek.localeCompare(b.s.ocek)),x=>[["Očekivano teljenje",dmy(x.s.ocek),x.s.ocek<d?"r":""],["Dana steonosti",x.s.dST],["Bik",x.s.lv?x.s.lv.b:""],["Suvostaj",x.s.suvo?"da":"NE"]]],
+  ["⏸ Za zasušenje – narednih 14 dana",`Steone krave u laktaciji (zasušenje ${P.suvo} dana pre teljenja)`,A.filter(x=>x.s.zaZas&&x.s.zaZas<=plus(d,14)).sort((a,b)=>a.s.zaZas.localeCompare(b.s.zaZas)),x=>[["Zasušiti",dmy(x.s.zaZas),x.s.zaZas<d?"r":""],["Očekivano teljenje",dmy(x.s.ocek)],["DIM",x.s.dim]]],
+  ["🩺 Vet pregled – potvrda steonosti",`Osemenjena pre ${P.potvrda}+ dana, bez pregleda posle VO`,A.filter(x=>x.s.lv&&x.s.lv.d&&!x.s.st&&!x.s.otv&&x.s.dodVO>=P.potvrda&&(!x.s.vet||x.s.vet<x.s.lv.d)),x=>[["Poslednji VO",dmy(x.s.lv.d)],["Dana od VO",x.s.dodVO],["Bik",x.s.lv.b],["Br. VO",x.s.brVO]]],
+  ["🩺 Vet pregled – puerperijum",`Krave ${P.puerOd}–${P.puerDo} dana posle teljenja, bez pregleda`,A.filter(x=>x.s.kat==="Krava"&&x.s.dt&&x.s.dim>=P.puerOd&&x.s.dim<=P.puerDo&&(!x.s.vet||x.s.vet<x.s.dt)),x=>[["Teljenje",dmy(x.s.dt)],["DIM",x.s.dim]]],
+  ["🔥 Očekivani estrus – danas ±3 dana","18–24 dana od VO ili od uočenog estrusa",A.filter(x=>{if(x.s.st||x.s.ne)return false;const z=[x.s.lv&&x.s.lv.d,x.s.estrus].filter(Boolean).sort().pop();if(!z)return false;const n=razl(d,z);return n>=18&&n<=24}),x=>{const z=[x.s.lv&&x.s.lv.d,x.s.estrus].filter(Boolean).sort().pop();return[["Od",dmy(z)],["Dana",razl(d,z)],["Status",x.s.rep]]}],
+  ["💉 Za osemenjavanje",`Krave posle ${P.vwp} dana, nesteone posle pregleda, junice od ${P.junVO} meseci`,A.filter(x=>/za VO|Za osemenjavanje/.test(x.s.rep)),x=>[["Status",x.s.rep],["DIM / uzrast",x.s.kat==="Krava"?x.s.dim+" dana":zr(x.s.uz,1)+" mes."],["Br. VO",x.s.brVO||""],["Posl. estrus",x.s.estrus?dmy(x.s.estrus):""]]],
+  ["⚠ Problematične krave",`Više od ${P.problem} dana u laktaciji, a nisu steone`,A.filter(x=>x.s.kat==="Krava"&&!x.s.suvo&&!x.s.st&&x.s.dim>P.problem),x=>[["DIM",x.s.dim],["Br. VO",x.s.brVO],["Status",x.s.rep]]],
+  ["⏳ Karenca u toku","Mleko i meso ovih grla ne smeju u promet",A.filter(x=>(x.s.karM&&x.s.karM>=d)||(x.s.karS&&x.s.karS>=d)),x=>[["Mleko do",x.s.karM&&x.s.karM>=d?dmy(x.s.karM):"",x.s.karM>=d?"r":""],["Meso do",x.s.karS&&x.s.karS>=d?dmy(x.s.karS):"",x.s.karS>=d?"r":""]]],
+  ["📅 Kontrole i revakcinacije – 14 dana","Iz tretmana i vakcinacija (i do 7 dana unazad)",A.flatMap(x=>x.s.rok.filter(r=>r.d>=plus(d,-7)&&r.d<=plus(d,14)).map(r=>({...x,r}))).sort((a,b)=>a.r.d.localeCompare(b.r.d)),x=>[["Datum",dmy(x.r.d),x.r.d<d?"r":""],["Šta",x.r.r]]],
+  ["⛔ Ne osemenjavati / za isključenje","",A.filter(x=>x.s.ne),x=>[["Status",x.s.rep],["DIM",x.s.dim]]]];
+ return`<div class="card nopr"><div class="bar"><h2>📋 Akcione liste – ${esc(dmy(d))}</h2><span class="sp"></span><button class="btn sm" onclick="window.print()">🖨 Štampaj</button></div><p class="zn" style="margin:4px 0 0">Liste program pravi sam iz događaja i parametara (⚙). Klik na grlo otvara karton.</p></div>
+ ${L.map(([n,o,R,c])=>`<div class="card"><div class="sek" style="margin-top:0">${n} – ${R.length}</div>${o?`<p class="zn" style="margin:0 0 6px">${esc(o)}</p>`:""}${R.length?`<table><thead><tr><th>Broj</th><th>Markica</th><th>Grupa</th><th>Lakt.</th>${c(R[0]).map(k=>`<th>${esc(k[0])}</th>`).join("")}</tr></thead><tbody>${R.map(x=>`<tr data-g="${esc(x.g.id)}"><td><b>${esc(x.g.ib)}</b></td><td>${esc(x.g.markica||"")}</td><td>${esc(x.s.grupa||"")}</td><td>${x.s.kat==="Krava"?x.s.lakt:esc(x.s.kat)}</td>${c(x).map(k=>`<td>${k[2]?`<span class="pill ${k[2]}">${esc(k[1]??"")}</span>`:esc(k[1]??"")}</td>`).join("")}</tr>`).join("")}</tbody></table>`:'<div class="prazno">Nema.</div>'}</div>`).join("")}`}
+
+/* ---------- pokazatelji stada (DairyQuest „Performance monitor“) ---------- */
+function pokazatelji(){const d=danas(),god=plus(d,-365),A=G.filter(aktivna).map(g=>({g,s:stanje(g)})),K=A.filter(x=>x.s.kat==="Krava"),Lk=K.filter(x=>!x.s.suvo),avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+ const stK=K.filter(x=>x.s.st),stJ=A.filter(x=>x.s.kat==="Junica"&&x.s.st);
+ const sp=stK.filter(x=>x.s.dt&&x.s.konc).map(x=>razl(x.s.konc,x.s.dt)),d1=K.filter(x=>x.s.dt&&x.s.fv&&x.s.fv.d>=x.s.dt).map(x=>razl(x.s.fv.d,x.s.dt)),io=A.filter(x=>x.s.st&&x.s.brVO).map(x=>x.s.brVO);
+ const it=G.map(g=>stanje(g).tel).filter(t=>t.length>=2).map(t=>razl(t[t.length-1],t[t.length-2]));
+ const Ev12=D.filter(e=>e.datum>=god),tel12=Ev12.filter(e=>e.vrsta==="teljenje"&&(e.p||{}).pobacaj!=="da").length,pob12=Ev12.filter(e=>e.vrsta==="teljenje"&&(e.p||{}).pobacaj==="da").length;
+ const isk=Ev12.filter(e=>e.vrsta==="iskljucenje"),rz={};isk.forEach(e=>{const r=(e.p||{}).razlog||"bez razloga";rz[r]=(rz[r]||0)+1});const ugin=isk.filter(e=>/uginul/i.test((e.p||{}).nacin||"")).length;
+ const ml=Lk.filter(x=>x.s.ml&&x.s.ml.d>=plus(d,-45)),mlA=avg(ml.map(x=>+x.s.ml.mleko||0));
+ const k=(n,v,o)=>`<div><small>${n}</small><b>${v==null||v===""||Number.isNaN(v)?"–":v}</b>${o?`<small>${o}</small>`:""}</div>`,r0=x=>x==null?null:Math.round(x),pc=(a,b)=>b?Math.round(a/b*100)+" %":null;
+ return`<div class="card"><h2 style="margin:0 0 10px;font-size:1.05rem">📊 Pokazatelji stada – ${esc((st()||{}).naziv||"")} · ${esc(dmy(d))}</h2>
+ <div class="sek">Sastav stada</div><div class="kp">${k("Aktivnih grla",A.length)}${k("Krava",K.length)}${k("U laktaciji",Lk.length)}${k("U suvostaju",K.length-Lk.length)}${k("Junica",A.filter(x=>x.s.kat==="Junica").length)}${k("Teladi",A.filter(x=>/tele/.test(x.s.kat)).length)}${k("Bikova",A.filter(x=>x.s.kat==="Bik").length)}</div>
+ <div class="sek">Reprodukcija</div><div class="kp">${k("Steonih krava",pc(stK.length,K.length),stK.length+" od "+K.length)}${k("Steonih junica",stJ.length)}${k("Prosečno dana u laktaciji",r0(avg(Lk.map(x=>x.s.dim).filter(x=>x!=null))))}${k("Dana do 1. VO",r0(avg(d1)),"cilj do 70")}${k("Servis period",r0(avg(sp)),"dana od teljenja do steonosti · cilj do 115")}${k("Indeks osemenjavanja",avg(io)!=null?zr(avg(io),2):null,"VO po steonom grlu · cilj do 2")}${k("Interval teljenja",it.length?r0(avg(it))+" d":null,it.length?zr(avg(it)/30.44,1)+" mes. · cilj 12,5–13":"")}</div>
+ <div class="sek">Poslednjih 12 meseci</div><div class="kp">${k("Teljenja",tel12)}${k("Pobačaji",pob12)}${k("Isključeno",isk.length,pc(isk.length,A.length+isk.length)?pc(isk.length,A.length+isk.length)+" stada":"")}${k("Uginulo",ugin)}${k("Prosek mleka",mlA!=null?zr(mlA,1)+" kg":null,ml.length?"kontrola u poslednjih 45 dana – "+ml.length+" krava":"nema kontrole")}</div>
+ ${isk.length?`<div class="sek">Razlozi isključenja (12 meseci)</div><table><tbody>${Object.entries(rz).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<tr><td>${esc(r)}</td><td><b>${n}</b></td><td>${pc(n,isk.length)}</td></tr>`).join("")}</tbody></table>`:""}</div>`}
+
+/* ---------- šifarnici i parametri ---------- */
+function sifarnici(){return`<div class="card"><h2 style="margin:0 0 4px;font-size:1.05rem">📚 Šifarnici</h2><p class="zn" style="margin:0">Spiskovi koji se nude pri upisu (preuzeti iz srpske verzije DairyQuest-a). Pri upisu može i vrednost van spiska. ${ME.admin?"Menja administrator: klik na spisak.":""}</p></div>
+ <div class="card"><table><thead><tr><th>Spisak</th><th>Broj</th><th>Vrednosti</th></tr></thead><tbody>${Object.keys(ST_SIF0).map(k=>`<tr ${ME.admin?`data-act="sifed" data-k="${k}" style="cursor:pointer"`:""}><td><b>${esc(SIFN(k))}</b>${SIFX[k]?' <span class="pill p">izmenjeno</span>':""}</td><td>${SIF(k).length}</td><td class="wr">${esc(SIF(k).slice(0,14).join(", "))}${SIF(k).length>14?" …":""}</td></tr>`).join("")}</tbody></table></div>`}
+function sifForma(k){ED={t:"sif",k};dlg("📚 "+esc(SIFN(k)),`<label>Jedna vrednost u redu<textarea class="u" id="sfT" style="min-height:340px">${esc(SIF(k).join("\n"))}</textarea></label>`,`${SIFX[k]?'<button class="btn del" data-act="sifvrati" style="margin-right:auto">↺ Vrati podrazumevano</button>':""}<button class="btn" data-act="zat">Otkaži</button><button class="btn pri" data-act="sifsnimi">💾 Snimi</button>`)}
+async function sifSnimi(vrati){const k=ED.k,L=[...new Set(($("#sfT").value||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];try{await db.doc("ghSifarnici/glavni").set({[k]:vrati?firebase.firestore.FieldValue.delete():L},{merge:true});zat();toast("💾 Snimljeno")}catch(x){toast("Nije snimljeno ("+(x.code||x.message)+")")}}
+function parametri(){const P=par(),s=st()||{};return`<div class="card"><div class="bar"><h2>⚙ Parametri – ${esc(s.naziv||"")}</h2><span class="sp"></span><button class="btn sm" data-act="sedit">✏ Podaci o stadu</button></div>
+ <div class="g" style="margin-top:10px">${Object.keys(PAR0).map(k=>`<label class="s2">${esc(PARN[k])}<input class="u" id="p_${k}" inputmode="numeric" value="${esc(P[k])}" ${ME.admin?"":"disabled"}></label>`).join("")}</div>${ME.admin?`<div class="bar" style="margin-top:10px"><span class="sp"></span><button class="btn pri" data-act="psnimi">💾 Snimi parametre</button></div>`:""}
+ <p class="zn">Parametri važe za ovo stado i odmah menjaju akcione liste i stanje grla (npr. očekivano teljenje = začeće + trajanje steonosti).</p></div>`}
+async function pSnimi(){const p={};for(const k of Object.keys(PAR0)){const v=num(gv("p_"+k));p[k]=v==null?PAR0[k]:v}try{await db.doc("ghStada/"+SID).set({par:p},{merge:true});toast("💾 Parametri snimljeni")}catch(x){toast("Nije snimljeno ("+(x.code||x.message)+")")}}
+
+/* ---------- Excel: tabela za unos i uvoz grla (sa početnim stanjem) ---------- */
+let XL=null;const xLib=()=>XL?Promise.resolve(XL):new Promise((r,j)=>{const s=document.createElement("script");s.src="../porudzbenica/xlsx.full.min.js";s.onload=()=>r(XL=window.XLSX);s.onerror=j;document.head.appendChild(s)});
+const XK=["Broj grla *","Ušna markica","Ime","Datum rođenja","Rasa","Pol (ž/m)","Majka","Otac (bik)","Grupa","Laktacija","Datum poslednjeg teljenja","Datum poslednjeg VO","Bik poslednjeg VO","Broj VO u ovoj laktaciji","Steona (da/ne)","Suvostaj (da/ne)"];
+async function xTab(){const X=await xLib(),wb=X.utils.book_new(),ws=X.utils.aoa_to_sheet([XK,["1234","RS1234567890","","15.03.2023","Holštajn","ž","","","Grupa 1","2","10.09.2026","25.11.2026","BIK X","1","ne","ne"]]);ws["!cols"]=XK.map(()=>({wch:16}));X.utils.book_append_sheet(wb,ws,"Grla");
+ X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet([["UPUTSTVO"],["Svaki red = jedno grlo. Obavezan je samo Broj grla."],["Datumi: 15.03.2023 ili 2023-03-15."],["Laktacija, teljenje, VO, steona, suvostaj = POČETNO STANJE: program iz njih upiše događaj „Početno stanje“ i dalje sam računa."],["Primer u 2. redu obrišite."]]),"Uputstvo");X.writeFile(wb,"GreenHerd - tabela za unos grla.xlsx")}
+const xDat=v=>{if(v==null||v==="")return"";if(typeof v==="number")return iso(new Date(Math.round((v-25569)*864e5)+12*36e5));if(v instanceof Date)return iso(v);const s=String(v).trim();let m=s.match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{2,4})/);if(m){const y=m[3].length===2?"20"+m[3]:m[3];return y+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0")}m=s.match(/^(\d{4})-(\d\d)-(\d\d)/);return m?m[0]:""};
+function xUvoz(){const inp=document.createElement("input");inp.type="file";inp.accept=".xlsx,.xls,.csv";inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{const X=await xLib(),wb=X.read(await f.arrayBuffer(),{cellDates:false}),R=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:""});
+ const hi=R.findIndex(r=>r.some(c=>/broj grla|^ib$|^broj$/i.test(String(c).trim())));if(hi<0){alert("Nema kolone „Broj grla“.");return}const H=R[hi].map(c=>String(c).toLowerCase());const ix=re=>H.findIndex(c=>re.test(c));
+ const C={ib:ix(/broj grla|^ib|^broj$/),mk:ix(/markic/),ime:ix(/^ime/),dr:ix(/ro[dđ]enj/),rasa:ix(/rasa/),pol:ix(/^pol/),maj:ix(/majka/),ot:ix(/otac/),gr:ix(/grupa/),lakt:ix(/laktacij/),dt:ix(/teljenj/),dvo:ix(/datum.*vo/),bik:ix(/bik.*vo/),bvo:ix(/broj vo/),st:ix(/steon/),suvo:ix(/suvost/)};
+ const c=(r,k)=>C[k]<0?"":r[C[k]];const N=[],U=[];let novih=0,izm=0,poc=0;
+ for(const r of R.slice(hi+1)){const ib=String(c(r,"ib")).trim().replace(/\.0$/,"");if(!ib)continue;const ex=G.find(g=>norm(g.ib)===norm(ib));
+  const d={stadoId:SID,ib,markica:String(c(r,"mk")).trim(),ime:String(c(r,"ime")).trim(),datumRodjenja:xDat(c(r,"dr")),rasa:String(c(r,"rasa")).trim(),pol:/^m/i.test(String(c(r,"pol")))?"muški":"ženski",majka:String(c(r,"maj")).trim(),otac:String(c(r,"ot")).trim(),grupa:String(c(r,"gr")).trim()};
+  Object.keys(d).forEach(k=>{if(d[k]===""&&ex)delete d[k]});const p={};const l=num(c(r,"lakt"));if(l!=null)p.lakt=l;const dt=xDat(c(r,"dt"));if(dt)p.datumTeljenja=dt;const dv=xDat(c(r,"dvo"));if(dv)p.datumVO=dv;const bk=String(c(r,"bik")).trim();if(bk)p.bik=bk;const bv=num(c(r,"bvo"));if(bv!=null)p.brojVO=bv;if(/^d/i.test(String(c(r,"st"))))p.steona="da";if(/^d/i.test(String(c(r,"suvo"))))p.suvo="da";
+  N.push({ex,d,p:Object.keys(p).length&&!(ex&&(EVG[ex.id]||[]).length)?p:null})}
+ if(!N.length){alert("Nema redova sa brojem grla.");return}novih=N.filter(x=>!x.ex).length;izm=N.length-novih;poc=N.filter(x=>x.p).length;
+ if(!confirm(`Uvoz u stado „${(st()||{}).naziv}“:\n• novih grla: ${novih}\n• postojećih (dopuna podataka): ${izm}\n• sa početnim stanjem: ${poc}\n\nNastaviti?`))return;
+ const sad=new Date().toISOString();let b=db.batch(),n=0;const kom=async()=>{if(++n%200===0){await b.commit();b=db.batch()}};
+ for(const x of N){const ref=x.ex?db.doc("ghGrla/"+x.ex.id):db.collection("ghGrla").doc();b.set(ref,{...x.d,ko:ME.mejl,izmenjeno:sad,...(x.ex?{}:{kreirano:sad})},{merge:true});await kom();
+  if(x.p){b.set(db.collection("ghDogadjaji").doc(),{stadoId:SID,grloId:ref.id,ib:x.d.ib||x.ex.ib,datum:[x.p.datumVO,x.p.datumTeljenja].filter(Boolean).sort().pop()||danas(),vrsta:"pocetno",p:x.p,izvrsio:"",komentar:"uvoz iz Excel-a: "+f.name,ko:ME.mejl,kreirano:sad});await kom()}}
+ await b.commit();toast("📥 Uvezeno "+N.length+" grla")}catch(x){alert("Uvoz nije uspeo: "+(x.code||x.message))}};inp.click()}
+
+/* ---------- uputstva ---------- */
+const UPUT=[
+ ["Šta je GreenHerd",`<p>Program za vođenje stada (farme muznih krava), urađen po strukturi programa DairyQuest: <b>grla</b>, <b>događaji</b>, <b>akcione liste</b>, <b>pokazatelji</b> i <b>šifarnici</b>. Poseban je program – ne meša se sa Green Customer-om ni GreenVet-om.</p><p><b>Glavno pravilo:</b> upisuju se samo <b>događaji</b> (teljenje, VO, vet pregled, zasušenje…). Laktaciju, dane u laktaciji, steonost, očekivano teljenje, zasušenje i karencu <b>program računa sam</b>. Ako se događaj obriše, stanje se samo ispravi.</p>`],
+ ["Prvi koraci",`<ol><li>Gore desno <b>+ Stado</b> – naziv farme. Više stada: izbor u padajućem meniju gore.</li><li><b>🐄 Grla → 📄 Tabela za unos grla</b> – Excel sa kolonama (broj, markica, datum rođenja, rasa, majka, otac, grupa i <b>početno stanje</b>: laktacija, datum teljenja, datum VO, bik, steona, suvostaj).</li><li>Popunite i <b>📥 Uvezi grla iz Excel-a</b>. Program iz početnog stanja odmah zna ko je steon, kada se teli, ko je za zasušenje.</li><li>Pojedinačno: <b>+ Novo grlo</b>.</li></ol>`],
+ ["Grla i karton",`<ul><li>Filteri: aktivna, krave, u laktaciji, suvostaj, junice, telad, steone, za VO, isključena. Klik na naslov kolone sortira (▲▼).</li><li>Klik na grlo = <b>karton</b>: stalni podaci, stanje koje računa program, potomci i cela istorija događaja.</li><li>U kartonu: <b>+ Događaj</b> za to grlo; 🗑 briše pogrešno upisan događaj.</li></ul>`],
+ ["Upis događaja (i grupni upis)",`<ol><li><b>✍ Upis događaja</b>: izaberite događaj, datum, ko je izvršio i popunite polja (spiskovi se nude dok kucate).</li><li>U polje <b>Grla</b> upišite jedan ili više brojeva (svaki u redu ili sa zarezom; može i kraj markice) – npr. vakcinacija cele grupe odjednom. Program odmah pokaže koja grla nisu nađena.</li><li><b>💾 Snimi događaj</b>.</li></ol><p><b>Program proverava logiku</b> i upozori ili ne dozvoli: osemenjavanje steonog grla, osemenjavanje pre isteka dobrovoljnog perioda, teljenje grla koje nije vođeno kao steono ili sa manje od 250 dana steonosti, zasušenje grla koje nije krava, događaj na isključenom grlu, datum pre rođenja ili u budućnosti.</p>`],
+ ["Šta koji događaj menja",`<ul><li><b>Teljenje</b>: nova laktacija, briše VO i steonost; telad upisana sa brojem postaju <b>nova grla</b> (majka = krava, otac = bik poslednjeg VO). Pobačaj: briše steonost bez nove laktacije.</li><li><b>VO / pripust</b>: status „Osemenjena“, broj VO raste. Program upozori na <b>srodno parenje</b> ako je bik otac, otac majke ili otac majke majke tog grla.</li><li><b>Vet pregled</b>: „Steona“ → začeće = poslednji VO (ili datum minus dana steonosti), <b>očekivano teljenje = začeće + 280 dana</b>; „Nije steona“ → „Nije steona – za VO“.</li><li><b>Zasušenje</b> → suvostaj. <b>Tretman / mastitis</b> → karenca mleka i mesa (datum do). <b>Vakcinacija</b> sa datumom revakcinacije → podsetnik.</li><li><b>Premeštaj</b> → nova grupa. <b>Ne osemenjavati</b> → lista za isključenje. <b>Isključenje</b> (prodaja, klanje, uginuće) → grlo izlazi iz aktivnih.</li></ul>`],
+ ["Pedigre",`<p>U kartonu grla: otac, majka, otac majke, majka majke i otac majke majke – program ih sam povezuje preko upisanih majki u stadu (struktura pedigrea kao u WMS-u i DairyQuest-u). Klik na majku otvara njen karton.</p>`],
+ ["Akcione liste",`<p>Svaki dan program sam pravi: <b>za teljenje</b> (30 dana), <b>za zasušenje</b> (14 dana), <b>vet pregled – potvrda steonosti</b>, <b>puerperijum</b>, <b>očekivani estrus</b>, <b>za osemenjavanje</b>, <b>problematične krave</b>, <b>karenca</b>, <b>kontrole i revakcinacije</b>, <b>ne osemenjavati</b>. Crveno = rok je prošao. 🖨 Štampaj – lista za štalu.</p>`],
+ ["Pokazatelji",`<p>Sastav stada, % steonih krava, prosečno dana u laktaciji, dana do 1. VO, servis period, indeks osemenjavanja, interval teljenja, teljenja, pobačaji, isključenja i uginuća u 12 meseci sa razlozima, prosek mleka iz kontrole.</p>`],
+ ["Šifarnici i parametri",`<ul><li><b>📚 Šifarnici</b>: spiskovi (rase, bikovi, grupe, dijagnoze, lekovi, vakcine, nalazi materice/jajnika/grlića, KMT, uzročnici mastitisa, razlozi isključenja…) – preuzeti iz srpske verzije DairyQuest-a. Administrator ih menja klikom; <b>bikove i grupe</b> upišite za svoju farmu.</li><li><b>⚙ Parametri</b> (po stadu): dobrovoljni period (50 dana), trajanje steonosti (280), suvostaj (60), potvrda steonosti od (35 dana), puerperijum (21–35), junice za VO od (13 meseci), problematična krava (150 dana).</li></ul>`],
+ ["Ko vidi program",`<p>Administrator i zaposleni kojima je dat pristup modulu „greenherd“. Uz svaki upis pamti se ko je upisao i kada. Ništa se ne briše bez potvrde.</p>`]];
+function uputstva(){return`<div class="card nopr"><div class="bar"><h2>❓ Uputstva – GreenHerd</h2><span class="sp"></span><button class="btn sm" data-act="upsve">Otvori sva</button></div></div><div class="card up">${UPUT.map((x,i)=>`<details${i?"":" open"}><summary>${x[0]}</summary><div>${x[1]}</div></details>`).join("")}</div>`}
+
+/* ---------- klikovi ---------- */
+document.addEventListener("click",async ev=>{const t=ev.target.closest("[data-act]");
+ if(!t){const th=ev.target.closest("th[data-so]");if(th){const k=th.dataset.so;SO=SO.k===k?{k,d:-SO.d}:{k,d:1};render();return}const r=ev.target.closest("tr[data-g]");if(r){KG=r.dataset.g;TAB="grla";render();window.scrollTo(0,0)}else if(ev.target.id==="ov")zat();return}
+ const a=t.dataset.act;if(t.tagName==="A")ev.preventDefault();
+ if(a==="tab"){TAB=t.dataset.t;KG=null;Q="";render()}else if(a==="flt"){FLT=t.dataset.f;render()}else if(a==="knazad"){KG=null;render()}else if(a==="kotv"){KG=t.dataset.id;render()}
+ else if(a==="zat")zat();else if(a==="gnovo")gForma(null);else if(a==="gedit")gForma(G.find(x=>x.id===KG));else if(a==="gsnimi")gSnimi(t);
+ else if(a==="gdel"){if(!confirm("Obrisati grlo "+ED.ib+"? (samo ako je upisano greškom)"))return;try{await db.doc("ghGrla/"+ED.id).delete();zat();KG=null;toast("Obrisano")}catch(x){toast("Nije obrisano")}}
+ else if(a==="dnovi")dForma();else if(a==="dsnimi")dSnimi(t);
+ else if(a==="ddel"){const e=D.find(x=>x.id===t.dataset.id);if(!e||!confirm("Obrisati događaj „"+evd(e.vrsta).n+"“ od "+dmy(e.datum)+"? Stanje grla se ponovo izračuna."))return;try{await db.doc("ghDogadjaji/"+e.id).delete();toast("Obrisano")}catch(x){toast("Nije obrisano")}}
+ else if(a==="usnimi")upSnimi(t);else if(a==="snovo")sForma(null);else if(a==="sedit")sForma(st());else if(a==="ssnimi")sSnimi(t);
+ else if(a==="sifed")sifForma(t.dataset.k);else if(a==="sifsnimi")sifSnimi(false);else if(a==="sifvrati"){if(confirm("Vratiti podrazumevani spisak?"))sifSnimi(true)}
+ else if(a==="psnimi")pSnimi();else if(a==="xtab")xTab();else if(a==="xuvoz")xUvoz();else if(a==="upsve")document.querySelectorAll(".up details").forEach(d=>d.open=true)});
+document.addEventListener("change",e=>{if(e.target.id==="stS")izborStada(e.target.value)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ED)zat()});
+
+/* ---------- učitavanje: samo izabrano stado ---------- */
+function izborStada(id){SID=id;localStorage.setItem("ghStado",id);KG=null;G=[];D=[];EVG={};unsub.forEach(f=>f());unsub=[];if(!id){render();return}const er=e=>toast("Podaci nisu učitani ("+(e.code||e.message)+")");
+ unsub.push(db.collection("ghGrla").where("stadoId","==",id).onSnapshot(s=>{G=s.docs.map(x=>({id:x.id,...x.data()}));if(!ED)render()},er));
+ unsub.push(db.collection("ghDogadjaji").where("stadoId","==",id).onSnapshot(s=>{D=s.docs.map(x=>({id:x.id,...x.data()}));EVG={};D.slice().sort((a,b)=>String(a.datum).localeCompare(String(b.datum))||String(a.kreirano).localeCompare(String(b.kreirano))).forEach(e=>(EVG[e.grloId]=EVG[e.grloId]||[]).push(e));if(!ED)render()},er));render()}
+auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;location.href="../";return}
+ const m=String(u.email||"").toLowerCase();let d=null;try{const s=await db.doc("dozvoljeni/"+m).get();d=s.exists?s.data():null}catch(e){}
+ const ok=d&&(d.uloga==="admin"||(d.uloga!=="klijent"&&(!Array.isArray(d.moduli)||d.moduli.includes("greenherd"))));
+ if(!ok){$("#main").innerHTML='<div class="card"><b>Nemate pristup programu GreenHerd.</b><br><a href="../">‹ Nazad na Greenlab</a></div>';return}
+ ME={mejl:m,ime:d.ime||m.split("@")[0],admin:d.uloga==="admin"};dlSve();
+ db.doc("ghSifarnici/glavni").onSnapshot(s=>{SIFX=s.exists?s.data():{};dlSve();if(!ED)render()},()=>{});
+ db.collection("ghStada").onSnapshot(s=>{STADA=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>String(a.naziv).localeCompare(String(b.naziv),"sr"));if(!STADA.some(x=>x.id===SID))izborStada(STADA[0]?STADA[0].id:"");else if(!unsub.length)izborStada(SID);else if(!ED)render()},e=>toast("Stada nisu učitana ("+(e.code||e.message)+")"))});
+</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797536874"></script><script src="../zajednicko/gl-trazi.js?v=1797536874"></script><script src="../zajednicko/gl-osvezi.js?v=1797536874"></script></body></html>
