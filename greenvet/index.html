@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797543037"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797543372"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab · GreenVet Base</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
 <style>
@@ -236,4 +236,4 @@ auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;location.href="..
  db.collection("gvIntervencije").where("sledeca",">=",plus(danas(),-120)).onSnapshot(s=>{PS=s.docs.map(x=>({id:x.id,...x.data()}));if(!ED)render()},er);
  db.collection("gvIntervencije").where("karencaDo",">=",danas()).onSnapshot(s=>{KA=s.docs.map(x=>({id:x.id,...x.data()}));if(!ED)render()},er);
  render()});
-</script><script src="sifre.js?v=1797543037"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797543037"></script><script src="../zajednicko/gl-trazi.js?v=1797543037"></script><script src="../zajednicko/gl-osvezi.js?v=1797543037"></script></body></html>
+</script><script src="sifre.js?v=1797543372"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797543372"></script><script src="../zajednicko/gl-trazi.js?v=1797543372"></script><script src="../zajednicko/gl-osvezi.js?v=1797543372"></script></body></html>
