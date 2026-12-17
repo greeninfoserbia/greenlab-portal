@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797541364"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797541527"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab · GreenHerd</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0d0d0d">
 <style>
@@ -51,6 +51,10 @@ body{background:radial-gradient(ellipse at 20% 0%,#fbfaf7 0%,#f3f1ec 45%,#ebe8e1
 .bar h2,.card h2{font-family:var(--ser);font-weight:700;text-transform:none;letter-spacing:.02em;font-size:1.32rem}
 .tab{font-family:var(--ser);font-size:.98rem;text-transform:none;letter-spacing:.03em;font-weight:600;padding:9px 18px}
 .tabs{border-bottom:1px solid var(--ink);box-shadow:0 2px 0 -1px var(--red)}
+/* krupnija i crna slova u kartonu i prozorima (17.12.2026) */
+.kt,.kbody .kt,.bb .kt{font-size:1rem!important;color:#000}.kt div{color:#000;font-weight:600}.kt div small{color:#222;font-size:.74rem}.kbody td,.bb td,td{color:#000;font-size:.95rem}.zn{color:#333;font-size:.88rem}.pstablo .pn{color:#000;font-weight:600}.pstablo .pn small{color:#222}
+/* kartice više ka vrhu (17.12.2026) */
+#main>.card.nopr:first-child{margin-top:4px;padding:4px 16px 0}#main>.card.nopr{margin-bottom:6px}.tab{padding:7px 16px}main.wrap{padding-top:0}
 .sek{font-family:var(--ser);font-size:1rem;letter-spacing:.04em;text-transform:none;font-weight:700;border-left:0;padding:0 0 4px;background:none;border-bottom:1px solid #d9d4ca;position:relative;margin:18px 0 10px}
 .sek::after{content:"";position:absolute;left:0;bottom:-1px;width:62px;height:2px;background:var(--red)}
 .bh h3{font-family:var(--ser);text-transform:none;letter-spacing:.03em;font-size:1.15rem;font-weight:700}
@@ -110,7 +114,7 @@ td{border-bottom-color:#eee9e0}tbody tr:nth-child(even) td{background:#faf8f4}tr
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="sifre.js?v=1797541364"></script>
+<script src="sifre.js?v=1797541527"></script>
 <script>
 /* GREENHERD (17.12.2026) – program za upravljanje stadom, Greenlab-ov model: grla, događaji, šifarnici, pokazatelji.
    Poseban program: svoje tabele, ne dira Green Customer ni GreenVet.
@@ -552,4 +556,4 @@ auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;prijava();return}
  if(gl){const M={},ids=(Array.isArray(d.stada)?d.stada:[]).map(String);if(!ids.length){$("#main").innerHTML='<div class="card"><b>Nalogu nije dodeljeno nijedno stado.</b></div>';return}
   ids.forEach(id=>db.doc("ghStada/"+id).onSnapshot(x=>{if(x.exists)M[id]={id,...x.data()};else delete M[id];stGot(Object.values(M))},stErr))}
  else db.collection("ghStada").onSnapshot(s=>stGot(s.docs.map(x=>({id:x.id,...x.data()}))),stErr)});
-</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797541364"></script><script src="../zajednicko/gl-trazi.js?v=1797541364"></script><script src="../zajednicko/gl-osvezi.js?v=1797541364"></script></body></html>
+</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797541527"></script><script src="../zajednicko/gl-trazi.js?v=1797541527"></script><script src="../zajednicko/gl-osvezi.js?v=1797541527"></script></body></html>

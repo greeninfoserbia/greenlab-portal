@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797541364"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797541527"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab App</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111"><link rel="apple-touch-icon" href="porudzbenica/ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -84,7 +84,7 @@ h2.cap::before{display:none}
 <section id="glpS" hidden style="margin:18px 0 14px"><h2 class="cap" style="margin-bottom:10px">🟢 Ko je sada u aplikaciji</h2><div id="glpU"></div></section>
 <section id="gleS" hidden style="margin:0 0 14px"></section>
 
-<div class="lnk-ov" id="lnk" hidden><section class="lnk"><div class="lnk-h"><button type="button" class="lnk-b lnk-naz" id="lnkNaz" hidden>‹ Nazad</button><h2 class="cap" id="lnkNas">🔗 Važni linkovi</h2><button type="button" class="lnk-b" id="lnkX">✕ Zatvori</button></div><div class="lnk-f" id="lnkF"></div><table id="lnkT"></table><div id="lnkM" hidden></div><section class="kv" id="kv" hidden><h2 class="cap">👥 Ko šta vidi u Kretanju robe</h2><p style="margin:6px 0 4px;color:var(--mut);font-size:.8rem">Čekirajte kartice koje osoba vidi. Čuva se odmah, a važi kad ta osoba sledeći put otvori ili osveži aplikaciju. Statistika, Komercijalisti i Podešavanja su uvek samo vaši; Poslovna baza takođe.</p><div id="kvL"></div></section></section></div>
+<div class="lnk-ov" id="lnk" hidden><section class="lnk"><div class="lnk-h"><button type="button" class="lnk-b lnk-naz" id="lnkNaz" hidden>‹ Nazad</button><h2 class="cap" id="lnkNas">🔗 Važni linkovi</h2><button type="button" class="lnk-b" id="lnkX">✕ Zatvori</button></div><div class="lnk-f" id="lnkF"></div><table id="lnkT"></table><div id="lnkM" hidden></div><section class="kv" id="kv" hidden><h2 class="cap">👥 Ko šta vidi</h2><p style="margin:6px 0 4px;color:var(--mut);font-size:.8rem"><b>Moduli:</b> osoba vidi samo module koje čekirate (može i više); bez čekiranog modula ne vidi ništa. Moduli koji su samo vaši (Poslovna baza, Kalkulacije, Green Customer, GreenHerd) se ne daju ovde. <b>Kartice:</b> čekirajte kartice koje osoba vidi u Kretanju robe. Čuva se odmah, a važi kad ta osoba sledeći put otvori ili osveži aplikaciju. Statistika, Komercijalisti i Podešavanja su uvek samo vaši; Poslovna baza takođe.</p><div id="kvL"></div></section></section></div>
 <p class="foot">GREENLAB DOO · SEDIŠTE KRALJEVO (ŽIČA 53) · PREDSTAVNIŠTVO BEOGRAD, PRERADOVIĆEVA 4</p>
 </main></div>
 <script src="brend.js"></script>
@@ -128,7 +128,7 @@ auth.onAuthStateChanged(async u=>{if(!u){$("#glClaude").hidden=true;$("#gleS").h
  if(!d){T.innerHTML='<div class="empty"><b>Nemate pristup modulima.</b><br>Javite administratoru da vas doda na spisak.</div>';return}
  if(d.uloga==="gledalac"){location.href="greenherd/";return}/* nalog za pregled GreenHerd-a (17.12.2026) */
  const admin=d.uloga==="admin";const dozv=Array.isArray(d.moduli)?d.moduli:null;
- const vid=MODULI.filter(m=>m.zaMarkice?(admin||(Array.isArray(d.kartice)&&d.kartice.includes("markice"))):(!m.samoAdmin||admin)&&(admin||!dozv||dozv.includes(m.id)||m.uskoro));vid.forEach(m=>T.append(tile(m)));if(admin){if(!/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent))$("#glClaude").hidden=false;linkovi();koVidi();if(window.GLP){$("#glpS").hidden=false;GLP.uzivo($("#glpU"))}if(window.GLEks){$("#gleS").hidden=false;GLEks.postavi($("#gleS"))}}else{$("#lnk").hidden=true;$("#kv").hidden=true}});
+ const vid=MODULI.filter(m=>m.zaMarkice?(admin||(Array.isArray(d.kartice)&&d.kartice.includes("markice"))||(dozv&&dozv.includes("markice"))):(!m.samoAdmin||admin)&&(admin||(dozv&&dozv.includes(m.id))||m.uskoro/* 17.12.2026: bez odobrenog modula – nema pristupa */));vid.forEach(m=>T.append(tile(m)));if(admin){if(!/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent))$("#glClaude").hidden=false;linkovi();koVidi();if(window.GLP){$("#glpS").hidden=false;GLP.uzivo($("#glpU"))}if(window.GLEks){$("#gleS").hidden=false;GLEks.postavi($("#gleS"))}}else{$("#lnk").hidden=true;$("#kv").hidden=true}});
 /* 🔗 Važni linkovi – samo administrator (8.12.2026) */
 const APP="https://greeninfoserbia.github.io/greenlab-portal/",FB="https://console.firebase.google.com/project/greenlab-porudzbenica/";
 const LINKOVI=[["Aplikacije"],
@@ -203,5 +203,14 @@ async function koVidi(){const L=$("#kvL");L.innerHTML='<p style="color:var(--mut
   async function sacuvaj(v){ok.textContent="čuvam…";try{await db.doc("dozvoljeni/"+x.m).update({kartice:v===null?firebase.firestore.FieldValue.delete():v});ok.textContent="✓ sačuvano";setTimeout(()=>ok.textContent="",2000)}catch(e){ok.textContent="";alert("Nije sačuvano ("+(e.code||"greška")+")")}crtaj()}
   vr.addEventListener("click",()=>{cur=null;sacuvaj(null)});
   if(x.nema){st.className="st pr";st.textContent="Nema pristup – dajte ga u Kretanje robe → Komercijalisti";h.append(b,sm,st);box.append(h);L.append(box);return}
-  h.append(b,sm,st,ok,vr);box.append(h,ch);L.append(box);crtaj()})}
-</script><script src="zajednicko/gl-eksterni.js?v=1797541364"></script><script src="zajednicko/gl-prisustvo.js?v=1797541364"></script><script src="zajednicko/gl-osvezi.js?v=1797541364"></script></body></html>
+  /* moduli (17.12.2026): pristup samo odobrenim modulima, može i više */
+  const mo=document.createElement("div");mo.className="ch mo";let mod=Array.isArray(x.moduli)?x.moduli.slice():[];
+  const MG=MODULI.filter(m=>!m.samoAdmin&&!m.uskoro&&m.id!=="linkovi");
+  function crtajM(){mo.innerHTML="";const t=document.createElement("b");t.textContent="Moduli:";t.style.marginRight="6px";mo.append(t);
+   MG.forEach(m=>{const l=document.createElement("label"),i=document.createElement("input");i.type="checkbox";i.checked=mod.includes(m.id);
+    i.addEventListener("change",async()=>{const nv=mod.filter(z=>z!==m.id);if(i.checked)nv.push(m.id);ok.textContent="čuvam…";try{await db.doc("dozvoljeni/"+x.m).update({moduli:nv});mod=nv;ok.textContent="✓ sačuvano";setTimeout(()=>ok.textContent="",2000)}catch(e){ok.textContent="";alert("Nije sačuvano ("+(e.code||"greška")+")")}crtajM()});
+    l.append(i,document.createTextNode(m.naziv));mo.append(l)});
+   if(!mod.length){const w=document.createElement("span");w.style.color="var(--red)";w.textContent=" – nema pristup nijednom modulu";mo.append(w)}}
+  const kt=document.createElement("div");kt.style.cssText="font-size:.78rem;color:var(--mut);margin:6px 0 2px";kt.textContent="Kartice u Kretanju robe / Markicama:";
+  h.append(b,sm,st,ok,vr);box.append(h,mo,kt,ch);L.append(box);crtajM();crtaj()})}
+</script><script src="zajednicko/gl-eksterni.js?v=1797541527"></script><script src="zajednicko/gl-prisustvo.js?v=1797541527"></script><script src="zajednicko/gl-osvezi.js?v=1797541527"></script></body></html>

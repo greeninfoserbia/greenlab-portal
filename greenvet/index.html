@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797541364"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797541527"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab · GreenVet Base</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
 <style>
@@ -226,7 +226,7 @@ function uputstva(){return`<div class="card"><div class="bar"><h2>📚 Uputstva 
 /* ---------- start ---------- */
 auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;location.href="../";return}
  const m=String(u.email||"").toLowerCase();let d=null;try{const s=await db.doc("dozvoljeni/"+m).get();d=s.exists?s.data():null}catch(e){}
- const ok=d&&(d.uloga==="admin"||(d.uloga!=="klijent"&&(!Array.isArray(d.moduli)||d.moduli.includes("greenvet"))));
+ const ok=d&&(d.uloga==="admin"||(d.uloga!=="klijent"&&(Array.isArray(d.moduli)&&d.moduli.includes("greenvet"))));
  if(!ok){$("#main").innerHTML='<div class="card"><b>Nemate pristup modulu GreenVet Base.</b><br><a href="../">‹ Nazad na Greenlab</a></div>';return}
  ME={mejl:m,ime:d.ime||m.split("@")[0],admin:d.uloga==="admin"};
  const er=e=>toast("Podaci nisu učitani ("+(e.code||e.message)+")");
@@ -236,4 +236,4 @@ auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;location.href="..
  db.collection("gvIntervencije").where("sledeca",">=",plus(danas(),-120)).onSnapshot(s=>{PS=s.docs.map(x=>({id:x.id,...x.data()}));if(!ED)render()},er);
  db.collection("gvIntervencije").where("karencaDo",">=",danas()).onSnapshot(s=>{KA=s.docs.map(x=>({id:x.id,...x.data()}));if(!ED)render()},er);
  render()});
-</script><script src="sifre.js?v=1797541364"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797541364"></script><script src="../zajednicko/gl-trazi.js?v=1797541364"></script><script src="../zajednicko/gl-osvezi.js?v=1797541364"></script></body></html>
+</script><script src="sifre.js?v=1797541527"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797541527"></script><script src="../zajednicko/gl-trazi.js?v=1797541527"></script><script src="../zajednicko/gl-osvezi.js?v=1797541527"></script></body></html>
