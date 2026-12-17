@@ -4,7 +4,7 @@
 
 <head>
 
-<meta charset="utf-8"><meta name="gl-verzija" content="1797487597">
+<meta charset="utf-8"><meta name="gl-verzija" content="1797510112">
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -1652,7 +1652,7 @@ body.gl-mk nav.tabs,body.gl-mk #viseP{display:none!important}
 
 <header class="top"><div class="wrap">
 
-  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->17.12.2026 07:06<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
+  <div class="brand"><div class="bw"><h1><span class="gl-logo" aria-label="Greenlab"><span class="gl-cap">G</span>reenlab</span><i></i><small>kretanje robe</small></h1><p class="gl-poz" id="glPoz"></p><p class="slogan" data-slogan></p><div id="nazadBar" hidden></div></div><div class="hdr-r"><span style="display:flex;gap:10px;align-items:center"><div class="gl-ver gl-ver-h" title="Ako ovde ne piše najnovije vreme, pritisnite Ctrl+Shift+R">verzija <!--GLVER-->17.12.2026 13:21<!--/GLVER--></div><span class="ss-brand" title="Select Sires – Vaš uspeh je naša strast."><img src="../img/select-sires.png" alt="Select Sires"></span><span class="who" id="who"></span><button class="help" data-act="uputstvo" aria-label="Uputstva" title="📚 Uputstva – za nas i za klijente">?</button></span><div class="month"><select class="big" id="selLinija" aria-label="Linija dostave"></select><button id="mPrev" aria-label="Prethodni mesec">‹</button><span id="mLabel"></span><button id="mNext" aria-label="Sledeći mesec">›</button></div></div></div>
 
   <div class="ctl">
 
@@ -1820,7 +1820,7 @@ body.gl-mk nav.tabs,body.gl-mk #viseP{display:none!important}
 
   <div id="lgMsg" role="alert"></div>
 
-  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->17.12.2026 07:06<!--/GLVER--></div>
+  <div class="gl-ss"><img src="../img/select-sires.png" alt="Select Sires"><span>Vaš uspeh je naša strast.</span></div><div class="gl-ver" style="text-align:center;margin-top:6px">verzija <!--GLVER-->17.12.2026 13:21<!--/GLVER--></div>
 
  </form>
 
@@ -2409,7 +2409,7 @@ const UPUT_NAS=[
  ["Porudžbina korak po korak",`<ol><li>Svaka porudžbina ide redom: <b>1. Prijem</b> → <b>2. Priprema</b> → <b>3. Dostava</b> → <b>4. Status</b> → <b>5. Potpisana otpremnica</b> → <b>6. Fakturisanje</b>.</li><li>Svaki korak se potvrđuje dugmetom. Završen korak dobija zelenu kvačicu, a tačkice u spisku pokazuju dokle je stigla.</li><li>Komercijalista vodi porudžbinu do <b>potpisane otpremnice</b>. <b>Fakturu</b> upisuje Vladimir ili Nemanja.</li><li>Ako je nešto pogrešno upisano, izmena ide preko <b>Ispravka</b> uz razlog. Stara verzija ostaje zapisana.</li><li>Ako je cela porudžbina pogrešna, administrator je <b>obriše (🗑)</b> i unese se nova (vidi „Brisanje i korpa“).</li><li>Kartica <b>Porudžbine</b>: gore filteri Faza i Linija, ispod spisak – jedna porudžbina u jednom redu, boja pokazuje fazu.</li></ol>`],
  ["Porudžbine iz aplikacije za klijente",`<ol><li>Kad klijent sam poruči, na <b>Početnoj</b> se pojavi okvir <b>📱 Porudžbine iz aplikacije</b>. Hitne su prve, sa oznakom 🔴 HITNO.</li><li>Pritisni <b>Prihvati</b> i porudžbina ide na liniju, ili <b>Odbij</b>.</li><li>Klijent posle prati porudžbinu u svojoj kartici „Status“.</li></ol>`],
  ["Dan dostave – Ruta",`<ol><li>U kartici <b>Linija → Ruta</b> izaberi dan i pritisni <b>Započni dostavu</b>: ko vozi, vreme i početna kilometraža. Polazna tačka je na vrhu Rute.</li><li>Gore je <b>Sledeća stanica</b>. Dodirni <b>Vodi me</b> za navigaciju.</li><li>Kod klijenta pritisni <b>Isporučeno</b>.</li><li>Po povratku prvo <b>zatvori gotovinu</b> (vidi „Gotovina – zatvaranje linije“), pa pritisni <b>Gotova dostava / Zaključi dan</b> i upiši završnu kilometražu. <b>Linija ne može da se zaključi</b> dok gotovina nije zatvorena i dok nije upisan broj fakture GreenPetVet – program napiše šta fali.</li><li>Poruke klijenata sa te linije stoje u Ruti gore, u okviru <b>💬 Poruke klijenata sa ove linije</b>.</li></ol>`],
- ["Linija i paking lista",`<ul><li>U kartici <b>Linija</b>: <b>Šta je poručeno</b> (samo poručeno od klijenata te linije), <b>Roba u kombiju koja nije zamrznuto seme</b> i <b>Seme u višku</b> – tri uokvirene tabele.</li><li>Paking lista: kanisteri 1–6. <b>Kanister 6</b> je za seme u višku. <b>Kanister 5</b> je uokviren plavo kao „Interna dostava“ (seme koje ide komercijalisti).</li><li>Pored naslova Paking lista: <b>💾 Sačuvaj paking listu</b>, <b>🖨 Porudžbine i paking lista</b>, <b>🖨 Prazan spisak</b>, Kopiraj za Viber, Excel i desno <b>Isprazni sve kanistere</b>.</li><li>Odmah ispod paking liste su <b>Obračun gotovine</b> za tu liniju i <b>Kupci za gotovinu – linija</b>.</li><li>Sačuvan PDF dobija naziv linije i datum.</li></ul>`],
+ ["Linija i paking lista",`<ul><li><b>Ishod poziva</b> (Naručio, Samo N2, Ne treba, Ne javlja se, Pozvati ponovo) <b>nije obavezan</b>. Ako ništa ne izabereš, klijent ostaje <b>„Nije pozvan“</b> i porudžbina se snima bez upozorenja.</li><li>U kartici <b>Linija</b>: <b>Šta je poručeno</b> (samo poručeno od klijenata te linije), <b>Roba u kombiju koja nije zamrznuto seme</b> i <b>Seme u višku</b> – tri uokvirene tabele.</li><li>Paking lista: kanisteri 1–6. <b>Kanister 6</b> je za seme u višku. <b>Kanister 5</b> je uokviren plavo kao „Interna dostava“ (seme koje ide komercijalisti).</li><li>Pored naslova Paking lista: <b>💾 Sačuvaj paking listu</b>, <b>🖨 Porudžbine i paking lista</b>, <b>🖨 Prazan spisak</b>, Kopiraj za Viber, Excel i desno <b>Isprazni sve kanistere</b>.</li><li>Odmah ispod paking liste su <b>Obračun gotovine</b> za tu liniju i <b>Kupci za gotovinu – linija</b>.</li><li>Sačuvan PDF dobija naziv linije i datum.</li></ul>`],
  ["Štampa na liniji",`<ul><li><b>🖨 Prazan spisak</b> – za zvanje i teren: klijenti linije sa telefonima, dugom, prethodnim narudžbama i praznim poljima (porudžbina, N2, V/G, otpremnica, naplaćeno).</li><li><b>🖨 Porudžbine i paking lista</b> – jedan dokument: polja za teren (komercijalista, km), klijenti na liniji (G/F, telefon, dug/0-azot/0-navlake, prethodne narudžbe, šta su naručili – svaki artikal u svom redu, doze, kanister i fiola, N2, isporučeno, V/G, otpremnica, naplaćeno), pa spisak po kanisterima.</li><li>U koloni Važno piše samo ono što važi: <b>Dug</b>, <b>0-azot</b> (ne plaća azot), <b>0-navlake</b> (ne plaća navlake).</li></ul>`],
  ["Otpremnica i broj otpremnice",`<ol><li>U koraku <b>Dostava</b>, pre slanja, upiši <b>broj otpremnice</b> i slikaj otpremnicu.</li><li>Kad roba stigne, klijent u svojoj aplikaciji upiše broj sa otpremnice koju je dobio.</li><li>Ako je broj isti kao naš, otpremnica se <b>zatvara sama</b>.</li><li>Ako se brojevi razlikuju, u koraku Otpremnica piše <b>🔎 Uporedi broj otpremnice</b>. Proveri i pritisni <b>Da</b> ili <b>Ne</b>. Dok se to ne reši, faktura ne može.</li><li>U koraku <b>5. Potpisana otpremnica</b> slikaj otpremnicu koju je klijent potpisao i sačuvaj. Tek posle toga Vladimir ili Nemanja fakturišu (korak 6).</li></ol>`],
  ["Gotovina – zatvaranje linije (komercijalista)",`<p><b>Gotovina se zatvara odmah po povratku sa terena</b>, u kartici <b>Linija</b>, okvir <b>Obračun gotovine</b> (ispod paking liste). Ako gotovina čeka od ranijeg dana, stoji crveno upozorenje „KASNI“.</p><ol><li><b>Faktura</b> – komercijalista u knjigovodstvenom programu napravi fakturu za GreenPetVet.</li><li>Pritisne <b>✔ Zatvori gotovinu i razduži seme</b>. Otvori se zeleni prozor: iznos na fakturi, provizija banke 1%, <b>iznos za razduženje</b> i novac naplaćen na liniji. Primer: faktura 10.000 din → za razduženje 10.100 din.</li><li>Upiše <b>broj fakture</b> (obavezno), datum i <b>novac koji predaje</b>. Ako je naplaćeno manje od iznosa za razduženje, crveno piše koliko novca mora još da dostavi; bez toga se ne može zatvoriti.</li><li>Potvrdom je <b>seme razduženo</b> (na lageru se tada skida kao prodato).</li><li>Program nudi štampu <b>Potvrde o razduženju i primopredaji</b> (može i kasnije, dugme <b>🖨 Potvrda</b> u redu obračuna): faktura, iznos za razduženje, predat novac, seme po artiklima i prilog po kupcu (svaki artikal u svom redu). Potpisuju komercijalista i <b>ovlašćeno lice GreenPetVet-a</b>, kome se predaje novac.</li><li>Tek onda se zaključuje dan na Ruti.</li></ol><p>Uplata na račun i sve posle predaje novca je obaveza GreenPetVet-a. Kod gotovine, ono što kupac nije platio ostaje njegov dug.</p>`],
@@ -5631,7 +5631,8 @@ async function saveOrder(){
 
   let ishod=D.ishod;if(st.length||D.ostalo.trim())ishod="naruceno";else if(D.n2)ishod="n2";
 
-  if(!ishod){toast("Dodaj bika, N2 ili izaberi zašto ne naručuje");return}
+  /* 17.12.2026 Vladimir: Ishod poziva NIJE obavezan – ako ništa nije izabrano, ostaje „Nije pozvan“ (bez upozorenja) */
+  if(!ishod){ishod="";if(!D.napomena.trim()&&!porOf(D.k.id)){closeSheet();return}}
 
   const doc={linijaId:S.linijaId,mesec:S.mesec,klijentId:D.k.id,klijent:D.k.naziv,ishod,stavke:st,n2:D.n2,n2Kol:D.n2&&String(D.n2kolPor??"").trim()!==""?num(D.n2kolPor):"",adresaId:D.adresaId||"a1",ostalo:D.ostalo.trim(),napomena:D.napomena.trim(),komercijalista:S.me||"",izmenjeno:new Date().toISOString()};
 
@@ -7636,10 +7637,10 @@ document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest
 .kf .specUslov label{color:#111!important}
 .kf .item{border:1.5px solid #94a3b8!important}
 </style>
-<script src="markice.js?v=1797487597"></script>
-<script src="../zajednicko/gl-citac.js?v=1797487597"></script>
-<script src="lager-robe.js?v=1797487597"></script>
-<script src="mk-jezik.js?v=1797487597"></script>
+<script src="markice.js?v=1797510112"></script>
+<script src="../zajednicko/gl-citac.js?v=1797510112"></script>
+<script src="lager-robe.js?v=1797510112"></script>
+<script src="mk-jezik.js?v=1797510112"></script>
 <style>/* Linija – desno: kontakt u jednom širem redu, ispod šta je poručeno, ispod plavo polje za porudžbinu (8.12.2026) */
 .lin-right .lin-2{grid-template-columns:1fr!important;gap:6px!important}
 .lin-right .lin-box .lin-info{display:flex!important;flex-wrap:wrap;gap:4px 22px}
@@ -7701,8 +7702,8 @@ document.addEventListener("focusout",e=>{if(!S.rOdl||!e.target.closest||!e.targe
 document.addEventListener("input",e=>{const t=e.target;if(!t.matches||!t.matches("#sheet [data-cg],#sheet [data-q]")||!document.querySelector("#sheet [data-cg]"))return;let uk=0;
  document.querySelectorAll("#sheet [data-cg]").forEach(c=>{const i=c.dataset.cg,q=document.querySelector('#sheet [data-q="'+i+'"]'),v=numIz(c.value)*num(q?q.value:0),b=document.querySelector('#sheet [data-cgu="'+i+'"]');uk+=v;if(b)b.textContent=v?"= "+din(v):""});
  let u=document.getElementById("cgUk");if(!u&&uk){const it=document.getElementById("items");if(it){it.insertAdjacentHTML("afterend",'<p class="note cg-uk" style="margin:0;font-weight:700">Ukupno za gotovinu (sa PDV-om): <span id="cgUk"></span></p>');u=document.getElementById("cgUk")}}if(u)u.textContent=din(uk)});</script>
-<script src="pomoc.js?v=1797487597"></script>
-<script src="tim.js?v=1797487597"></script>
+<script src="pomoc.js?v=1797510112"></script>
+<script src="tim.js?v=1797510112"></script>
 
 <!-- Vladimir 7.12.2026: stranica se ne pomera – nema trake za pomeranje van aplikacije; svaka kartica se pomera UNUTAR svog prozora (između gornje i donje trake) -->
 <style>
@@ -7723,8 +7724,8 @@ html.gl-fix #main{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;box-
   const st=window.scrollTo.bind(window);window.scrollTo=function(x,y){try{st.apply(null,arguments)}catch(e){}const t=typeof x==="object"&&x?x.top:y;if(t!==undefined)m.scrollTop=t||0}})();
 </script>
 
-<script src="../zajednicko/gl-prisustvo.js?v=1797487597"></script>
-<script src="../zajednicko/gl-trazi.js?v=1797487597"></script><script src="../zajednicko/gl-osvezi.js?v=1797487597"></script>
+<script src="../zajednicko/gl-prisustvo.js?v=1797510112"></script>
+<script src="../zajednicko/gl-trazi.js?v=1797510112"></script><script src="../zajednicko/gl-osvezi.js?v=1797510112"></script>
 <style>/* PRIPREMA – žuto polje kao plavo (8.12.2026) */
 .pk-sek{border:3px solid #eab308!important;background:#fde047!important;border-radius:12px!important;padding:8px 10px!important;margin:8px 0 0!important}
 .pk-sek>h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.9rem!important;font-weight:800;color:#713f12;letter-spacing:.02em;margin:0 0 6px!important;text-transform:none}
