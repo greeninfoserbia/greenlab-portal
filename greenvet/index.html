@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797537066"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797537172"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab · GreenVet Base</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
 <style>
@@ -219,7 +219,7 @@ const UPUT=[
  ["Karenca",`<ul><li>Karenca se računa od <b>datuma intervencije</b>: najduža karenca od svih lekova u toj intervenciji.</li><li>Kartica <b>⏳ Karenca</b> prikazuje sve životinje kod kojih karenca još traje – do kada za mleko, do kada za meso i koliko je dana ostalo. Broj na kartici = koliko životinja je u karenci.</li><li>U kartonu životinje u karenci stoji crveni okvir.</li></ul>`],
  ["Podsetnici (kontrole i revakcinacije)",`<ul><li>Svaka intervencija sa upisanim <b>datumom sledeće kontrole / revakcinacije</b> pojavljuje se u kartici <b>📅 Podsetnici</b>: <span class="pill r">rok prošao</span>, <span class="pill y">narednih 7 dana</span>, <span class="pill p">narednih 30 dana</span>, kasnije.</li><li>Broj na kartici = koliko podsetnika je dospelo ili dospeva za 7 dana.</li><li>Klik na telefon zove vlasnika. Posle kontrole kliknite <b>✓ Obavljeno</b>.</li></ul>`],
  ["Karton procena (pred VO)",`<ul><li>Za goveda sa naših farmi (upisana preko <b>🐄 Potraži markicu u Green Customer-u</b> ili čiji je vlasnik farma) karton sam prikaže sve <b>procene iz Green Customer-a</b>: pregled pred VO grupu (fali kg, niža, zaostala, mršava…), OTK i linearnu ocenu – po datumu, sa komentarom sa terena.</li><li><span class="pill r">crveno</span> = ne ispunjava uslov za VO grupu.</li><li>Procene se unose u Green Customer → farma → 📏 Procena životinja.</li></ul>`],
- ["Spiskovi dijagnoza i lekova",`<p>Dok kucate dijagnozu ili naziv leka, program nudi spisak (oko 50 dijagnoza, 180 lekova, 15 vakcina) preuzet iz srpske verzije programa DairyQuest. To su samo predlozi – može se upisati i bilo šta drugo. Karenca i revakcinacija se uzimaju <b>samo</b> iz kartice 💊 Lekovi i vakcine.</p>`],
+ ["Spiskovi dijagnoza i lekova",`<p>Dok kucate dijagnozu ili naziv leka, program nudi spisak (oko 50 dijagnoza, 180 lekova, 15 vakcina) – Greenlab-ov spisak. To su samo predlozi – može se upisati i bilo šta drugo. Karenca i revakcinacija se uzimaju <b>samo</b> iz kartice 💊 Lekovi i vakcine.</p>`],
  ["Ko vidi modul",`<p>Administrator i zaposleni kojima je dat pristup (veterinari). Uz svaki upis pamti se ko je upisao i kada. Ništa se ne briše bez potvrde.</p>`]];
 function uputstva(){return`<div class="card"><div class="bar"><h2>📚 Uputstva – GreenVet Base</h2><span class="sp"></span><button class="btn sm" data-act="upsve">Otvori sva</button></div></div><div class="card up">${UPUT.map((x,i)=>`<details${i?"":" open"}><summary>${x[0]}</summary><div>${x[1]}</div></details>`).join("")}</div>`}
 
@@ -236,4 +236,4 @@ auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;location.href="..
  db.collection("gvIntervencije").where("sledeca",">=",plus(danas(),-120)).onSnapshot(s=>{PS=s.docs.map(x=>({id:x.id,...x.data()}));if(!ED)render()},er);
  db.collection("gvIntervencije").where("karencaDo",">=",danas()).onSnapshot(s=>{KA=s.docs.map(x=>({id:x.id,...x.data()}));if(!ED)render()},er);
  render()});
-</script><script src="sifre.js?v=1797537066"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797537066"></script><script src="../zajednicko/gl-trazi.js?v=1797537066"></script><script src="../zajednicko/gl-osvezi.js?v=1797537066"></script></body></html>
+</script><script src="sifre.js?v=1797537172"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797537172"></script><script src="../zajednicko/gl-trazi.js?v=1797537172"></script><script src="../zajednicko/gl-osvezi.js?v=1797537172"></script></body></html>

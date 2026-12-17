@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797537066"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797537172"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab · GreenHerd</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0d0d0d">
 <style>
@@ -67,9 +67,9 @@ td{border-bottom-color:#eee9e0}tbody tr:nth-child(even) td{background:#faf8f4}tr
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="sifre.js?v=1797537066"></script>
+<script src="sifre.js?v=1797537172"></script>
 <script>
-/* GREENHERD (17.12.2026) – program za upravljanje stadom, struktura po DairyQuest-u (polja grla, događaji, šifarnici, pokazatelji).
+/* GREENHERD (17.12.2026) – program za upravljanje stadom, Greenlab-ov model: grla, događaji, šifarnici, pokazatelji.
    Poseban program: svoje tabele, ne dira Green Customer ni GreenVet.
    ghStada/{id}      = {naziv, mesto, vlasnik, tel, par:{vwp,gest,suvo,potvrda,puerOd,puerDo,junVO}}
    ghGrla/{id}       = {stadoId, ib, markica, ime, rasa, pol, datumRodjenja, majka, otac, grupa, napomena}   – samo stalni podaci
@@ -87,7 +87,7 @@ const num=v=>{const x=parseFloat(String(v??"").replace(",","."));return isNaN(x)
 const norm=s=>String(s??"").toUpperCase().replace(/[^0-9A-ZČĆŠŽĐ]/g,"");
 const PAR0={vwp:50,gest:280,suvo:60,potvrda:35,puerOd:21,puerDo:35,junVO:13,problem:150};
 const PARN={vwp:"Dobrovoljni period čekanja posle teljenja (dana) – pre toga se krava ne osemenjava",gest:"Trajanje steonosti (dana)",suvo:"Suvostaj pre teljenja (dana)",potvrda:"Potvrda steonosti posle VO (od dana)",puerOd:"Puerperalni pregled od (dana posle teljenja)",puerDo:"Puerperalni pregled do (dana)",junVO:"Junice se osemenjavaju od uzrasta (meseci)",problem:"Problematična krava: neosemenjena/nesteona posle (dana u laktaciji)"};
-/* ---------- vrste događaja (DairyQuest „upisi“) – tip: s=šifarnik, o=izbor, n=broj, t=tekst, d=da/ne, dt=datum; 5. član 1 = obavezno ---------- */
+/* ---------- vrste događaja  – tip: s=šifarnik, o=izbor, n=broj, t=tekst, d=da/ne, dt=datum; 5. član 1 = obavezno ---------- */
 const EV=[
  {k:"teljenje",n:"Teljenje",i:"🐮",f:[["lakoca","Lakoća teljenja","s","lakoca"],["pobacaj","Pobačaj (bez nove laktacije)","d"],["t1pol","Tele 1 – pol","o",["žensko","muško"]],["t1ib","Tele 1 – broj (upisuje se kao novo grlo)","t"],["t1nam","Tele 1 – namena","s","namenaTeleta"],["t2pol","Tele 2 – pol","o",["žensko","muško"]],["t2ib","Tele 2 – broj","t"],["t2nam","Tele 2 – namena","s","namenaTeleta"]]},
  {k:"estrus",n:"Estrus (uočen)",i:"🔥",f:[["znaci","Znaci","s","znaciEstrusa"],["neOsem","Nije osemenjena – razlog","s","razloziNeosem"]]},
@@ -174,7 +174,7 @@ function karton(){const g=G.find(x=>x.id===KG);if(!g){KG=null;return grla()}cons
  ${f("Broj VO",s.brVO||"")}${f("Poslednji VO",s.lv&&s.lv.d?esc(dmy(s.lv.d))+(s.lv.b?" · "+esc(s.lv.b):""):"")}${f("Dana od VO",s.dodVO)}${f("Steona",s.st?"da – "+s.dST+" dana":"ne")}${f("Očekivano teljenje",s.ocek?esc(dmy(s.ocek)):"")}${s.zaZas?f("Zasušiti",esc(dmy(s.zaZas))):""}${f("Poslednji estrus",s.estrus?esc(dmy(s.estrus)):"")}${f("OTK",s.otk!=null?zr(s.otk):"")}${f("Poslednja kontrola mleka",s.ml?esc(dmy(s.ml.d))+" · "+zr(s.ml.mleko)+" kg":"")}</div>
  ${pedHtml(g)}${dec.length?`<div class="sek">Potomci (${dec.length})</div><p>${dec.map(x=>`<a href="#" data-act="kotv" data-id="${esc(x.id)}">${esc(x.ib)}</a> <span class="zn">${esc(dmy(x.datumRodjenja))}</span>`).join(" · ")}</p>`:""}</div>
  <div class="card"><div class="sek" style="margin-top:0">Istorija – ${E.length} događaja</div>${E.length?`<table><thead><tr><th>Datum</th><th>Događaj</th><th>Detalji</th><th>Izvršio</th><th>Komentar</th><th class="nopr"></th></tr></thead><tbody>${E.map(e=>`<tr><td>${esc(dmy(e.datum))}</td><td>${evd(e.vrsta).i} ${esc(evd(e.vrsta).n)}</td><td class="wr">${esc(evOpis(e))}</td><td>${esc(e.izvrsio||"")}</td><td class="wr">${esc(e.komentar||"")}</td><td class="nopr"><button class="btn sm del" data-act="ddel" data-id="${esc(e.id)}">🗑</button></td></tr>`).join("")}</tbody></table>`:'<div class="prazno">Nema događaja. Kliknite „+ Događaj“.</div>'}</div>`}
-/* pedigre (struktura iz WMS/DairyQuest: otac, majka, otac majke, majka majke, otac oca) – iz grla u stadu */
+/* pedigre (otac, majka, otac majke, majka majke, otac majke majke) – iz grla u stadu */
 const grIb=b=>b?G.find(x=>norm(x.ib)===norm(b)||(x.markica&&norm(x.markica)===norm(b))):null;
 function ped(g){const m=grIb(g.majka),mm=m?grIb(m.majka):null;return{o:g.otac||"",m:g.majka||"",om:m?m.otac||"":"",mm:m?m.majka||"":"",omm:mm?mm.otac||"":""}}
 function pedHtml(g){const p=ped(g);if(!p.o&&!p.m)return"";const c=(n,v,id)=>`<div><small>${n}</small>${v?(id?`<a href="#" data-act="kotv" data-id="${esc(id)}">${esc(v)}</a>`:esc(v)):"–"}</div>`,m=grIb(g.majka);
@@ -248,7 +248,7 @@ function sForma(s){ED={t:"s",...(s||{})};const e=ED;dlg(e.id?"✏ Stado":"+ Novo
 async function sSnimi(b){const e=ED;if(!gv("sN")){toast("Upišite naziv.");return}const d={naziv:gv("sN"),mesto:gv("sM"),vlasnik:gv("sV"),tel:gv("sT"),ko:ME.mejl,izmenjeno:new Date().toISOString()};
  b.disabled=true;try{if(e.id)await db.doc("ghStada/"+e.id).set(d,{merge:true});else{const r=db.collection("ghStada").doc();d.par=PAR0;await r.set(d);izborStada(r.id)}zat();toast("💾 Snimljeno")}catch(x){toast("Nije snimljeno ("+(x.code||x.message)+")");b.disabled=false}}
 
-/* ---------- akcione liste (kao standardni izveštaji DairyQuest-a) ---------- */
+/* ---------- akcione liste  ---------- */
 function liste(){const P=par(),d=danas(),A=G.filter(aktivna).map(g=>({g,s:stanje(g)}));
  const L=[
   ["🐮 Za teljenje – narednih 30 dana","Steona grla kojima je očekivano teljenje do "+dmy(plus(d,30)),A.filter(x=>x.s.st&&x.s.ocek&&x.s.ocek<=plus(d,30)).sort((a,b)=>a.s.ocek.localeCompare(b.s.ocek)),x=>[["Očekivano teljenje",dmy(x.s.ocek),x.s.ocek<d?"r":""],["Dana steonosti",x.s.dST],["Bik",x.s.lv?x.s.lv.b:""],["Suvostaj",x.s.suvo?"da":"NE"]]],
@@ -264,7 +264,7 @@ function liste(){const P=par(),d=danas(),A=G.filter(aktivna).map(g=>({g,s:stanje
  return`<div class="card nopr"><div class="bar"><h2>Akcione liste – ${esc(dmy(d))}</h2><span class="sp"></span><button class="btn sm" onclick="window.print()">🖨 Štampaj</button></div><p class="zn" style="margin:4px 0 0">Liste program pravi sam iz događaja i parametara (⚙). Klik na grlo otvara karton.</p></div>
  ${L.map(([n,o,R,c])=>`<div class="card"><div class="sek" style="margin-top:0">${n} – ${R.length}</div>${o?`<p class="zn" style="margin:0 0 6px">${esc(o)}</p>`:""}${R.length?`<table><thead><tr><th>Broj</th><th>Markica</th><th>Grupa</th><th>Lakt.</th>${c(R[0]).map(k=>`<th>${esc(k[0])}</th>`).join("")}</tr></thead><tbody>${R.map(x=>`<tr data-g="${esc(x.g.id)}"><td><b>${esc(x.g.ib)}</b></td><td>${esc(x.g.markica||"")}</td><td>${esc(x.s.grupa||"")}</td><td>${x.s.kat==="Krava"?x.s.lakt:esc(x.s.kat)}</td>${c(x).map(k=>`<td>${k[2]?`<span class="pill ${k[2]}">${esc(k[1]??"")}</span>`:esc(k[1]??"")}</td>`).join("")}</tr>`).join("")}</tbody></table>`:'<div class="prazno">Nema.</div>'}</div>`).join("")}`}
 
-/* ---------- pokazatelji stada (DairyQuest „Performance monitor“) ---------- */
+/* ---------- pokazatelji stada  ---------- */
 function pokazatelji(){const d=danas(),god=plus(d,-365),A=G.filter(aktivna).map(g=>({g,s:stanje(g)})),K=A.filter(x=>x.s.kat==="Krava"),Lk=K.filter(x=>!x.s.suvo),avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
  const stK=K.filter(x=>x.s.st),stJ=A.filter(x=>x.s.kat==="Junica"&&x.s.st);
  const sp=stK.filter(x=>x.s.dt&&x.s.konc).map(x=>razl(x.s.konc,x.s.dt)),d1=K.filter(x=>x.s.dt&&x.s.fv&&x.s.fv.d>=x.s.dt).map(x=>razl(x.s.fv.d,x.s.dt)),io=A.filter(x=>x.s.st&&x.s.brVO).map(x=>x.s.brVO);
@@ -280,7 +280,7 @@ function pokazatelji(){const d=danas(),god=plus(d,-365),A=G.filter(aktivna).map(
  ${isk.length?`<div class="sek">Razlozi isključenja (12 meseci)</div><table><tbody>${Object.entries(rz).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<tr><td>${esc(r)}</td><td><b>${n}</b></td><td>${pc(n,isk.length)}</td></tr>`).join("")}</tbody></table>`:""}</div>`}
 
 /* ---------- šifarnici i parametri ---------- */
-function sifarnici(){return`<div class="card"><h2 style="margin:0 0 4px">Šifarnici</h2><p class="zn" style="margin:0">Spiskovi koji se nude pri upisu (preuzeti iz srpske verzije DairyQuest-a). Pri upisu može i vrednost van spiska. ${ME.admin?"Menja administrator: klik na spisak.":""}</p></div>
+function sifarnici(){return`<div class="card"><h2 style="margin:0 0 4px">Šifarnici</h2><p class="zn" style="margin:0">Spiskovi koji se nude pri upisu. Pri upisu može i vrednost van spiska. ${ME.admin?"Menja administrator: klik na spisak.":""}</p></div>
  <div class="card"><table><thead><tr><th>Spisak</th><th>Broj</th><th>Vrednosti</th></tr></thead><tbody>${Object.keys(ST_SIF0).map(k=>`<tr ${ME.admin?`data-act="sifed" data-k="${k}" style="cursor:pointer"`:""}><td><b>${esc(SIFN(k))}</b>${SIFX[k]?' <span class="pill p">izmenjeno</span>':""}</td><td>${SIF(k).length}</td><td class="wr">${esc(SIF(k).slice(0,14).join(", "))}${SIF(k).length>14?" …":""}</td></tr>`).join("")}</tbody></table></div>`}
 function sifForma(k){ED={t:"sif",k};dlg("📚 "+esc(SIFN(k)),`<label>Jedna vrednost u redu<textarea class="u" id="sfT" style="min-height:340px">${esc(SIF(k).join("\n"))}</textarea></label>`,`${SIFX[k]?'<button class="btn del" data-act="sifvrati" style="margin-right:auto">↺ Vrati podrazumevano</button>':""}<button class="btn" data-act="zat">Otkaži</button><button class="btn pri" data-act="sifsnimi">💾 Snimi</button>`)}
 async function sifSnimi(vrati){const k=ED.k,L=[...new Set(($("#sfT").value||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];try{await db.doc("ghSifarnici/glavni").set({[k]:vrati?firebase.firestore.FieldValue.delete():L},{merge:true});zat();toast("💾 Snimljeno")}catch(x){toast("Nije snimljeno ("+(x.code||x.message)+")")}}
@@ -312,15 +312,15 @@ function xUvoz(){const inp=document.createElement("input");inp.type="file";inp.a
 
 /* ---------- uputstva ---------- */
 const UPUT=[
- ["Šta je GreenHerd",`<p>Program za vođenje stada (farme muznih krava), urađen po strukturi programa DairyQuest: <b>grla</b>, <b>događaji</b>, <b>akcione liste</b>, <b>pokazatelji</b> i <b>šifarnici</b>. Poseban je program – ne meša se sa Green Customer-om ni GreenVet-om.</p><p><b>Glavno pravilo:</b> upisuju se samo <b>događaji</b> (teljenje, VO, vet pregled, zasušenje…). Laktaciju, dane u laktaciji, steonost, očekivano teljenje, zasušenje i karencu <b>program računa sam</b>. Ako se događaj obriše, stanje se samo ispravi.</p>`],
+ ["Šta je GreenHerd",`<p>Program za vođenje stada (farme muznih krava), koji vodi <b>grla</b>, <b>događaji</b>, <b>akcione liste</b>, <b>pokazatelji</b> i <b>šifarnici</b>. Poseban je program – ne meša se sa Green Customer-om ni GreenVet-om.</p><p><b>Glavno pravilo:</b> upisuju se samo <b>događaji</b> (teljenje, VO, vet pregled, zasušenje…). Laktaciju, dane u laktaciji, steonost, očekivano teljenje, zasušenje i karencu <b>program računa sam</b>. Ako se događaj obriše, stanje se samo ispravi.</p>`],
  ["Prvi koraci",`<ol><li>Gore desno <b>+ Stado</b> – naziv farme. Više stada: izbor u padajućem meniju gore.</li><li><b>🐄 Grla → 📄 Tabela za unos grla</b> – Excel sa kolonama (broj, markica, datum rođenja, rasa, majka, otac, grupa i <b>početno stanje</b>: laktacija, datum teljenja, datum VO, bik, steona, suvostaj).</li><li>Popunite i <b>📥 Uvezi grla iz Excel-a</b>. Program iz početnog stanja odmah zna ko je steon, kada se teli, ko je za zasušenje.</li><li>Pojedinačno: <b>+ Novo grlo</b>.</li></ol>`],
  ["Grla i karton",`<ul><li>Filteri: aktivna, krave, u laktaciji, suvostaj, junice, telad, steone, za VO, isključena. Klik na naslov kolone sortira (▲▼).</li><li>Klik na grlo = <b>karton</b>: stalni podaci, stanje koje računa program, potomci i cela istorija događaja.</li><li>U kartonu: <b>+ Događaj</b> za to grlo; 🗑 briše pogrešno upisan događaj.</li></ul>`],
  ["Upis događaja (i grupni upis)",`<ol><li><b>✍ Upis događaja</b>: izaberite događaj, datum, ko je izvršio i popunite polja (spiskovi se nude dok kucate).</li><li>U polje <b>Grla</b> upišite jedan ili više brojeva (svaki u redu ili sa zarezom; može i kraj markice) – npr. vakcinacija cele grupe odjednom. Program odmah pokaže koja grla nisu nađena.</li><li><b>💾 Snimi događaj</b>.</li></ol><p><b>Program proverava logiku</b> i upozori ili ne dozvoli: osemenjavanje steonog grla, osemenjavanje pre isteka dobrovoljnog perioda, teljenje grla koje nije vođeno kao steono ili sa manje od 250 dana steonosti, zasušenje grla koje nije krava, događaj na isključenom grlu, datum pre rođenja ili u budućnosti.</p>`],
  ["Šta koji događaj menja",`<ul><li><b>Teljenje</b>: nova laktacija, briše VO i steonost; telad upisana sa brojem postaju <b>nova grla</b> (majka = krava, otac = bik poslednjeg VO). Pobačaj: briše steonost bez nove laktacije.</li><li><b>VO / pripust</b>: status „Osemenjena“, broj VO raste. Program upozori na <b>srodno parenje</b> ako je bik otac, otac majke ili otac majke majke tog grla.</li><li><b>Vet pregled</b>: „Steona“ → začeće = poslednji VO (ili datum minus dana steonosti), <b>očekivano teljenje = začeće + 280 dana</b>; „Nije steona“ → „Nije steona – za VO“.</li><li><b>Zasušenje</b> → suvostaj. <b>Tretman / mastitis</b> → karenca mleka i mesa (datum do). <b>Vakcinacija</b> sa datumom revakcinacije → podsetnik.</li><li><b>Premeštaj</b> → nova grupa. <b>Ne osemenjavati</b> → lista za isključenje. <b>Isključenje</b> (prodaja, klanje, uginuće) → grlo izlazi iz aktivnih.</li></ul>`],
- ["Pedigre",`<p>U kartonu grla: otac, majka, otac majke, majka majke i otac majke majke – program ih sam povezuje preko upisanih majki u stadu (struktura pedigrea kao u WMS-u i DairyQuest-u). Klik na majku otvara njen karton.</p>`],
+ ["Pedigre",`<p>U kartonu grla: otac, majka, otac majke, majka majke i otac majke majke – program ih sam povezuje preko upisanih majki u stadu . Klik na majku otvara njen karton.</p>`],
  ["Akcione liste",`<p>Svaki dan program sam pravi: <b>za teljenje</b> (30 dana), <b>za zasušenje</b> (14 dana), <b>vet pregled – potvrda steonosti</b>, <b>puerperijum</b>, <b>očekivani estrus</b>, <b>za osemenjavanje</b>, <b>problematične krave</b>, <b>karenca</b>, <b>kontrole i revakcinacije</b>, <b>ne osemenjavati</b>. Crveno = rok je prošao. 🖨 Štampaj – lista za štalu.</p>`],
  ["Pokazatelji",`<p>Sastav stada, % steonih krava, prosečno dana u laktaciji, dana do 1. VO, servis period, indeks osemenjavanja, interval teljenja, teljenja, pobačaji, isključenja i uginuća u 12 meseci sa razlozima, prosek mleka iz kontrole.</p>`],
- ["Šifarnici i parametri",`<ul><li><b>📚 Šifarnici</b>: spiskovi (rase, bikovi, grupe, dijagnoze, lekovi, vakcine, nalazi materice/jajnika/grlića, KMT, uzročnici mastitisa, razlozi isključenja…) – preuzeti iz srpske verzije DairyQuest-a. Administrator ih menja klikom; <b>bikove i grupe</b> upišite za svoju farmu.</li><li><b>⚙ Parametri</b> (po stadu): dobrovoljni period (50 dana), trajanje steonosti (280), suvostaj (60), potvrda steonosti od (35 dana), puerperijum (21–35), junice za VO od (13 meseci), problematična krava (150 dana).</li></ul>`],
+ ["Šifarnici i parametri",`<ul><li><b>📚 Šifarnici</b>: spiskovi (rase, bikovi, grupe, dijagnoze, lekovi, vakcine, nalazi materice/jajnika/grlića, KMT, uzročnici mastitisa, razlozi isključenja…) – Greenlab-ovi spiskovi. Administrator ih menja klikom; <b>bikove i grupe</b> upišite za svoju farmu.</li><li><b>⚙ Parametri</b> (po stadu): dobrovoljni period (50 dana), trajanje steonosti (280), suvostaj (60), potvrda steonosti od (35 dana), puerperijum (21–35), junice za VO od (13 meseci), problematična krava (150 dana).</li></ul>`],
  ["Ko vidi program",`<p>Administrator i zaposleni kojima je dat pristup modulu „greenherd“. Uz svaki upis pamti se ko je upisao i kada. Ništa se ne briše bez potvrde.</p>`]];
 function uputstva(){return`<div class="card nopr"><div class="bar"><h2>Uputstva – GreenHerd</h2><span class="sp"></span><button class="btn sm" data-act="upsve">Otvori sva</button></div></div><div class="card up">${UPUT.map((x,i)=>`<details${i?"":" open"}><summary>${x[0]}</summary><div>${x[1]}</div></details>`).join("")}</div>`}
 
@@ -350,4 +350,4 @@ auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;location.href="..
  ME={mejl:m,ime:d.ime||m.split("@")[0],admin:d.uloga==="admin"};dlSve();
  db.doc("ghSifarnici/glavni").onSnapshot(s=>{SIFX=s.exists?s.data():{};dlSve();if(!ED)render()},()=>{});
  db.collection("ghStada").onSnapshot(s=>{STADA=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>String(a.naziv).localeCompare(String(b.naziv),"sr"));if(!STADA.some(x=>x.id===SID))izborStada(STADA[0]?STADA[0].id:"");else if(!unsub.length)izborStada(SID);else if(!ED)render()},e=>toast("Stada nisu učitana ("+(e.code||e.message)+")"))});
-</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797537066"></script><script src="../zajednicko/gl-trazi.js?v=1797537066"></script><script src="../zajednicko/gl-osvezi.js?v=1797537066"></script></body></html>
+</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797537172"></script><script src="../zajednicko/gl-trazi.js?v=1797537172"></script><script src="../zajednicko/gl-osvezi.js?v=1797537172"></script></body></html>
