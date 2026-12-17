@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797461764"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797487597"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab · Green Customer</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
 <style>
@@ -281,4 +281,4 @@ auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;location.href="..
  let dz=null;try{const s=await db.doc("dozvoljeni/"+u.email.toLowerCase()).get();dz=s.exists?s.data():null}catch(e){}
  if(!dz||dz.uloga!=="admin"){$("#main").innerHTML='<div class="card"><b>Ovaj modul je za sada samo za administratora.</b><br><a href="../">‹ Nazad na Greenlab</a></div>';return}
  db.collection("farme").onSnapshot(s=>{F=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String((a.kompanija||"")+" "+a.naziv).localeCompare(String((b.kompanija||"")+" "+b.naziv),"sr"));render()},e=>{$("#main").innerHTML='<div class="card" style="color:var(--red)"><b>Podaci nisu učitani ('+esc(e.code||e.message)+').</b></div>'})});
-</script><script src="uputstva.js?v=1797461764"></script><script src="procena.js?v=1797461764"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797461764"></script><script src="../zajednicko/gl-trazi.js?v=1797461764"></script><script src="../zajednicko/gl-osvezi.js?v=1797461764"></script></body></html>
+</script><script src="uputstva.js?v=1797487597"></script><script src="procena.js?v=1797487597"></script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797487597"></script><script src="../zajednicko/gl-trazi.js?v=1797487597"></script><script src="../zajednicko/gl-osvezi.js?v=1797487597"></script></body></html>

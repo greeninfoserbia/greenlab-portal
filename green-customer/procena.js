@@ -21,8 +21,8 @@ const PC_IZV=(()=>{const kg=l=>Math.round(l*0.4536),cm=i=>Math.round(i*2.54);
    ["kravaGr","Odrasla krava – visina grebena (cm)","145","GOP Holštajn"],
    ["kravaKg","Odrasla krava – masa (kg)","650","GOP Holštajn"]],
   ocene:[
-   ["K","Fali kg","Kilaža",true],["V","Niža","Visina",true],["Z","Zaostala","Tip",true],["M","Mršava","Tip",true],
-   ["D","Debela","Tip",false],["B","Bikasta","Tip",false],["P","Potpasana","Tip",false],["O","Odlična","–",false],["U","U redu","–",false]].map(([k,naziv,osobina,ispod])=>({k,naziv,osobina,ispod}))},
+   ["K","Fali kg","Težina",true],["V","Niža","Visina",true],["Z","Zaostala","Tip",true],["M","Mršava","Tip",true],
+   ["D","Debela","Tip",false],["B","Bikasta","Tip",false],["P","Potpasana","Tip",false],["O","Odlična","Tip",false],["U","U redu","–",false]].map(([k,naziv,osobina,ispod])=>({k,naziv,osobina,ispod}))},
  otk:{
   opste:[
    ["skala","Skala ocene","1 – 5, korak 0,25","Cornell / Elanco (Ferguson, Penn 1994)"],
@@ -103,11 +103,17 @@ const pcMes=(dr,d)=>dr&&d?Math.round((new Date(d)-new Date(dr))/864e5/30.4375*10
 function pcNadji(b){b=pcMark(b);if(!b)return null;let z=Z.find(z=>pcMark(z.markica)===b);if(z)return z;let L=Z.filter(z=>pcMark(z.idBroj)===b);if(L.length===1)return L[0];L=Z.filter(z=>z.markica&&pcMark(z.markica).endsWith(b));return L.length===1?L[0]:null}
 const pcOc=()=>PC.vo.ocene,pcOs=()=>PC.lin.osobine;
 // kolone tabele (isto za Excel i za unos u programu)
-function pcKol(v){const K=[["broj","Broj markice"],["idBroj","ID broj"]];
- if(v==="vo")return[...K,["starost","Starost (mes.)"],...pcOc().map(o=>["oc:"+o.k,o.naziv]),["obim","Obim grudi (cm)"],["visina","Visina grebena (cm)"],["masa","Masa (kg)"],["nap","Napomena"]];
+/* 17.12.2026 Vladimir: pred VO – identifikacija po BROJU UŠNE MARKICE, pa Visina, Težina, Tip i Komentar (zapažanje sa terena) */
+const PC_VOS=[["visina","Visina",["Visina"]],["tezina","Težina",["Težina","Kilaža"]],["tip","Tip",["Tip"]]];
+const pcVoOps=os=>pcOc().filter(o=>os.includes(o.osobina));
+const PC_REC={K:/fali|lak[sš]|kil|\bkg\b/i,V:/ni[zž]|nisk/i,Z:/zaosta/i,M:/mr[sš]av/i,D:/debel|deblj|ugoj/i,B:/bikast/i,P:/potpas/i,O:/odli[cč]/i};
+function pcTumaci(t){t=String(t||"");return pcOc().filter(o=>o.k!=="U"&&(PC_REC[o.k]||new RegExp(String(o.naziv).slice(0,5),"i")).test(t)).map(o=>o.k)}
+function pcVoKol(g,os){const kod=new Set(pcVoOps(os).map(o=>o.k));return(g.oc||[]).find(c=>kod.has(c))||""}
+function pcKol(v){const K=[["broj","Broj ušne markice"],["idBroj","ID broj"]];
+ if(v==="vo")return[["broj","Broj ušne markice"],...PC_VOS.map(([k,n])=>["vos:"+k,n]),["nap","Komentar (zapažanje)"]];
  if(v==="otk")return[...K,["kat","Kategorija"],["faza","Faza"],["dan","Dan laktacije"],["ocena","OTK (1–5)"],["nap","Napomena"]];
  return[...K,["dan","Dan laktacije"],...pcOs().map((o,i)=>["l:"+i,(i+1)+". "+o.naziv]),["nap","Napomena"]]}
-function pcPrazan(g,v){if(v==="vo")return!(g.oc||[]).length&&g.obim==null&&g.visina==null&&g.masa==null&&!g.nap;if(v==="otk")return g.ocena==null&&!g.nap;return!(g.lin||[]).some(x=>x!=null)&&!g.nap}
+function pcPrazan(g,v){if(v==="vo")return!g.broj; /* pred VO: svako upisano grlo je pregledano (prazno = u redu) */if(v==="otk")return g.ocena==null&&!g.nap;return!(g.lin||[]).some(x=>x!=null)&&!g.nap}
 function pcPredlog(v,d){const Zv=Z.filter(z=>!z.uginula);let L;
  if(v==="vo")L=Zv.map(z=>({z,m:pcMes(z.datumRodjenja,d)})).filter(x=>x.m!=null&&x.m>=8&&x.m<17).sort((a,b)=>b.m-a.m).map(x=>x.z);
  else if(v==="otk")L=Zv.filter(z=>/krava|prvotelka/i.test(z.kategorija||""));
@@ -130,25 +136,28 @@ function pcCrtaj(){const el=$("#pc");if(!el)return;if(!PC){el.innerHTML='<div cl
  el.innerHTML=h}
 // --- Excel: tabela za unos
 async function pcTabela(){let X;try{X=await xLib()}catch(e){toast(e.message);return}const v=PCT,f=farma(),K=pcKol(v),d=pcDan();
- const G=pcPredlog(v,d),val=(g,k)=>k==="starost"?pcZ(g.starost):g[k]??"";
+const G=v==="vo"?[]:pcPredlog(v,d),val=(g,k)=>k==="starost"?pcZ(g.starost):g[k]??"";
  const A=[["GREENLAB – "+PC_VR[v]+" – tabela za unos"],["Farma:",(f.kompanija?f.kompanija+" – ":"")+f.naziv],["Datum pregleda:",""],["Ocenjivač:",""],["Napomena:",""],[],K.map(k=>k[1]),...G.map(g=>K.map(([k])=>k.startsWith("oc:")||k.startsWith("l:")?"":val(g,k)))];
  const ws=X.utils.aoa_to_sheet(A);ws["!cols"]=K.map(([k,n])=>({wch:k==="nap"?30:k.startsWith("oc:")?Math.max(7,n.length+1):Math.max(10,Math.min(26,n.length+2))}));
- const U=[["UPUTSTVO – "+PC_VR[v]],[],["1. Upišite datum pregleda (npr. 15.12.2026) i ime ocenjivača gore u tabeli „Unos“."],["2. Spisak grla je popunjen iz kartice Životinje; grla koja nisu pregledana ostavite prazna (ne uvoze se), nova dopišite na dno."]];
- if(v==="vo"){U.push(["3. U kolone ocena upišite x (jedno grlo može imati više ocena). Mere (obim, visina, masa) nisu obavezne."],[],["Ocena","Osobina","Ulazi u „ne ispunjava uslov“"],...pcOc().map(o=>[o.naziv,o.osobina,o.ispod?"DA":"ne"]),[],["Uzrast (mes.)","Masa od–do (kg)","Greben od–do (cm)"],...PC.vo.uzrast.map(r=>[r.mes,r.kgOd+" – "+r.kgDo,r.grOd+" – "+r.grDo]))}
+ const U=[["UPUTSTVO – "+PC_VR[v]],[],["1. Upišite datum pregleda (npr. 15.12.2026) i ime ocenjivača gore u tabeli „Unos“."],...(v==="vo"?[]:[["2. Spisak grla je popunjen iz kartice Životinje; grla koja nisu pregledana ostavite prazna (ne uvoze se), nova dopišite na dno."]])];
+ if(v==="vo"){U.push(["2. Svaki red = jedno pregledano grlo. Obavezan je BROJ UŠNE MARKICE (može i samo kraj broja ili ID broj)."],["3. Visina / Težina / Tip: upišite reč iz tabele ispod; prazno = u redu."],["4. Komentar (zapažanje): slobodan tekst sa terena. Program sam prepozna reči fali kg, niža, zaostala, mršava, debela, bikasta, potpasana, odlična."],["5. Može i tabela sa terena sa samo dve kolone: Broj ušne markice i Zapažanje."],[],["Kolona","Šta se upisuje","Ulazi u „ne ispunjava uslov“"],...PC_VOS.flatMap(([,n,os])=>pcVoOps(os).map(o=>[n,o.naziv,o.ispod?"DA":"ne"])),[],["Uzrast (mes.)","Masa od–do (kg)","Greben od–do (cm)"],...PC.vo.uzrast.map(r=>[r.mes,r.kgOd+" – "+r.kgDo,r.grOd+" – "+r.grDo]))}
  else if(v==="otk"){U.push(["3. OTK upišite od 1 do 5, sa korakom 0,25 (npr. 3,25). Faza: jedna od navedenih."],[],["Faza","Cilj OTK od","do"],...PC.otk.faze.map(r=>[r.faza,r.od,r.do]),[],["Ocena","Šta se vidi"],...PC.otk.opis.map(r=>[r.ocena,r.opis]))}
  else U.push(["3. Svaku osobinu ocenite od 1 do 9. Prvotelke se ocenjuju od 30. do 150. dana laktacije."],[],["Br.","Osobina","Grupa","1 =","9 =","Mera"],...pcOs().map(o=>[o.br,o.naziv,o.grupa,o.jedan,o.devet,o.mera]));
  U.push([],["Izvor: "+PC_LIT[v]]);const wu=X.utils.aoa_to_sheet(U);wu["!cols"]=[{wch:22},{wch:40},{wch:24},{wch:28},{wch:28},{wch:30}];
  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,"Unos");X.utils.book_append_sheet(wb,wu,"Uputstvo");
- X.writeFile(wb,("Unos - "+PC_VR[v]+" - "+f.naziv).replace(/[\\/:*?"<>|]/g,"-")+".xlsx");toast("📄 Tabela preuzeta ("+G.length+" grla)")}
+ X.writeFile(wb,("Unos - "+PC_VR[v]+" - "+f.naziv).replace(/[\\/:*?"<>|]/g,"-")+".xlsx");toast(v==="vo"?"📄 Tabela preuzeta – upišite brojeve markica i zapažanja":"📄 Tabela preuzeta ("+G.length+" grla)")}
 // --- Excel: uvoz popunjene tabele → otvara se unos na proveru, snima se tek na „Snimi“
 function pcUvoz(){const i=document.createElement("input");i.type="file";i.accept=".xlsx,.xls,.xlsm,.ods";i.onchange=async()=>{const fl=i.files[0];if(!fl)return;
  try{const X=await xLib(),wb=X.read(await fl.arrayBuffer(),{type:"array",cellDates:true}),ws=wb.Sheets["Unos"]||wb.Sheets[wb.SheetNames[0]],R=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:""});
-  const hi=R.findIndex(r=>String(r[0]).trim().toLowerCase()==="broj markice");if(hi<0){toast("U fajlu nema kolone „Broj markice“ – koristite tabelu iz programa.");return}
+  const hi=R.findIndex(r=>r.some(c=>/markic/i.test(String(c))));if(hi<0){toast("U fajlu nema kolone „Broj ušne markice“.");return}
   const glava=k=>{const r=R.slice(0,hi).find(r=>String(r[0]).trim().toLowerCase().startsWith(k));return r?r[1]:""};
   let d=glava("datum");if(d instanceof Date)d=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   else if(typeof d==="number"){const x=new Date(Math.round((d-25569)*864e5));d=x.toISOString().slice(0,10)}
   else{const m=String(d).trim().match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})/);d=m?m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0"):""}
   const H=R[hi].map(c=>String(c).trim().toLowerCase()),K=pcKol(PCT),ix=K.map(([,n])=>H.indexOf(n.toLowerCase())),G=[];
+  if(PCT==="vo"){const kol=re=>H.findIndex(h=>re.test(h)),iM=kol(/markic/),iV=kol(/^visin/),iT=kol(/te[zž]in|kila/),iP=kol(/^tip/),iK=kol(/koment|zapa[zž]|napom|opis/),dd=d||pcDan();
+   R.slice(hi+1).forEach(r=>{const c=j=>j<0?"":String(r[j]??"").trim(),b=c(iM).replace(/\.0$/,"");if(!b)return;const kom=c(iK),oc=[...new Set(pcTumaci([c(iV),c(iT),c(iP),kom].join(" ")))],g={broj:b,oc};if(kom)g.nap=kom;const z=pcNadji(b);if(z&&z.markica)g.broj=z.markica;G.push(pcGrlo(z,g,dd))})}
+  else
   R.slice(hi+1).forEach(r=>{const g={};K.forEach(([k],j)=>{if(ix[j]<0)return;const c=r[ix[j]],t=String(c??"").trim();
    if(k.startsWith("oc:")){if(t)(g.oc=g.oc||[]).push(k.slice(3))}else if(k.startsWith("l:")){const n=pcNum(t);(g.lin=g.lin||Array(pcOs().length).fill(null))[+k.slice(2)]=n}
    else if(["starost","obim","visina","masa","dan","ocena"].includes(k)){const n=pcNum(t);if(n!=null)g[k]=n}else if(t)g[k]=t});
@@ -157,27 +166,28 @@ function pcUvoz(){const i=document.createElement("input");i.type="file";i.accept
   PE={vrsta:PCT,datum:d||pcDan(),ocenjivac:String(glava("ocenjiva")||"").trim(),napomena:String(glava("napomena")||"").trim(),grla:G,izvor:fl.name};pcUnos();toast("Učitano "+G.length+" grla – proverite i kliknite „Snimi pregled“")}
  catch(e){toast("Fajl nije pročitan ("+e.message+")")}};i.click()}
 // --- unos u programu
-function pcNovi(){const d=pcDan();PE={vrsta:PCT,datum:d,ocenjivac:"",napomena:"",grla:PCT==="vo"?pcPredlog("vo",d):[]};pcUnos()}
+function pcNovi(){const d=pcDan();PE={vrsta:PCT,datum:d,ocenjivac:"",napomena:"",grla:[]};pcUnos()}
 function pcUnos(){const st0=$("#peT")?$("#peT").scrollTop:0,e=PE,v=e.vrsta,K=pcKol(v),nb=e.grla.filter(g=>!pcNadji(g.broj)).length;
  const ii=(i,k,val,w,ph)=>`<input class="u" data-pe="${i}.${k}" value="${esc(val??"")}" style="width:${w};min-width:0"${ph?` placeholder="${ph}"`:""}>`;
  const red=(g,i)=>{const z=pcNadji(g.broj);let c=`<td style="color:var(--mut)">${i+1}</td><td>${ii(i,"broj",g.broj,"130px")}${z?"":` <span class="ugt" title="Nije nađeno u kartici Životinje">?</span>`}</td><td class="zn">${esc(g.idBroj||"")} ${esc(z?z.kategorija||"":"")}</td>`;
-  if(v==="vo")c+=`<td>${g.starost!=null?pcZ(g.starost):""}</td><td>${pcOc().map(o=>{const on=(g.oc||[]).includes(o.k);return`<button class="btn sm" data-act="peoc" data-i="${i}" data-k="${esc(o.k)}" style="min-height:26px;padding:1px 7px;margin:1px;${on?`background:${o.ispod?"var(--red)":"var(--zel)"};border-color:${o.ispod?"var(--red)":"var(--zel)"};color:#fff`:"font-weight:400;border-color:#ccc"}">${esc(o.naziv)}</button>`}).join("")}</td><td>${ii(i,"obim",pcZ(g.obim),"62px","cm")}</td><td>${ii(i,"visina",pcZ(g.visina),"62px","cm")}</td><td>${ii(i,"masa",pcZ(g.masa),"62px","kg")}</td>`;
+  if(v==="vo")c+=`<td>${g.starost!=null?pcZ(g.starost):""}</td>`+PC_VOS.map(([k,n,os])=>{const cur=pcVoKol(g,os),o=pcOc().find(x=>x.k===cur);return`<td><select class="u" data-pe="${i}.vos:${k}" style="width:120px;min-width:0;${o&&o.ispod?"background:#fee2e2;border-color:var(--red);color:var(--red)":o?"background:#dcfce7;border-color:var(--zel)":""}"><option value="">u redu</option>${pcVoOps(os).map(x=>`<option value="${esc(x.k)}"${x.k===cur?" selected":""}>${esc(x.naziv)}</option>`).join("")}</select></td>`}).join("");
   else if(v==="otk")c+=`<td><select class="u" data-pe="${i}.faza" style="width:170px;min-width:0"><option value=""></option>${PC.otk.faze.map(f=>`<option${g.faza===f.faza?" selected":""}>${esc(f.faza)}</option>`).join("")}</select></td><td>${ii(i,"dan",pcZ(g.dan),"60px")}</td><td><select class="u" data-pe="${i}.ocena" style="width:80px;min-width:0"><option value=""></option>${Array.from({length:17},(_,j)=>1+j*.25).map(x=>`<option value="${x}"${g.ocena===x?" selected":""}>${pcZ(x.toFixed(2))}</option>`).join("")}</select></td>`;
   else c+=`<td>${ii(i,"dan",pcZ(g.dan),"55px")}</td>`+pcOs().map((o,j)=>`<td>${ii(i,"l"+j,(g.lin||[])[j]??"","34px")}</td>`).join("");
-  return`<tr>${c}<td>${ii(i,"nap",g.nap,"170px")}</td><td><button class="x" data-act="pedel" data-i="${i}" title="Ukloni red">✕</button></td></tr>`};
- const hd=v==="vo"?"<th>Starost</th><th>Ocena (klik)</th><th>Obim grudi</th><th>Visina</th><th>Masa</th>":v==="otk"?"<th>Faza</th><th>Dan lakt.</th><th>OTK</th>":"<th>Dan lakt.</th>"+pcOs().map((o,j)=>`<th title="${esc(o.naziv)}: 1 = ${esc(o.jedan)}, 9 = ${esc(o.devet)}">${j+1}</th>`).join("");
+  return`<tr>${c}<td>${ii(i,"nap",g.nap,v==="vo"?"300px":"170px")}</td><td><button class="x" data-act="pedel" data-i="${i}" title="Ukloni red">✕</button></td></tr>`};
+ const hd=v==="vo"?"<th>Starost</th>"+PC_VOS.map(x=>`<th>${x[1]}</th>`).join(""):v==="otk"?"<th>Faza</th><th>Dan lakt.</th><th>OTK</th>":"<th>Dan lakt.</th>"+pcOs().map((o,j)=>`<th title="${esc(o.naziv)}: 1 = ${esc(o.jedan)}, 9 = ${esc(o.devet)}">${j+1}</th>`).join("");
  $("#dlg").innerHTML=`<div class="ov" id="ov"><div class="box" style="max-width:${v==="lin"?"1500px":"1250px"}" role="dialog" aria-modal="true">
  <div class="bh"><h3>${e.id?"✏":"+"} ${esc(PC_VR[v])} · ${esc(farma().naziv)}</h3><button class="btn sm" data-act="zatvori">✕ Zatvori</button></div>
  <div class="bb"><div class="g" style="grid-template-columns:170px 1fr 2fr"><label>Datum pregleda<input class="u" type="date" id="peD" value="${esc(e.datum)}"></label><label>Ocenjivač<input class="u" id="peO" value="${esc(e.ocenjivac)}"></label><label>Napomena<input class="u" id="peN" value="${esc(e.napomena)}"></label></div>
  ${e.izvor?`<p class="note">Uvezeno iz: <b>${esc(e.izvor)}</b>${nb?` · <span style="color:var(--red)">${nb} grla nije nađeno u kartici Životinje (?) – proverite broj</span>`:""}</p>`:""}
- ${v==="vo"?`<p class="note" style="color:var(--mut)">Spisak: junice 8–17 meseci na dan pregleda. Crveno = ulazi u „ne ispunjava uslov“. Grla bez ijedne ocene i mere se ne snimaju.</p>`:v==="lin"?`<p class="note" style="color:var(--mut)">Osobine 1–20 (pređite mišem preko broja za naziv): ${pcOs().map((o,j)=>`${j+1}. ${esc(o.naziv)}`).join(" · ")}</p>`:""}
- <div id="peT" style="overflow:auto;max-height:60vh"><table class="ko"><thead><tr><th>#</th><th>Broj markice</th><th>ID / kategorija</th>${hd}<th>Napomena</th><th></th></tr></thead><tbody>${e.grla.map(red).join("")}</tbody></table></div>
- <div class="bar" style="margin-top:10px"><input class="trazi" id="peB" placeholder="Broj markice ili ID broj…" style="min-width:200px"><button class="btn sm" data-act="peadd">+ Dodaj grlo</button>${v!=="vo"?`<button class="btn sm" data-act="pesva" title="Ubaci sva grla iz kartice Životinje za ovu procenu">+ Ubaci spisak iz Životinja</button>`:""}<span class="zn">${e.grla.length} redova</span></div></div>
+ ${v==="vo"?`<p class="note" style="color:var(--mut)">Upišite <b>broj ušne markice</b> (može kraj broja ili ID) i Enter. Visina / Težina / Tip: prazno = u redu; <span style="color:var(--red)">crveno</span> = ne ispunjava uslov. U <b>Komentar</b> upišite zapažanje sa terena – program sam prepozna fali kg, niža, zaostala, mršava, debela, bikasta, potpasana, odlična.</p>`:v==="lin"?`<p class="note" style="color:var(--mut)">Osobine 1–20 (pređite mišem preko broja za naziv): ${pcOs().map((o,j)=>`${j+1}. ${esc(o.naziv)}`).join(" · ")}</p>`:""}
+ <div id="peT" style="overflow:auto;max-height:60vh"><table class="ko"><thead><tr><th>#</th><th>Broj ušne markice</th><th>ID / kategorija</th>${hd}<th>${v==="vo"?"Komentar (zapažanje)":"Napomena"}</th><th></th></tr></thead><tbody>${e.grla.map(red).join("")}</tbody></table></div>
+ <div class="bar" style="margin-top:10px"><input class="trazi" id="peB" placeholder="Broj markice ili ID broj…" style="min-width:200px"><button class="btn sm" data-act="peadd">+ Dodaj grlo</button><button class="btn sm" data-act="pesva" title="Ubaci sva grla iz kartice Životinje za ovu procenu">${v==="vo"?"+ Ubaci junice 8–17 m":"+ Ubaci spisak iz Životinja"}</button><span class="zn">${e.grla.length} redova</span></div></div>
  <div class="bf">${e.id?`<button class="btn del" data-act="pebr" style="margin-right:auto">🗑 Obriši pregled</button>`:""}<button class="btn" data-act="zatvori">Otkaži</button><button class="btn pri" data-act="pesn">💾 Snimi pregled</button></div></div></div>`;
- $("#peT").scrollTop=st0;const b=$("#peB");b.onkeydown=ev=>{if(ev.key==="Enter")document.querySelector('[data-act="peadd"]').click()};$("#peD").onchange=()=>{pePokupi();PE.grla.forEach(g=>{const z=pcNadji(g.broj);if(z)pcGrlo(z,g,PE.datum)});pcUnos()}}
+ $("#peT").scrollTop=st0;if(v==="vo")document.querySelectorAll('#dlg [data-pe$=".nap"],#dlg select[data-pe*="vos:"]').forEach(x=>x.onchange=()=>{const i=+x.dataset.pe.split(".")[0];pePokupi();if(x.tagName==="INPUT"){const g=PE.grla[i],p=pcTumaci(g.nap);PC_VOS.forEach(([,,os])=>{if(!pcVoKol(g,os)){const k=p.find(c=>pcVoOps(os).some(o=>o.k===c));if(k)(g.oc=g.oc||[]).push(k)}})}pcUnos()});const b=$("#peB");b.onkeydown=ev=>{if(ev.key==="Enter")document.querySelector('[data-act="peadd"]').click()};$("#peD").onchange=()=>{pePokupi();PE.grla.forEach(g=>{const z=pcNadji(g.broj);if(z)pcGrlo(z,g,PE.datum)});pcUnos()}}
 function pePokupi(){const e=PE;if(!e||!$("#peD"))return;e.datum=$("#peD").value;e.ocenjivac=$("#peO").value.trim();e.napomena=$("#peN").value.trim();
  document.querySelectorAll("#dlg [data-pe]").forEach(x=>{const[i,k]=x.dataset.pe.split("."),g=e.grla[+i];if(!g)return;const t=x.value.trim();
-  if(k==="broj"){if(pcMark(t)!==pcMark(g.broj)){g.broj=t;delete g.zid;delete g.idBroj;delete g.kat;const z=pcNadji(t);if(z)pcGrlo(z,g,e.datum)}}
+  if(k.startsWith("vos:")){const os=(PC_VOS.find(x=>x[0]===k.slice(4))||[])[2]||[],kod=new Set(pcVoOps(os).map(o=>o.k));g.oc=(g.oc||[]).filter(c=>!kod.has(c));if(t)g.oc.push(t)}
+  else if(k==="broj"){if(pcMark(t)!==pcMark(g.broj)){g.broj=t;delete g.zid;delete g.idBroj;delete g.kat;const z=pcNadji(t);if(z){if(z.markica)g.broj=z.markica;pcGrlo(z,g,e.datum)}}}
   else if(k[0]==="l"&&/^l\d+$/.test(k)){(g.lin=g.lin||Array(pcOs().length).fill(null))[+k.slice(1)]=pcNum(t)}
   else if(["obim","visina","masa","dan","ocena"].includes(k)){const n=pcNum(t);if(n==null)delete g[k];else g[k]=n}else{if(t)g[k]=t;else delete g[k]}})}
 async function peSnimi(b){pePokupi();const e=PE;if(!e.datum){toast("Upišite datum pregleda.");return}
