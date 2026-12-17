@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797537172"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797538582"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab App</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111"><link rel="apple-touch-icon" href="porudzbenica/ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -110,7 +110,7 @@ const MODULI=[
  {id:"markice",naziv:"Markice",opis:"Štampa ušnih markica na laserima, pripremljeni fajlovi, radni list, brojevi i uputstvo.",href:"markice/",ico:"tag",zaMarkice:true},
  {id:"greencustomer",naziv:"Green Customer",opis:"Farme sa kojima radimo: naziv, adresa, PIB, PDV i kontakt osobe sa telefonima i mejlovima.",href:"green-customer/",ico:"farma",samoAdmin:true},
   {id:"greenvet",naziv:"GreenVet Base",opis:"Veterinarska baza za farme i ljubimce: karton životinje, lečenja, vakcinacije i podsetnici, lekovi i karenca.",href:"greenvet/",ico:"farma",novi:true},
-  {id:"greenherd",naziv:"GreenHerd",opis:"Vođenje stada: grla, teljenja, VO, vet pregledi, lečenja, akcione liste (teljenje, zasušenje, pregledi) i pokazatelji stada.",href:"greenherd/",ico:"chart",novi:true},
+  {id:"greenherd",naziv:"GreenHerd",opis:"Vođenje stada: grla, teljenja, VO, vet pregledi, lečenja, akcione liste (teljenje, zasušenje, pregledi) i pokazatelji stada.",href:"greenherd/",ico:"chart",novi:true,samoAdmin:true},
  {id:"linkovi",naziv:"Važni linkovi",opis:"Svi linkovi i folderi na jednom mestu, razvrstani po folderima: aplikacije, prava pristupa, mejlovi, baza podataka, Claude, kod, folderi na računaru.",href:"#linkovi",ico:"link",samoAdmin:true},
 ];
 const err=c=>({"auth/invalid-credential":"Pogrešan mejl ili šifra.","auth/too-many-requests":"Previše pokušaja. Sačekajte par minuta.","auth/network-request-failed":"Nema interneta."}[c]||"Prijava nije uspela ("+c+").");
@@ -126,6 +126,7 @@ auth.onAuthStateChanged(async u=>{if(!u){$("#glClaude").hidden=true;$("#gleS").h
  let d=null;try{const s=await db.doc("dozvoljeni/"+u.email.toLowerCase()).get();d=s.exists?s.data():null}catch(e){}
  const T=$("#tiles");T.innerHTML="";
  if(!d){T.innerHTML='<div class="empty"><b>Nemate pristup modulima.</b><br>Javite administratoru da vas doda na spisak.</div>';return}
+ if(d.uloga==="gledalac"){location.href="greenherd/";return}/* nalog za pregled GreenHerd-a (17.12.2026) */
  const admin=d.uloga==="admin";const dozv=Array.isArray(d.moduli)?d.moduli:null;
  const vid=MODULI.filter(m=>m.zaMarkice?(admin||(Array.isArray(d.kartice)&&d.kartice.includes("markice"))):(!m.samoAdmin||admin)&&(admin||!dozv||dozv.includes(m.id)||m.uskoro));vid.forEach(m=>T.append(tile(m)));if(admin){if(!/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent))$("#glClaude").hidden=false;linkovi();koVidi();if(window.GLP){$("#glpS").hidden=false;GLP.uzivo($("#glpU"))}if(window.GLEks){$("#gleS").hidden=false;GLEks.postavi($("#gleS"))}}else{$("#lnk").hidden=true;$("#kv").hidden=true}});
 /* 🔗 Važni linkovi – samo administrator (8.12.2026) */
@@ -203,4 +204,4 @@ async function koVidi(){const L=$("#kvL");L.innerHTML='<p style="color:var(--mut
   vr.addEventListener("click",()=>{cur=null;sacuvaj(null)});
   if(x.nema){st.className="st pr";st.textContent="Nema pristup – dajte ga u Kretanje robe → Komercijalisti";h.append(b,sm,st);box.append(h);L.append(box);return}
   h.append(b,sm,st,ok,vr);box.append(h,ch);L.append(box);crtaj()})}
-</script><script src="zajednicko/gl-eksterni.js?v=1797537172"></script><script src="zajednicko/gl-prisustvo.js?v=1797537172"></script><script src="zajednicko/gl-osvezi.js?v=1797537172"></script></body></html>
+</script><script src="zajednicko/gl-eksterni.js?v=1797538582"></script><script src="zajednicko/gl-prisustvo.js?v=1797538582"></script><script src="zajednicko/gl-osvezi.js?v=1797538582"></script></body></html>

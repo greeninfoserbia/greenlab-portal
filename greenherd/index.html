@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797537172"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797538582"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab · GreenHerd</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0d0d0d">
 <style>
@@ -60,14 +60,15 @@ td{border-bottom-color:#eee9e0}tbody tr:nth-child(even) td{background:#faf8f4}tr
 .u{background:#f1eee8;border-color:#d8d2c6;border-bottom-color:#8e877a}.trazi{background:#f1eee8}
 .btn,.pill{border-radius:2px}
 .kp small:first-child{font-family:var(--ser);text-transform:none;letter-spacing:.02em;font-size:.88rem;color:#3a3530;font-weight:600}.kp small:last-child:not(:first-child){font-family:var(--ser);font-style:italic;text-transform:none;letter-spacing:0;font-size:.8rem;color:#8a8278}
-.card h2{font-size:1.4rem}.top{box-shadow:0 2px 12px rgba(0,0,0,.25)}th{font-family:"Segoe UI",Arial,sans-serif}</style></head><body>
-<div class="top"><div class="wrap"><a class="logo" href="../">Greenlab</a><span class="sep">·</span><span class="ttl">GREENHERD</span><span id="stSel"></span><span class="sp"></span><a class="btn sm" href="../">‹ Greenlab App</a></div></div>
+.card h2{font-size:1.4rem}.top{box-shadow:0 2px 12px rgba(0,0,0,.25)}th{font-family:"Segoe UI",Arial,sans-serif}body.ro [data-act=gnovo],body.ro [data-act=xuvoz],body.ro [data-act=gedit],body.ro [data-act=dnovi],body.ro [data-act=ddel],body.ro [data-act=snovo],body.ro [data-act=sedit]{display:none!important}
+</style></head><body>
+<div class="top"><div class="wrap"><a class="logo" href="../">Greenlab</a><span class="sep">·</span><span class="ttl">GREENHERD</span><span id="stSel"></span><span class="sp"></span><span id="topR"></span></div></div>
 <main class="wrap"><div id="main"><div class="card">Učitavam…</div></div></main>
 <div id="dlg"></div><div id="toast" hidden></div><div id="dls"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="sifre.js?v=1797537172"></script>
+<script src="sifre.js?v=1797538582"></script>
 <script>
 /* GREENHERD (17.12.2026) – program za upravljanje stadom, Greenlab-ov model: grla, događaji, šifarnici, pokazatelji.
    Poseban program: svoje tabele, ne dira Green Customer ni GreenVet.
@@ -149,8 +150,9 @@ function nadji(b){const n=norm(b);if(!n)return null;let x=G.find(g=>norm(g.ib)==
 function stSelHtml(){$("#stSel").innerHTML=STADA.length?`<select class="u" id="stS" style="width:auto;margin-left:8px">${STADA.map(s=>`<option value="${esc(s.id)}"${s.id===SID?" selected":""}>${esc(s.naziv)}</option>`).join("")}</select> <button class="btn sm" data-act="snovo">+ Stado</button>`:""}
 function render(){stSelHtml();Object.keys(SC).forEach(k=>delete SC[k]);
  if(!STADA.length){$("#main").innerHTML=`<div class="card"><h2 style="margin-top:0">Dobro došli u GreenHerd</h2><p>Program za vođenje stada: grla, događaji (teljenje, VO, vet pregled, lečenje…), akcione liste i pokazatelji. Prvo napravite stado (farmu).</p><button class="btn pri" data-act="snovo">+ Novo stado</button></div>`+uputstva();return}
- const T=[["grla","Grla"],["upis","Upis događaja"],["liste","Akcione liste"],["pokaz","Pokazatelji"],["sif","Šifarnici"],["par","Parametri"],["uput","Uputstva"]];
+ const T=[["grla","Grla"],...(ME.ro?[]:[["upis","Upis događaja"]]),["liste","Akcione liste"],["pokaz","Pokazatelji"],["sif","Šifarnici"],["par","Parametri"],["uput","Uputstva"]];
  let h=`<div class="card nopr"><div class="tabs">${T.map(([k,n])=>`<button class="tab" data-act="tab" data-t="${k}" aria-selected="${TAB===k}">${n}</button>`).join("")}</div></div>`;
+ if(ME.ro&&TAB==="upis")TAB="grla";if(ME.ro)h=`<div class="card nopr" style="border-left:4px solid var(--red)"><b>Pregled</b> – nalog samo za gledanje: podaci se ne mogu upisivati ni menjati.</div>`+h;
  h+=TAB==="grla"?(KG?karton():grla()):TAB==="upis"?upis():TAB==="liste"?liste():TAB==="pokaz"?pokazatelji():TAB==="sif"?sifarnici():TAB==="par"?parametri():uputstva();
  $("#main").innerHTML=h;const t=$("#q");if(t){t.oninput=()=>{Q=t.value;clearTimeout(window.__qT);window.__qT=setTimeout(()=>{const p=t.selectionStart;render();const n=$("#q");if(n){n.focus();n.setSelectionRange(p,p)}},220)}}
  if(TAB==="upis")upVeze()}
@@ -313,6 +315,7 @@ function xUvoz(){const inp=document.createElement("input");inp.type="file";inp.a
 /* ---------- uputstva ---------- */
 const UPUT=[
  ["Šta je GreenHerd",`<p>Program za vođenje stada (farme muznih krava), koji vodi <b>grla</b>, <b>događaji</b>, <b>akcione liste</b>, <b>pokazatelji</b> i <b>šifarnici</b>. Poseban je program – ne meša se sa Green Customer-om ni GreenVet-om.</p><p><b>Glavno pravilo:</b> upisuju se samo <b>događaji</b> (teljenje, VO, vet pregled, zasušenje…). Laktaciju, dane u laktaciji, steonost, očekivano teljenje, zasušenje i karencu <b>program računa sam</b>. Ako se događaj obriše, stanje se samo ispravi.</p>`],
+ ["Pristup i nalog za pregled",`<p><b>GreenHerd koristi samo administrator.</b> Zaposleni ga ne vide (ni pločicu na početnoj strani, ni podatke u bazi).</p><p><b>Nalog za pregled</b> (npr. za klijenta koji hoće da pogleda program): u bazi <i>dozvoljeni</i> ima ulogu <b>gledalac</b>, module <b>greenherd</b> i spisak stada koja sme da vidi (<i>stada</i>, npr. samo „DEMO FARMA – simulacija“). Takav nalog:</p><ul><li>vidi samo dodeljena stada – druga stada (npr. Banatska Topola) ne vidi ni u bazi;</li><li>može da gleda grla, kartone, akcione liste, pokazatelje, šifarnike, parametre i uputstva;</li><li>ne može ništa da upiše, izmeni ni obriše (nema kartice „Upis događaja“ ni dugmadi za izmene);</li><li>ne vidi nijedan drugi deo Greenlab aplikacije.</li></ul><p><b>Prijava:</b> GreenHerd ima svoju stranu za prijavu (mejl i šifra) – klijentu se šalje samo link <b>greeninfoserbia.github.io/greenlab-portal/greenherd/</b>. „Zaboravljena šifra?“ šalje mejl za novu šifru (radi samo ako je mejl pravi). Gore desno je <b>Odjava</b>.</p><p>Nalog za pregled pravi i ukida administrator (preko Claude-a ili u Firebase → Authentication). Lozinka se ne čuva u programu.</p>`],
  ["Prvi koraci",`<ol><li>Gore desno <b>+ Stado</b> – naziv farme. Više stada: izbor u padajućem meniju gore.</li><li><b>🐄 Grla → 📄 Tabela za unos grla</b> – Excel sa kolonama (broj, markica, datum rođenja, rasa, majka, otac, grupa i <b>početno stanje</b>: laktacija, datum teljenja, datum VO, bik, steona, suvostaj).</li><li>Popunite i <b>📥 Uvezi grla iz Excel-a</b>. Program iz početnog stanja odmah zna ko je steon, kada se teli, ko je za zasušenje.</li><li>Pojedinačno: <b>+ Novo grlo</b>.</li></ol>`],
  ["Grla i karton",`<ul><li>Filteri: aktivna, krave, u laktaciji, suvostaj, junice, telad, steone, za VO, isključena. Klik na naslov kolone sortira (▲▼).</li><li>Klik na grlo = <b>karton</b>: stalni podaci, stanje koje računa program, potomci i cela istorija događaja.</li><li>U kartonu: <b>+ Događaj</b> za to grlo; 🗑 briše pogrešno upisan događaj.</li></ul>`],
  ["Upis događaja (i grupni upis)",`<ol><li><b>✍ Upis događaja</b>: izaberite događaj, datum, ko je izvršio i popunite polja (spiskovi se nude dok kucate).</li><li>U polje <b>Grla</b> upišite jedan ili više brojeva (svaki u redu ili sa zarezom; može i kraj markice) – npr. vakcinacija cele grupe odjednom. Program odmah pokaže koja grla nisu nađena.</li><li><b>💾 Snimi događaj</b>.</li></ol><p><b>Program proverava logiku</b> i upozori ili ne dozvoli: osemenjavanje steonog grla, osemenjavanje pre isteka dobrovoljnog perioda, teljenje grla koje nije vođeno kao steono ili sa manje od 250 dana steonosti, zasušenje grla koje nije krava, događaj na isključenom grlu, datum pre rođenja ili u budućnosti.</p>`],
@@ -328,6 +331,7 @@ function uputstva(){return`<div class="card nopr"><div class="bar"><h2>Uputstva 
 document.addEventListener("click",async ev=>{const t=ev.target.closest("[data-act]");
  if(!t){const th=ev.target.closest("th[data-so]");if(th){const k=th.dataset.so;SO=SO.k===k?{k,d:-SO.d}:{k,d:1};render();return}const r=ev.target.closest("tr[data-g]");if(r){KG=r.dataset.g;TAB="grla";render();window.scrollTo(0,0)}else if(ev.target.id==="ov")zat();return}
  const a=t.dataset.act;if(t.tagName==="A")ev.preventDefault();
+ if(ME&&ME.ro&&/^(gnovo|gedit|gsnimi|gdel|dnovi|dsnimi|ddel|usnimi|snovo|sedit|ssnimi|sifed|sifsnimi|sifvrati|psnimi|xuvoz)$/.test(a)){toast("Pregled – upis nije dozvoljen");return}
  if(a==="tab"){TAB=t.dataset.t;KG=null;Q="";render()}else if(a==="flt"){FLT=t.dataset.f;render()}else if(a==="knazad"){KG=null;render()}else if(a==="kotv"){KG=t.dataset.id;render()}
  else if(a==="zat")zat();else if(a==="gnovo")gForma(null);else if(a==="gedit")gForma(G.find(x=>x.id===KG));else if(a==="gsnimi")gSnimi(t);
  else if(a==="gdel"){if(!confirm("Obrisati grlo "+ED.ib+"? (samo ako je upisano greškom)"))return;try{await db.doc("ghGrla/"+ED.id).delete();zat();KG=null;toast("Obrisano")}catch(x){toast("Nije obrisano")}}
@@ -343,11 +347,34 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&ED)zat()});
 function izborStada(id){SID=id;localStorage.setItem("ghStado",id);KG=null;G=[];D=[];EVG={};unsub.forEach(f=>f());unsub=[];if(!id){render();return}const er=e=>toast("Podaci nisu učitani ("+(e.code||e.message)+")");
  unsub.push(db.collection("ghGrla").where("stadoId","==",id).onSnapshot(s=>{G=s.docs.map(x=>({id:x.id,...x.data()}));if(!ED)render()},er));
  unsub.push(db.collection("ghDogadjaji").where("stadoId","==",id).onSnapshot(s=>{D=s.docs.map(x=>({id:x.id,...x.data()}));EVG={};D.slice().sort((a,b)=>String(a.datum).localeCompare(String(b.datum))||String(a.kreirano).localeCompare(String(b.kreirano))).forEach(e=>(EVG[e.grloId]=EVG[e.grloId]||[]).push(e));if(!ED)render()},er));render()}
-auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;location.href="../";return}
+/* prijava u GreenHerd (17.12.2026): sopstvena strana za prijavu – mejl i šifra (za administratora, nalog za pregled i buduće kupce) */
+function prijavaHtml(){return`<div class="card" style="max-width:420px;margin:40px auto;padding:28px 26px">
+ <h2 style="margin:0 0 4px;font-family:Palatino,'Palatino Linotype','Book Antiqua',Georgia,serif;letter-spacing:.06em">GREENHERD</h2>
+ <p class="zn" style="margin:0 0 18px">Vođenje stada muznih krava – prijava</p>
+ <form id="ghLf"><label>Mejl<input class="u" id="ghLm" type="email" autocomplete="username" required></label>
+ <label style="display:block;margin-top:10px">Šifra<input class="u" id="ghLp" type="password" autocomplete="current-password" required></label>
+ <div id="ghMsg" style="color:var(--red);min-height:1.3em;margin:10px 0 4px;font-size:.9rem"></div>
+ <button class="btn pri" type="submit" style="width:100%">Prijavi se</button></form>
+ <p style="margin:14px 0 0;text-align:center"><a href="#" id="ghLr">Zaboravljena šifra?</a></p></div>`}
+function prijava(){$("#topR").innerHTML="";$("#stSel").innerHTML="";$("#main").innerHTML=prijavaHtml();
+ const msg=(t,ok)=>{const m=$("#ghMsg");m.style.color=ok?"#14532d":"";m.textContent=t};
+ const err=c=>({"auth/invalid-credential":"Pogrešan mejl ili šifra.","auth/wrong-password":"Pogrešan mejl ili šifra.","auth/user-not-found":"Pogrešan mejl ili šifra.","auth/too-many-requests":"Previše pokušaja. Sačekajte par minuta.","auth/network-request-failed":"Nema interneta."}[c]||"Prijava nije uspela ("+c+").");
+ $("#ghLf").addEventListener("submit",async e=>{e.preventDefault();msg("");try{await auth.signInWithEmailAndPassword($("#ghLm").value.trim(),$("#ghLp").value)}catch(x){msg(err(x.code))}});
+ $("#ghLr").addEventListener("click",async e=>{e.preventDefault();const m=$("#ghLm").value.trim();if(!m){msg("Upišite mejl, pa kliknite ponovo.");return}try{auth.languageCode="sr";await auth.sendPasswordResetEmail(m);msg("Poslat je mejl sa linkom za novu šifru.",true)}catch(x){msg(err(x.code))}})}
+async function odjava(){try{await auth.signOut()}catch(e){}location.reload()}
+document.addEventListener("click",e=>{if(e.target.closest("#ghOut"))odjava()});
+auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;prijava();return}
  const m=String(u.email||"").toLowerCase();let d=null;try{const s=await db.doc("dozvoljeni/"+m).get();d=s.exists?s.data():null}catch(e){}
- const ok=d&&(d.uloga==="admin"||(d.uloga!=="klijent"&&(!Array.isArray(d.moduli)||d.moduli.includes("greenherd"))));
- if(!ok){$("#main").innerHTML='<div class="card"><b>Nemate pristup programu GreenHerd.</b><br><a href="../">‹ Nazad na Greenlab</a></div>';return}
- ME={mejl:m,ime:d.ime||m.split("@")[0],admin:d.uloga==="admin"};dlSve();
+ /* pristup (17.12.2026): samo administrator + nalog za pregled (uloga "gledalac", vidi samo stada iz d.stada, bez upisa) */
+ const gl=!!d&&d.uloga==="gledalac"&&Array.isArray(d.moduli)&&d.moduli.includes("greenherd");
+ const ok=d&&(d.uloga==="admin"||gl);
+ $("#topR").innerHTML=(d&&d.uloga==="admin"?'<a class="btn sm" href="../">‹ Greenlab App</a> ':'<span class="zn" style="margin-right:8px">'+esc(m)+'</span>')+'<button class="btn sm" id="ghOut">Odjava</button>';
+ if(!ok){$("#main").innerHTML='<div class="card"><b>Ovaj nalog nema pristup programu GreenHerd.</b><br>Javite se Greenlab-u.</div>';return}
+ ME={mejl:m,ime:d.ime||m.split("@")[0],admin:d.uloga==="admin",ro:gl};if(gl)document.body.classList.add("ro");dlSve();
  db.doc("ghSifarnici/glavni").onSnapshot(s=>{SIFX=s.exists?s.data():{};dlSve();if(!ED)render()},()=>{});
- db.collection("ghStada").onSnapshot(s=>{STADA=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>String(a.naziv).localeCompare(String(b.naziv),"sr"));if(!STADA.some(x=>x.id===SID))izborStada(STADA[0]?STADA[0].id:"");else if(!unsub.length)izborStada(SID);else if(!ED)render()},e=>toast("Stada nisu učitana ("+(e.code||e.message)+")"))});
-</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797537172"></script><script src="../zajednicko/gl-trazi.js?v=1797537172"></script><script src="../zajednicko/gl-osvezi.js?v=1797537172"></script></body></html>
+ const stErr=e=>toast("Stada nisu učitana ("+(e.code||e.message)+")");
+ const stGot=L=>{STADA=L.slice().sort((a,b)=>String(a.naziv).localeCompare(String(b.naziv),"sr"));if(!STADA.some(x=>x.id===SID))izborStada(STADA[0]?STADA[0].id:"");else if(!unsub.length)izborStada(SID);else if(!ED)render()};
+ if(gl){const M={},ids=(Array.isArray(d.stada)?d.stada:[]).map(String);if(!ids.length){$("#main").innerHTML='<div class="card"><b>Nalogu nije dodeljeno nijedno stado.</b></div>';return}
+  ids.forEach(id=>db.doc("ghStada/"+id).onSnapshot(x=>{if(x.exists)M[id]={id,...x.data()};else delete M[id];stGot(Object.values(M))},stErr))}
+ else db.collection("ghStada").onSnapshot(s=>stGot(s.docs.map(x=>({id:x.id,...x.data()}))),stErr)});
+</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797538582"></script><script src="../zajednicko/gl-trazi.js?v=1797538582"></script><script src="../zajednicko/gl-osvezi.js?v=1797538582"></script></body></html>
