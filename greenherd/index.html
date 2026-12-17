@@ -1,47 +1,73 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797536874"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797537066"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab · GreenHerd</title>
-<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#0d0d0d">
 <style>
-:root{--ink:#111;--mut:#6b6b6b;--line:#e5e5e3;--red:#c8102e;--bg:#f6f6f4;--zut:#fff8d6;--zel:#15803d;--pl:#7c3aed}
-*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Verdana,"Segoe UI",Arial,sans-serif;color:#000;background:var(--bg)}
-.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.wrap{max-width:1400px;margin:0 auto;padding:10px 14px}
-.top .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.logo{font-weight:800;font-size:1.2rem;color:var(--ink);text-decoration:none}.sep{color:var(--mut)}.ttl{font-weight:700;color:var(--pl)}.sp{margin-left:auto}
-.btn{font:inherit;font-weight:700;border-radius:9px;padding:6px 12px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap}
-.btn.pri{background:var(--zel);border-color:var(--zel);color:#fff}.btn.sm{min-height:30px;padding:3px 9px;font-size:.84rem}.btn.del{border-color:#e3b3bb;color:var(--red)}.btn.naz{background:var(--red);border-color:var(--red);color:#fff}.btn:disabled{opacity:.5}
-.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;overflow-x:auto}
-.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bar h2{margin:0;font-size:1.05rem}
-.tabs{display:flex;gap:6px;flex-wrap:wrap}.tab{font:inherit;font-weight:700;padding:7px 13px;border:1.5px solid var(--pl);border-radius:9px;background:#fff;color:var(--pl);cursor:pointer}.tab[aria-selected=true]{background:var(--pl);color:#fff}
-.flt{font:inherit;font-size:.85rem;padding:4px 10px;border:1px solid #cbd5e1;border-radius:999px;background:#fff;cursor:pointer}.flt[aria-pressed=true]{background:#ede9fe;border-color:var(--pl);color:#4c1d95;font-weight:700}
-.trazi{font:inherit;padding:8px 10px;border:2px solid var(--pl);border-radius:9px;min-width:0;flex:1;font-size:1rem}
-table{border-collapse:collapse;font-size:14px}th{background:var(--pl);color:#fff;text-align:left;padding:6px 8px;font-weight:400;white-space:nowrap;cursor:default}th[data-so]{cursor:pointer}
-td{padding:4px 8px;border-bottom:1px solid #ecece9;white-space:nowrap;color:#000}tr[data-g]{cursor:pointer}tr[data-g]:hover td{background:#f5f3ff}td.wr{white-space:normal;min-width:180px;max-width:420px}
+/* Izgled GreenHerd: crna – crvena – bela (17.12.2026, Vladimir) */
+:root{--ink:#0d0d0d;--mut:#6e6e6e;--line:#e2e2e2;--red:#d0021b;--red2:#a00015;--bg:#efefef;--sh:0 2px 10px rgba(0,0,0,.08)}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI","Helvetica Neue",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px}
+.top{background:var(--ink);border-bottom:4px solid var(--red);position:sticky;top:0;z-index:5}.wrap{max-width:1400px;margin:0 auto;padding:10px 16px}
+.top .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.logo{font-weight:800;font-size:1.15rem;color:#fff;text-decoration:none;letter-spacing:.02em}.sep{color:#777}
+.ttl{font-weight:900;color:#fff;letter-spacing:.18em;font-size:1.05rem}.ttl::first-letter{color:var(--red)}.sp{margin-left:auto}
+.top .btn{background:transparent;border-color:#fff;color:#fff}.top .btn:hover{background:#fff;color:var(--ink)}.top select.u{background:#222;color:#fff;border-color:#444;box-shadow:none}
+.btn{font:inherit;font-weight:700;border-radius:4px;padding:6px 14px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;white-space:nowrap;text-transform:uppercase;letter-spacing:.04em;font-size:.82rem;transition:background .15s,color .15s}
+.btn:hover{background:var(--ink);color:#fff}.btn.pri{background:var(--red);border-color:var(--red);color:#fff}.btn.pri:hover{background:var(--red2);border-color:var(--red2)}
+.btn.sm{min-height:30px;padding:3px 10px;font-size:.74rem}.btn.del{border-color:var(--red);color:var(--red)}.btn.del:hover{background:var(--red);color:#fff}.btn.naz{background:var(--ink);border-color:var(--ink);color:#fff}.btn:disabled{opacity:.45}
+.card{background:#fff;border:0;border-radius:6px;padding:14px 16px;margin:12px 0;overflow-x:auto;box-shadow:var(--sh)}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bar h2,.card h2{margin:0;font-size:1.05rem;text-transform:uppercase;letter-spacing:.06em;font-weight:800}
+.tabs{display:flex;gap:0;flex-wrap:wrap;border-bottom:3px solid var(--ink)}.tab{font:inherit;font-weight:700;padding:9px 16px;border:0;border-radius:4px 4px 0 0;background:transparent;color:var(--ink);cursor:pointer;text-transform:uppercase;letter-spacing:.05em;font-size:.8rem}
+.tab:hover{background:#f3f3f3}.tab[aria-selected=true]{background:var(--ink);color:#fff;box-shadow:inset 0 -3px 0 var(--red)}
+.flt{font:inherit;font-size:.8rem;padding:4px 12px;border:1.5px solid #cfcfcf;border-radius:3px;background:#fff;cursor:pointer;font-weight:600}.flt[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.trazi{font:inherit;padding:9px 12px;border:0;border-bottom:3px solid var(--ink);border-radius:4px 4px 0 0;min-width:0;flex:1;font-size:1rem;background:#f4f4f4;box-shadow:inset 0 1px 3px rgba(0,0,0,.12)}.trazi:focus{outline:0;border-bottom-color:var(--red);background:#fff}
+table{border-collapse:collapse;font-size:14px}th{background:var(--ink);color:#fff;text-align:left;padding:7px 9px;font-weight:600;white-space:nowrap;text-transform:uppercase;font-size:.72rem;letter-spacing:.05em}th[data-so]{cursor:pointer}th[data-so]:hover{background:var(--red)}
+td{padding:5px 9px;border-bottom:1px solid #ececec;white-space:nowrap;color:var(--ink)}tbody tr:nth-child(even) td{background:#f8f8f8}tr[data-g]{cursor:pointer}tr[data-g]:hover td{background:#ffe9ec}td.wr{white-space:normal;min-width:180px;max-width:420px}
 .prazno{color:var(--mut);padding:14px 4px}.zn{font-size:.82rem;color:var(--mut)}
-.pill{font-size:.75rem;padding:1px 8px;border-radius:999px;background:#f1f1f0;color:#333;white-space:nowrap}.pill.r{background:#fee2e2;color:#991b1b}.pill.z{background:#dcfce7;color:#166534}.pill.y{background:#fef9c3;color:#854d0e}.pill.p{background:#ede9fe;color:#5b21b6}.pill.b{background:#dbeafe;color:#1e40af}
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:2vh 10px;overflow:auto}
-.box{background:#fff;border-radius:14px;width:100%;max-width:980px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
-.bh{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:2px solid var(--pl)}.bh h3{margin:0;font-size:1.05rem;flex:1}
-.bb{padding:12px 14px}.bf{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line)}
-.sek{font-size:.74rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid #000;padding-bottom:3px;margin:12px 0 8px}
-.g{display:grid;gap:8px 10px;grid-template-columns:repeat(4,1fr)}.g .s2{grid-column:span 2}.g .s4{grid-column:1/-1}
-label{font-size:.78rem;color:#333;display:grid;gap:3px}
-.u{font:inherit;font-size:.92rem;padding:6px 8px;border:1.5px solid #d9cf9a;background:var(--zut);border-radius:6px;width:100%;color:#000}textarea.u{min-height:54px;resize:vertical}
-.kt{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 18px;font-size:.92rem}.kt div small{color:var(--mut);display:block;font-size:.74rem}
-.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.kp div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}.kp b{display:block;font-size:1.5rem;color:var(--pl)}.kp small{color:var(--mut)}
-.upoz{border:2px solid #f59e0b;background:#fffbeb;border-radius:10px;padding:8px 12px;margin:8px 0}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:10px;font-weight:700;z-index:30;max-width:90vw}
-.up details{border-bottom:1px solid var(--line);padding:8px 2px}.up summary{font-weight:700;cursor:pointer;color:var(--pl)}.up details div{padding:6px 4px;line-height:1.5;font-size:.92rem}
-@media(max-width:760px){.g{grid-template-columns:1fr 1fr}.g .s2,.g .s4{grid-column:1/-1}}
-@media print{.top,.tabs,.nopr,.btn{display:none!important}.card{border:0;margin:0;padding:4px 0}body{background:#fff}}
-[hidden]{display:none!important}
-</style></head><body>
+.pill{font-size:.72rem;padding:2px 8px;border-radius:3px;background:#ececec;color:#333;white-space:nowrap;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.pill.z{background:var(--ink);color:#fff}.pill.b{background:#5a5a5a;color:#fff}.pill.y{background:#fff;color:var(--red);box-shadow:inset 0 0 0 1.5px var(--red)}.pill.r{background:var(--red);color:#fff}.pill.p{background:#ffe1e5;color:var(--red2)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:2vh 10px;overflow:auto}
+.box{background:#fff;border-radius:6px;width:100%;max-width:980px;box-shadow:0 14px 50px rgba(0,0,0,.45);overflow:hidden}
+.bh{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--ink);color:#fff;border-bottom:4px solid var(--red)}.bh h3{margin:0;font-size:1rem;flex:1;text-transform:uppercase;letter-spacing:.06em}.bh .btn{background:transparent;color:#fff;border-color:#fff}
+.bb{padding:14px 16px}.bf{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:12px 16px;background:#f6f6f6;border-top:1px solid var(--line)}
+.sek{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;border-left:5px solid var(--red);padding:3px 0 3px 8px;margin:14px 0 9px;background:linear-gradient(90deg,#f3f3f3,transparent)}
+.g{display:grid;gap:10px 12px;grid-template-columns:repeat(4,1fr)}.g .s2{grid-column:span 2}.g .s4{grid-column:1/-1}
+label{font-size:.72rem;color:#444;display:grid;gap:4px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.u{font:inherit;font-size:.92rem;padding:7px 9px;border:1px solid #d6d6d6;border-bottom:2px solid #9a9a9a;background:#f3f3f3;border-radius:3px;width:100%;color:var(--ink);box-shadow:inset 0 1px 3px rgba(0,0,0,.1);text-transform:none;letter-spacing:0;font-weight:400}
+.u:focus{outline:0;background:#fff;border-bottom-color:var(--red);box-shadow:inset 0 1px 2px rgba(0,0,0,.06),0 0 0 3px rgba(208,2,27,.12)}textarea.u{min-height:54px;resize:vertical}
+.kt{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 18px;font-size:.92rem}.kt div{border-bottom:1px solid #efefef;padding-bottom:4px}.kt div small{color:var(--mut);display:block;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.kp div{border-top:4px solid var(--ink);border-radius:3px;padding:10px 12px;background:#fafafa;box-shadow:var(--sh)}.kp div:nth-child(3n+1){border-top-color:var(--red)}
+.kp b{display:block;font-size:1.6rem;color:var(--ink);font-weight:800}.kp small{color:var(--mut);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+.upoz{border-left:6px solid var(--red);background:#fff1f2;border-radius:3px;padding:9px 12px;margin:9px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:4px;border-left:5px solid var(--red);font-weight:700;z-index:30;max-width:90vw}
+.up details{border-bottom:1px solid var(--line);padding:9px 2px}.up summary{font-weight:800;cursor:pointer;color:var(--ink);text-transform:uppercase;letter-spacing:.04em;font-size:.88rem}.up summary::marker{color:var(--red)}.up details div{padding:6px 4px;line-height:1.55;font-size:.92rem}
+a{color:var(--red)}
+@media(max-width:760px){.g{grid-template-columns:1fr 1fr}.g .s2,.g .s4{grid-column:1/-1}.tab{padding:8px 10px}}
+@media print{.top,.tabs,.nopr,.btn{display:none!important}.card{box-shadow:none;margin:0;padding:4px 0}body{background:#fff}th{background:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+[hidden]{display:none!important}/* Renesansni sloj: klasični serif za naslove, mermerna pozadina, fine linije, mirne proporcije */
+:root{--ser:"Palatino Linotype","Book Antiqua",Palatino,"Iowan Old Style",Georgia,serif;--red:#b3001b;--red2:#86000f;--bg:#f3f1ec;--sh:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(30,20,10,.07)}
+body{background:radial-gradient(ellipse at 20% 0%,#fbfaf7 0%,#f3f1ec 45%,#ebe8e1 100%) fixed;line-height:1.45}
+.logo{font-family:var(--ser);font-weight:700;font-size:1.25rem;letter-spacing:.03em}
+.ttl{font-family:var(--ser);font-weight:400;letter-spacing:.32em;font-size:1.15rem}.ttl::first-letter{color:var(--red);font-weight:700}
+.card{border-radius:2px;box-shadow:var(--sh);border-top:1px solid rgba(255,255,255,.8);padding:16px 20px;margin:14px 0}
+.bar h2,.card h2{font-family:var(--ser);font-weight:700;text-transform:none;letter-spacing:.02em;font-size:1.32rem}
+.tab{font-family:var(--ser);font-size:.98rem;text-transform:none;letter-spacing:.03em;font-weight:600;padding:9px 18px}
+.tabs{border-bottom:1px solid var(--ink);box-shadow:0 2px 0 -1px var(--red)}
+.sek{font-family:var(--ser);font-size:1rem;letter-spacing:.04em;text-transform:none;font-weight:700;border-left:0;padding:0 0 4px;background:none;border-bottom:1px solid #d9d4ca;position:relative;margin:18px 0 10px}
+.sek::after{content:"";position:absolute;left:0;bottom:-1px;width:62px;height:2px;background:var(--red)}
+.bh h3{font-family:var(--ser);text-transform:none;letter-spacing:.03em;font-size:1.15rem;font-weight:700}
+.kp b{font-family:var(--ser);font-size:2rem;font-weight:700}.kp div{background:#fff;border-radius:2px}
+.up summary{font-family:var(--ser);text-transform:none;font-size:1.02rem;letter-spacing:.02em}
+td{border-bottom-color:#eee9e0}tbody tr:nth-child(even) td{background:#faf8f4}tr[data-g]:hover td{background:#fbe9eb}
+.u{background:#f1eee8;border-color:#d8d2c6;border-bottom-color:#8e877a}.trazi{background:#f1eee8}
+.btn,.pill{border-radius:2px}
+.kp small:first-child{font-family:var(--ser);text-transform:none;letter-spacing:.02em;font-size:.88rem;color:#3a3530;font-weight:600}.kp small:last-child:not(:first-child){font-family:var(--ser);font-style:italic;text-transform:none;letter-spacing:0;font-size:.8rem;color:#8a8278}
+.card h2{font-size:1.4rem}.top{box-shadow:0 2px 12px rgba(0,0,0,.25)}th{font-family:"Segoe UI",Arial,sans-serif}</style></head><body>
 <div class="top"><div class="wrap"><a class="logo" href="../">Greenlab</a><span class="sep">·</span><span class="ttl">GREENHERD</span><span id="stSel"></span><span class="sp"></span><a class="btn sm" href="../">‹ Greenlab App</a></div></div>
 <main class="wrap"><div id="main"><div class="card">Učitavam…</div></div></main>
 <div id="dlg"></div><div id="toast" hidden></div><div id="dls"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="sifre.js?v=1797536874"></script>
+<script src="sifre.js?v=1797537066"></script>
 <script>
 /* GREENHERD (17.12.2026) – program za upravljanje stadom, struktura po DairyQuest-u (polja grla, događaji, šifarnici, pokazatelji).
    Poseban program: svoje tabele, ne dira Green Customer ni GreenVet.
@@ -123,7 +149,7 @@ function nadji(b){const n=norm(b);if(!n)return null;let x=G.find(g=>norm(g.ib)==
 function stSelHtml(){$("#stSel").innerHTML=STADA.length?`<select class="u" id="stS" style="width:auto;margin-left:8px">${STADA.map(s=>`<option value="${esc(s.id)}"${s.id===SID?" selected":""}>${esc(s.naziv)}</option>`).join("")}</select> <button class="btn sm" data-act="snovo">+ Stado</button>`:""}
 function render(){stSelHtml();Object.keys(SC).forEach(k=>delete SC[k]);
  if(!STADA.length){$("#main").innerHTML=`<div class="card"><h2 style="margin-top:0">Dobro došli u GreenHerd</h2><p>Program za vođenje stada: grla, događaji (teljenje, VO, vet pregled, lečenje…), akcione liste i pokazatelji. Prvo napravite stado (farmu).</p><button class="btn pri" data-act="snovo">+ Novo stado</button></div>`+uputstva();return}
- const T=[["grla","🐄 Grla"],["upis","✍ Upis događaja"],["liste","📋 Akcione liste"],["pokaz","📊 Pokazatelji"],["sif","📚 Šifarnici"],["par","⚙ Parametri"],["uput","❓ Uputstva"]];
+ const T=[["grla","Grla"],["upis","Upis događaja"],["liste","Akcione liste"],["pokaz","Pokazatelji"],["sif","Šifarnici"],["par","Parametri"],["uput","Uputstva"]];
  let h=`<div class="card nopr"><div class="tabs">${T.map(([k,n])=>`<button class="tab" data-act="tab" data-t="${k}" aria-selected="${TAB===k}">${n}</button>`).join("")}</div></div>`;
  h+=TAB==="grla"?(KG?karton():grla()):TAB==="upis"?upis():TAB==="liste"?liste():TAB==="pokaz"?pokazatelji():TAB==="sif"?sifarnici():TAB==="par"?parametri():uputstva();
  $("#main").innerHTML=h;const t=$("#q");if(t){t.oninput=()=>{Q=t.value;clearTimeout(window.__qT);window.__qT=setTimeout(()=>{const p=t.selectionStart;render();const n=$("#q");if(n){n.focus();n.setSelectionRange(p,p)}},220)}}
@@ -163,7 +189,7 @@ function polja(def,P,pref){return def.f.map(([k,n,t,s,ob])=>{const id=pref+k,v=P
  return`<label>${lab}<input class="u" id="${id}" ${t==="n"?'inputmode="decimal"':t==="dt"?'type="date"':""} value="${esc(t==="n"?zr(v):v)}"></label>`}).join("")}
 function pokupi(def,pref){const p={};for(const[k,,t]of def.f){let v=gv(pref+k);if(v==="")continue;if(t==="n"){const x=num(v);if(x==null)continue;v=x}p[k]=v}return p}
 function dlSve(){$("#dls").innerHTML=Object.keys(ST_SIF0).map(k=>`<datalist id="dl_${k}">${SIF(k).map(x=>`<option value="${esc(x)}">`).join("")}</datalist>`).join("")}
-function upis(){const def=evd(UP.vrsta);return`<div class="card"><div class="bar"><h2>✍ Upis događaja</h2><span class="zn">jedno grlo ili više njih odjednom (grupni upis – npr. vakcinacija cele grupe)</span></div>
+function upis(){const def=evd(UP.vrsta);return`<div class="card"><div class="bar"><h2>Upis događaja</h2><span class="zn">jedno grlo ili više njih odjednom (grupni upis – npr. vakcinacija cele grupe)</span></div>
  <div class="g" style="margin-top:10px"><label class="s2">Događaj *<select class="u" id="uV">${EV.filter(e=>e.k!=="pocetno").map(e=>`<option value="${e.k}"${e.k===UP.vrsta?" selected":""}>${e.i} ${esc(e.n)}</option>`).join("")}</select></label><label>Datum *<input class="u" type="date" id="uD" value="${esc(UP.datum||danas())}" max="${danas()}"></label><label>Izvršio (veterinar / osemenitelj)<input class="u" id="uI" value="${esc(UP.izvrsio||"")}"></label></div>
  <div class="sek">${def.i} ${esc(def.n)}</div><div class="g">${polja(def,UP.p||{},"uf_")}<label class="s4">Komentar<input class="u" id="uK" value="${esc(UP.komentar||"")}"></label></div>
  <div class="sek">Grla</div><label>Brojevi grla ili ušne markice – svaki u novom redu, ili odvojeni zarezom/razmakom (može i kraj markice)<textarea class="u" id="uG" style="min-height:90px">${esc(UP.grla||"")}</textarea></label>
@@ -235,7 +261,7 @@ function liste(){const P=par(),d=danas(),A=G.filter(aktivna).map(g=>({g,s:stanje
   ["⏳ Karenca u toku","Mleko i meso ovih grla ne smeju u promet",A.filter(x=>(x.s.karM&&x.s.karM>=d)||(x.s.karS&&x.s.karS>=d)),x=>[["Mleko do",x.s.karM&&x.s.karM>=d?dmy(x.s.karM):"",x.s.karM>=d?"r":""],["Meso do",x.s.karS&&x.s.karS>=d?dmy(x.s.karS):"",x.s.karS>=d?"r":""]]],
   ["📅 Kontrole i revakcinacije – 14 dana","Iz tretmana i vakcinacija (i do 7 dana unazad)",A.flatMap(x=>x.s.rok.filter(r=>r.d>=plus(d,-7)&&r.d<=plus(d,14)).map(r=>({...x,r}))).sort((a,b)=>a.r.d.localeCompare(b.r.d)),x=>[["Datum",dmy(x.r.d),x.r.d<d?"r":""],["Šta",x.r.r]]],
   ["⛔ Ne osemenjavati / za isključenje","",A.filter(x=>x.s.ne),x=>[["Status",x.s.rep],["DIM",x.s.dim]]]];
- return`<div class="card nopr"><div class="bar"><h2>📋 Akcione liste – ${esc(dmy(d))}</h2><span class="sp"></span><button class="btn sm" onclick="window.print()">🖨 Štampaj</button></div><p class="zn" style="margin:4px 0 0">Liste program pravi sam iz događaja i parametara (⚙). Klik na grlo otvara karton.</p></div>
+ return`<div class="card nopr"><div class="bar"><h2>Akcione liste – ${esc(dmy(d))}</h2><span class="sp"></span><button class="btn sm" onclick="window.print()">🖨 Štampaj</button></div><p class="zn" style="margin:4px 0 0">Liste program pravi sam iz događaja i parametara (⚙). Klik na grlo otvara karton.</p></div>
  ${L.map(([n,o,R,c])=>`<div class="card"><div class="sek" style="margin-top:0">${n} – ${R.length}</div>${o?`<p class="zn" style="margin:0 0 6px">${esc(o)}</p>`:""}${R.length?`<table><thead><tr><th>Broj</th><th>Markica</th><th>Grupa</th><th>Lakt.</th>${c(R[0]).map(k=>`<th>${esc(k[0])}</th>`).join("")}</tr></thead><tbody>${R.map(x=>`<tr data-g="${esc(x.g.id)}"><td><b>${esc(x.g.ib)}</b></td><td>${esc(x.g.markica||"")}</td><td>${esc(x.s.grupa||"")}</td><td>${x.s.kat==="Krava"?x.s.lakt:esc(x.s.kat)}</td>${c(x).map(k=>`<td>${k[2]?`<span class="pill ${k[2]}">${esc(k[1]??"")}</span>`:esc(k[1]??"")}</td>`).join("")}</tr>`).join("")}</tbody></table>`:'<div class="prazno">Nema.</div>'}</div>`).join("")}`}
 
 /* ---------- pokazatelji stada (DairyQuest „Performance monitor“) ---------- */
@@ -247,18 +273,18 @@ function pokazatelji(){const d=danas(),god=plus(d,-365),A=G.filter(aktivna).map(
  const isk=Ev12.filter(e=>e.vrsta==="iskljucenje"),rz={};isk.forEach(e=>{const r=(e.p||{}).razlog||"bez razloga";rz[r]=(rz[r]||0)+1});const ugin=isk.filter(e=>/uginul/i.test((e.p||{}).nacin||"")).length;
  const ml=Lk.filter(x=>x.s.ml&&x.s.ml.d>=plus(d,-45)),mlA=avg(ml.map(x=>+x.s.ml.mleko||0));
  const k=(n,v,o)=>`<div><small>${n}</small><b>${v==null||v===""||Number.isNaN(v)?"–":v}</b>${o?`<small>${o}</small>`:""}</div>`,r0=x=>x==null?null:Math.round(x),pc=(a,b)=>b?Math.round(a/b*100)+" %":null;
- return`<div class="card"><h2 style="margin:0 0 10px;font-size:1.05rem">📊 Pokazatelji stada – ${esc((st()||{}).naziv||"")} · ${esc(dmy(d))}</h2>
+ return`<div class="card"><h2 style="margin:0 0 10px">Pokazatelji stada – ${esc((st()||{}).naziv||"")} · ${esc(dmy(d))}</h2>
  <div class="sek">Sastav stada</div><div class="kp">${k("Aktivnih grla",A.length)}${k("Krava",K.length)}${k("U laktaciji",Lk.length)}${k("U suvostaju",K.length-Lk.length)}${k("Junica",A.filter(x=>x.s.kat==="Junica").length)}${k("Teladi",A.filter(x=>/tele/.test(x.s.kat)).length)}${k("Bikova",A.filter(x=>x.s.kat==="Bik").length)}</div>
  <div class="sek">Reprodukcija</div><div class="kp">${k("Steonih krava",pc(stK.length,K.length),stK.length+" od "+K.length)}${k("Steonih junica",stJ.length)}${k("Prosečno dana u laktaciji",r0(avg(Lk.map(x=>x.s.dim).filter(x=>x!=null))))}${k("Dana do 1. VO",r0(avg(d1)),"cilj do 70")}${k("Servis period",r0(avg(sp)),"dana od teljenja do steonosti · cilj do 115")}${k("Indeks osemenjavanja",avg(io)!=null?zr(avg(io),2):null,"VO po steonom grlu · cilj do 2")}${k("Interval teljenja",it.length?r0(avg(it))+" d":null,it.length?zr(avg(it)/30.44,1)+" mes. · cilj 12,5–13":"")}</div>
  <div class="sek">Poslednjih 12 meseci</div><div class="kp">${k("Teljenja",tel12)}${k("Pobačaji",pob12)}${k("Isključeno",isk.length,pc(isk.length,A.length+isk.length)?pc(isk.length,A.length+isk.length)+" stada":"")}${k("Uginulo",ugin)}${k("Prosek mleka",mlA!=null?zr(mlA,1)+" kg":null,ml.length?"kontrola u poslednjih 45 dana – "+ml.length+" krava":"nema kontrole")}</div>
  ${isk.length?`<div class="sek">Razlozi isključenja (12 meseci)</div><table><tbody>${Object.entries(rz).sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<tr><td>${esc(r)}</td><td><b>${n}</b></td><td>${pc(n,isk.length)}</td></tr>`).join("")}</tbody></table>`:""}</div>`}
 
 /* ---------- šifarnici i parametri ---------- */
-function sifarnici(){return`<div class="card"><h2 style="margin:0 0 4px;font-size:1.05rem">📚 Šifarnici</h2><p class="zn" style="margin:0">Spiskovi koji se nude pri upisu (preuzeti iz srpske verzije DairyQuest-a). Pri upisu može i vrednost van spiska. ${ME.admin?"Menja administrator: klik na spisak.":""}</p></div>
+function sifarnici(){return`<div class="card"><h2 style="margin:0 0 4px">Šifarnici</h2><p class="zn" style="margin:0">Spiskovi koji se nude pri upisu (preuzeti iz srpske verzije DairyQuest-a). Pri upisu može i vrednost van spiska. ${ME.admin?"Menja administrator: klik na spisak.":""}</p></div>
  <div class="card"><table><thead><tr><th>Spisak</th><th>Broj</th><th>Vrednosti</th></tr></thead><tbody>${Object.keys(ST_SIF0).map(k=>`<tr ${ME.admin?`data-act="sifed" data-k="${k}" style="cursor:pointer"`:""}><td><b>${esc(SIFN(k))}</b>${SIFX[k]?' <span class="pill p">izmenjeno</span>':""}</td><td>${SIF(k).length}</td><td class="wr">${esc(SIF(k).slice(0,14).join(", "))}${SIF(k).length>14?" …":""}</td></tr>`).join("")}</tbody></table></div>`}
 function sifForma(k){ED={t:"sif",k};dlg("📚 "+esc(SIFN(k)),`<label>Jedna vrednost u redu<textarea class="u" id="sfT" style="min-height:340px">${esc(SIF(k).join("\n"))}</textarea></label>`,`${SIFX[k]?'<button class="btn del" data-act="sifvrati" style="margin-right:auto">↺ Vrati podrazumevano</button>':""}<button class="btn" data-act="zat">Otkaži</button><button class="btn pri" data-act="sifsnimi">💾 Snimi</button>`)}
 async function sifSnimi(vrati){const k=ED.k,L=[...new Set(($("#sfT").value||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean))];try{await db.doc("ghSifarnici/glavni").set({[k]:vrati?firebase.firestore.FieldValue.delete():L},{merge:true});zat();toast("💾 Snimljeno")}catch(x){toast("Nije snimljeno ("+(x.code||x.message)+")")}}
-function parametri(){const P=par(),s=st()||{};return`<div class="card"><div class="bar"><h2>⚙ Parametri – ${esc(s.naziv||"")}</h2><span class="sp"></span><button class="btn sm" data-act="sedit">✏ Podaci o stadu</button></div>
+function parametri(){const P=par(),s=st()||{};return`<div class="card"><div class="bar"><h2>Parametri – ${esc(s.naziv||"")}</h2><span class="sp"></span><button class="btn sm" data-act="sedit">✏ Podaci o stadu</button></div>
  <div class="g" style="margin-top:10px">${Object.keys(PAR0).map(k=>`<label class="s2">${esc(PARN[k])}<input class="u" id="p_${k}" inputmode="numeric" value="${esc(P[k])}" ${ME.admin?"":"disabled"}></label>`).join("")}</div>${ME.admin?`<div class="bar" style="margin-top:10px"><span class="sp"></span><button class="btn pri" data-act="psnimi">💾 Snimi parametre</button></div>`:""}
  <p class="zn">Parametri važe za ovo stado i odmah menjaju akcione liste i stanje grla (npr. očekivano teljenje = začeće + trajanje steonosti).</p></div>`}
 async function pSnimi(){const p={};for(const k of Object.keys(PAR0)){const v=num(gv("p_"+k));p[k]=v==null?PAR0[k]:v}try{await db.doc("ghStada/"+SID).set({par:p},{merge:true});toast("💾 Parametri snimljeni")}catch(x){toast("Nije snimljeno ("+(x.code||x.message)+")")}}
@@ -296,7 +322,7 @@ const UPUT=[
  ["Pokazatelji",`<p>Sastav stada, % steonih krava, prosečno dana u laktaciji, dana do 1. VO, servis period, indeks osemenjavanja, interval teljenja, teljenja, pobačaji, isključenja i uginuća u 12 meseci sa razlozima, prosek mleka iz kontrole.</p>`],
  ["Šifarnici i parametri",`<ul><li><b>📚 Šifarnici</b>: spiskovi (rase, bikovi, grupe, dijagnoze, lekovi, vakcine, nalazi materice/jajnika/grlića, KMT, uzročnici mastitisa, razlozi isključenja…) – preuzeti iz srpske verzije DairyQuest-a. Administrator ih menja klikom; <b>bikove i grupe</b> upišite za svoju farmu.</li><li><b>⚙ Parametri</b> (po stadu): dobrovoljni period (50 dana), trajanje steonosti (280), suvostaj (60), potvrda steonosti od (35 dana), puerperijum (21–35), junice za VO od (13 meseci), problematična krava (150 dana).</li></ul>`],
  ["Ko vidi program",`<p>Administrator i zaposleni kojima je dat pristup modulu „greenherd“. Uz svaki upis pamti se ko je upisao i kada. Ništa se ne briše bez potvrde.</p>`]];
-function uputstva(){return`<div class="card nopr"><div class="bar"><h2>❓ Uputstva – GreenHerd</h2><span class="sp"></span><button class="btn sm" data-act="upsve">Otvori sva</button></div></div><div class="card up">${UPUT.map((x,i)=>`<details${i?"":" open"}><summary>${x[0]}</summary><div>${x[1]}</div></details>`).join("")}</div>`}
+function uputstva(){return`<div class="card nopr"><div class="bar"><h2>Uputstva – GreenHerd</h2><span class="sp"></span><button class="btn sm" data-act="upsve">Otvori sva</button></div></div><div class="card up">${UPUT.map((x,i)=>`<details${i?"":" open"}><summary>${x[0]}</summary><div>${x[1]}</div></details>`).join("")}</div>`}
 
 /* ---------- klikovi ---------- */
 document.addEventListener("click",async ev=>{const t=ev.target.closest("[data-act]");
@@ -324,4 +350,4 @@ auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;location.href="..
  ME={mejl:m,ime:d.ime||m.split("@")[0],admin:d.uloga==="admin"};dlSve();
  db.doc("ghSifarnici/glavni").onSnapshot(s=>{SIFX=s.exists?s.data():{};dlSve();if(!ED)render()},()=>{});
  db.collection("ghStada").onSnapshot(s=>{STADA=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>String(a.naziv).localeCompare(String(b.naziv),"sr"));if(!STADA.some(x=>x.id===SID))izborStada(STADA[0]?STADA[0].id:"");else if(!unsub.length)izborStada(SID);else if(!ED)render()},e=>toast("Stada nisu učitana ("+(e.code||e.message)+")"))});
-</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797536874"></script><script src="../zajednicko/gl-trazi.js?v=1797536874"></script><script src="../zajednicko/gl-osvezi.js?v=1797536874"></script></body></html>
+</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797537066"></script><script src="../zajednicko/gl-trazi.js?v=1797537066"></script><script src="../zajednicko/gl-osvezi.js?v=1797537066"></script></body></html>
