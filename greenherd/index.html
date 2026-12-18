@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797612811"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797612909"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab · GreenHerd</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d0d0d">
 <style>
@@ -120,7 +120,7 @@ input.auto{background:#fff6c8!important}.rleg{font-size:.76rem;color:#333;margin
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="sifre.js?v=1797612811"></script>
+<script src="sifre.js?v=1797612909"></script>
 <script>
 /* GREENHERD (17.12.2026) – program za upravljanje stadom, Greenlab-ov model: grla, događaji, šifarnici, pokazatelji.
    Poseban program: svoje tabele, ne dira Green Customer ni GreenVet.
@@ -391,7 +391,9 @@ function polja(def,P,pref){return def.f.map(([k,n,t,s,ob])=>{const id=pref+k,v=P
  if(t==="d")return`<label>${lab}<select class="u" id="${id}"><option value="">ne</option><option value="da"${v==="da"?" selected":""}>da</option></select></label>`;
  return`<label>${lab}<input class="u" id="${id}" ${t==="n"?'inputmode="decimal"':t==="dt"?'type="date"':""} value="${esc(t==="n"?zr(v):v)}"></label>`}).join("")}
 function pokupi(def,pref){const p={};for(const[k,,t]of def.f){let v=gv(pref+k);if(v==="")continue;if(t==="n"){const x=num(v);if(x==null)continue;v=x}p[k]=v}return p}
-function dlSve(){$("#dls").innerHTML=Object.keys(ST_SIF0).map(k=>`<datalist id="dl_${k}">${(k==="bikovi"?[...new Set([...BIK.filter(jeBik).map(b=>b.naziv).filter(Boolean),...SIF(k)])]:SIF(k)).map(x=>{const B=k==="bikovi"&&bk(x),l=B?[B.naab?naabN(B.naab):"",stek(B.naziv)].filter(Boolean).join(" · "):"";return`<option value="${esc(x)}"${l?` label="${esc(l)}"`:""}>`}).join("")}</datalist>`).join("")}
+/* 18.12.2026: šifarnik + ono što već postoji u bazi (bikovi iz Baze bikova, grupe iz grla) */
+function SIFSVE(k){if(k==="bikovi")return[...new Set([...BIK.filter(jeBik).map(b=>b.naziv).filter(Boolean),...SIF(k)])];if(k==="grupe")return[...new Set([...SIF(k),...G.map(g=>g.grupa).filter(Boolean)])].sort((a,b)=>String(a).localeCompare(String(b),"sr",{numeric:true}));return SIF(k)}
+function dlSve(){$("#dls").innerHTML=Object.keys(ST_SIF0).map(k=>`<datalist id="dl_${k}">${SIFSVE(k).map(x=>{const B=k==="bikovi"&&bk(x),l=B?[B.naab?naabN(B.naab):"",stek(B.naziv)].filter(Boolean).join(" · "):"";return`<option value="${esc(x)}"${l?` label="${esc(l)}"`:""}>`}).join("")}</datalist>`).join("")}
 function upis(){const def=evd(UP.vrsta);return`<div class="card"><div class="bar"><h2>Upis događaja</h2><span class="zn">jedno grlo ili više njih odjednom (grupni upis – npr. vakcinacija cele grupe)</span></div>
  <div class="g" style="margin-top:10px"><label class="s2">Događaj *<select class="u" id="uV">${EV.filter(e=>e.k!=="pocetno").map(e=>`<option value="${e.k}"${e.k===UP.vrsta?" selected":""}>${e.i} ${esc(e.n)}</option>`).join("")}</select></label><label>Datum *<input class="u" type="date" id="uD" value="${esc(UP.datum||danas())}" max="${danas()}"></label><label>Izvršio (veterinar / osemenitelj)<input class="u" id="uI" value="${esc(UP.izvrsio||"")}"></label></div>
  <div class="sek">${def.i} ${esc(def.n)}</div><div class="g">${polja(def,UP.p||{},"uf_")}<label class="s4">Komentar<input class="u" id="uK" value="${esc(UP.komentar||"")}"></label></div>
@@ -580,7 +582,7 @@ function planXUvoz(){const inp=document.createElement("input");inp.type="file";i
 
 /* ---------- šifarnici i parametri ---------- */
 function sifarnici(){return`<div class="card"><h2 style="margin:0 0 4px">Šifarnici</h2><p class="zn" style="margin:0">Spiskovi koji se nude pri upisu. Pri upisu može i vrednost van spiska. ${ME.admin?"Menja administrator: klik na spisak.":""}</p></div>
- <div class="card"><table><thead><tr><th>Spisak</th><th>Broj</th><th>Vrednosti</th>${ME.admin?"<th></th>":""}</tr></thead><tbody>${Object.keys(ST_SIF0).map(k=>`<tr ${ME.admin?`data-act="sifed" data-k="${k}" style="cursor:pointer"`:""}><td><b>${esc(SIFN(k))}</b>${SIFX[k]?' <span class="pill p">izmenjeno</span>':""}</td><td>${SIF(k).length}</td><td class="wr">${esc(SIF(k).slice(0,14).join(", "))}${SIF(k).length>14?" …":""}</td>${ME.admin?`<td><button class="btn sm" data-act="sifed" data-k="${k}">+ Dodaj / izmeni</button></td>`:""}</tr>`).join("")}</tbody></table></div>`}
+ <div class="card"><table><thead><tr><th>Spisak</th><th>Broj</th><th>Vrednosti</th>${ME.admin?"<th></th>":""}</tr></thead><tbody>${Object.keys(ST_SIF0).map(k=>`<tr ${ME.admin?`data-act="sifed" data-k="${k}" style="cursor:pointer"`:""}><td><b>${esc(SIFN(k))}</b>${SIFX[k]?' <span class="pill p">izmenjeno</span>':""}</td><td>${SIFSVE(k).length}</td><td class="wr">${esc(SIFSVE(k).slice(0,14).join(", "))}${SIFSVE(k).length>14?" …":""}${k==="bikovi"?"<br><span class=\"zn\">Nude se svi bikovi iz Baze bikova; ovde se dodaju samo bikovi kojih tamo nema.</span>":k==="grupe"?"<br><span class=\"zn\">Uz spisak se nude i grupe koje već postoje kod grla izabranog stada.</span>":""}</td>${ME.admin?`<td><button class="btn sm" data-act="sifed" data-k="${k}">+ Dodaj / izmeni</button></td>`:""}</tr>`).join("")}</tbody></table></div>`}
 function sifForma(k){ED={t:"sif",k,L:[...SIF(k)]};sifCrtaj()}
 function sifCrtaj(){const e=ED,L=e.L;dlg(esc(SIFN(e.k)),`<div class="bar"><input class="u" id="sfN" placeholder="Nova vrednost – upišite i pritisnite Enter" style="flex:1;min-width:220px"><button class="btn pri" data-act="sifdod">+ Dodaj</button></div>
  <p class="zn" style="margin:8px 0">${L.length} vrednosti. ✕ uklanja vrednost iz spiska – već upisani događaji se ne menjaju. Izmene važe posle „Snimi“.</p>
@@ -728,7 +730,7 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(ED)zat();e
 function izborStada(id){SID=id;if(ME.gl){ME.ro=!ME.upis.includes(id);document.body.classList.toggle("ro",ME.ro)}localStorage.setItem("ghStado",id);KG=null;G=[];D=[];EVG={};PLAN={};PROC={};PSES=[];unsub.forEach(f=>f());unsub=[];if(!id){render();return}const er=e=>toast("Podaci nisu učitani ("+(e.code||e.message)+")");
  unsub.push(db.collection("ghProcene").where("stadoId","==",id).onSnapshot(s=>{PROC={};PSES=s.docs.map(x=>({id:x.id,...x.data()}));s.docs.forEach(x=>{const d=x.data();(d.grla||[]).forEach(g=>{if(g.grloId)(PROC[g.grloId]=PROC[g.grloId]||[]).push({datum:d.datum,vrsta:d.vrsta,ocenjivac:d.ocenjivac,g})})});if(!ED)render()},er));
  unsub.push(db.collection("ghPlan").where("stadoId","==",id).onSnapshot(s=>{PLAN={};s.docs.forEach(x=>{const d=x.data();PLAN[d.grloId]={id:x.id,...d}});if(!ED)render()},er));
- unsub.push(db.collection("ghGrla").where("stadoId","==",id).onSnapshot(s=>{G=s.docs.map(x=>({id:x.id,...x.data()}));if(!ED)render()},er));
+ unsub.push(db.collection("ghGrla").where("stadoId","==",id).onSnapshot(s=>{G=s.docs.map(x=>({id:x.id,...x.data()}));dlSve();if(!ED)render()},er));
  unsub.push(db.collection("ghDogadjaji").where("stadoId","==",id).onSnapshot(s=>{D=s.docs.map(x=>({id:x.id,...x.data()}));EVG={};D.slice().sort((a,b)=>String(a.datum).localeCompare(String(b.datum))||String(a.kreirano).localeCompare(String(b.kreirano))).forEach(e=>(EVG[e.grloId]=EVG[e.grloId]||[]).push(e));if(!ED)render();else if(ED.t==="kp")kPod(ED.v)},er));render()}
 /* prijava u GreenHerd (17.12.2026): sopstvena strana za prijavu – mejl i šifra (za administratora, nalog za pregled i buduće kupce) */
 function prijavaHtml(){return`<div class="card" style="max-width:420px;margin:40px auto;padding:28px 26px">
@@ -763,4 +765,4 @@ auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;prijava();return}
  if(gl){const M={},ids=(Array.isArray(d.stada)?d.stada:[]).map(String);if(!ids.length){$("#main").innerHTML='<div class="card"><b>Nalogu nije dodeljeno nijedno stado.</b></div>';return}
   ids.forEach(id=>db.doc("ghStada/"+id).onSnapshot(x=>{if(x.exists)M[id]={id,...x.data()};else delete M[id];stGot(Object.values(M))},stErr))}
  else db.collection("ghStada").onSnapshot(s=>stGot(s.docs.map(x=>({id:x.id,...x.data()}))),stErr)});
-</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797612811"></script><script src="../zajednicko/gl-trazi.js?v=1797612811"></script><script src="../zajednicko/gl-osvezi.js?v=1797612811"></script></body></html>
+</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797612909"></script><script src="../zajednicko/gl-trazi.js?v=1797612909"></script><script src="../zajednicko/gl-osvezi.js?v=1797612909"></script></body></html>
