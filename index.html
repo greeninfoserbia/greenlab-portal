@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797544044"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797605173"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab App</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#111111"><link rel="apple-touch-icon" href="porudzbenica/ikona-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -128,7 +128,7 @@ auth.onAuthStateChanged(async u=>{if(!u){$("#glClaude").hidden=true;$("#gleS").h
  if(!d){T.innerHTML='<div class="empty"><b>Nemate pristup modulima.</b><br>Javite administratoru da vas doda na spisak.</div>';return}
  if(d.uloga==="gledalac"){location.href="greenherd/";return}/* nalog za pregled GreenHerd-a (17.12.2026) */
  const admin=d.uloga==="admin";const dozv=Array.isArray(d.moduli)?d.moduli:null;
- const vid=MODULI.filter(m=>m.zaMarkice?(admin||(Array.isArray(d.kartice)&&d.kartice.includes("markice"))||(dozv&&dozv.includes("markice"))):(!m.samoAdmin||admin)&&(admin||(dozv&&dozv.includes(m.id))||m.uskoro/* 17.12.2026: bez odobrenog modula – nema pristupa */));vid.forEach(m=>T.append(tile(m)));if(admin){if(!/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent))$("#glClaude").hidden=false;linkovi();koVidi();if(window.GLP){$("#glpS").hidden=false;GLP.uzivo($("#glpU"))}if(window.GLEks){$("#gleS").hidden=false;GLEks.postavi($("#gleS"))}}else{$("#lnk").hidden=true;$("#kv").hidden=true}});
+ const vid=MODULI.filter(m=>m.zaMarkice?(admin||(Array.isArray(d.kartice)&&d.kartice.includes("markice"))||(dozv&&dozv.includes("markice"))):(!m.samoAdmin||admin||(m.id==="greenherd"&&dozv&&dozv.includes("greenherd"))/* 18.12.2026: GreenHerd i za zaposlenog sa odobrenim modulom */)&&(admin||(dozv&&dozv.includes(m.id))||m.uskoro/* 17.12.2026: bez odobrenog modula – nema pristupa */));vid.forEach(m=>T.append(tile(m)));if(admin){if(!/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent))$("#glClaude").hidden=false;linkovi();koVidi();if(window.GLP){$("#glpS").hidden=false;GLP.uzivo($("#glpU"))}if(window.GLEks){$("#gleS").hidden=false;GLEks.postavi($("#gleS"))}}else{$("#lnk").hidden=true;$("#kv").hidden=true}});
 /* 🔗 Važni linkovi – samo administrator (8.12.2026) */
 const APP="https://greeninfoserbia.github.io/greenlab-portal/",FB="https://console.firebase.google.com/project/greenlab-porudzbenica/";
 const LINKOVI=[["Aplikacije"],
@@ -213,4 +213,4 @@ async function koVidi(){const L=$("#kvL");L.innerHTML='<p style="color:var(--mut
    if(!mod.length){const w=document.createElement("span");w.style.color="var(--red)";w.textContent=" – nema pristup nijednom modulu";mo.append(w)}}
   const kt=document.createElement("div");kt.style.cssText="font-size:.78rem;color:var(--mut);margin:6px 0 2px";kt.textContent="Kartice u Kretanju robe / Markicama:";
   h.append(b,sm,st,ok,vr);box.append(h,mo,kt,ch);L.append(box);crtajM();crtaj()})}
-</script><script src="zajednicko/gl-eksterni.js?v=1797544044"></script><script src="zajednicko/gl-prisustvo.js?v=1797544044"></script><script src="zajednicko/gl-osvezi.js?v=1797544044"></script></body></html>
+</script><script src="zajednicko/gl-eksterni.js?v=1797605173"></script><script src="zajednicko/gl-prisustvo.js?v=1797605173"></script><script src="zajednicko/gl-osvezi.js?v=1797605173"></script></body></html>
