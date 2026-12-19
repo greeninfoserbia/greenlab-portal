@@ -119,8 +119,8 @@ function gxOsobine(L,K,R){const KR=gxKrit(),G=[...new Set(KR.k.map(c=>c.g))];if(
  const C=KR.k.filter(c=>c.g===GXKG).map(c=>{const h=gxKkol(K,c);if(!h)return{c};const x=L.map(r=>gxBr((r.v||{})[h])).filter(v=>v!=null).sort((a,b)=>c.d==="-"?a-b:b-a),n=x.length;if(!n)return{c};
   const q=Math.max(1,Math.round(n*0.25)),v1=V1.map(r=>gxBr((r.v||{})[h])).filter(v=>v!=null);return{c,n,q,n1:v1.length,B:[av(x),av(x.slice(0,q)),av(v1)]}});
  const BOJ=[["#8fd3f4","#3a8fd9"],["#ff8a65","#e53935"],["#9ccc65","#2e7d32"]],NAZ=["sve (prosek farme)","25% najboljih","1. VO grupa"];
- const bw=46,ig=4,gw=3*bw+2*ig,gap=34,W=Math.max(360,C.length*(gw+gap)+gap),H=270,pt=26,pb=52,KR3=["Sve","25% najb.","1. VO"],mOf=o=>Math.max(...o.c.p.map(Math.abs),...o.B.filter(v=>v!=null).map(Math.abs))||1,Q=C.flatMap(o=>o.B?o.B.filter(v=>v!=null).map(v=>v/mOf(o)):[]),fp=Math.max(0,...Q),fn=Math.max(0,...Q.map(q=>-q)),A=H-pt-pb-(fn>0?16:0),u=A/((fp+fn)||1),
-  y0=pt+fp*u,gore=fp*u,dole=fn*u;
+ const bw=46,ig=4,gw=3*bw+2*ig,gap=34,W=Math.max(360,C.length*(gw+gap)+gap),H=270,pt=26,pb=52,KR3=["Sve","25% najb.","1. VO"],mOf=o=>Math.max(...o.c.p.map(Math.abs),...o.B.filter(v=>v!=null).map(Math.abs))||1,Q=C.flatMap(o=>o.B?o.B.filter(v=>v!=null).map(v=>v/mOf(o)):[]),fp=Math.max(0,...Q),fn=Math.max(0,...Q.map(q=>-q)),A=H-pt-pb-16,gore=A*0.78,dole=A*0.22,u=Math.min(fp?gore/fp:1e9,fn?dole/fn:1e9),
+  y0=pt+gore;/* linija nule uvek na istom mestu (Vladimir) */
  const svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;max-width:none"><defs>${BOJ.map((c,j)=>`<linearGradient id="gxg${j}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`).join("")}</defs><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#777"/>
  ${C.map((o,i)=>{const x0=gap+i*(gw+gap),lab=`<text x="${x0+gw/2}" y="${H-8}" text-anchor="middle" font-size="13" font-weight="700">${esc(o.c.s)}</text>`;if(!o.B)return`<text x="${x0+gw/2}" y="${y0-8}" text-anchor="middle" font-size="10" fill="#999">nema kolone</text>`+lab;
   const m=mOf(o);
