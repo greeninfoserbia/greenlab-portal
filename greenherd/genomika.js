@@ -25,8 +25,9 @@ function gxSegS(h){const u=gxU(h).replace(/ \(\d+\)$/,"");if(/^(FARM|FARMA|HERD|
  if(/^DIGITAL /.test(u))return"lin";if(/^(HCD|HH\d|GART|SDE2)[^ ]*_GV$|^HH5 \*_GV$/.test(u))return"hap";if(/^(BCN|KCN|BLG|DGAT)/.test(u))return"prot";
  if(/_GV$|^POLLED$|^RED FACTOR/.test(u))return"mane";if(/^(HH[0-9BCDMPR]|HMW|HRR|AH[12C]$|BH[12DMPW]$|HBR|HCD|HDR|JH[12P]|JNS)/.test(u))return"hap";return"ost"}
 /* nosilac mane: tekst „Carrier“, HCD = CD, kodovi nosilaca BLAD/Brachyspina/Citrulinemija/CVM/DUMPS */
-function gxNos(r){const N=[];for(const [h,v] of Object.entries(r.v||{})){const s=gxSegS(h);if(s!=="mane"&&s!=="hap")continue;const u=gxU(h),x=String(v).trim().toUpperCase();
-  if(x==="CARRIER"||(/^HCD/.test(u)&&x==="CD")||(/^BLAD/.test(u)&&x==="BL")||(/^BRACHY/.test(u)&&x==="BY")||(/^CITRUL/.test(u)&&x==="CN")||(/^CVM/.test(u)&&x==="CV")||(/^DUMPS/.test(u)&&x==="DP"))N.push(h.replace(/_GV$/i,"").replace(/^GART\//i,"").replace(/ \*$/,"").trim())}return N}
+function gxNosK(h,v){const u=gxU(h),x=String(v??"").trim().toUpperCase();return x==="CARRIER"||(/^HCD/.test(u)&&x==="CD")||(/^BLAD/.test(u)&&x==="BL")||(/^BRACHY/.test(u)&&x==="BY")||(/^CITRUL/.test(u)&&x==="CN")||(/^CVM/.test(u)&&x==="CV")||(/^DUMPS/.test(u)&&x==="DP")}
+function gxNos(r){const N=[];for(const [h,v] of Object.entries(r.v||{})){const s=gxSegS(h);if(s!=="mane"&&s!=="hap")continue;
+  if(gxNosK(h,v))N.push(h.replace(/_GV$/i,"").replace(/^GART\//i,"").replace(/ \*$/,"").trim())}return N}
 const gxRs=reg=>{const m=String(reg||"").toUpperCase().replace(/\s/g,"").match(/^[A-Z]{2}([A-Z]{3})0*(\d+)$/);return m?{dr:m[1],cif:m[2]}:null};
 function gxNadjiGrlo(L,r){const k=gxRs(r.regId);if(k){const g=L.find(g=>[g.markica,g.idBroj,g.ib].some(x=>{const n=norm(x);return n&&n.length>=8&&n.endsWith(k.cif)}));if(g)return g}
  return r.ib?L.find(g=>norm(g.ib)===norm(r.ib))||null:null}
@@ -139,6 +140,17 @@ function gxOsobine(L,K,R,seg){
  const o0=C[0],kv=(j,t)=>`<span style="white-space:nowrap"><b style="color:${BOJ[j][1]}">■</b> ${NAZ[j]}: <b>${t}</b></span>`,ima1=C.some(o=>o.B.length===3);
  return`<div class="card gxgr"><div style="overflow-x:auto;overflow-y:hidden;height:288px">${svg}</div>
  <div style="display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.88rem;margin-top:4px">${kv(0,o0.n+" testiranih grla")}${kv(1,o0.q+" grla")}${ima1?kv(2,V1.length+" grla"):""}</div></div>`}
+/* grafikon genetskih anomalija (Vladimir 19.12.2026): stubić na nuli; ako ima nosilaca – crveni stubić i broj nosilaca */
+function gxMane(L,seg){const C=seg.map(h=>{const N=L.filter(r=>gxNosK(h,(r.v||{})[h]));return{h,s:h.replace(/_GV$/i,"").replace(/ \*$/,"").trim(),n:N.length,ko:N.map(r=>r.ib||r.regId)}});
+ const bw=46,gap=30,W=Math.max(360,C.length*(bw+gap)+gap),H=270,pt=26,pb=52,A=H-pt-pb-16,y0=pt+A*0.78,mx=Math.max(1,...C.map(o=>o.n));
+ const svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;max-width:none"><defs><linearGradient id="gxgm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a65"/><stop offset="1" stop-color="#e53935"/></linearGradient></defs><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#777"/>
+ ${C.map((o,i)=>{const x=gap+i*(bw+gap),hh=o.n?Math.max(8,o.n/mx*A*0.7):3,yt=y0-hh;
+  return(o.n?`<rect x="${x}" y="${yt}" width="${bw}" height="${hh}" fill="url(#gxgm)" rx="4"><title>${esc(o.h)}: ${o.n} ${o.n===1?"nosilac":"nosioca"} – ${esc(o.ko.join(", "))}</title></rect><text x="${x+bw/2}" y="${yt-5}" text-anchor="middle" font-size="11" font-weight="700" fill="#c62828">${o.n}</text><text x="${x+bw/2}" y="${H-32}" text-anchor="middle" font-size="10" font-weight="700" fill="#c62828">${o.n===1?"nosilac":"nosioca"}</text>`
+   :`<rect x="${x}" y="${y0-3}" width="${bw}" height="3" fill="#bbb" rx="1"><title>${esc(o.h)}: nema nosilaca</title></rect><text x="${x+bw/2}" y="${y0-8}" text-anchor="middle" font-size="10" fill="#888">0</text>`)
+  +`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="${o.s.length>9?9:11}" font-weight="700"><title>${esc(o.h)}</title>${esc(o.s)}</text>`}).join("")}</svg>`;
+ const uk=L.filter(r=>seg.some(h=>gxNosK(h,(r.v||{})[h]))).length;
+ return`<div class="card gxgr"><div style="overflow-x:auto;overflow-y:hidden;height:288px">${svg}</div>
+ <div style="display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.88rem;margin-top:4px"><span><b>${L.length}</b> testiranih grla</span><span><b style="color:#e53935">■</b> ${GXSEG==="hap"?"nosilaca haplotipa":"nosilaca anomalije"}: <b>${uk}</b> ${uk===1?"grlo":"grla"}</span></div></div>`}
 /* ekonomski indeksi po važnosti (Vladimir): NM$, FM$, TPI, HHP$, DWP$, pa ostalo */
 const GX_EKO_RED=[/^(NET MERIT|NM\$)$/,/^(FLUID MERIT|FM\$)$/,/^(TPI|GTPI)$/,/^(HHP\$|HERD HEALTH PROFIT.*|HEALTHY HERD PROFIT.*)$/,/^(DWP\$|DWPI\$|DAIRY WELLNESS PROFIT.*)$/];
 function genomika(){const st=STADA.find(s=>s.id===SID)||{},L=gxNajnoviji(),mozeUvoz=ME.admin||ME.tim;
@@ -150,7 +162,7 @@ function genomika(){const st=STADA.find(s=>s.id===SID)||{},L=gxNajnoviji(),mozeU
  if(GXPOG==="krit")return h+gxKriterijumi();
  if(!L.length)return h+`<div class="card"><p style="margin:0">Za ovo stado još nema genomskih rezultata.</p></div>`;
  const nos=L.filter(r=>gxNos(r).length).length;
- h+=gxOsobine(L,kolone,R,seg);
+ h+=GXSEG==="mane"||GXSEG==="hap"?gxMane(L,seg):gxOsobine(L,kolone,R,seg);
  const kol=[["ib","Broj"],["reg","REG ID"],["dr","Rođena"],["otac","Otac"],["grlo","U stadu"],["rang","Rang"],["gr","VO gr."],["nos","Nosilac"]].concat(seg.map(x=>["v:"+x,x]));
  const val=(r,k)=>{const q=R[r.id]||{};if(k==="ib")return r.ib;if(k==="reg")return r.regId;if(k==="dr")return r.datumRodj;if(k==="otac")return r.otac;if(k==="grlo")return r.grloId?"da":"";if(k==="rang")return q.rang??null;if(k==="gr")return q.gr??null;if(k==="nos")return gxNos(r).join(", ");return(r.v||{})[k.slice(2)]};
  let S=L.slice();const sk=GXSORT.k||"rang",sd=GXSORT.k?GXSORT.d:1;S.sort((a,b)=>{const x=val(a,sk),y=val(b,sk),nx=gxBr(x),ny=gxBr(y);if(nx!=null&&ny!=null)return(nx-ny)*sd;if(x==null||x==="")return 1;if(y==null||y==="")return-1;return String(x).localeCompare(String(y),"sr",{numeric:true})*sd});
