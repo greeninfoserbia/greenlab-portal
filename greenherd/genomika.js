@@ -17,7 +17,7 @@ const GX_L={
  robot:["RCI","MILKING SPEED","EMS","BT","MILKING TEMPERAMENT SCORE"],
  doi:["DOI","OOC","VEI","VEA"]};
 /* kolone bez boje u tabeli ST Genetics (Vladimir označio grupe bojama, 19.12.2026) idu u „Ostalo“; za nosioce mana gledaju se i one */
-const GX_BEZ=new Set(["MGS REG ID","MGS NAAB","MGS NAME","AY BBR","BS BBR","GU BBR","HO BBR","JE BBR","DEAD/SOLD","DEAD/SOLD DATE","CI RANK","CI VALUE","JPI","EFH REL","EFC REL","AH1_GV","AH2_GV","ARACHNOMELIA BS_GV","ARACHNOMELIA SM_GV","BH2_GV","POLLED","RED FACTOR_GV","SDM_GV","SLICK_GV","SMA_GV","WEAVER_GV","STURDY","MATURE WEIGHT"]);
+const GX_BEZ=new Set(["KCN AE_GV","JUI","MGS REG ID","MGS NAAB","MGS NAME","AY BBR","BS BBR","GU BBR","HO BBR","JE BBR","DEAD/SOLD","DEAD/SOLD DATE","CI RANK","CI VALUE","JPI","EFH REL","EFC REL","AH1_GV","AH2_GV","ARACHNOMELIA BS_GV","ARACHNOMELIA SM_GV","BH2_GV","POLLED","RED FACTOR_GV","SDM_GV","SLICK_GV","SMA_GV","WEAVER_GV","STURDY","MATURE WEIGHT"]);
 function gxSeg(h){const u=gxU(h).replace(/ \(\d+\)$/,""),s=gxSegS(h);if(GX_BEZ.has(u)||/^DIGITAL /.test(u)||(s==="hap"&&!/_GV$/.test(u)))return"ost";return s}
 function gxSegS(h){const u=gxU(h).replace(/ \(\d+\)$/,"");if(/^(FARM|FARMA|HERD|STADO|OWNER|VLASNIK|KUPAC|KLIJENT)/.test(u))return"zivot";
  for(const k of ["zivot","eko","proiz","plod","telj","zdr","lin","robot","doi"])if(GX_L[k].includes(u))return k;
