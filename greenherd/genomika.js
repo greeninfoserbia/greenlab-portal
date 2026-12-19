@@ -107,17 +107,22 @@ function gxVrh(st,L,R,K,mozeUvoz){const gr=k=>Object.values(R).filter(x=>x.gr===
 /* visina stubića: položaj vrednosti u odnosu na granice kriterijuma (Radna 25, Perspektivna 50, Nukleus 75 od 100) */
 function gxKvis(c,v){const [a,b,x]=c.p,s=c.d==="+"?1:-1,t=[x-(b-x||1),x,b,a,a+(a-b||1)].map(q=>q*s),y=[4,25,50,75,100],w=v*s;if(w<=t[0])return 4;if(w>=t[4])return 100;
  for(let i=0;i<4;i++)if(w<=t[i+1]){const d=t[i+1]-t[i]||1;return y[i]+(w-t[i])/d*(y[i+1]-y[i])}return 100}
-function gxOsobine(L,K){const KR=gxKrit(),G=[...new Set(KR.k.map(c=>c.g))];if(!G.includes(GXKG))GXKG=G[0];
- const C=KR.k.filter(c=>c.g===GXKG).map(c=>{const h=gxKkol(K,c),S=h?gxStat(L,h):null;return{c,h,S,z:S?gxKrazred(c,S.pr):null}});
- const bw=64,gap=26,W=Math.max(360,C.length*(bw+gap)+gap),H=250,pt=26,pb=44,neg=C.some(o=>o.S&&o.S.pr<0),poz=C.some(o=>o.S&&o.S.pr>0),
+function gxOsobine(L,K,R){const KR=gxKrit(),G=[...new Set(KR.k.map(c=>c.g))];if(!G.includes(GXKG))GXKG=G[0];
+ /* po osobini tri stubića: prosek farme (sivo), 25% najboljih, 1. VO grupa. Kod BT, EMS i SCS najbolje su najmanje vrednosti. */
+ const V1=L.filter(r=>(R[r.id]||{}).gr===1),av=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
+ const C=KR.k.filter(c=>c.g===GXKG).map(c=>{const h=gxKkol(K,c);if(!h)return{c};const x=L.map(r=>gxBr((r.v||{})[h])).filter(v=>v!=null).sort((a,b)=>c.d==="-"?a-b:b-a),n=x.length;if(!n)return{c};
+  const q=Math.max(1,Math.round(n*0.25)),v1=V1.map(r=>gxBr((r.v||{})[h])).filter(v=>v!=null);return{c,n,q,n1:v1.length,B:[av(x),av(x.slice(0,q)),av(v1)]}});
+ const BOJ=["#9a9a9a","#b3001b","#1b1b1b"],NAZ=["prosek farme","25% najboljih","1. VO grupa"];
+ const bw=30,ig=4,gw=3*bw+2*ig,gap=34,W=Math.max(360,C.length*(gw+gap)+gap),H=250,pt=26,pb=34,sve=C.flatMap(o=>(o.B||[]).filter(v=>v!=null)),neg=sve.some(v=>v<0),poz=sve.some(v=>v>0),
   y0=neg&&poz?pt+(H-pt-pb)/2:neg?pt+18:H-pb,gore=y0-pt-16,dole=H-pb-y0-16;
- /* svaka osobina ima svoju meru (TPI i SCS nisu na istoj skali): stubić se meri prema najvećoj granici ili vrednosti te osobine */
- const vis=o=>{const m=Math.max(...o.c.p.map(Math.abs),Math.abs(o.S.pr))||1;return o.S.pr/m};
  const svg=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W*1.25}px;height:auto;display:block"><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#777"/>
- ${C.map((o,i)=>{const x=gap+i*(bw+gap),lab=`<text x="${x+bw/2}" y="${H-24}" text-anchor="middle" font-size="13" font-weight="700">${esc(o.c.s)}</text>`;if(!o.S)return`<text x="${x+bw/2}" y="${y0-8}" text-anchor="middle" font-size="10" fill="#999">nema kolone</text>`+lab;
-  const q=vis(o),hh=Math.max(2,Math.abs(q)*(q>=0?gore:dole)),yt=q>=0?y0-hh:y0;return`<rect x="${x}" y="${yt}" width="${bw}" height="${hh}" fill="${GX_KB[o.z]}" rx="2"><title>${esc(o.c.s)}: prosek farme ${gxFm(o.S.pr)} (${GX_KNAZ[o.z]})</title></rect><text x="${x+bw/2}" y="${q>=0?yt-6:yt+hh+14}" text-anchor="middle" font-size="12" font-weight="700">${gxFm(o.S.pr)}</text>${lab}<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="10" fill="#666">${GX_KNAZ[o.z]}</text>`}).join("")}</svg>`;
+ ${C.map((o,i)=>{const x0=gap+i*(gw+gap),lab=`<text x="${x0+gw/2}" y="${H-10}" text-anchor="middle" font-size="13" font-weight="700">${esc(o.c.s)}</text>`;if(!o.B)return`<text x="${x0+gw/2}" y="${y0-8}" text-anchor="middle" font-size="10" fill="#999">nema kolone</text>`+lab;
+  const m=Math.max(...o.c.p.map(Math.abs),...o.B.filter(v=>v!=null).map(Math.abs))||1;
+  return o.B.map((v,j)=>{if(v==null)return"";const x=x0+j*(bw+ig),qv=v/m,hh=Math.max(2,Math.abs(qv)*(qv>=0?gore:dole)),yt=qv>=0?y0-hh:y0;
+   return`<rect x="${x}" y="${yt}" width="${bw}" height="${hh}" fill="${BOJ[j]}" rx="2"><title>${esc(o.c.s)} – ${NAZ[j]}: ${gxFm(v)}</title></rect><text x="${x+bw/2}" y="${qv>=0?yt-5:yt+hh+12}" text-anchor="middle" font-size="10.5" font-weight="700">${gxFm(v)}</text>`}).join("")+lab}).join("")}</svg>`;
+ const o0=C.find(o=>o.n)||{},kv=(j,t)=>`<span style="white-space:nowrap"><b style="color:${BOJ[j]}">■</b> ${NAZ[j]}: <b>${t}</b></span>`;
  return`<div class="card"><div class="bar" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">${G.map(g=>`<button class="flt" data-act="gxkg" data-g="${esc(g)}" aria-pressed="${GXKG===g}">${esc(g.split(" ").map((w,i)=>/^(DOI|TPI|RCI)$/.test(w)?w:i?w.toLowerCase():w.charAt(0)+w.slice(1).toLowerCase()).join(" "))}</button>`).join("")}</div>${svg}
- <p class="zn" style="margin:6px 0 0">Stubić je prosek farme za osobinu. Boja po kriterijumima VO: <b style="color:${GX_KB[0]}">■ Nukleus</b> <b style="color:${GX_KB[1]}">■ Perspektivna</b> <b style="color:${GX_KB[2]}">■ Radna</b> <b style="color:${GX_KB[3]}">■ Neperspektivna</b>. Vrednosti u minusu idu ispod linije. Svaka osobina ima svoju meru, pa se visine različitih osobina ne porede međusobno – boja kaže u kojoj je grupi.</p></div>`}
+ <div style="display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.88rem;margin-top:4px">${kv(0,(o0.n||L.length)+" testiranih grla")}${kv(1,(o0.q||0)+" grla")}${kv(2,(o0.n1??V1.length)+" grla")}</div></div>`}
 function genomika(){const st=STADA.find(s=>s.id===SID)||{},L=gxNajnoviji(),mozeUvoz=ME.admin||ME.tim;
  const kolone=[];const vid=new Set();L.forEach(r=>Object.keys(r.v||{}).forEach(h=>{if(!vid.has(h)){vid.add(h);kolone.push(h)}}));
  const rangKol=kolone.filter(h=>["eko","proiz","zdr","plod","robot","doi"].includes(gxSeg(h))&&L.some(r=>gxBr(r.v[h])!=null));if(rangKol.length&&!rangKol.includes(GXRANG))GXRANG=rangKol.includes("NET MERIT")?"NET MERIT":rangKol[0];
@@ -126,7 +131,7 @@ function genomika(){const st=STADA.find(s=>s.id===SID)||{},L=gxNajnoviji(),mozeU
  if(GXPOG==="krit")return h+gxKriterijumi();
  if(!L.length)return h+`<div class="card"><p style="margin:0">Za ovo stado još nema genomskih rezultata.</p></div>`;
  const nos=L.filter(r=>gxNos(r).length).length;
- h+=gxOsobine(L,kolone)+`<div class="card"><p class="zn" style="margin:0"><b>${nos}</b> ${nos===1?"grlo je nosilac":"grla su nosioci"} nasledne mane ili haplotipa (kolona „Nosilac“). Rang po koloni <select class="u" data-gx="rang" style="width:auto">${rangKol.map(k=>`<option${k===GXRANG?" selected":""}>${esc(k)}</option>`).join("")}</select> – privremeno, dok ne unesemo naš indeks. VO grupe su trećine po rangu; elita je 20% najboljih iz 1. VO grupe.</p></div>`;
+ h+=gxOsobine(L,kolone,R)+`<div class="card"><p class="zn" style="margin:0"><b>${nos}</b> ${nos===1?"grlo je nosilac":"grla su nosioci"} nasledne mane ili haplotipa (kolona „Nosilac“). Rang po koloni <select class="u" data-gx="rang" style="width:auto">${rangKol.map(k=>`<option${k===GXRANG?" selected":""}>${esc(k)}</option>`).join("")}</select> – privremeno, dok ne unesemo naš indeks. VO grupe su trećine po rangu; elita je 20% najboljih iz 1. VO grupe.</p></div>`;
  h+=`<div class="card nopr" style="padding:8px 16px"><div class="bar" style="flex-wrap:wrap">${GX_SEG.filter(([k])=>k==="osn"||kolone.some(x=>gxSeg(x)===k)).map(([k,n])=>`<button class="flt" data-act="gxseg" data-s="${k}" aria-pressed="${GXSEG===k}" style="${GX_BOJA[k]?"border-left:6px solid "+GX_BOJA[k]:""}">${n}</button>`).join("")}</div></div>`;
  const kol=[["ib","Broj"],["reg","REG ID"],["dr","Rođena"],["otac","Otac"],["grlo","U stadu"],["rang","Rang"],["gr","VO gr."],["nos","Nosilac"]].concat(seg.map(x=>["v:"+x,x]));
  const val=(r,k)=>{const q=R[r.id]||{};if(k==="ib")return r.ib;if(k==="reg")return r.regId;if(k==="dr")return r.datumRodj;if(k==="otac")return r.otac;if(k==="grlo")return r.grloId?"da":"";if(k==="rang")return q.rang??null;if(k==="gr")return q.gr??null;if(k==="nos")return gxNos(r).join(", ");return(r.v||{})[k.slice(2)]};
