@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797709396"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="only light">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797709491"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="only light">
 <title>Greenlab · GreenHerd</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d0d0d">
 <style>
@@ -36,6 +36,7 @@ table.izt td{padding:3px 12px;border-bottom:1px solid #e4e0d8;background:none}ta
 @keyframes ghBl{50%{background:#b3001b;color:#fff;border-color:#b3001b}}.blink{animation:ghBl 1.2s ease-in-out infinite}
 .izg{width:100%;max-width:680px;display:block;margin:8px auto 14px;font-family:Georgia,serif}.izgt{font-size:14px;font-weight:700;fill:#1b1b1b}.izga{font-size:11px;fill:#555}.izgv{font-size:10.5px;fill:#222;font-weight:700}
 @media print{.blink{animation:none}.izg{page-break-inside:avoid}}
+table.izist{width:100%;table-layout:fixed}table.izist th:nth-child(1){width:34%}table.izist th:nth-child(2),table.izist th:nth-child(3){width:9%}.izbr{font-size:.8rem;line-height:1.4}tr.izdobro td:first-child{border-left:4px solid #2e7d32}tr.izlose td:first-child{border-left:4px solid #b3001b}
 .izpot{display:flex;justify-content:space-between;margin:30px 0 10px;font-style:italic}.izizv{font-size:.78rem;color:#666;margin-top:14px}
 @media print{.izdok{border:0;box-shadow:none;max-width:none;margin:0;padding:0;font-size:12pt}.izdok h3.izpr{page-break-before:always}}
 @media print{.sek+.kt,.sek+.g,.sek+.pstablo,.sek+table{box-shadow:none;border-color:#999}}
@@ -148,7 +149,7 @@ input.auto{background:#fff6c8!important}.rleg{font-size:.76rem;color:#333;margin
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="sifre.js?v=1797709396"></script>
+<script src="sifre.js?v=1797709491"></script>
 <script>
 /* GREENHERD (17.12.2026) – program za upravljanje stadom, Greenlab-ov model: grla, događaji, šifarnici, pokazatelji.
    Poseban program: svoje tabele, ne dira Green Customer ni GreenVet.
@@ -329,7 +330,7 @@ function pvoDok(P,R,tip){const jedan=tip==="jedan",god=tip==="god";let sn=0;cons
   // 5 ista grla
   const A=H[H.length-2],B=Z,key=x=>norm(x.idBroj||x.broj),MA=new Map((A.grla||[]).map(x=>[key(x),x]));const os=[],po=[],pg=[],od=[];ZL.forEach(x=>{const a=MA.get(key(x));if(!a)return;const ua=pvoU(a),ub=pvoU(x);if(!ua&&!ub)os.push(x.broj);else if(!ua&&ub)po.push(x.broj);else if(ua&&!ub)pg.push(x.broj);else od.push(x.broj)});
   const isti=os.length+po.length+pg.length+od.length;
-  if(isti){const sp=L=>L.length?` (${esc(L.join(", "))})`:"";h+=`${H3("Kako su se promenile iste junice")}<p>Na pregledima ${esc(dmy(A.datum))} i ${esc(dmy(B.datum))} ocenili smo ${isti} ${F(isti,"istu junicu","iste junice","istih junica")}. Od onih koje na prvom pregledu nisu bile spremne, <b>${F(po.length,"popravila se","popravile su se","popravilo se")} ${po.length}</b>${sp(po)}, a <b>${F(os.length,"ispod norme je i dalje ostala","ispod norme su i dalje ostale","ispod norme je i dalje ostalo")} ${os.length}</b>${sp(os)}. ${pg.length?`Kod ${pg.length} ${F(pg.length,"junice","junice","junica")}${sp(pg)} stanje je lošije nego ranije, a u`:"U"} redu oba puta ${F(od.length,"bila je","bile su","bilo je")} ${od.length}.</p>${os.length+pg.length>po.length?"<p>Više junica je ostalo ili palo ispod norme nego što se popravilo. To znači da uzrok zaostajanja nije otklonjen i da sama promena grupe nije dovoljna.</p>":"<p>Popravilo se više junica nego što ih je ostalo ispod norme, što pokazuje da su promene u ishrani i smeštaju dale rezultat.</p>"}${os.length?"<p>Junice koje su na oba pregleda bile ispod norme treba posebno pregledati, i zdravstveno, jer kod njih problem verovatno nije samo u obroku.</p>":""}`}}
+  if(isti){const sp=L=>L.length?` (${esc(L.join(", "))})`:"";h+=`${H3("Kako su se promenile iste junice")}<p>Na pregledima ${esc(dmy(A.datum))} i ${esc(dmy(B.datum))} ocenili smo ${isti} ${F(isti,"istu junicu","iste junice","istih junica")}. U tabeli je kako se ocena svake od njih promenila između ova dva pregleda.</p><table class="izt izist"><thead><tr><th>Promena između dva pregleda</th><th>Broj</th><th>Udeo</th><th>Junice</th></tr></thead><tbody>${[["Popravile su se (bile ispod norme, sada u redu)",po,"izdobro"],["I dalje ispod norme",os,"izlose"],["Pogoršale su se (bile u redu, sada ispod norme)",pg,"izlose"],["U redu oba puta",od,""]].map(([n,L,c])=>`<tr class="${c}"><td><b>${n}</b></td><td>${L.length}</td><td>${pP(L.length,isti)}</td><td class="izbr">${L.length?esc(L.join(", ")):"–"}</td></tr>`).join("")}</tbody></table>${os.length+pg.length>po.length?"<p>Više junica je ostalo ili palo ispod norme nego što se popravilo. To znači da uzrok zaostajanja nije otklonjen i da sama promena grupe nije dovoljna.</p>":"<p>Popravilo se više junica nego što ih je ostalo ispod norme, što pokazuje da su promene u ishrani i smeštaju dale rezultat.</p>"}${os.length?"<p>Junice koje su na oba pregleda bile ispod norme treba posebno pregledati, i zdravstveno, jer kod njih problem verovatno nije samo u obroku.</p>":""}`}}
  // zaključak
  const zb=ZL.filter(x=>!pvoU(x)).length,RZ=pvoRazlozi(ZL),BZ=ZL.filter(x=>!pvoU(x)&&x.grloId),stn=BZ.filter(x=>{const gr=G.find(q=>q.id===x.grloId);return gr&&stanje(gr).st}).length;
  const nz=H.length>=2?6:4;
@@ -903,4 +904,4 @@ auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;prijava();return}
  if(gl){const M={},ids=(Array.isArray(d.stada)?d.stada:[]).map(String);if(!ids.length){$("#main").innerHTML='<div class="card"><b>Nalogu nije dodeljeno nijedno stado.</b></div>';return}
   ids.forEach(id=>db.doc("ghStada/"+id).onSnapshot(x=>{if(x.exists)M[id]={id,...x.data()};else delete M[id];stGot(Object.values(M))},stErr))}
  else db.collection("ghStada").onSnapshot(s=>stGot(s.docs.map(x=>({id:x.id,...x.data()}))),stErr)});
-</script><script src="../brend.js"></script><script src="../zajednicko/gl-trazi.js?v=1797709396"></script><script src="../zajednicko/gl-osvezi.js?v=1797709396"></script></body></html>
+</script><script src="../brend.js"></script><script src="../zajednicko/gl-trazi.js?v=1797709491"></script><script src="../zajednicko/gl-osvezi.js?v=1797709491"></script></body></html>
