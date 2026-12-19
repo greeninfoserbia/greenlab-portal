@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797713007"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="only light">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797713177"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="only light">
 <title>Greenlab · GreenHerd</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d0d0d">
 <style>
@@ -149,7 +149,7 @@ input.auto{background:#fff6c8!important}.rleg{font-size:.76rem;color:#333;margin
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="sifre.js?v=1797713007"></script>
+<script src="sifre.js?v=1797713177"></script>
 <script>
 /* GREENHERD (17.12.2026) – program za upravljanje stadom, Greenlab-ov model: grla, događaji, šifarnici, pokazatelji.
    Poseban program: svoje tabele, ne dira Green Customer ni GreenVet.
@@ -869,9 +869,9 @@ document.addEventListener("change",e=>{if(e.target.id==="stS")izborStada(e.targe
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(ED)zat();else if(KG){KG=null;render()}});
 
 /* ---------- učitavanje: samo izabrano stado ---------- */
-function izborStada(id){SID=id;if(ME.gl){ME.ro=!ME.upis.includes(id);document.body.classList.toggle("ro",ME.ro)}localStorage.setItem("ghStado",id);KG=null;G=[];D=[];EVG={};PLAN={};PROC={};PSES=[];GEN=[];unsub.forEach(f=>f());unsub=[];if(!id){render();return}const er=e=>toast("Podaci nisu učitani ("+(e.code||e.message)+")");
+function izborStada(id){SID=id;if(ME.gl){ME.ro=!ME.upis.includes(id);document.body.classList.toggle("ro",ME.ro)}localStorage.setItem("ghStado",id);KG=null;G=[];D=[];EVG={};PLAN={};PROC={};PSES=[];GXR=[];unsub.forEach(f=>f());unsub=[];if(!id){render();return}const er=e=>toast("Podaci nisu učitani ("+(e.code||e.message)+")");
  unsub.push(db.collection("ghProcene").where("stadoId","==",id).onSnapshot(s=>{PROC={};PSES=s.docs.map(x=>({id:x.id,...x.data()}));try{const I=JSON.parse(localStorage.getItem("ghIzvInit")||"[]");if(!I.includes(id)){pvoVidi(PSES.map(x=>x.id));localStorage.setItem("ghIzvInit",JSON.stringify([...I,id]))}}catch(e){}s.docs.forEach(x=>{const d=x.data();(d.grla||[]).forEach(g=>{if(g.grloId)(PROC[g.grloId]=PROC[g.grloId]||[]).push({datum:d.datum,vrsta:d.vrsta,ocenjivac:d.ocenjivac,g})})});if(!ED)render()},er));
- unsub.push(db.collection("ghGenom").where("stadoId","==",id).onSnapshot(s=>{GEN=s.docs.map(x=>({id:x.id,...x.data()}));if(!ED&&TAB==="gen")render()},er));
+ unsub.push(db.collection("ghGenom").where("stadoId","==",id).onSnapshot(s=>{GXR=s.docs.map(x=>({id:x.id,...x.data()}));if(!ED&&TAB==="gen")render()},er));
  unsub.push(db.collection("ghPlan").where("stadoId","==",id).onSnapshot(s=>{PLAN={};s.docs.forEach(x=>{const d=x.data();PLAN[d.grloId]={id:x.id,...d}});if(!ED)render()},er));
  unsub.push(db.collection("ghGrla").where("stadoId","==",id).onSnapshot(s=>{G=s.docs.map(x=>({id:x.id,...x.data()}));dlSve();if(!ED)render()},er));
  unsub.push(db.collection("ghDogadjaji").where("stadoId","==",id).onSnapshot(s=>{D=s.docs.map(x=>({id:x.id,...x.data()}));EVG={};D.slice().sort((a,b)=>String(a.datum).localeCompare(String(b.datum))||String(a.kreirano).localeCompare(String(b.kreirano))).forEach(e=>(EVG[e.grloId]=EVG[e.grloId]||[]).push(e));if(!ED)render();else if(ED.t==="kp")kPod(ED.v)},er));render()}
@@ -908,4 +908,4 @@ auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;prijava();return}
  if(gl){const M={},ids=(Array.isArray(d.stada)?d.stada:[]).map(String);if(!ids.length){$("#main").innerHTML='<div class="card"><b>Nalogu nije dodeljeno nijedno stado.</b></div>';return}
   ids.forEach(id=>db.doc("ghStada/"+id).onSnapshot(x=>{if(x.exists)M[id]={id,...x.data()};else delete M[id];stGot(Object.values(M))},stErr))}
  else db.collection("ghStada").onSnapshot(s=>stGot(s.docs.map(x=>({id:x.id,...x.data()}))),stErr)});
-</script><script src="../brend.js"></script><script src="../zajednicko/gl-trazi.js?v=1797713007"></script><script src="genomika.js?v=1797713007"></script><script src="../zajednicko/gl-osvezi.js?v=1797713007"></script></body></html>
+</script><script src="../brend.js"></script><script src="../zajednicko/gl-trazi.js?v=1797713177"></script><script src="genomika.js?v=1797713177"></script><script src="../zajednicko/gl-osvezi.js?v=1797713177"></script></body></html>

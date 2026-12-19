@@ -2,7 +2,7 @@
    Rezultati genomskog testiranja (ST Genetics, Excel tabela). Jedna tabela može da ima uzorke sa više farmi:
    kolona sa nazivom farme razvrstava redove po stadima; bez te kolone ide sve u izabrano stado.
    Podaci: ghGenom (jedan dokument po grlu i obračunu), ghGenomUvoz (dnevnik uvezenih tabela). Ništa se ne briše automatski. */
-let GEN=[],GXSEG="osn",GXSORT={k:"",d:-1},GXRANG="NET MERIT",GXUVOZI=null,GXP=null;
+let GXR=[],GXSEG="osn",GXSORT={k:"",d:-1},GXRANG="NET MERIT",GXUVOZI=null,GXP=null;
 const GX_SEG=[["osn","Osnovno"],["zivot","1. Životinja i test"],["eko","2. Ekonomski indeksi"],["proiz","3. Proizvodnja"],["plod","4. Plodnost"],["telj","5. Teljenje"],["zdr","6. Zdravlje"],["lin","7. Linearne osobine"],["prot","8. Proteini mleka"],["mane","9. Nasledne mane"],["hap","10. Haplotipovi"],["robot","11. Robot indeks"],["doi","12. DOI"],["ost","Ostalo"]];
 const GX_BOJA={zivot:"#fff3a6",eko:"#cfe0f5",proiz:"#d7efc4",plod:"#fde4d6",telj:"#d9cfae",zdr:"#e1f1f8",lin:"#f2cfd5",prot:"#ecebe6",mane:"#cfdcc4",hap:"#fde2e2",robot:"#dde9fb",doi:"#dcf3e1",ost:"#f2f2f2"};
 const gxU=h=>String(h||"").toUpperCase().replace(/\s+/g," ").trim();
@@ -29,7 +29,7 @@ function gxNadjiGrlo(L,r){const k=gxRs(r.regId);if(k){const g=L.find(g=>[g.marki
 const gxBr=v=>{const n=typeof v==="number"?v:parseFloat(String(v).replace(",","."));return isNaN(n)?null:n};
 const gxF=v=>v==null||v===""?"":typeof v==="number"?String(Math.round(v*100)/100).replace(".",","):esc(String(v));
 /* najnoviji rezultat po grlu (ako je isto grlo testirano/obračunato više puta) */
-function gxNajnoviji(){const M={};GEN.forEach(r=>{const k=norm(r.regId)||r.id,p=M[k];if(!p||String(r.cdcb||"")+String(r.proof||"")>String(p.cdcb||"")+String(p.proof||""))M[k]=r});return Object.values(M)}
+function gxNajnoviji(){const M={};GXR.forEach(r=>{const k=norm(r.regId)||r.id,p=M[k];if(!p||String(r.cdcb||"")+String(r.proof||"")>String(p.cdcb||"")+String(p.proof||""))M[k]=r});return Object.values(M)}
 function gxRang(L){const S=L.map(r=>({r,x:gxBr((r.v||{})[GXRANG])})).filter(o=>o.x!=null).sort((a,b)=>b.x-a.x),n=S.length,R={};
  const g1=Math.ceil(n/3),g2=Math.ceil(2*n/3),el=Math.max(1,Math.round(g1*0.2));S.forEach((o,i)=>{R[o.r.id]={rang:i+1,gr:i<g1?1:i<g2?2:3,elita:i<g1&&i<el}});return R}
 /* ekonomski indeksi za grafikone (Vladimir 19.12.2026): prosek farme, 25% najboljih, 25% najgorih */
