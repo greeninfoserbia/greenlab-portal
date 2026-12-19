@@ -3,8 +3,8 @@
    kolona sa nazivom farme razvrstava redove po stadima; bez te kolone ide sve u izabrano stado.
    Podaci: ghGenom (jedan dokument po grlu i obračunu), ghGenomUvoz (dnevnik uvezenih tabela). Ništa se ne briše automatski. */
 let GXR=[],GXSEG="eko",GXSORT={k:"",d:-1},GXRANG="NET MERIT",GXUVOZI=null,GXP=null;
-const GX_SEG=[["osn","Osnovno"],["zivot","1. Životinja i test"],["eko","2. Ekonomski indeksi"],["proiz","3. Proizvodnja"],["plod","4. Plodnost"],["telj","5. Teljenje"],["zdr","6. Zdravlje"],["lin","7. Linearne osobine"],["prot","8. Proteini mleka"],["mane","9. Genetske anomalije"],["hap","10. Haplotipovi"],["robot","11. Robot indeks"],["doi","12. DOI"],["ost","Ostalo (bez boje)"]];
-const GX_BOJA={zivot:"#fff3a6",eko:"#cfe0f5",proiz:"#d7efc4",plod:"#fde4d6",telj:"#d9cfae",zdr:"#e1f1f8",lin:"#f2cfd5",prot:"#ecebe6",mane:"#cfdcc4",hap:"#fde2e2",robot:"#dde9fb",doi:"#dcf3e1",ost:"#f2f2f2"};
+const GX_SEG=[["osn","Osnovno"],["zivot","1. Životinja i test"],["eko","2. Ekonomski indeksi"],["proiz","3. Proizvodnja"],["plod","4. Plodnost"],["telj","5. Teljenje"],["zdr","6. Zdravlje"],["lin","7. Linearne osobine"],["komp","7a. Kompozitni indeksi"],["prot","8. Proteini mleka"],["mane","9. Genetske anomalije"],["hap","10. Haplotipovi"],["robot","11. Robot indeks"],["doi","12. DOI"],["ost","Ostalo (bez boje)"]];
+const GX_BOJA={zivot:"#fff3a6",eko:"#cfe0f5",proiz:"#d7efc4",plod:"#fde4d6",telj:"#d9cfae",zdr:"#e1f1f8",lin:"#f2cfd5",komp:"#e8b4bd",prot:"#ecebe6",mane:"#cfdcc4",hap:"#fde2e2",robot:"#dde9fb",doi:"#dcf3e1",ost:"#f2f2f2"};
 const gxU=h=>String(h||"").toUpperCase().replace(/\s+/g," ").trim();
 const GX_L={
  zivot:["REG ID","ID","BDATE","DATA TYPE","BREED","DIM","LACT","RPRO","AGE IN MONTHS","GINB","GEFI","TEST TYPE","CDCB","SIRE REG","SIRE NAAB","SIRE NAME","DAM REG","DAM ID","MGS REG ID","MGS NAAB","MGS NAME","AY BBR","BS BBR","GU BBR","HO BBR","JE BBR","DEAD/SOLD","DEAD/SOLD DATE","PROOF DATE","CI RANK","CI VALUE"],
@@ -13,14 +13,15 @@ const GX_L={
  plod:["DAUGHTER PREGNANCY RATE","HEIFER CONCEPTION RATE","COW CONCEPTION RATE","FERTILITY INDEX"],
  telj:["DAUGHTER CALVING EASE","SIRE CALVING EASE","DAUGHTER STILLBIRTH","SIRE STILLBIRTH","FIRST SERVICE TO CONCEPTION"],
  zdr:["PRODUCTIVE LIFE","EFH REL","EFC REL","HEALTH INDEX","HEIFER LIVABILITY","LIVABILITY","EARLY FIRST CALVING","SOMATIC CELL SCORE","MASTITITS","MASTITIS","METRITIS","DISPLACED ABOMASUM","MILK FEVER","RETAINED PLACENTA","KETOSIS","RESISTANCE TO DIARRHEA","RESISTANCE TO RESPIRATORY DISEASE"],
- lin:["BDE","DFM","FLS","FTA","FTP","FUA","PTAT","RLR","RLS","RPA","RTP","RUH","RUW","STA","STR","TLG","TRW","UCL","UDP","UDC","FLC","HCC"], /* linearna ocena (Vladimir 19.12.2026) */
+ lin:["BDE","DFM","FLS","FTA","FTP","FUA","PTAT","RLR","RLS","RPA","RTP","RUH","RUW","STA","STR","TLG","TRW","UCL","UDP"], /* linearna ocena (Vladimir 19.12.2026) */
+ komp:["UDC","FLC","HCC"], /* kompozitni indeksi (Vladimir 19.12.2026) */
  robot:["RCI","MILKING SPEED","EMS","BT","MILKING TEMPERAMENT SCORE"],
  doi:["DOI","OOC","VEI","VEA"]};
 /* kolone bez boje u tabeli ST Genetics (Vladimir označio grupe bojama, 19.12.2026) idu u „Ostalo“; za nosioce mana gledaju se i one */
 const GX_BEZ=new Set(["MW_GV","KCN AE_GV","JUI","MGS REG ID","MGS NAAB","MGS NAME","AY BBR","BS BBR","GU BBR","HO BBR","JE BBR","DEAD/SOLD","DEAD/SOLD DATE","CI RANK","CI VALUE","JPI","EFH REL","EFC REL","AH1_GV","AH2_GV","ARACHNOMELIA BS_GV","ARACHNOMELIA SM_GV","BH2_GV","POLLED","RED FACTOR_GV","SDM_GV","SLICK_GV","SMA_GV","WEAVER_GV","STURDY","MATURE WEIGHT"]);
 function gxSeg(h){const u=gxU(h).replace(/ \(\d+\)$/,""),s=gxSegS(h);if(GX_BEZ.has(u)||/^DIGITAL /.test(u)||(s==="hap"&&!/_GV$/.test(u)))return"ost";return s}
 function gxSegS(h){const u=gxU(h).replace(/ \(\d+\)$/,"");if(/^(FARM|FARMA|HERD|STADO|OWNER|VLASNIK|KUPAC|KLIJENT)/.test(u))return"zivot";
- for(const k of ["zivot","eko","proiz","plod","telj","zdr","lin","robot","doi"])if(GX_L[k].includes(u))return k;
+ for(const k of ["zivot","eko","proiz","plod","telj","zdr","lin","komp","robot","doi"])if(GX_L[k].includes(u))return k;
  if(/^DIGITAL /.test(u))return"lin";if(/^(HCD|HH\d|GART|SDE2)[^ ]*_GV$|^HH5 \*_GV$/.test(u))return"hap";if(/^(BCN|KCN|BLG|DGAT)/.test(u))return"prot";
  if(/_GV$|^POLLED$|^RED FACTOR/.test(u))return"mane";if(/^(HH[0-9BCDMPR]|HMW|HRR|AH[12C]$|BH[12DMPW]$|HBR|HCD|HDR|JH[12P]|JNS)/.test(u))return"hap";return"ost"}
 /* nosilac mane: tekst „Carrier“, HCD = CD, kodovi nosilaca BLAD/Brachyspina/Citrulinemija/CVM/DUMPS */
@@ -99,8 +100,8 @@ function gxKkol(K,c){const u=gxU(c.kol);if(!u)return null;const sv=[u,...(GX_ALI
 const gxFm=v=>{const a=Math.abs(v);return a>=100?Math.round(v).toLocaleString("sr-RS"):a>=10?v.toFixed(1).replace(".",","):v.toFixed(2).replace(".",",")};
 /* gornji red (nepokretan, jedan red, Vladimir 19.12.2026): Rezultati / Kriterijumi, grupe kolona, uvoz/izvoz */
 /* jedan izbor grupe (Vladimir: bez dupliranja) – menja kolone tabele i grafikon; grupe bez kriterijuma nemaju grafikon */
-const GX_KRAT={osn:"Osnovno",zivot:"Životinja",eko:"Ekonomski",proiz:"Proizvodnja",plod:"Plodnost",telj:"Teljenje",zdr:"Zdravlje",lin:"Linearne",prot:"Proteini",mane:"Anomalije",hap:"Haplotipovi",robot:"Robot",doi:"DOI",ost:"Ostalo"};
-const GX_RED=["eko","proiz","plod","telj","zdr","lin","prot","mane","hap","robot","doi","ost"];
+const GX_KRAT={osn:"Osnovno",zivot:"Životinja",eko:"Ekonomski",proiz:"Proizvodnja",plod:"Plodnost",telj:"Teljenje",zdr:"Zdravlje",lin:"Linearne",komp:"Kompozitni indeksi",prot:"Proteini",mane:"Anomalije",hap:"Haplotipovi",robot:"Robot",doi:"DOI",ost:"Ostalo"};
+const GX_RED=["eko","proiz","plod","telj","zdr","lin","komp","mane","hap","robot","doi","ost"];
 const GX_SEG2KG={osn:"INDEKSI",eko:"INDEKSI",proiz:"PROIZVODNJA",zdr:"ZDRAVLJE",plod:"PLODNOST",lin:"TIP",robot:"ROBOT INDEKS",doi:"DOI INDEKS"};
 const gxKime=g=>g.split(" ").map((w,i)=>/^(DOI|TPI|RCI)$/.test(w)?w:i?w.toLowerCase():w.charAt(0)+w.slice(1).toLowerCase()).join(" ");
 function gxVrh(st,L,R,K,mozeUvoz){const ch=(act,dk,dv,on,txt,boja,tip)=>`<button data-act="${act}" data-${dk}="${dv}" class="gxch${on?" on":""}"${tip?` title="${esc(tip)}"`:""}>${boja?`<i style="background:${boja}"></i>`:""}${txt}</button>`;
@@ -144,7 +145,7 @@ function genomika(){const st=STADA.find(s=>s.id===SID)||{},L=gxNajnoviji(),mozeU
  if(GXSEG==="osn"||GXSEG==="zivot")GXSEG="eko";
  const kolone=[];const vid=new Set();L.forEach(r=>Object.keys(r.v||{}).forEach(h=>{if(!vid.has(h)){vid.add(h);kolone.push(h)}}));
  const rangKol=kolone.filter(h=>["eko","proiz","zdr","plod","robot","doi"].includes(gxSeg(h))&&L.some(r=>gxBr(r.v[h])!=null));if(rangKol.length&&!rangKol.includes(GXRANG))GXRANG=rangKol.includes("NET MERIT")?"NET MERIT":rangKol[0];
- const R=gxRang(L),seg=GXSEG==="osn"?[]:kolone.filter(h=>gxSeg(h)===GXSEG);{const Lr=GX_L[GXSEG]||[],ix=h=>{const i=Lr.indexOf(gxU(h).replace(/ \(\d+\)$/,""));return i<0?999:i},o=new Map(seg.map((h,i)=>[h,i]));seg.sort((a,b)=>ix(a)-ix(b)||o.get(a)-o.get(b))}if(GXSEG==="eko"){const pr=h=>{const u=gxU(h);const i=GX_EKO_RED.findIndex(re=>re.test(u));return i<0?99:i};seg.sort((a,b)=>pr(a)-pr(b))}
+ if(GXSEG==="prot")GXSEG="ost";const R=gxRang(L),seg=GXSEG==="osn"?[]:kolone.filter(h=>gxSeg(h)===GXSEG||(GXSEG==="ost"&&gxSeg(h)==="prot"));/* proteini mleka su pod Ostalo (Vladimir) */{const Lr=GX_L[GXSEG]||[],ix=h=>{const i=Lr.indexOf(gxU(h).replace(/ \(\d+\)$/,""));return i<0?999:i},o=new Map(seg.map((h,i)=>[h,i]));seg.sort((a,b)=>ix(a)-ix(b)||o.get(a)-o.get(b))}if(GXSEG==="eko"){const pr=h=>{const u=gxU(h);const i=GX_EKO_RED.findIndex(re=>re.test(u));return i<0?99:i};seg.sort((a,b)=>pr(a)-pr(b))}
  let h=gxVrh(st,L,R,kolone,mozeUvoz);
  if(GXPOG==="krit")return h+gxKriterijumi();
  if(!L.length)return h+`<div class="card"><p style="margin:0">Za ovo stado još nema genomskih rezultata.</p></div>`;
