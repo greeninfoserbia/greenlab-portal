@@ -32,6 +32,49 @@ const gxF=v=>v==null||v===""?"":typeof v==="number"?String(Math.round(v*100)/100
 function gxNajnoviji(){const M={};GXR.forEach(r=>{const k=norm(r.regId)||r.id,p=M[k];if(!p||String(r.cdcb||"")+String(r.proof||"")>String(p.cdcb||"")+String(p.proof||""))M[k]=r});return Object.values(M)}
 function gxRang(L){const S=L.map(r=>({r,x:gxBr((r.v||{})[GXRANG])})).filter(o=>o.x!=null).sort((a,b)=>b.x-a.x),n=S.length,R={};
  const g1=Math.ceil(n/3),g2=Math.ceil(2*n/3),el=Math.max(1,Math.round(g1*0.2));S.forEach((o,i)=>{R[o.r.id]={rang:i+1,gr:i<g1?1:i<g2?2:3,elita:i<g1&&i<el}});return R}
+/* ---------- Kriterijumi za VO grupe (Vladimir 19.12.2026, strana 4 izveštaja „Greenlab Genomic“) ----------
+   Pragovi p=[Nukleus, Perspektivna, Radna]; smer "+" veća vrednost je bolja, "-" manja je bolja.
+   "+": Nukleus > p0, Perspektivna p1–p0, Radna p2–p1, Neperspektivna < p2. "-": obrnuto.
+   Čuva se u ghSifarnici/genomKriterijumi (menja samo administrator); podrazumevano GX_KRIT0. */
+let GXPOG="rez",GXKX;
+const GX_KRIT0={k:[
+ ["INDEKSI","TPI","+",[2700,2500,2100],"TPI"],["INDEKSI","NM$","+",[300,200,0],"NET MERIT"],["INDEKSI","FM$","+",[300,200,0],"FLUID MERIT"],
+ ["INDEKSI","RCI","+",[8,6,4],"RCI"],["INDEKSI","MS","+",[8,7,4],"MILKING SPEED"],["INDEKSI","BT","-",[7,7.5,8],"BT"],["INDEKSI","EMS","-",[4,4.5,5],"EMS"],["INDEKSI","DOI","+",[8,6,4],"DOI"],
+ ["PROIZVODNJA","MILK","+",[500,300,-500],"MILK"],["PROIZVODNJA","MM","+",[40,20,0],"FAT"],["PROIZVODNJA","PT","+",[40,20,0],"PROTEIN"],
+ ["ZDRAVLJE","PL","+",[2,1,-1],"PRODUCTIVE LIFE"],["ZDRAVLJE","SCS","-",[2.7,2.8,3],"SOMATIC CELL SCORE"],["ZDRAVLJE","zMAS","+",[2,1,-1],"MASTITIS"],
+ ["PLODNOST","CCR","+",[2,1,-1],"COW CONCEPTION RATE"],["PLODNOST","HCR","+",[2,1,-1],"HEIFER CONCEPTION RATE"],
+ ["TIP","UDC","+",[2,1,-1],"UDC"],["TIP","FLC","+",[2,1,-1],"FLC"]].map(([g,s,d,p,kol])=>({g,s,d,p,kol})),
+ pr:["1. VO grupa predstavlja najbolju grupu genomski testiranih grla. Za ovu grupu se preporučuje korišćenje bikova visoke genetske vrednosti sa izraženim selekcijskim indeksima NM$, FM$, DWP$ i indeksima koji su važni za ispunjavanje odgajivačkog cilja farme. Preporuka je upotreba seksiranog semena bikova najviše priplodne vrednosti u najmanje 2 servisa. U slučaju potrebe u 3. servisu koristiti konvencionalno seme bikova iste priplodne vrednosti.",
+  "2. VO grupa predstavlja radnu grupu grla koja imaju razvojno zadovoljavajuće priplodne vrednosti. Preporuka je upotreba seksiranog semena bikova dobre priplodne vrednosti, ekonomski prihvatljivije cene, koje se dobija u paketu sa genomskim testiranjem životinje, najmanje u 1 servisu. U slučaju potrebe u 2. ili 3. servisu koristiti konvencionalno seme bikova iste priplodne vrednosti.",
+  "3. VO grupa predstavlja neperspektivnu grupu sa najlošijim vrednostima genomskog testiranja, koje se u većini ne uklapaju u odgajivački cilj farme. Potomstvo od ovih grla nije preporučljivo za ostanak na farmi. Ova grla mogu da se osemenjavaju u rasi ili tovnim semenom, da se prodaju kao steone junice ili da se prodaju u ranoj fazi života kako ne bi generisala dodatni trošak svojim odgojem."]};
+const GX_KNAZ=["Nukleus","Perspektivna","Radna","Neperspektivna"],GX_KGR=["1. VO grupa","1. VO grupa","2. VO grupa","3. VO grupa"],GX_KBOJA=["#b3001b","#e2616f","#8a8a8a","#1b1b1b"];
+const gxKrit=()=>(GXKX&&GXKX.k&&GXKX.k.length)?GXKX:GX_KRIT0;
+const gxKbr=v=>String(v).replace(".",",");
+function gxKopseg(c,i){const [a,b,x]=c.p,f=gxKbr,plus=c.d==="+";return plus?[`> ${f(a)}`,`${f(b)} do ${f(a)}`,`${f(x)} do ${f(b)}`,`< ${f(x)}`][i]:[`< ${f(a)}`,`${f(a)} do ${f(b)}`,`${f(b)} do ${f(x)}`,`> ${f(x)}`][i]}
+/* razred jedne vrednosti: 0 Nukleus, 1 Perspektivna, 2 Radna, 3 Neperspektivna (za izveštaj i buduće rangiranje) */
+function gxKrazred(c,v){const n=gxBr(v);if(n==null)return null;const [a,b,x]=c.p;return c.d==="+"?(n>a?0:n>b?1:n>x?2:3):(n<a?0:n<b?1:n<x?2:3)}
+async function gxKucitaj(){try{const s=await db.doc("ghSifarnici/genomKriterijumi").get();GXKX=s.exists?s.data():null}catch(x){GXKX=null}if(!ED&&TAB==="gen")render()}
+function gxKriterijumi(){if(GXKX===undefined){GXKX=null;gxKucitaj()}const K=gxKrit();let pg="";
+ const red=K.k.map((c,i)=>{const prvi=i===0||K.k[i-1].g!==c.g,ng=K.k.filter(x=>x.g===c.g).length;
+  return`<tr${prvi&&i?' style="border-top:2px solid #1b1b1b"':""}>${prvi?`<td rowspan="${ng}" style="font-weight:800;vertical-align:middle;background:#f4f4f4">${esc(c.g)}</td>`:""}<td><b>${esc(c.s)}</b></td>${[0,1,2,3].map(j=>`<td style="white-space:nowrap;text-align:center">${esc(gxKopseg(c,j))}</td>`).join("")}<td><small>${esc(c.kol||"")}</small></td></tr>`}).join("");
+ return`<div class="card"><h3 style="margin-top:0">Kriterijumi za preliminarno rangiranje genomski testiranih grla</h3>
+ <div style="overflow-x:auto"><table class="izt" style="font-size:.82rem;width:100%"><thead><tr><th rowspan="2"></th><th rowspan="2">Osobina</th><th colspan="2" style="text-align:center;background:#b3001b;color:#fff">1. VO grupa</th><th style="text-align:center;background:#8a8a8a;color:#fff">2. VO grupa</th><th style="text-align:center;background:#1b1b1b;color:#fff">3. VO grupa</th><th rowspan="2">Kolona u Excel tabeli</th></tr>
+ <tr>${GX_KNAZ.map(n=>`<th style="text-align:center">${n.toUpperCase()}</th>`).join("")}</tr></thead><tbody>${red}</tbody></table></div>
+ ${ME.admin?'<div class="bar" style="margin-top:10px"><button class="btn pri" data-act="gxkizm">Izmeni kriterijume</button></div>':""}
+ <p class="zn">Kriterijumi su preuzeti iz izveštaja „Greenlab Genomic“ (strana 4). Kod BT, EMS i SCS manja vrednost je bolja. Kolona desno pokazuje iz koje kolone ST Genetics tabele program uzima vrednost.${GXKX&&GXKX.izmenjeno?" Poslednja izmena: "+esc(dmy(String(GXKX.izmenjeno).slice(0,10)))+(GXKX.ko?", "+esc(GXKX.ko):"")+".":""}</p></div>
+ <div class="card"><h3 style="margin-top:0">Preporuke po grupama</h3>${K.pr.map((t,i)=>`<p style="border-left:5px solid ${[GX_KBOJA[0],GX_KBOJA[2],GX_KBOJA[3]][i]};padding-left:10px">${esc(t)}</p>`).join("")}</div>`}
+function gxKizm(){const K=JSON.parse(JSON.stringify(gxKrit()));ED="gxk";
+ dlg("Kriterijumi za VO grupe",`<p class="zn" style="margin-top:0">Upisuju se tri granice: Nukleus / Perspektivna / Radna. Ispod poslednje granice (ili iznad, kad je manja vrednost bolja) je Neperspektivna.</p>
+ <div style="overflow-x:auto"><table class="izt" style="width:100%;font-size:.82rem"><thead><tr><th>Osobina</th><th>Bolja je</th><th>Nukleus</th><th>Perspektivna</th><th>Radna</th><th>Kolona u tabeli</th></tr></thead><tbody>
+ ${K.k.map((c,i)=>`<tr><td><b>${esc(c.s)}</b></td><td><select class="u" data-gkd="${i}" style="width:auto"><option value="+"${c.d==="+"?" selected":""}>veća</option><option value="-"${c.d==="-"?" selected":""}>manja</option></select></td>${[0,1,2].map(j=>`<td><input class="u" data-gk="${i}_${j}" value="${esc(gxKbr(c.p[j]))}" style="width:80px" inputmode="decimal"></td>`).join("")}<td><input class="u" data-gkk="${i}" value="${esc(c.kol||"")}" style="width:170px"></td></tr>`).join("")}</tbody></table></div>
+ <h4>Preporuke</h4>${K.pr.map((t,i)=>`<label><small>${i+1}. VO grupa</small><textarea class="u" data-gkp="${i}" rows="4" style="width:100%">${esc(t)}</textarea></label>`).join("")}`,
+ `<button class="btn" data-act="zat">Odustani</button>${GXKX?'<button class="btn" data-act="gxkvrati">Vrati vrednosti iz izveštaja</button>':""}<button class="btn pri" data-act="gxksnimi">Snimi</button>`)}
+async function gxKsnimi(vrati){let D;if(vrati){if(!confirm("Vratiti kriterijume na vrednosti iz izveštaja (strana 4)?"))return;D={k:GX_KRIT0.k,pr:GX_KRIT0.pr}}else{const K=JSON.parse(JSON.stringify(gxKrit())),q=s=>document.querySelector(s);
+  for(let i=0;i<K.k.length;i++){const c=K.k[i];c.d=(q(`[data-gkd="${i}"]`)||{}).value||c.d;c.kol=((q(`[data-gkk="${i}"]`)||{}).value||"").trim();
+   const p=[0,1,2].map(j=>gxBr((q(`[data-gk="${i}_${j}"]`)||{}).value));if(p.some(v=>v==null)){alert("Kod osobine "+c.s+" nije upisan broj.");return}
+   if(c.d==="+"?!(p[0]>=p[1]&&p[1]>=p[2]):!(p[0]<=p[1]&&p[1]<=p[2])){alert("Kod osobine "+c.s+" granice nisu po redu (Nukleus, Perspektivna, Radna).");return}c.p=p}
+  K.pr=K.pr.map((t,i)=>((q(`[data-gkp="${i}"]`)||{}).value||"").trim());D={k:K.k,pr:K.pr}}
+ D.izmenjeno=new Date().toISOString();D.ko=ME.mejl;try{await db.doc("ghSifarnici/genomKriterijumi").set(D);GXKX=D;zat();toast("💾 Kriterijumi snimljeni");render()}catch(x){alert("Nije snimljeno: "+(x.code||x.message))}}
 /* ekonomski indeksi za grafikone (Vladimir 19.12.2026): prosek farme, 25% najboljih, 25% najgorih */
 const GX_IND=[["NM$",/^(NET MERIT|NM\$|NM)$/],["FM$",/^(FLUID MERIT|FM\$|FM)$/],["TPI",/^(TPI|GTPI)$/],["CM$",/^(CHEESE MERIT|CM\$|CM)$/],["GM$",/^(GRAZING MERIT|GM\$|GM)$/],["HHP$",/^(HHP\$|HHP|HERD HEALTH PROFIT.*|HEALTHY HERD PROFIT.*)$/],["DWPI$",/^(DWPI\$|DWPI|DWP\$|DWP|DAIRY WELLNESS PROFIT.*)$/]];
 function gxIndKol(K,re){return K.find(h=>re.test(gxU(h).replace(/ \(\d+\)$/,"")))}
@@ -50,7 +93,9 @@ function genomika(){const st=STADA.find(s=>s.id===SID)||{},L=gxNajnoviji(),mozeU
  const rangKol=kolone.filter(h=>["eko","proiz","zdr","plod","robot","doi"].includes(gxSeg(h))&&L.some(r=>gxBr(r.v[h])!=null));if(rangKol.length&&!rangKol.includes(GXRANG))GXRANG=rangKol.includes("NET MERIT")?"NET MERIT":rangKol[0];
  const R=gxRang(L),seg=GXSEG==="osn"?[]:kolone.filter(h=>gxSeg(h)===GXSEG);
  let h=`<div class="card"><h2 style="margin-top:0">Genomika${st.naziv?" – "+esc(st.naziv):""}</h2><p class="zn" style="margin-top:0">Rezultati genomskog testiranja (ST Genetics). Tabela iz laboratorije se ubacuje dugmetom <b>Uvoz rezultata</b>; ako u tabeli ima uzoraka sa više farmi, program ih razvrsta po stadima.</p>
- <div class="bar">${mozeUvoz?'<button class="btn pri" data-act="gxuvoz">📥 Uvoz rezultata (Excel)</button>':""}${L.length?'<button class="btn" data-act="gxxls">Izvoz u Excel</button>':""}<button class="btn" data-act="gxlog">Uvezene tabele</button></div></div>`;
+ <div class="bar">${mozeUvoz?'<button class="btn pri" data-act="gxuvoz">📥 Uvoz rezultata (Excel)</button>':""}${L.length?'<button class="btn" data-act="gxxls">Izvoz u Excel</button>':""}<button class="btn" data-act="gxlog">Uvezene tabele</button></div>
+ <div class="bar" style="margin-top:8px">${[["rez","Rezultati"],["krit","Kriterijumi VO"]].map(([k,n])=>`<button class="flt" data-act="gxpog" data-p="${k}" aria-pressed="${GXPOG===k}">${n}</button>`).join("")}</div></div>`;
+ if(GXPOG==="krit")return h+gxKriterijumi();
  if(!L.length)return h+`<div class="card"><p style="margin:0">Za ovo stado još nema genomskih rezultata.</p></div>`;
  const nos=L.filter(r=>gxNos(r).length).length;
  h+=gxPregled(st,L,R,kolone)+`<div class="card"><p class="zn" style="margin:0"><b>${nos}</b> ${nos===1?"grlo je nosilac":"grla su nosioci"} nasledne mane ili haplotipa (kolona „Nosilac“). Rang po koloni <select class="u" data-gx="rang" style="width:auto">${rangKol.map(k=>`<option${k===GXRANG?" selected":""}>${esc(k)}</option>`).join("")}</select> – privremeno, dok ne unesemo naš indeks. VO grupe su trećine po rangu; elita je 20% najboljih iz 1. VO grupe.</p></div>`;
@@ -96,5 +141,5 @@ async function gxLog(){try{const s=await db.collection("ghGenomUvoz").orderBy("d
 async function gxXls(){const X=await xLib(),L=gxNajnoviji(),R=gxRang(L),K=[];const vid=new Set();L.forEach(r=>Object.keys(r.v||{}).forEach(h=>{if(!vid.has(h)){vid.add(h);K.push(h)}}));
  const A=[["Rang ("+GXRANG+")","VO grupa","Elita","Nosilac mane","U stadu",...K],...L.sort((a,b)=>((R[a.id]||{}).rang||1e9)-((R[b.id]||{}).rang||1e9)).map(r=>{const q=R[r.id]||{};return[q.rang||"",q.gr||"",q.elita?"da":"",gxNos(r).join(", "),r.grloId?"da":"ne",...K.map(k=>(r.v||{})[k]??"")]})];
  const wb=X.utils.book_new(),ws=X.utils.aoa_to_sheet(A);X.utils.book_append_sheet(wb,ws,"Genomika");X.writeFile(wb,"Genomika - "+((STADA.find(s=>s.id===SID)||{}).naziv||"stado")+".xlsx")}
-function gxKlik(a,t){if(a==="gxuvoz")gxUvoz();else if(a==="gxsnimi")gxSnimi();else if(a==="gxlog")gxLog();else if(a==="gxxls")gxXls();else if(a==="gxseg"){GXSEG=t.dataset.s;render()}else if(a==="gxsort"){const k=t.dataset.k;GXSORT=GXSORT.k===k?{k,d:-GXSORT.d}:{k,d:k==="rang"||k==="gr"?1:-1};render()}}
+function gxKlik(a,t){if(a==="gxuvoz")gxUvoz();else if(a==="gxsnimi")gxSnimi();else if(a==="gxlog")gxLog();else if(a==="gxxls")gxXls();else if(a==="gxpog"){GXPOG=t.dataset.p;render()}else if(a==="gxkizm")gxKizm();else if(a==="gxksnimi")gxKsnimi();else if(a==="gxkvrati")gxKsnimi(true);else if(a==="gxseg"){GXSEG=t.dataset.s;render()}else if(a==="gxsort"){const k=t.dataset.k;GXSORT=GXSORT.k===k?{k,d:-GXSORT.d}:{k,d:k==="rang"||k==="gr"?1:-1};render()}}
 document.addEventListener("change",e=>{if(e.target&&e.target.dataset&&e.target.dataset.gx==="rang"){GXRANG=e.target.value;render()}});
