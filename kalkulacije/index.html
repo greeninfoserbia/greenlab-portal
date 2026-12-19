@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797666973"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797667064"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab · Kalkulacije</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#111111">
 <style>
@@ -55,6 +55,9 @@ table.mx tr.sx td{color:var(--red)}table.mx tr.sx input.u{color:var(--red)}table
 .kp-box .kp-top{margin-bottom:0;border-bottom:none;border-radius:8px 8px 0 0}
 .kp-box .kp-top+.kp-dob{margin-top:0;border-top:1px dashed #d8d8d4;border-radius:0 0 8px 8px}
 .kp-box .kp-dob{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:4px;padding-bottom:4px}.kp-box .kp-dob .dob,.kp-box .kp-dob .ul{margin:0}
+.kp-box .rek{grid-template-columns:1fr;gap:6px}
+.kp-box table.tr2 .tr2s{width:14px;border:none;background:transparent}.kp-box table.tr2 th{font-size:.7rem;padding:3px 4px}.kp-box table.tr2 input.u.n{max-width:70px}
+.kp-box table.rk2 tbody{display:grid;grid-template-columns:repeat(2,auto auto auto);column-gap:14px}.kp-box table.rk2 tr{display:contents}.kp-box table.rk2 th{grid-column:1/-1}.kp-box table.rk2 td{padding:2px 6px;border-bottom:1px solid #eee}
 </style></head><body>
 <div class="top"><div class="wrap"><a class="logo" href="../">Greenlab</a><span class="sep">·</span><span class="ttl">Kalkulacije</span><span class="sp"></span><span class="note" id="sv"></span><a class="btn" href="../">‹ Greenlab App</a></div></div>
 <main class="wrap">
@@ -134,13 +137,13 @@ function semeHtml(d,di){const ui=Math.max(0,d.uvozi.findIndex(u=>u.id===KU));if(
     <tr class="sx"><td>sex</td>${cel("s",r.s)}${tail(r.s)}</tr>`}).join("")+
   `<tr class="sum"><td colspan="5">Ukupno</td><td class="r">${fmt(z.doze)}</td><td class="r">${fmt(z.vr,2)}</td><td colspan="6"></td><td></td><td></td><td class="r">${fmt(z.dobU)}</td><td colspan="${KL.length+3}"></td></tr></tbody></table>
   ${u.b.length?"":`<p class="note">Još nema bikova. Kliknite „+ bik“.</p>`}
-  <div class="rek"><div><table><tbody><tr><th>Troškovi uvoza (${V})</th><th>Pretpostavka</th><th>Stvarno posle JCI</th><th>U trošak doze</th><th>din</th></tr>${TR.map(([t,n])=>`<tr><td>${n}</td><td class="r"><input class="u n" data-ut="${di}:${ix}" data-t="${t}" value="${esc(u.tros[t]??"")}"></td><td class="r"><input class="u n" data-ut="${di}:${ix}" data-t="${t}" data-ts="1" value="${esc((u.trosS||{})[t]??"")}"></td><td style="text-align:center"><input type="checkbox" data-utd="${di}:${ix}" data-t="${t}"${troDa(u,t)?" checked":""}></td><td class="r">${fmt(troV(u,t)*z.k)}</td></tr>`).join("")}
-   <tr class="sum"><td>Ukupno u trošak doze</td><td class="r" colspan="3">${fmt(z.T,2)} ${V}${z.Tsve>z.T?` (van troška doze ${fmt(z.Tsve-z.T,2)})`:""}</td><td class="r">${fmt(z.T*z.k)}</td></tr>
-   <tr class="sum"><td>Trošak po dozi – bikovi koji nose</td><td class="r" colspan="3">${fmt(z.tpdN,3)} ${V}</td><td class="r">${fmt(z.tpdN*z.k,2)}</td></tr>
-   ${z.T>0?"":`<tr><td>Procena po dozi dok nema troškova</td><td class="r" colspan="4"><input class="u n" ${du} data-uf="zavP" value="${esc(u.zavP)}"> ${V}</td></tr>`}</tbody></table>
+  <div class="rek"><div><table class="tr2"><tbody>${(()=>{const c=([t,n])=>`<td>${n}</td><td class="r"><input class="u n" data-ut="${di}:${ix}" data-t="${t}" value="${esc(u.tros[t]??"")}"></td><td class="r"><input class="u n" data-ut="${di}:${ix}" data-t="${t}" data-ts="1" value="${esc((u.trosS||{})[t]??"")}"></td><td style="text-align:center"><input type="checkbox" data-utd="${di}:${ix}" data-t="${t}"${troDa(u,t)?" checked":""}></td><td class="r">${fmt(troV(u,t)*z.k)}</td>`,hd=`<th>Troškovi uvoza (${V})</th><th>Pretp.</th><th>Stvarno (JCI)</th><th title="U trošak doze">U doz.</th><th>din</th>`;let x=`<tr>${hd}<th class="tr2s"></th>${hd}</tr>`;for(let i=0;i<TR.length;i+=2)x+=`<tr>${c(TR[i])}<td class="tr2s"></td>${TR[i+1]?c(TR[i+1]):"<td colspan=5></td>"}</tr>`;return x})()}
+   <tr class="sum"><td>Ukupno u trošak doze</td><td class="r" colspan="9">${fmt(z.T,2)} ${V}${z.Tsve>z.T?` (van troška doze ${fmt(z.Tsve-z.T,2)})`:""}</td><td class="r">${fmt(z.T*z.k)}</td></tr>
+   <tr class="sum"><td>Trošak po dozi – bikovi koji nose</td><td class="r" colspan="9">${fmt(z.tpdN,3)} ${V}</td><td class="r">${fmt(z.tpdN*z.k,2)}</td></tr>
+   ${z.T>0?"":`<tr><td>Procena po dozi dok nema troškova</td><td class="r" colspan="10"><input class="u n" ${du} data-uf="zavP" value="${esc(u.zavP)}"> ${V}</td></tr>`}</tbody></table>
    <p class="note"><b>Pravilo (23.11.2026): seme ne sme u minus.</b> Jeftino seme (prodaja do 500 din) ne nosi trošak uvoza – ceo trošak ravnomerno nose skuplji bikovi (kolona „Nosi trošak uvoza“, može DA/NE ručno). Kontejner koji ostaje u firmi je osnovno sredstvo i ne ide u trošak doze. „Stvarno posle JCI“ ima prednost nad pretpostavkom.${z.svi&&z.T>0?" Nijedan bik nije označen da nosi trošak – raspoređeno na sve doze.":""}</p>
    ${z.minus.length?`<p class="dn">⚠ U minusu: ${esc(z.minus.join(", "))} – prebacite trošak na skuplje bikove ili proverite cenu.</p>`:""}</div>
-  <div><table><tbody><tr><th colspan="3">Rekapitulacija</th></tr>
+  <div><table class="rk2"><tbody><tr><th colspan="3">Rekapitulacija</th></tr>
    <tr><td>Broj doza sex</td><td class="r">${fmt(z.qS)}</td><td class="r">prosek ulaza ${z.qS?fmt(z.ulS/z.qS,2):"0"} ${V}</td></tr>
    <tr><td>Broj doza konv.</td><td class="r">${fmt(z.qK)}</td><td class="r">prosek ulaza ${z.qK?fmt(z.ulK/z.qK,2):"0"} ${V}</td></tr>
    <tr><td>Cena semena</td><td class="r">${fmt(z.vr,2)} ${V}</td><td class="r">${fmt(z.vr*z.k)} din</td></tr>
@@ -197,7 +200,7 @@ const KB=1.62;
 function pRed(r,o){const pn=o&&o.pn!=null&&o.pn!==""?num(o.pn):r[2],zn=o&&o.zn!=null&&o.zn!==""?num(o.zn):r[4],pov=o&&o.pov!=null&&o.pov!==""?num(o.pov):0;
  const zk=r[4]?r[5]/r[4]:1,pb=r[3]+(pn+pov-r[2])*KB,zb=r[5]+(zn-r[4])*zk;return{pn,zn,pov,pb,zb,t:pb+zb}}
 /* uputstva (19.12.2026) */
-function rUput(){$("#main").innerHTML=`<div class="card"><h3 style="margin-top:0">Kalkulacije uvoza</h3><ul><li>Pločica kategorije (Seme, Identifikacija, Oprema…) otvara prozor sa dobavljačima (kartice gore) i njihovim uvozima.</li><li>Kod svakog uvoza: naziv, status (planirano, poručeno…), kurs i spisak bikova ili artikala. Za seme svaki bik ima dva reda: <b>konv.</b> (konvencionalno) i <b>sex</b> (seksirano) – cena, broj doza i prodajna cena.</li><li>Program računa trošak uvoza po dozi, ulaznu cenu, odnos prodaja/ulaz, cenu koštanja, dobit po dozi i ukupno. Crveno = gubitak.</li><li>Ispod tabele su troškovi uvoza (pretpostavka i stvarno posle JCI) i šta ulazi u trošak doze.</li><li>Gore u prozoru: trošak prodaje po dozi i PDV na seme. Napomena o zavisnim troškovima po dozi se otvara klikom.</li></ul><h3>Izgled prozora (19.12.2026)</h3><p>Prozor je zbijen da stane na jednu stranu: dobavljač, valuta i spisak uvoza su u istom gornjem okviru sa troškom prodaje i PDV-om, u jednom redu; prozor je širi, slova i polja u tabeli su manja, a duga napomena o troškovima je skupljena (otvara se klikom). Podaci i računanje nisu menjani.</p></div><div class="card"><h3 style="margin-top:0">Plate</h3><p>Spisak zaposlenih i zarade se čitaju iz Poslovne baze (Zarade po zaposlenom); ovde se rade izmene i poređenje.</p></div>`}
+function rUput(){$("#main").innerHTML=`<div class="card"><h3 style="margin-top:0">Kalkulacije uvoza</h3><ul><li>Pločica kategorije (Seme, Identifikacija, Oprema…) otvara prozor sa dobavljačima (kartice gore) i njihovim uvozima.</li><li>Kod svakog uvoza: naziv, status (planirano, poručeno…), kurs i spisak bikova ili artikala. Za seme svaki bik ima dva reda: <b>konv.</b> (konvencionalno) i <b>sex</b> (seksirano) – cena, broj doza i prodajna cena.</li><li>Program računa trošak uvoza po dozi, ulaznu cenu, odnos prodaja/ulaz, cenu koštanja, dobit po dozi i ukupno. Crveno = gubitak.</li><li>Ispod tabele su troškovi uvoza (pretpostavka i stvarno posle JCI) i šta ulazi u trošak doze.</li><li>Gore u prozoru: trošak prodaje po dozi i PDV na seme. Napomena o zavisnim troškovima po dozi se otvara klikom.</li></ul><h3>Izgled prozora (19.12.2026)</h3><p>Prozor je zbijen da stane na jednu stranu: troškovi uvoza i rekapitulacija su složeni u po dve kolone; dobavljač, valuta i spisak uvoza su u istom gornjem okviru sa troškom prodaje i PDV-om, u jednom redu; prozor je širi, slova i polja u tabeli su manja, a duga napomena o troškovima je skupljena (otvara se klikom). Podaci i računanje nisu menjani.</p></div><div class="card"><h3 style="margin-top:0">Plate</h3><p>Spisak zaposlenih i zarade se čitaju iz Poslovne baze (Zarade po zaposlenom); ovde se rade izmene i poređenje.</p></div>`}
 function rPlate(){
  if(!ZAR||!ZAR.length){$("#main").innerHTML=`<div class="card">Spisak zaposlenih nije nađen u Poslovnoj bazi (Zarade 2027 po zaposlenom). Učitajte podatke u Poslovnoj bazi, pa otvorite ponovo.</div>`;return}
  const O=P.izmene||{},sek=[...new Set(ZAR.map(r=>r[1]))],ALL=ZAR.map(r=>[r,pRed(r,O[r[0]])]),S=(L,f)=>L.reduce((a,[r,x])=>a+f(x,r),0);
@@ -255,4 +258,4 @@ auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;location.href="..
  try{const s=await db.doc("poslovna/kalk_plate").get();P=s.exists?JSON.parse(s.data().json):{izmene:{}}}catch(e){P={izmene:{}}}
  try{const g=await db.doc("poslovna/godine").get();if(g.exists){const G=JSON.parse(g.data().json);ZAR=G["2026"]&&G["2026"].zarade&&G["2026"].zarade.zaposleni||null}}catch(e){}
  render()});
-</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797666973"></script><script src="../zajednicko/gl-trazi.js?v=1797666973"></script><script src="../zajednicko/gl-osvezi.js?v=1797666973"></script></body></html>
+</script><script src="../brend.js"></script><script src="../zajednicko/gl-prisustvo.js?v=1797667064"></script><script src="../zajednicko/gl-trazi.js?v=1797667064"></script><script src="../zajednicko/gl-osvezi.js?v=1797667064"></script></body></html>
