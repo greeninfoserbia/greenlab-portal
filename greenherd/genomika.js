@@ -76,7 +76,7 @@ async function gxKsnimi(vrati){let D;if(vrati){if(!confirm("Vratiti kriterijume 
   K.pr=K.pr.map((t,i)=>((q(`[data-gkp="${i}"]`)||{}).value||"").trim());D={k:K.k,pr:K.pr}}
  D.izmenjeno=new Date().toISOString();D.ko=ME.mejl;try{await db.doc("ghSifarnici/genomKriterijumi").set(D);GXKX=D;zat();toast("💾 Kriterijumi snimljeni");render()}catch(x){alert("Nije snimljeno: "+(x.code||x.message))}}
 /* ekonomski indeksi za grafikone (Vladimir 19.12.2026): prosek farme, 25% najboljih, 25% najgorih */
-const GX_IND=[["NM$",/^(NET MERIT|NM\$|NM)$/],["FM$",/^(FLUID MERIT|FM\$|FM)$/],["TPI",/^(TPI|GTPI)$/],["CM$",/^(CHEESE MERIT|CM\$|CM)$/],["GM$",/^(GRAZING MERIT|GM\$|GM)$/],["HHP$",/^(HHP\$|HHP|HERD HEALTH PROFIT.*|HEALTHY HERD PROFIT.*)$/],["DWPI$",/^(DWPI\$|DWPI|DWP\$|DWP|DAIRY WELLNESS PROFIT.*)$/]];
+const GX_IND=[["NM$",/^(NET MERIT|NM\$|NM)$/],["FM$",/^(FLUID MERIT|FM\$|FM)$/],["TPI",/^(TPI|GTPI)$/],["CM$",/^(CHEESE MERIT|CM\$|CM)$/],["GM$",/^(GRAZING MERIT|GM\$|GM)$/],["HHP$",/^(HHP\$|HERD HEALTH PROFIT.*|HEALTHY HERD PROFIT.*)$/],["DWPI$",/^(DWPI\$|DWPI|DWP\$|DWP|DAIRY WELLNESS PROFIT.*)$/]];
 function gxIndKol(K,re){return K.find(h=>re.test(gxU(h).replace(/ \(\d+\)$/,"")))}
 function gxStat(L,h){const x=L.map(r=>gxBr((r.v||{})[h])).filter(v=>v!=null).sort((a,b)=>b-a),n=x.length;if(!n)return null;const q=Math.max(1,Math.round(n*0.25)),av=a=>a.reduce((s,v)=>s+v,0)/a.length;return{n,pr:av(x),top:av(x.slice(0,q)),dno:av(x.slice(n-q)),q}}
 function gxGrafik(naz,S){const W=300,Hh=200,pl=8,pr=8,pt=34,pb=48,vr=[S.dno,S.pr,S.top],mn=Math.min(0,...vr),mx=Math.max(0,...vr),sp=(mx-mn)||1,y=v=>pt+(mx-v)/sp*(Hh-pt-pb),bw=62,gap=(W-pl-pr-3*bw)/4,
