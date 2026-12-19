@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797709528"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="only light">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797709583"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="only light">
 <title>Greenlab · GreenHerd</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d0d0d">
 <style>
@@ -149,7 +149,7 @@ input.auto{background:#fff6c8!important}.rleg{font-size:.76rem;color:#333;margin
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="sifre.js?v=1797709528"></script>
+<script src="sifre.js?v=1797709583"></script>
 <script>
 /* GREENHERD (17.12.2026) – program za upravljanje stadom, Greenlab-ov model: grla, događaji, šifarnici, pokazatelji.
    Poseban program: svoje tabele, ne dira Green Customer ni GreenVet.
@@ -338,7 +338,7 @@ function pvoDok(P,R,tip){const jedan=tip==="jedan",god=tip==="god";let sn=0;cons
  {const sl=new Date(Z.datum+"T12:00:00");sl.setDate(sl.getDate()+30);const sld=sl.toISOString().slice(0,10),ZN=ZL.filter(x=>!pvoU(x)).filter(x=>{const gr=x.grloId&&G.find(q=>q.id===x.grloId);return!(gr&&stanje(gr).st)}).map(x=>x.broj);
  h+=`<div class="izpoe"><b>Poenta:</b> ${(()=>{const kS=ZL.length?ZL.filter(x=>pvoIma(x,["K"])).length/ZL.length:0,ko=kS>=.45?"skoro svaka druga junica":kS>=.3?"svaka treća junica":kS>=.18?"svaka četvrta do peta junica":"manji broj junica";let tr="";if(H.length>=2){const Y=H[H.length-2],yl=Y.grla||[],yb=yl.filter(x=>!pvoU(x)).length,d=(zb/(ZL.length||1)-yb/(yl.length||1))*100;tr=Math.abs(d)<5?"":d<0?`Stanje se popravlja (sa ${pP(yb,yl.length)} na ${pP(zb,ZL.length)} nespremnih), ali `:`Stanje se pogoršava (sa ${pP(yb,yl.length)} na ${pP(zb,ZL.length)} nespremnih), a `}return tr+(zb===0?"grupa je spremna za osemenjavanje.":RZ.length&&RZ[0][0]==="K"?`${tr?"":"Ukratko, "}${ko} i dalje ne prati normu po masi. Bez promene u obroku ove junice će kasniti sa osemenjavanjem, a farma gubi i vreme i mleko.`:RZ.length&&RZ[0][0]==="V"?"junice zaostaju u visini, a taj zaostatak nastaje u periodu teleta. Rešenje je u boljem odgoju teladi, ne samo u obroku junica.":"deo junica zaostaje u razvoju. Pored obroka treba proveriti i zdravlje ovih grla.")})()}</div>`;
  h+=`${H3("Šta dalje")}<ol>${["Junice koje nisu spremne ne osemenjavati dok ne dostignu normu za svoj uzrast, i pogledati ih ponovo na sledećem pregledu.",...(RZ.length&&RZ[0][0]==="K"?["Sa nutricionistom proveriti obrok junica od 6 do 13 meseci (energija i protein) i podesiti ga za dnevni prirast od 0,77 do 0,82 kg. Proveriti i pristup hrani i vodi i broj grla u boksu."]:[]),"Pregled grupe pred osemenjavanje ponavljati jednom mesečno, da se na vreme vidi da li se junice popravljaju.","Na svakom pregledu izmeriti obim grudi ili izvagati bar deset junica po grupi, da bi se vizuelna ocena potvrdila merenjem.",(sld>=danas()?`Sledeći pregled grupe predlažemo <b>oko ${esc(dmy(sld))}</b>.`:`Od poslednjeg pregleda prošlo je više od mesec dana, pa <b>novi pregled treba uraditi što pre</b>, u narednih 15 dana.`)+(ZN.length?` Tada posebno pogledati junice koje sada nisu bile spremne, a još nisu steone: <b>${esc(ZN.slice(0,40).join(", "))}</b>${ZN.length>40?" i još "+(ZN.length-40):""}.`:"")].map(x=>`<li>${x}</li>`).join("")}</ol>`}
- h+=`<div class="izpot"><div>U Kraljevu, ${esc(dmy(danas()))}</div><div>${OCJ.length?esc(OCJ.join(", "))+"<br>":""}Greenlab d.o.o.</div></div>`;
+ h+=`<div class="izpot"><div>U Beogradu, ${esc(dmy(danas()))}</div><div>${OCJ.length?esc(OCJ.join(", "))+"<br>":""}Greenlab d.o.o.</div></div>`;
  // prilog
  h+=`<h3 class="izpr">Prilog: spisak pregledanih junica</h3><table class="izt izls"><thead><tr><th>Pregled</th><th>Broj</th><th>Starost (mes.)</th><th>Ocena</th><th>Zapažanje</th><th>Stanje danas</th></tr></thead><tbody>${R.map(({p,x,u,gr,s})=>`<tr${gr?` data-pg="${esc(gr.id)}" style="cursor:pointer"`:""}><td>${esc(dmy(p.datum))}</td><td>${esc(x.broj)}</td><td>${x.starost!=null?esc(zr(x.starost)):""}</td><td>${(x.oc||[]).length?esc((x.oc||[]).map(k=>(PC_OC[k]||k).toLowerCase()).join(", ")):"u redu"}${u?"":" ✗"}</td><td>${esc(norm(x.nap)===norm((x.oc||[]).map(k=>PC_OC[k]||k).join(""))?"":x.nap||"")}</td><td>${s?esc(pvoSada(s)):"nije u evidenciji"}</td></tr>`).join("")}</tbody></table>
  <p class="izizv">Izvor normi: Cornell University / Elanco Animal Health, „Body Condition Scoring for Dairy Replacement Heifers“ (P. Hoffman, University of Wisconsin-Madison; J. Heinrichs, Penn State University).</p></div>`;
@@ -904,4 +904,4 @@ auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;prijava();return}
  if(gl){const M={},ids=(Array.isArray(d.stada)?d.stada:[]).map(String);if(!ids.length){$("#main").innerHTML='<div class="card"><b>Nalogu nije dodeljeno nijedno stado.</b></div>';return}
   ids.forEach(id=>db.doc("ghStada/"+id).onSnapshot(x=>{if(x.exists)M[id]={id,...x.data()};else delete M[id];stGot(Object.values(M))},stErr))}
  else db.collection("ghStada").onSnapshot(s=>stGot(s.docs.map(x=>({id:x.id,...x.data()}))),stErr)});
-</script><script src="../brend.js"></script><script src="../zajednicko/gl-trazi.js?v=1797709528"></script><script src="../zajednicko/gl-osvezi.js?v=1797709528"></script></body></html>
+</script><script src="../brend.js"></script><script src="../zajednicko/gl-trazi.js?v=1797709583"></script><script src="../zajednicko/gl-osvezi.js?v=1797709583"></script></body></html>
