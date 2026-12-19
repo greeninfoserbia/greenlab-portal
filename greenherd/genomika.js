@@ -3,7 +3,7 @@
    kolona sa nazivom farme razvrstava redove po stadima; bez te kolone ide sve u izabrano stado.
    Podaci: ghGenom (jedan dokument po grlu i obračunu), ghGenomUvoz (dnevnik uvezenih tabela). Ništa se ne briše automatski. */
 let GXR=[],GXSEG="osn",GXSORT={k:"",d:-1},GXRANG="NET MERIT",GXUVOZI=null,GXP=null;
-const GX_SEG=[["osn","Osnovno"],["zivot","1. Životinja i test"],["eko","2. Ekonomski indeksi"],["proiz","3. Proizvodnja"],["plod","4. Plodnost"],["telj","5. Teljenje"],["zdr","6. Zdravlje"],["lin","7. Linearne osobine"],["prot","8. Proteini mleka"],["mane","9. Nasledne mane"],["hap","10. Haplotipovi"],["robot","11. Robot indeks"],["doi","12. DOI"],["ost","Ostalo"]];
+const GX_SEG=[["osn","Osnovno"],["zivot","1. Životinja i test"],["eko","2. Ekonomski indeksi"],["proiz","3. Proizvodnja"],["plod","4. Plodnost"],["telj","5. Teljenje"],["zdr","6. Zdravlje"],["lin","7. Linearne osobine"],["prot","8. Proteini mleka"],["mane","9. Nasledne mane"],["hap","10. Haplotipovi"],["robot","11. Robot indeks"],["doi","12. DOI"],["ost","Ostalo (bez boje)"]];
 const GX_BOJA={zivot:"#fff3a6",eko:"#cfe0f5",proiz:"#d7efc4",plod:"#fde4d6",telj:"#d9cfae",zdr:"#e1f1f8",lin:"#f2cfd5",prot:"#ecebe6",mane:"#cfdcc4",hap:"#fde2e2",robot:"#dde9fb",doi:"#dcf3e1",ost:"#f2f2f2"};
 const gxU=h=>String(h||"").toUpperCase().replace(/\s+/g," ").trim();
 const GX_L={
@@ -16,12 +16,15 @@ const GX_L={
  lin:["BDE","DFM","FLS","FTA","FTP","FUA","PTAT","RLR","RLS","RPA","RTP","RUH","RUW","STA","STR","TLG","TRW","UCL","UDP","UDC","FLC","JUI","HCC","STURDY","MATURE WEIGHT"],
  robot:["RCI","MILKING SPEED","EMS","BT","MILKING TEMPERAMENT SCORE"],
  doi:["DOI","OOC","VEI","VEA"]};
-function gxSeg(h){const u=gxU(h).replace(/ \(\d+\)$/,"");if(/^(FARM|FARMA|HERD|STADO|OWNER|VLASNIK|KUPAC|KLIJENT)/.test(u))return"zivot";
+/* kolone bez boje u tabeli ST Genetics (Vladimir označio grupe bojama, 19.12.2026) idu u „Ostalo“; za nosioce mana gledaju se i one */
+const GX_BEZ=new Set(["MGS REG ID","MGS NAAB","MGS NAME","AY BBR","BS BBR","GU BBR","HO BBR","JE BBR","DEAD/SOLD","DEAD/SOLD DATE","CI RANK","CI VALUE","JPI","EFH REL","EFC REL","AH1_GV","AH2_GV","ARACHNOMELIA BS_GV","ARACHNOMELIA SM_GV","BH2_GV","POLLED","RED FACTOR_GV","SDM_GV","SLICK_GV","SMA_GV","WEAVER_GV","STURDY","MATURE WEIGHT"]);
+function gxSeg(h){const u=gxU(h).replace(/ \(\d+\)$/,""),s=gxSegS(h);if(GX_BEZ.has(u)||/^DIGITAL /.test(u)||(s==="hap"&&!/_GV$/.test(u)))return"ost";return s}
+function gxSegS(h){const u=gxU(h).replace(/ \(\d+\)$/,"");if(/^(FARM|FARMA|HERD|STADO|OWNER|VLASNIK|KUPAC|KLIJENT)/.test(u))return"zivot";
  for(const k of ["zivot","eko","proiz","plod","telj","zdr","lin","robot","doi"])if(GX_L[k].includes(u))return k;
  if(/^DIGITAL /.test(u))return"lin";if(/^(HCD|HH\d|GART|SDE2)[^ ]*_GV$|^HH5 \*_GV$/.test(u))return"hap";if(/^(BCN|KCN|BLG|DGAT)/.test(u))return"prot";
  if(/_GV$|^POLLED$|^RED FACTOR/.test(u))return"mane";if(/^(HH[0-9BCDMPR]|HMW|HRR|AH[12C]$|BH[12DMPW]$|HBR|HCD|HDR|JH[12P]|JNS)/.test(u))return"hap";return"ost"}
 /* nosilac mane: tekst „Carrier“, HCD = CD, kodovi nosilaca BLAD/Brachyspina/Citrulinemija/CVM/DUMPS */
-function gxNos(r){const N=[];for(const [h,v] of Object.entries(r.v||{})){const s=gxSeg(h);if(s!=="mane"&&s!=="hap")continue;const u=gxU(h),x=String(v).trim().toUpperCase();
+function gxNos(r){const N=[];for(const [h,v] of Object.entries(r.v||{})){const s=gxSegS(h);if(s!=="mane"&&s!=="hap")continue;const u=gxU(h),x=String(v).trim().toUpperCase();
   if(x==="CARRIER"||(/^HCD/.test(u)&&x==="CD")||(/^BLAD/.test(u)&&x==="BL")||(/^BRACHY/.test(u)&&x==="BY")||(/^CITRUL/.test(u)&&x==="CN")||(/^CVM/.test(u)&&x==="CV")||(/^DUMPS/.test(u)&&x==="DP"))N.push(h.replace(/_GV$/i,"").replace(/^GART\//i,"").replace(/ \*$/,"").trim())}return N}
 const gxRs=reg=>{const m=String(reg||"").toUpperCase().replace(/\s/g,"").match(/^[A-Z]{2}([A-Z]{3})0*(\d+)$/);return m?{dr:m[1],cif:m[2]}:null};
 function gxNadjiGrlo(L,r){const k=gxRs(r.regId);if(k){const g=L.find(g=>[g.markica,g.idBroj,g.ib].some(x=>{const n=norm(x);return n&&n.length>=8&&n.endsWith(k.cif)}));if(g)return g}
