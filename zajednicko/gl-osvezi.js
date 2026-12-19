@@ -30,5 +30,13 @@ setInterval(()=>{if(!document.getElementById("glOsv"))postavi()},5000);
    Prelazak na drugu stranu aplikacije (linkovi, Osveži, odjava) ne pita – postavlja window.__glIzlaz. */
 const app=()=>{try{return matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: minimal-ui)").matches||matchMedia("(display-mode: window-controls-overlay)").matches||matchMedia("(display-mode: fullscreen)").matches}catch(e){return false}};
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");if(!a)return;try{const u=new URL(a.href,location.href);if(u.origin===location.origin&&a.target!=="_blank")window.__glIzlaz=true;setTimeout(()=>{window.__glIzlaz=false},3000)}catch(x){}},true);
+/* Isti prozor za sve module (19.12.2026, Vladimir): u instaliranoj aplikaciji na računaru svaki prozor se pri otvaranju
+   postavi na istu veličinu i isto mesto – malo manji od ekrana, sa razmakom gore/dole i levo/desno – da se prozori tačno preklapaju.
+   Ne radi u običnoj kartici pregledača, na celom ekranu (kiosk) ni na telefonu/tabletu. Sadržaj se pomera klizačem unutar prozora. */
+const prozorApp=()=>{try{return matchMedia("(display-mode: standalone)").matches||matchMedia("(display-mode: minimal-ui)").matches||matchMedia("(display-mode: window-controls-overlay)").matches}catch(e){return false}};
+function poravnaj(){try{if(!prozorApp())return;const S=screen,W=S.availWidth,H=S.availHeight;if(W<1000||matchMedia("(pointer: coarse)").matches)return;
+  const mx=Math.round(W*.02),my=Math.round(H*.03),L=(S.availLeft||0)+mx,T=(S.availTop||0)+my,w=W-2*mx,h=H-2*my;
+  if(Math.abs(screenX-L)>4||Math.abs(screenY-T)>4)window.moveTo(L,T);if(Math.abs(outerWidth-w)>4||Math.abs(outerHeight-h)>4)window.resizeTo(w,h)}catch(e){}}
+poravnaj();window.addEventListener("load",()=>setTimeout(poravnaj,150));
 window.addEventListener("beforeunload",e=>{if(window.__glIzlaz||!app())return;e.preventDefault();e.returnValue="";return ""});
 })();
