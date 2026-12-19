@@ -127,7 +127,7 @@ function gxOsobine(L,K,R,seg){
   const man=c?c.d==="-":GX_MANJE.has(u),x=x0.slice().sort((a,b)=>man?a-b:b-a),n=x.length,q=Math.max(1,Math.round(n*0.25));
   const B=[av(x),av(x.slice(0,q))];if(c){const v1=V1.map(r=>gxBr((r.v||{})[h])).filter(v=>v!=null);B.push(av(v1))}
   C.push({s:c?c.s:(GX_SKR[u]||h),pun:h,p:c?c.p:[],n,q,B})});
- if(!C.length)return`<div class="card gxgr"><div style="height:273px;display:flex;align-items:center;justify-content:center;color:#999;font-size:.9rem">U ovoj grupi nema brojčanih osobina za grafikon – kolone su u tabeli ispod.</div><div style="height:22px"></div></div>`;
+ if(!C.length)return`<div class="card gxgr"><div style="height:291px;display:flex;align-items:center;justify-content:center;color:#999;font-size:.9rem">U ovoj grupi nema brojčanih osobina za grafikon – kolone su u tabeli ispod.</div><div style="height:22px"></div></div>`;
  const BOJ=[["#8fd3f4","#3a8fd9"],["#ff8a65","#e53935"],["#9ccc65","#2e7d32"]],NAZ=["sve (prosek farme)","25% najboljih","1. VO grupa"],KR3=["Sve","25% najb.","1. VO"];
  const bw=C.length>7?30:46,ig=4,gap=C.length>7?22:34,gw=o=>o.B.length*bw+(o.B.length-1)*ig,X=[];let xx=gap;C.forEach(o=>{X.push(xx);xx+=gw(o)+gap});const W=Math.max(360,xx),H=270,pt=26,pb=52;
  const mOf=o=>Math.max(...o.p.map(Math.abs),...o.B.filter(v=>v!=null).map(Math.abs))||1,Q=C.flatMap(o=>o.B.filter(v=>v!=null).map(v=>v/mOf(o))),fp=Math.max(0,...Q),fn=Math.max(0,...Q.map(q=>-q)),A=H-pt-pb-16,gore=A*0.78,dole=A*0.22,u=Math.min(fp?gore/fp:1e9,fn?dole/fn:1e9),y0=pt+gore;
@@ -136,7 +136,7 @@ function gxOsobine(L,K,R,seg){
   return o.B.map((v,j)=>{if(v==null)return"";const x=x0+j*(bw+ig),qv=v/m,hh=Math.max(2,Math.abs(qv)*u),yt=qv>=0?y0-hh:y0;
    return`<text x="${x+bw/2}" y="${H-32}" text-anchor="middle" font-size="${fs-1}" fill="#444">${bw<40?["Sve","25%","1.VO"][j]:KR3[j]}</text><rect x="${x}" y="${yt}" width="${bw}" height="${hh}" fill="url(#gxg${j})" rx="4"><title>${esc(o.pun)} – ${NAZ[j]}: ${gxFm(v)}</title></rect><text x="${x+bw/2}" y="${qv>=0?yt-5:yt+hh+12}" text-anchor="middle" font-size="${fs}" font-weight="700">${gxFm(v)}</text>`}).join("")+`<text x="${x0+gw(o)/2}" y="${H-8}" text-anchor="middle" font-size="${bw<40?11:13}" font-weight="700"><title>${esc(o.pun)}</title>${esc(o.s)}</text>`}).join("")}</svg>`;
  const o0=C[0],kv=(j,t)=>`<span style="white-space:nowrap"><b style="color:${BOJ[j][1]}">■</b> ${NAZ[j]}: <b>${t}</b></span>`,ima1=C.some(o=>o.B.length===3);
- return`<div class="card gxgr"><div style="overflow-x:auto">${svg}</div>
+ return`<div class="card gxgr"><div style="overflow-x:auto;overflow-y:hidden;height:288px">${svg}</div>
  <div style="display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.88rem;margin-top:4px">${kv(0,o0.n+" testiranih grla")}${kv(1,o0.q+" grla")}${ima1?kv(2,V1.length+" grla"):""}</div></div>`}
 /* ekonomski indeksi po važnosti (Vladimir): NM$, FM$, TPI, HHP$, DWP$, pa ostalo */
 const GX_EKO_RED=[/^(NET MERIT|NM\$)$/,/^(FLUID MERIT|FM\$)$/,/^(TPI|GTPI)$/,/^(HHP\$|HERD HEALTH PROFIT.*|HEALTHY HERD PROFIT.*)$/,/^(DWP\$|DWPI\$|DAIRY WELLNESS PROFIT.*)$/];
