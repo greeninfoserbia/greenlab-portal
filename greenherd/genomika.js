@@ -99,8 +99,8 @@ function gxKkol(K,c){const u=gxU(c.kol);if(!u)return null;const sv=[u,...(GX_ALI
 const gxFm=v=>{const a=Math.abs(v);return a>=100?Math.round(v).toLocaleString("sr-RS"):a>=10?v.toFixed(1).replace(".",","):v.toFixed(2).replace(".",",")};
 /* gornji red (nepokretan, jedan red, Vladimir 19.12.2026): Rezultati / Kriterijumi, grupe kolona, uvoz/izvoz */
 /* jedan izbor grupe (Vladimir: bez dupliranja) – menja kolone tabele i grafikon; grupe bez kriterijuma nemaju grafikon */
-const GX_KRAT={osn:"Osnovno",zivot:"Životinja",eko:"Indeksi",proiz:"Proizvodnja",plod:"Plodnost",telj:"Teljenje",zdr:"Zdravlje",lin:"Tip",prot:"Proteini",mane:"Mane",hap:"Haplotipovi",robot:"Robot indeks",doi:"DOI indeks",ost:"Ostalo"};
-const GX_RED=["osn","eko","proiz","zdr","plod","lin","robot","doi","telj","prot","mane","hap","zivot","ost"];
+const GX_KRAT={osn:"Osnovno",zivot:"Životinja",eko:"Ekonomski",proiz:"Proizvodnja",plod:"Plodnost",telj:"Teljenje",zdr:"Zdravlje",lin:"Linearne",prot:"Proteini",mane:"Mane",hap:"Haplotipovi",robot:"Robot",doi:"DOI",ost:"Ostalo"};
+const GX_RED=["osn","zivot","eko","proiz","plod","telj","zdr","lin","prot","mane","hap","robot","doi","ost"];
 const GX_SEG2KG={osn:"INDEKSI",eko:"INDEKSI",proiz:"PROIZVODNJA",zdr:"ZDRAVLJE",plod:"PLODNOST",lin:"TIP",robot:"ROBOT INDEKS",doi:"DOI INDEKS"};
 const gxKime=g=>g.split(" ").map((w,i)=>/^(DOI|TPI|RCI)$/.test(w)?w:i?w.toLowerCase():w.charAt(0)+w.slice(1).toLowerCase()).join(" ");
 function gxVrh(st,L,R,K,mozeUvoz){const ch=(act,dk,dv,on,txt,boja,tip)=>`<button data-act="${act}" data-${dk}="${dv}" class="gxch${on?" on":""}"${tip?` title="${esc(tip)}"`:""}>${boja?`<i style="background:${boja}"></i>`:""}${txt}</button>`;
@@ -118,28 +118,28 @@ function gxOsobine(L,K,R){const KR=gxKrit(),G=[...new Set(KR.k.map(c=>c.g))];if(
  const V1=L.filter(r=>(R[r.id]||{}).gr===1),av=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
  const C=KR.k.filter(c=>c.g===GXKG).map(c=>{const h=gxKkol(K,c);if(!h)return{c};const x=L.map(r=>gxBr((r.v||{})[h])).filter(v=>v!=null).sort((a,b)=>c.d==="-"?a-b:b-a),n=x.length;if(!n)return{c};
   const q=Math.max(1,Math.round(n*0.25)),v1=V1.map(r=>gxBr((r.v||{})[h])).filter(v=>v!=null);return{c,n,q,n1:v1.length,B:[av(x),av(x.slice(0,q)),av(v1)]}});
- const BOJ=["#9a9a9a","#b3001b","#1b1b1b"],NAZ=["sve (prosek farme)","25% najboljih","1. VO grupa"];
+ const BOJ=[["#8fd3f4","#3a8fd9"],["#ff8a65","#e53935"],["#9ccc65","#2e7d32"]],NAZ=["sve (prosek farme)","25% najboljih","1. VO grupa"];
  const bw=46,ig=4,gw=3*bw+2*ig,gap=34,W=Math.max(360,C.length*(gw+gap)+gap),H=270,pt=26,pb=52,KR3=["Sve","25% najb.","1. VO"],mOf=o=>Math.max(...o.c.p.map(Math.abs),...o.B.filter(v=>v!=null).map(Math.abs))||1,Q=C.flatMap(o=>o.B?o.B.filter(v=>v!=null).map(v=>v/mOf(o)):[]),fp=Math.max(0,...Q),fn=Math.max(0,...Q.map(q=>-q)),A=H-pt-pb-(fn>0?16:0),u=A/((fp+fn)||1),
   y0=pt+fp*u,gore=fp*u,dole=fn*u;
- const svg=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W*1.25}px;height:auto;display:block"><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#777"/>
+ const svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;max-width:none"><defs>${BOJ.map((c,j)=>`<linearGradient id="gxg${j}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`).join("")}</defs><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#777"/>
  ${C.map((o,i)=>{const x0=gap+i*(gw+gap),lab=`<text x="${x0+gw/2}" y="${H-8}" text-anchor="middle" font-size="13" font-weight="700">${esc(o.c.s)}</text>`;if(!o.B)return`<text x="${x0+gw/2}" y="${y0-8}" text-anchor="middle" font-size="10" fill="#999">nema kolone</text>`+lab;
   const m=mOf(o);
   return o.B.map((v,j)=>{if(v==null)return"";const x=x0+j*(bw+ig),qv=v/m,hh=Math.max(2,Math.abs(qv)*u),yt=qv>=0?y0-hh:y0;
-   return`<text x="${x+bw/2}" y="${H-32}" text-anchor="middle" font-size="10" fill="#444">${KR3[j]}</text><rect x="${x}" y="${yt}" width="${bw}" height="${hh}" fill="${BOJ[j]}" rx="2"><title>${esc(o.c.s)} – ${NAZ[j]}: ${gxFm(v)}</title></rect><text x="${x+bw/2}" y="${qv>=0?yt-5:yt+hh+12}" text-anchor="middle" font-size="10.5" font-weight="700">${gxFm(v)}</text>`}).join("")+lab}).join("")}</svg>`;
- const o0=C.find(o=>o.n)||{},kv=(j,t)=>`<span style="white-space:nowrap"><b style="color:${BOJ[j]}">■</b> ${NAZ[j]}: <b>${t}</b></span>`;
- return`<div class="card">${svg}
+   return`<text x="${x+bw/2}" y="${H-32}" text-anchor="middle" font-size="10" fill="#444">${KR3[j]}</text><rect x="${x}" y="${yt}" width="${bw}" height="${hh}" fill="url(#gxg${j})" rx="4"><title>${esc(o.c.s)} – ${NAZ[j]}: ${gxFm(v)}</title></rect><text x="${x+bw/2}" y="${qv>=0?yt-5:yt+hh+12}" text-anchor="middle" font-size="10.5" font-weight="700">${gxFm(v)}</text>`}).join("")+lab}).join("")}</svg>`;
+ const o0=C.find(o=>o.n)||{},kv=(j,t)=>`<span style="white-space:nowrap"><b style="color:${BOJ[j][1]}">■</b> ${NAZ[j]}: <b>${t}</b></span>`;
+ return`<div class="card gxgr"><div style="overflow-x:auto">${svg}</div>
  <div style="display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.88rem;margin-top:4px">${kv(0,(o0.n||L.length)+" testiranih grla")}${kv(1,(o0.q||0)+" grla")}${kv(2,(o0.n1??V1.length)+" grla")}</div></div>`}
 /* ekonomski indeksi po važnosti (Vladimir): NM$, FM$, TPI, HHP$, DWP$, pa ostalo */
 const GX_EKO_RED=[/^(NET MERIT|NM\$)$/,/^(FLUID MERIT|FM\$)$/,/^(TPI|GTPI)$/,/^(HHP\$|HERD HEALTH PROFIT.*|HEALTHY HERD PROFIT.*)$/,/^(DWP\$|DWPI\$|DAIRY WELLNESS PROFIT.*)$/];
 function genomika(){const st=STADA.find(s=>s.id===SID)||{},L=gxNajnoviji(),mozeUvoz=ME.admin||ME.tim;
  const kolone=[];const vid=new Set();L.forEach(r=>Object.keys(r.v||{}).forEach(h=>{if(!vid.has(h)){vid.add(h);kolone.push(h)}}));
  const rangKol=kolone.filter(h=>["eko","proiz","zdr","plod","robot","doi"].includes(gxSeg(h))&&L.some(r=>gxBr(r.v[h])!=null));if(rangKol.length&&!rangKol.includes(GXRANG))GXRANG=rangKol.includes("NET MERIT")?"NET MERIT":rangKol[0];
- const R=gxRang(L),seg=GXSEG==="osn"?[]:kolone.filter(h=>gxSeg(h)===GXSEG);if(GXSEG==="eko"){const pr=h=>{const u=gxU(h);const i=GX_EKO_RED.findIndex(re=>re.test(u));return i<0?99:i};seg.sort((a,b)=>pr(a)-pr(b))}
+ const R=gxRang(L),seg=GXSEG==="osn"?[]:kolone.filter(h=>gxSeg(h)===GXSEG);{const Lr=GX_L[GXSEG]||[],ix=h=>{const i=Lr.indexOf(gxU(h).replace(/ \(\d+\)$/,""));return i<0?999:i},o=new Map(seg.map((h,i)=>[h,i]));seg.sort((a,b)=>ix(a)-ix(b)||o.get(a)-o.get(b))}if(GXSEG==="eko"){const pr=h=>{const u=gxU(h);const i=GX_EKO_RED.findIndex(re=>re.test(u));return i<0?99:i};seg.sort((a,b)=>pr(a)-pr(b))}
  let h=gxVrh(st,L,R,kolone,mozeUvoz);
  if(GXPOG==="krit")return h+gxKriterijumi();
  if(!L.length)return h+`<div class="card"><p style="margin:0">Za ovo stado još nema genomskih rezultata.</p></div>`;
  const nos=L.filter(r=>gxNos(r).length).length;
- GXKG=GX_SEG2KG[GXSEG]||"";if(GXKG&&gxKrit().k.some(c=>c.g===GXKG))h+=gxOsobine(L,kolone,R);
+ GXKG=GX_SEG2KG[GXSEG]||"";h+=GXKG&&gxKrit().k.some(c=>c.g===GXKG)?gxOsobine(L,kolone,R):`<div class="card gxgr"><div style="height:270px;display:flex;align-items:center;justify-content:center;color:#999;font-size:.9rem">Za ovu grupu nema kriterijuma VO, pa nema ni grafikona – kolone su u tabeli ispod.</div><div style="height:22px"></div></div>`;
  const kol=[["ib","Broj"],["reg","REG ID"],["dr","Rođena"],["otac","Otac"],["grlo","U stadu"],["rang","Rang"],["gr","VO gr."],["nos","Nosilac"]].concat(seg.map(x=>["v:"+x,x]));
  const val=(r,k)=>{const q=R[r.id]||{};if(k==="ib")return r.ib;if(k==="reg")return r.regId;if(k==="dr")return r.datumRodj;if(k==="otac")return r.otac;if(k==="grlo")return r.grloId?"da":"";if(k==="rang")return q.rang??null;if(k==="gr")return q.gr??null;if(k==="nos")return gxNos(r).join(", ");return(r.v||{})[k.slice(2)]};
  let S=L.slice();const sk=GXSORT.k||"rang",sd=GXSORT.k?GXSORT.d:1;S.sort((a,b)=>{const x=val(a,sk),y=val(b,sk),nx=gxBr(x),ny=gxBr(y);if(nx!=null&&ny!=null)return(nx-ny)*sd;if(x==null||x==="")return 1;if(y==null||y==="")return-1;return String(x).localeCompare(String(y),"sr",{numeric:true})*sd});
