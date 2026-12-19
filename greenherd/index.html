@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797704841"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="gl-verzija" content="1797705905"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlab · GreenHerd</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d0d0d">
 <style>
@@ -120,7 +120,7 @@ input.auto{background:#fff6c8!important}.rleg{font-size:.76rem;color:#333;margin
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
-<script src="sifre.js?v=1797704841"></script>
+<script src="sifre.js?v=1797705905"></script>
 <script>
 /* GREENHERD (17.12.2026) – program za upravljanje stadom, Greenlab-ov model: grla, događaji, šifarnici, pokazatelji.
    Poseban program: svoje tabele, ne dira Green Customer ni GreenVet.
@@ -165,7 +165,7 @@ const evd=k=>EV.find(e=>e.k===k)||{k,n:k,i:"•",f:[]};
 let BIK=[],PLAN={},PROC={},BT="bik";let ME={},STADA=[],SID=localStorage.getItem("ghStado")||"",G=[],D=[],EVG={},SIFX={},TAB="pocetna",Q="",FLT="aktivna",SO={k:"ib",d:1},KG=null,ED=null,UP={vrsta:"vo",datum:"",p:{}},unsub=[];
 const SIF=k=>(SIFX[k]||((ST_SIF0[k]||[])[1])||[]);const SIFN=k=>(ST_SIF0[k]||[(SIFX._novi||{})[k]||k])[0];
 /* 18.12.2026: administrator može da doda i nov spisak (čuva se u ghSifarnici/glavni: _novi = {ključ: naziv}) */
-const SIFK=()=>[...SIFK(),...Object.keys(SIFX._novi||{}).filter(k=>!ST_SIF0[k])];
+const SIFK=()=>[...Object.keys(ST_SIF0),...Object.keys(SIFX._novi||{}).filter(k=>!ST_SIF0[k])];
 const st=()=>STADA.find(s=>s.id===SID),par=()=>Object.assign({},PAR0,(st()||{}).par||{});
 const gv=id=>{const e=$("#"+id);return e?e.value.trim():""};
 
@@ -771,4 +771,4 @@ auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;prijava();return}
  if(gl){const M={},ids=(Array.isArray(d.stada)?d.stada:[]).map(String);if(!ids.length){$("#main").innerHTML='<div class="card"><b>Nalogu nije dodeljeno nijedno stado.</b></div>';return}
   ids.forEach(id=>db.doc("ghStada/"+id).onSnapshot(x=>{if(x.exists)M[id]={id,...x.data()};else delete M[id];stGot(Object.values(M))},stErr))}
  else db.collection("ghStada").onSnapshot(s=>stGot(s.docs.map(x=>({id:x.id,...x.data()}))),stErr)});
-</script><script src="../brend.js"></script><script src="../zajednicko/gl-trazi.js?v=1797704841"></script><script src="../zajednicko/gl-osvezi.js?v=1797704841"></script></body></html>
+</script><script src="../brend.js"></script><script src="../zajednicko/gl-trazi.js?v=1797705905"></script><script src="../zajednicko/gl-osvezi.js?v=1797705905"></script></body></html>
