@@ -102,7 +102,7 @@ const gxFm=v=>{const a=Math.abs(v);return a>=100?Math.round(v).toLocaleString("s
 /* gornji red (nepokretan, jedan red, Vladimir 19.12.2026): Rezultati / Kriterijumi, grupe kolona, uvoz/izvoz */
 /* jedan izbor grupe (Vladimir: bez dupliranja) – menja kolone tabele i grafikon; grupe bez kriterijuma nemaju grafikon */
 const GX_KRAT={osn:"Osnovno",zivot:"Životinja",eko:"Ekonomski",proiz:"Proizvodnja",plod:"Plodnost",telj:"Teljenje",zdr:"Zdravlje",lin:"Linearne",komp:"Kompozitni indeksi",prot:"Proteini",mane:"Anomalije",hap:"Haplotipovi",robot:"Robot",doi:"DOI",ost:"Ostalo"};
-const GX_RED=["eko","proiz","plod","telj","zdr","lin","komp","mane","hap","robot","doi","ost"];
+const GX_RED=["eko","proiz","plod","telj","zdr","lin","komp","mane","hap","robot","doi"];
 const GX_SEG2KG={osn:"INDEKSI",eko:"INDEKSI",proiz:"PROIZVODNJA",zdr:"ZDRAVLJE",plod:"PLODNOST",lin:"TIP",robot:"ROBOT INDEKS",doi:"DOI INDEKS"};
 const gxKime=g=>g.split(" ").map((w,i)=>/^(DOI|TPI|RCI)$/.test(w)?w:i?w.toLowerCase():w.charAt(0)+w.slice(1).toLowerCase()).join(" ");
 function gxVrh(st,L,R,K,mozeUvoz){const ch=(act,dk,dv,on,txt,boja,tip)=>`<button data-act="${act}" data-${dk}="${dv}" class="gxch${on?" on":""}"${tip?` title="${esc(tip)}"`:""}>${boja?`<i style="background:${boja}"></i>`:""}${txt}</button>`;
@@ -155,7 +155,7 @@ function genomika(){const st=STADA.find(s=>s.id===SID)||{},L=gxNajnoviji(),mozeU
  if(GXSEG==="osn"||GXSEG==="zivot")GXSEG="eko";
  const kolone=[];const vid=new Set();L.forEach(r=>Object.keys(r.v||{}).forEach(h=>{if(!vid.has(h)){vid.add(h);kolone.push(h)}}));
  const rangKol=kolone.filter(h=>["eko","proiz","zdr","plod","robot","doi"].includes(gxSeg(h))&&L.some(r=>gxBr(r.v[h])!=null));if(rangKol.length&&!rangKol.includes(GXRANG))GXRANG=rangKol.includes("NET MERIT")?"NET MERIT":rangKol[0];
- if(GXSEG==="prot")GXSEG="ost";const R=gxRang(L),seg=GXSEG==="osn"?[]:kolone.filter(h=>gxSeg(h)===GXSEG||(GXSEG==="ost"&&gxSeg(h)==="prot"));/* proteini mleka su pod Ostalo (Vladimir) */{const Lr=GX_L[GXSEG]||[],ix=h=>{const i=Lr.indexOf(gxU(h).replace(/ \(\d+\)$/,""));return i<0?999:i},o=new Map(seg.map((h,i)=>[h,i]));seg.sort((a,b)=>ix(a)-ix(b)||o.get(a)-o.get(b))}if(GXSEG==="eko"){const pr=h=>{const u=gxU(h);const i=GX_EKO_RED.findIndex(re=>re.test(u));return i<0?99:i};seg.sort((a,b)=>pr(a)-pr(b))}
+ if(GXSEG==="prot"||GXSEG==="ost")GXSEG="eko";/* Ostalo izbačeno (Vladimir) – kolone su u Izvozu u Excel */const R=gxRang(L),seg=GXSEG==="osn"?[]:kolone.filter(h=>gxSeg(h)===GXSEG||(GXSEG==="ost"&&gxSeg(h)==="prot"));/* proteini mleka su pod Ostalo (Vladimir) */{const Lr=GX_L[GXSEG]||[],ix=h=>{const i=Lr.indexOf(gxU(h).replace(/ \(\d+\)$/,""));return i<0?999:i},o=new Map(seg.map((h,i)=>[h,i]));seg.sort((a,b)=>ix(a)-ix(b)||o.get(a)-o.get(b))}if(GXSEG==="eko"){const pr=h=>{const u=gxU(h);const i=GX_EKO_RED.findIndex(re=>re.test(u));return i<0?99:i};seg.sort((a,b)=>pr(a)-pr(b))}
  let h=gxVrh(st,L,R,kolone,mozeUvoz);
  if(GXPOG==="krit")return h+gxKriterijumi();
  if(!L.length)return h+`<div class="card"><p style="margin:0">Za ovo stado još nema genomskih rezultata.</p></div>`;
