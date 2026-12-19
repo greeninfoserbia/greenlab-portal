@@ -42,7 +42,7 @@ function gxRang(L){const S=L.map(r=>({r,x:gxBr((r.v||{})[GXRANG])})).filter(o=>o
 let GXPOG="rez",GXKX;
 const GX_KRIT0={k:[
  ["INDEKSI","TPI","+",[2700,2500,2100],"TPI"],["INDEKSI","NM$","+",[300,200,0],"NET MERIT"],["INDEKSI","FM$","+",[300,200,0],"FLUID MERIT"],
- ["INDEKSI","RCI","+",[8,6,4],"RCI"],["INDEKSI","MS","+",[8,7,4],"MILKING SPEED"],["INDEKSI","BT","-",[7,7.5,8],"BT"],["INDEKSI","EMS","-",[4,4.5,5],"EMS"],["INDEKSI","DOI","+",[8,6,4],"DOI"],
+ ["ROBOT INDEKS","RCI","+",[8,6,4],"RCI"],["ROBOT INDEKS","MS","+",[8,7,4],"MILKING SPEED"],["ROBOT INDEKS","BT","-",[7,7.5,8],"BT"],["ROBOT INDEKS","EMS","-",[4,4.5,5],"EMS"],["DOI INDEKS","DOI","+",[8,6,4],"DOI"],
  ["PROIZVODNJA","MILK","+",[500,300,-500],"MILK"],["PROIZVODNJA","MM","+",[40,20,0],"FAT"],["PROIZVODNJA","PT","+",[40,20,0],"PROTEIN"],
  ["ZDRAVLJE","PL","+",[2,1,-1],"PRODUCTIVE LIFE"],["ZDRAVLJE","SCS","-",[2.7,2.8,3],"SOMATIC CELL SCORE"],["ZDRAVLJE","zMAS","+",[2,1,-1],"MASTITIS"],
  ["PLODNOST","CCR","+",[2,1,-1],"COW CONCEPTION RATE"],["PLODNOST","HCR","+",[2,1,-1],"HEIFER CONCEPTION RATE"],
@@ -116,7 +116,7 @@ function gxOsobine(L,K){const KR=gxKrit(),G=[...new Set(KR.k.map(c=>c.g))];if(!G
  const svg=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W*1.25}px;height:auto;display:block"><line x1="0" x2="${W}" y1="${y0}" y2="${y0}" stroke="#777"/>
  ${C.map((o,i)=>{const x=gap+i*(bw+gap),lab=`<text x="${x+bw/2}" y="${H-24}" text-anchor="middle" font-size="13" font-weight="700">${esc(o.c.s)}</text>`;if(!o.S)return`<text x="${x+bw/2}" y="${y0-8}" text-anchor="middle" font-size="10" fill="#999">nema kolone</text>`+lab;
   const q=vis(o),hh=Math.max(2,Math.abs(q)*(q>=0?gore:dole)),yt=q>=0?y0-hh:y0;return`<rect x="${x}" y="${yt}" width="${bw}" height="${hh}" fill="${GX_KB[o.z]}" rx="2"><title>${esc(o.c.s)}: prosek farme ${gxFm(o.S.pr)} (${GX_KNAZ[o.z]})</title></rect><text x="${x+bw/2}" y="${q>=0?yt-6:yt+hh+14}" text-anchor="middle" font-size="12" font-weight="700">${gxFm(o.S.pr)}</text>${lab}<text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="10" fill="#666">${GX_KNAZ[o.z]}</text>`}).join("")}</svg>`;
- return`<div class="card"><div class="bar" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">${G.map(g=>`<button class="flt" data-act="gxkg" data-g="${esc(g)}" aria-pressed="${GXKG===g}">${esc(g.charAt(0)+g.slice(1).toLowerCase())}</button>`).join("")}</div>${svg}
+ return`<div class="card"><div class="bar" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">${G.map(g=>`<button class="flt" data-act="gxkg" data-g="${esc(g)}" aria-pressed="${GXKG===g}">${esc(g.split(" ").map((w,i)=>/^(DOI|TPI|RCI)$/.test(w)?w:i?w.toLowerCase():w.charAt(0)+w.slice(1).toLowerCase()).join(" "))}</button>`).join("")}</div>${svg}
  <p class="zn" style="margin:6px 0 0">Stubić je prosek farme za osobinu. Boja po kriterijumima VO: <b style="color:${GX_KB[0]}">■ Nukleus</b> <b style="color:${GX_KB[1]}">■ Perspektivna</b> <b style="color:${GX_KB[2]}">■ Radna</b> <b style="color:${GX_KB[3]}">■ Neperspektivna</b>. Vrednosti u minusu idu ispod linije. Svaka osobina ima svoju meru, pa se visine različitih osobina ne porede međusobno – boja kaže u kojoj je grupi.</p></div>`}
 function genomika(){const st=STADA.find(s=>s.id===SID)||{},L=gxNajnoviji(),mozeUvoz=ME.admin||ME.tim;
  const kolone=[];const vid=new Set();L.forEach(r=>Object.keys(r.v||{}).forEach(h=>{if(!vid.has(h)){vid.add(h);kolone.push(h)}}));
