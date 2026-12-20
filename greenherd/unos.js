@@ -21,7 +21,7 @@ async function unFajlovi(k,F){const p=UN_P[k];F=[...F];if(!p||!F.length)return;i
   if(A.some(r=>r.some(c=>/kratko ime/i.test(String(c))))){if(confirm("Tabela za unos bikova: "+T[0].name+"\n\nUpisati bikove u bazu? Postojeći bikovi se dopunjuju podacima iz tabele."))await bikXObradi(T[0])}else await ssObradi(b,T[0].name)
  }catch(x){alert("Fajl nije pročitan: "+(x.code||x.message||x))}}
 function unBiraj(k){const p=UN_P[k],i=document.createElement("input");i.type="file";i.accept=p.a;i.multiple=!!p.vise;i.onchange=()=>unFajlovi(k,i.files);i.click()}
-function unWws(){const v=gv("unw");if(!v){toast("Upišite ime ili NAAB kod bika.");return}const B=bk(v),S=ssAkt().R.find(r=>norm(r.Name)===norm(v)),n=kuKod(v)?v:B&&kuKod(B.naab)?B.naab:S?S.NAAB:"";
+function unWws(){const v=gv("unw");if(!v){toast("Upišite ime ili NAAB kod bika.");return}const B=bk(v),S=(ssAkt().SVI||[]).find(r=>norm(r.Name)===norm(v)),n=kuKod(v)?v:B&&kuKod(B.naab)?B.naab:S?S.NAAB:"";
  if(!n){toast("Za „"+v+"“ nemamo NAAB kod. Upišite kod, npr. 7HO13250.");return}const L=kuLink(n);if(!L.k)toast("Prefiks "+kuPref(n)+" nije u šifarniku kuća, otvaram World Wide Sires.");else if(!L.dir)toast(L.k.n+": potražite "+kuKod(n).K);window.open(L.u||kuAdr(KU_WWS,n),"_blank","noopener")}
 const UN_ACT=new Set(["unbiraj","unwws"]);
 function unKlik(a,t){if(a==="unbiraj")unBiraj(t.dataset.un);else unWws()}
