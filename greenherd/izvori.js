@@ -1,0 +1,35 @@
+/* KARTICA IZVORI (Vladimir, 20.12.2026): sve što je preuzeto sa interneta i koristi se u proračunima.
+   PRAVILO: kad se u program unese novi podatak sa interneta, ovde se dodaje red. Red = [naziv, ko i kad, šta je preuzeto, gde se koristi, adresa, vrsta linka]. */
+const IZVL=[
+["Genomska selekcija",[
+ ["Promene intenziteta selekcije i generacijskog intervala kod holštajna u SAD posle uvođenja genomske selekcije","García-Ruiz i sar., 2016, PNAS","Generacijski interval 2009. i 2015. (očevi krava 6,9 i 5,0 godina, majke krava 3,8 i 3,6) i godišnji napredak pre i posle genomike.","Korist testiranja","https://pmc.ncbi.nlm.nih.gov/articles/PMC4948329"],
+ ["Pouzdanost procene sa genomskim rezultatom i bez njega","USDA, januar 2009.","Pouzdanost NM$ kod mladih grla: 36% samo po poreklu, 66% sa testom. Iz toga je tačnost 0,60 i 0,81.","Korist testiranja","https://ars.usda.gov/ARSUserFiles/80420530/Publications/ARR/AIPLChangestoEvaluationSystemJanuary2009.pdf"],
+ ["Greške u poreklu krava u Velikoj Britaniji","Visscher i sar., 2002, 568 krava","Oko 10% krava ima pogrešno upisanog oca. Navedeno kao podatak, ne ulazi u račun.","Korist testiranja","https://www.pure.ed.ac.uk/ws/files/13933639/Estimation_of_Pedigree_Errors_in_the_UK_Dairy_Population_using_Microsatellite_Markers_and_the_Impact_on_Selection.pdf"]]],
+["Heritabilitet i genetski napredak",[
+ ["Genetske veze, odstupanja i heritabilitet uz NM$ 2025, holštajn","USDA, Animal Genomics and Improvement Laboratory, 2025.","Heritabilitet i raspon (SD) za osobine proizvodnje, zdravlja, plodnosti i tipa, i genetske veze među njima.","Heritabilitet, Odgajivački ciljevi, Mapa puta, Simulacija plana parenja, Korist testiranja","https://www.ars.usda.gov/ARSUserFiles/80420530/Publications/ARR/NMcorrelations2025.txt"],
+ ["Net merit as a measure of lifetime profit, NM$ 2025 (NM$9)","USDA i CDCB, 2025, dopunjeno 2026.","Težine osobina u dolarima i očekivani godišnji napredak bikova, oko 74 $ NM$.","Mapa puta, Odgajivački ciljevi, Inbriding, Korist testiranja, demo farma","https://uscdcb.com/wp-content/uploads/2026/02/nmcalc-2025_ARR-NM9_without-type_composites_updatedFeb2026.pdf"],
+ ["Genetski parametri za linearne osobine tipa, holštajn u Češkoj","Němcová, Štípková i Zavadilová, 2011, 78.886 prvotelki","Heritabilitet pojedinačnih linearnih osobina (visina krsta, vime, noge, sise).","Heritabilitet","https://cjas.agriculturejournals.cz/pdfs/cjs/2011/04/02.pdf"]]],
+["Inbriding",[
+ ["Inbriding depresija kod holštajna u Holandiji","Doekes i sar., 2019, Genetics Selection Evolution","Gubitak za 1% inbridinga: mleko, mast, protein, uspeh osemenjavanja i međutelidbeni interval.","Inbriding, Simulacija plana parenja","https://link.springer.com/article/10.1186/s12711-019-0497-z"],
+ ["Inbriding depresija kod holštajna u Nemačkoj","Mugambe i sar., 2024, 24.489 krava, Journal of Dairy Science","Raspon vrednosti za iste osobine.","Inbriding","https://doi.org/10.3168/jds.2023-23728"],
+ ["Uticaj inbridinga u toku života krave, holštajn u SAD","Smith, Cassell i Pearson, 1998, 2.610.123 krave, Journal of Dairy Science","Mleko u toku života, proizvodni život i uzrast pri prvom teljenju.","Inbriding","https://doi.org/10.3168/jds.S0022-0302(98)75830-8"],
+ ["Inbriding depresija kod holštajna u Belgiji","Croquet i sar., 2005, Interbull","Somatske ćelije i osobine tipa.","Inbriding","https://orbi.uliege.be/bitstream/2268/16408/1/Croquet_interbull_2005.pdf"],
+ ["Inbriding i osobine tipa kod holštajna u SAD","Misztal, Lawlor i Gengler, 1997.","Potvrda uticaja na tip: dubina trupa, visina i snaga.","Inbriding","https://gsejournal.biomedcentral.com/counter/pdf/10.1186/1297-9686-29-3-319.pdf"],
+ ["Uloga inbridinga u promeni genetske baze","CDCB, 2025.","Očekivani budući inbriding (EFI), prosek rase i primer ispravke PTA.","Inbriding","https://uscdcb.com/?p=8187"],
+ ["Postupak ispravke procena za inbriding","VanRaden, 2005, Interbull","Objašnjenje zašto objavljena PTA već sadrži inbriding.","Inbriding","https://journal.interbull.org/index.php/ib/article/download/1040/1040"],
+ ["Inbriding i bolesti kod holštajna u SAD","Lozada-Soto i sar., 2024, 354.043 krave, Journal of Dairy Science","Uticaj na mastitis, metaboličke bolesti, metritis i zaostalu posteljicu.","Inbriding","https://doi.org/10.3168/jds.2023-23909"],
+ ["Inbriding i ostanak u stadu kod holštajna u Italiji","2026, Journal of Dairy Science","Raspon gubitka u preživljavanju krava.","Inbriding","https://doi.org/10.3168/jds.2025-27100"]]],
+["Bikovi",[
+ ["Procene bikova Select Sires","Select Sires, pretraga bikova","Objavljene vrednosti bikova (NM$, TPI, proizvodnja, zdravlje, tip). Mesec procene piše u kartici Bikovi.","Bikovi, Plan parenja, Odgajivački ciljevi, Simulacija plana parenja","https://selectsires.com/bull-search"]]]];
+/* vrednosti koje nisu iz objavljenog rada */
+function izvNase(){const p=x=>famF(x*100,0)+"%";return[
+ ["Težine osobina u ciljevima","Koliko se koja osobina gleda u svakom od četiri cilja.","Odgajivački ciljevi"],
+ ["Ciljevi i okviri kontrolnih tačaka","Cilj, okvir i granica za svaku kontrolnu tačku.","Mapa puta"],
+ ["Junica ostaje za priplod",`${famF(KO.p1,0)}% sa testiranjem, ${famF(KO.p0,0)}% bez njega. Može da se menja u kartici.`,"Korist testiranja"],
+ [`Gubitak od ${IB_USD} $ za 1% inbridinga`,"Obračun: gubitak po osobinama iz navedenih radova puta težine iz NM$ 2025.","Inbriding"],
+ ["Steonost i odgoj",`Godišnje ostane steono ${p(SM_P.stJ)} junica i ${p(SM_P.stK)} krava, ${p(SM_P.odgoj)} ženske teladi stigne do prvog teljenja, ${p(SM_P.remont)} krava se zameni.`,"Simulacija plana parenja"],
+ ["Seksirano seme",`${p(SM_P.seks)} ženske teladi.`,"Simulacija plana parenja"],
+ ["Jedan poen DPR","Računa se kao oko četiri dana kraći servis period.","Mapa puta, Inbriding"],
+ ["Demo farma","Grla, događaji i bikovi (NAAB 999) su izmišljeni, za prikaz rada programa.","Demo farma"]]}
+function izvori(){const st=mpSt(),d=danas();let sn=0,n=0;const uk=IZVL.reduce((a,[,L])=>a+L.length,0),H3=t=>`<h3>${++sn}. ${t}</h3>`;
+ return`<div class="card nopr"><div class="bar"><b>Izvori podataka</b><span class="sp"></span><button class="btn pri" data-act="izprint">Štampa / PDF</button></div></div>`+zagDok(st,"Izvori podataka","Podaci sa interneta koji se koriste u proračunima").replace(/<p class="iznap">[^<]*simulirani[^<]*<\/p>/,"")+`<p>Ovde je ${uk} ${F0(uk,"izvor","izvora","izvora")}: šta je iz svakog preuzeto i u kojoj se kartici koristi. Klik na naziv otvara original.</p>`+IZVL.map(([g,L])=>`${H3(g)}${nrTab(["","Izvor","Šta je preuzeto","Gde se koristi"],L.map(([t,ko,sta,gde,u])=>[++n+".",`<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(t)}</b></a><br><small>${esc(ko)}</small>`,esc(sta),esc(gde)]),"izfm iztv")}`).join("")+`${H3("Naše radne vrednosti")}<p>Ove vrednosti nisu iz objavljenog istraživanja. Postavio ih je Greenlab i mogu da se prilagode farmi.</p>${nrTab(["Vrednost","Kako je postavljena","Gde se koristi"],izvNase().map(([a,b,c])=>[`<b>${esc(a)}</b>`,esc(b),esc(c)]),"izfm iztv")}`+izKraj("Izvori su pregledani 20.12.2026. Istraživanja su rađena u drugim zemljama, pa rezultati na farmi mogu da odstupaju.")}
