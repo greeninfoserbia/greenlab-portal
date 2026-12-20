@@ -211,20 +211,25 @@ const GX_CDCB={TPI_G:"TPI",MILK_GENPTA:"MILK",FAT_GENPTA:"FAT",PRO_GENPTA:"PROTE
 function gxSrbVr(akt,h){if(!akt||!akt.proseci)return null;const p=akt.proseci;if(h===GX_HHPK)return gxHhpV(p);if(p[h]!=null)return p[h];const u=gxU(h);const k=Object.keys(p).find(k=>gxU(k)===u);return k?p[k]:null}
 /* grafikon: stubić = broj testiranih grla po godini uzorkovanja, crvena linija = prosek osobine, isprekidana = linearni trend (težina = broj grla) */
 let GXSRT="NET MERIT";
-function gxSrbTrend(akt,KL){const U=akt.uzorci||{},Y=Object.keys(U).filter(k=>/^\d{4}$/.test(k)).map(Number).sort();if(Y.length<2)return"";
- const g0=Y[0],g1=Y[Y.length-1],G=[];for(let y=g0;y<=g1;y++)G.push(y);const n=y=>(U[y]||{}).n||0,v=y=>U[y]?gxSrbVr({proseci:U[y].p},GXSRT):null;
- const W=760,Hh=310,L=46,R=20,T=34,B=40,bw=(W-L-R)/G.length,x=y=>L+bw*(y-g0)+bw/2,nM=Math.max(...G.map(n)),yb=c=>Hh-B-(Hh-B-T)*0.38*c/nM;
- const P=G.filter(y=>v(y)!=null),V=P.map(v),lo=Math.min(...V),hi=Math.max(...V),sp=hi-lo||1,yl=a=>T+12+(Hh-B-T)*0.5*(1-(a-lo)/sp);
- let sw=0,sx=0,sy=0,sxx=0,sxy=0;P.forEach(y=>{const w=n(y),a=v(y);sw+=w;sx+=w*y;sy+=w*a;sxx+=w*y*y;sxy+=w*y*a});const k=(sw*sxy-sx*sy)/(sw*sxx-sx*sx||1),c0=(sy-k*sx)/sw,tr=y=>c0+k*y;
- const ime=(KL.find(([h])=>h===GXSRT)||[,GXSRT])[1];
- const svg=`<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;max-width:${W}px;height:auto;font-family:inherit" role="img" aria-label="Broj testiranih grla i prosek ${esc(ime)} po godini">
- ${G.map(y=>{const h=n(y);return`<rect x="${x(y)-bw*0.32}" y="${yb(h)}" width="${bw*0.64}" height="${Hh-B-yb(h)}" fill="#d6d3cc"/><text x="${x(y)}" y="${Hh-B-5}" text-anchor="middle" font-size="11" fill="#555">${h?h.toLocaleString("sr-RS"):""}</text><text x="${x(y)}" y="${Hh-B+16}" text-anchor="middle" font-size="12" fill="#111">${y}</text>`}).join("")}
+let GXSRG="";const GX_MK=["","jan","feb","mar","apr","maj","jun","jul","avg","sep","okt","nov","dec"];
+function gxSrbTrend(akt,KL){const U=akt.uzorci||{},MS=akt.meseci||{},Y=Object.keys(U).filter(k=>/^\d{4}$/.test(k)).sort();if(Y.length<2)return"";
+ const god=GXSRG&&Y.includes(GXSRG)&&Object.keys(MS).length?GXSRG:"";
+ const G=god?Array.from({length:12},(_,i)=>({l:GX_MK[i+1],k:god+"-"+String(i+1).padStart(2,"0")})):(()=>{const a=[];for(let y=+Y[0];y<=+Y[Y.length-1];y++)a.push({l:String(y),k:String(y)});return a})(),D=god?MS:U;
+ G.forEach((g,i)=>{g.i=i;g.n=(D[g.k]||{}).n||0;g.v=D[g.k]?gxSrbVr({proseci:D[g.k].p},GXSRT):null});
+ const W=760,Hh=310,L=46,R=20,T=34,B=40,bw=(W-L-R)/G.length,x=i=>L+bw*i+bw/2,nM=Math.max(1,...G.map(g=>g.n)),yb=c=>Hh-B-(Hh-B-T)*0.38*c/nM;
+ const P=G.filter(g=>g.v!=null),V=P.map(g=>g.v),lo=Math.min(...V),hi=Math.max(...V),sp=hi-lo||1,yl=a=>T+12+(Hh-B-T)*0.5*(1-(a-lo)/sp);
+ let sw=0,sx=0,sy=0,sxx=0,sxy=0;P.forEach(g=>{const w=g.n,a=g.v,t=g.i;sw+=w;sx+=w*t;sy+=w*a;sxx+=w*t*t;sxy+=w*t*a});const k=P.length>1?(sw*sxy-sx*sy)/(sw*sxx-sx*sx||1):0,c0=sw?(sy-k*sx)/sw:0,tr=t=>c0+k*t;
+ const ime=(KL.find(([h])=>h===GXSRT)||[,GXSRT])[1],jed=god?"mesečno":"godišnje";
+ const svg=`<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;max-width:${W}px;height:auto;font-family:inherit" role="img" aria-label="Broj testiranih grla i prosek ${esc(ime)}">
+ ${G.map(g=>`<rect x="${x(g.i)-bw*0.32}" y="${yb(g.n)}" width="${bw*0.64}" height="${Hh-B-yb(g.n)}" fill="#d6d3cc"/><text x="${x(g.i)}" y="${Hh-B-5}" text-anchor="middle" font-size="11" fill="#555">${g.n?g.n.toLocaleString("sr-RS"):""}</text><text x="${x(g.i)}" y="${Hh-B+16}" text-anchor="middle" font-size="12" fill="#111">${g.l}</text>`).join("")}
  <line x1="${L}" x2="${W-R}" y1="${Hh-B}" y2="${Hh-B}" stroke="#111"/>
- <line x1="${x(P[0])}" x2="${x(P[P.length-1])}" y1="${yl(tr(P[0]))}" y2="${yl(tr(P[P.length-1]))}" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"/>
- <polyline points="${P.map(y=>x(y)+","+yl(v(y))).join(" ")}" fill="none" stroke="#b3001b" stroke-width="2.5"/>
- ${P.map(y=>`<circle cx="${x(y)}" cy="${yl(v(y))}" r="4" fill="#b3001b"><title>${y}: ${gxFm(v(y))} (${n(y)} grla)</title></circle><text x="${x(y)}" y="${yl(v(y))-9}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b3001b">${gxFm(v(y))}</text>`).join("")}
- <text x="${L}" y="16" font-size="12" fill="#111"><tspan fill="#b3001b" font-weight="700">━ prosek ${esc(ime)}</tspan>   <tspan>╌ trend: ${k>=0?"+":""}${gxFm(k)} godišnje</tspan>   <tspan fill="#777">▮ broj testiranih grla</tspan></text></svg>`;
- return`<h3 style="margin:14px 0 4px">Trend u Srbiji po godini uzorkovanja</h3><div class="bar" style="margin:4px 0"><label>Osobina <select class="u" data-gx="srbtr" style="width:auto">${KL.filter(([h])=>P.length&&Y.some(y=>gxSrbVr({proseci:U[y].p},h)!=null)).map(([h,nn])=>`<option value="${esc(h)}"${h===GXSRT?" selected":""}>${nn}</option>`).join("")}</select></label></div><div style="overflow-x:auto">${svg}</div><p class="zn">Stubić je broj grla čiji je uzorak primljen te godine, crvena linija prosek osobine tih grla, a isprekidana linija trend za ceo period (godine sa više grla više utiču). Vrednosti su iz ove procene.</p>`}
+ ${P.length>1?`<line x1="${x(P[0].i)}" x2="${x(P[P.length-1].i)}" y1="${yl(tr(P[0].i))}" y2="${yl(tr(P[P.length-1].i))}" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"/>`:""}
+ <polyline points="${P.map(g=>x(g.i)+","+yl(g.v)).join(" ")}" fill="none" stroke="#b3001b" stroke-width="2.5"/>
+ ${P.map(g=>`<circle cx="${x(g.i)}" cy="${yl(g.v)}" r="4" fill="#b3001b"><title>${g.l}${god?" "+god:""}: ${gxFm(g.v)} (${g.n} grla)</title></circle><text x="${x(g.i)}" y="${yl(g.v)-9}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b3001b">${gxFm(g.v)}</text>`).join("")}
+ <text x="${L}" y="16" font-size="12" fill="#111"><tspan fill="#b3001b" font-weight="700">━ prosek ${esc(ime)}</tspan>   ${P.length>1?`<tspan>╌ trend: ${k>=0?"+":""}${gxFm(k)} ${jed}</tspan>   `:""}<tspan fill="#777">▮ broj testiranih grla</tspan></text></svg>`;
+ const sel=Object.keys(MS).length?`<label style="margin-left:12px">Godina <select class="u" data-gx="srbgod" style="width:auto"><option value="">Sve godine</option>${Y.slice().reverse().map(y=>`<option value="${y}"${y===god?" selected":""}>${y} po mesecima</option>`).join("")}</select></label>`:"";
+ return`<h3 style="margin:14px 0 4px">Trend u Srbiji po ${god?"mesecu uzorkovanja, "+god+".":"godini uzorkovanja"}</h3><div class="bar" style="margin:4px 0"><label>Osobina <select class="u" data-gx="srbtr" style="width:auto">${KL.filter(([h])=>Y.some(y=>gxSrbVr({proseci:U[y].p},h)!=null)).map(([h,nn])=>`<option value="${esc(h)}"${h===GXSRT?" selected":""}>${nn}</option>`).join("")}</select></label>${sel}</div><div style="overflow-x:auto">${svg}</div><p class="zn">Stubić je broj grla čiji je uzorak primljen ${god?"tog meseca":"te godine"}, crvena linija prosek osobine tih grla, a isprekidana linija trend (${god?"meseci":"godine"} sa više grla više utiču). Vrednosti su iz ove procene.${Object.keys(MS).length?" Izborom godine stubići se prikazuju po mesecima.":""}</p>`}
+document.addEventListener("change",e=>{if(e.target&&e.target.dataset&&e.target.dataset.gx==="srbgod"){GXSRG=e.target.value;render()}});
 document.addEventListener("change",e=>{if(e.target&&e.target.dataset&&e.target.dataset.gx==="srbtr"){GXSRT=e.target.value;render()}});
 let GXSRV="god";
 function gxSrbKartica(mozeUvoz){const akt=gxSrbAkt(),S=(GXSRB||[]).slice().sort((a,b)=>String(b.mesec).localeCompare(String(a.mesec)));
@@ -255,17 +260,18 @@ async function gxSrbObradi(buf,ime){try{const X=await xLib(),wb=X.read(buf,{type
  const grp=(fk,O)=>{const Gk={};R.forEach(r=>{[].concat(fk(r)||[]).forEach(k=>{if(k)(Gk[k]=Gk[k]||[]).push(r)})});Object.keys(Gk).forEach(k=>{const q={};Object.keys(P).forEach(h=>{const j=H.indexOf(h),x=Gk[k].map(r=>gxBr(r[j])).filter(v=>v!=null);if(x.length)q[h]=+(x.reduce((s,v)=>s+v,0)/x.length).toFixed(2)});O[k]={n:Gk[k].length,p:q}})};
  if(iB>=0||(iY>=0&&iQ>=0))grp(kvR,KV);
  /* datum prijema uzorka (Date_received, npr. 20251202) → godina i period uzorkovanja (1 = jan–apr, 2 = maj–avg, 3 = sep–dec) */
- const iD=H0.findIndex(c=>/^DATE[\W_]*RECEIVED$/.test(gxU(c))),UZ={};
+ const iD=H0.findIndex(c=>/^DATE[\W_]*RECEIVED$/.test(gxU(c))),UZ={},MS={};
  if(iD>=0)grp(r=>{const v=r[iD],d=typeof v==="number"&&v<1e6?xDat(v):String(v).replace(/^(\d{4})(\d\d)(\d\d)$/,"$1-$2-$3"),m=d.match(/^(20\d\d)-(\d\d)/);return m?[m[1],m[1]+"-"+(+m[2]<=4?1:+m[2]<=8?2:3)]:null},UZ);
+ if(iD>=0)grp(r=>{const v=r[iD],d=typeof v==="number"&&v<1e6?xDat(v):String(v).replace(/^(\d{4})(\d\d)(\d\d)$/,"$1-$2-$3"),m=d.match(/^(20\d\d)-(\d\d)/);return m?m[1]+"-"+m[2]:null},MS);
  const u=gxU(ime),gm=u.match(/(20\d\d)[_\-. ]?(04|08|12)(?!\d)/),gm2=gm?null:u.match(/(?:^|\D)(04|08|12)[._\-](\d\d)(?!\d)/),god=gm?gm[1]:gm2?"20"+gm2[2]:(u.match(/20\d\d/)||[String(new Date().getFullYear())])[0],mm=gm?gm[2]:gm2?gm2[1]:/APRIL/.test(u)?"04":/AVGUST|AUGUST/.test(u)?"08":/DECEMB/.test(u)?"12":"";
- GXSP={fajl:ime,n:R.length,P,PN,KV,UZ};ED="gxs";
+ GXSP={fajl:ime,n:R.length,P,PN,KV,UZ,MS};ED="gxs";
  dlg("Uvoz tabele za Srbiju",`<p>Fajl: <b>${esc(ime)}</b>${cd?" (tabela CDCB)":""}<br>Grla u tabeli: <b>${R.length}</b> · kolona sa brojevima: <b>${Object.keys(P).length}</b>${Object.keys(KV).length?` · kvartala rođenja: <b>${Object.keys(KV).length}</b>${Object.keys(UZ).length?` · godina uzorkovanja: <b>${Object.keys(UZ).filter(k=>!k.includes("-")).length}</b>`:""}`:" · <b>nema datuma rođenja</b>, proseci po kvartalu se neće videti"}</p>
  <label>Mesec izlaska podataka <select class="u" id="gxsm" style="width:auto">${[["04","april"],["08","avgust"],["12","decembar"]].map(([k,n])=>`<option value="${k}"${k===mm?" selected":""}>${n}</option>`).join("")}</select></label>
  <label style="margin-left:12px">Godina <input class="u" id="gxsg" value="${god}" style="width:80px" inputmode="numeric"></label>
  <p class="zn">Posle snimanja ova tabela postaje osnova za aktuelni prosek Srbije. Čuvaju se samo proseci kolona.</p>`,`<button class="btn" data-act="zat">Odustani</button><button class="btn pri" data-act="gxsrbsnimi">Snimi</button>`)}catch(x){alert("Tabela nije pročitana: "+(x.message||x))}}
 async function gxSrbSnimi(){if(!GXSP)return;const m=(document.getElementById("gxsm")||{}).value,g=String((document.getElementById("gxsg")||{}).value||"").trim();if(!/^20\d\d$/.test(g)){alert("Upišite godinu (npr. 2026).");return}
  const id=g+"-"+m;if((GXSRB||[]).some(d=>d.id===id)&&!confirm("Tabela za "+GX_MES[+m]+" "+g+" je već uneta. Zameniti je novom?"))return;
- try{await db.doc("ghGenomSrbija/"+id).set({mesec:id,datumUnosa:new Date().toISOString(),ko:ME.mejl,fajl:GXSP.fajl,n:GXSP.n,proseci:GXSP.P,brojGrla:GXSP.PN,kvartali:GXSP.KV||{},uzorci:GXSP.UZ||{}});GXSP=null;zat();toast("💾 Prosek Srbije snimljen ("+GX_MES[+m]+" "+g+")");GXSRB=undefined;render()}catch(x){alert("Nije snimljeno: "+(x.code||x.message))}}
+ try{await db.doc("ghGenomSrbija/"+id).set({mesec:id,datumUnosa:new Date().toISOString(),ko:ME.mejl,fajl:GXSP.fajl,n:GXSP.n,proseci:GXSP.P,brojGrla:GXSP.PN,kvartali:GXSP.KV||{},uzorci:GXSP.UZ||{},meseci:GXSP.MS||{}});GXSP=null;zat();toast("💾 Prosek Srbije snimljen ("+GX_MES[+m]+" "+g+")");GXSRB=undefined;render()}catch(x){alert("Nije snimljeno: "+(x.code||x.message))}}
 /* ---------- uvoz Excel tabele ---------- */
 function gxUvoz(){const inp=document.createElement("input");inp.type="file";inp.accept=".xlsx,.xls,.csv";inp.onchange=()=>{const f=inp.files[0];if(f)f.arrayBuffer().then(b=>gxObradi(b,f.name))};inp.click()}
 async function gxObradi(buf,ime){const f={name:ime};try{
