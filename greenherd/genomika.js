@@ -38,7 +38,7 @@ const gxF=v=>v==null||v===""?"":typeof v==="number"?String(Math.round(v*100)/100
 /* najnoviji rezultat po grlu (ako je isto grlo testirano/obračunato više puta) */
 function gxNajnoviji(){const M={};GXR.forEach(r=>{const k=norm(r.regId)||r.id,p=M[k];if(!p||String(r.cdcb||"")+String(r.proof||"")>String(p.cdcb||"")+String(p.proof||""))M[k]=r});return Object.values(M)}
 function gxRang(L){const S=L.map(r=>({r,x:gxBr((r.v||{})[GXRANG])})).filter(o=>o.x!=null).sort((a,b)=>b.x-a.x),n=S.length,R={};
- const g1=Math.ceil(n/3),g2=Math.ceil(2*n/3),el=Math.max(1,Math.round(g1*0.2));S.forEach((o,i)=>{R[o.r.id]={rang:i+1,gr:i<g1?1:i<g2?2:3,elita:i<g1&&i<el}});return R}
+ const g1=Math.ceil(n/3),g2=Math.ceil(2*n/3),el=Math.max(1,Math.round(g1*0.2));/* voGr = grupa određena kad je stigao rezultat; elita je najboljih 20% iz 1. grupe */const gr=S.map((o,i)=>o.r.voGr||(i<g1?1:i<g2?2:3)),im=S.some(o=>o.r.voGr),e1=im?Math.max(1,Math.round(gr.filter(x=>x===1).length*.2)):el;let k=0;S.forEach((o,i)=>{R[o.r.id]={rang:i+1,gr:gr[i],elita:gr[i]===1&&k++<e1}});return R}
 /* ---------- Kriterijumi za VO grupe (Vladimir 19.12.2026, strana 4 izveštaja „Greenlab Genomic“) ----------
    Pragovi p=[Nukleus, Perspektivna, Radna]; smer "+" veća vrednost je bolja, "-" manja je bolja.
    "+": Nukleus > p0, Perspektivna p1–p0, Radna p2–p1, Neperspektivna < p2. "-": obrnuto.

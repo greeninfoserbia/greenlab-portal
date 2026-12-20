@@ -1,0 +1,13 @@
+/* DEMO FARMA (Vladimir, 20.12.2026): simulacija 10 godina rada stada. Podaci su u fajlu demo-podaci.json uz program, ne u bazi,
+   pa pregled demo farme ne troši čitanja baze. Pravi je beleske-claude/greenherd-alati/demo10.js. Demo se samo gleda. */
+const DEMO_ID="demo-simulacija";let DEMOP=null,BIK0=[];const jeDemo=()=>SID===DEMO_ID;
+const demoBik=()=>jeDemo()&&DEMOP?BIK0.concat(DEMOP.bikovi):BIK0;
+function demoRasp(J){const t0=Date.parse(J.od+"T12:00:00Z"),dd=d=>new Date(t0+d*864e5).toISOString().slice(0,10),id=i=>"dm-"+i;
+ const G1=J.grla.map(([ib,markica,datumRodjenja,otac,majka,ml],i)=>({id:id(i),stadoId:DEMO_ID,ib,markica,ime:"",rasa:"Holštajn",pol:"ženski",datumRodjenja,otac,majka,grupa:"",napomena:"",demo:true,...(ml?{mlekoPoslLakt:ml}:{})}));
+ let d=0;const E1={},D1=J.ev.map(([g,r,v,p,k],i)=>{d+=r;const datum=dd(d),e={id:"dme-"+i,stadoId:DEMO_ID,grloId:id(g),ib:J.grla[g][0],datum,vrsta:J.vrste[v],p:Array.isArray(p)?{mleko:p[0],mm:p[1],prot:p[2],scc:p[3],urea:p[4]}:J.p[p],izvrsio:J.ko[k],komentar:"",ko:"simulacija",kreirano:datum+"T08:00:00.000Z",demo:true};(E1[e.grloId]=E1[e.grloId]||[]).push(e);return e});
+ const GX1=J.gen.map(([g,t,gr,reg,L])=>{const x=J.grla[g],v={};J.gk.forEach((k,i)=>{if(L[i]!=="")v[k]=L[i]});return gxHhp({id:"dmg-"+g,stadoId:DEMO_ID,grloId:id(g),regId:reg,ib:x[0],datumRodj:x[2],otac:x[3],otacNaab:v["SIRE NAAB"]||"",majka:x[4],cdcb:t.slice(0,7),proof:t,testD:t,voGr:gr,v})});
+ const PS=J.proc.map(p=>({id:"dmp-"+p.datum,stadoId:DEMO_ID,vrsta:"vo",datum:p.datum,ocenjivac:"Greenlab",napomena:"",n:p.grla.length,grla:p.grla.map(([g,st,kg,vi,oc])=>({broj:J.grla[g][0],idBroj:J.grla[g][1],starost:st,tezina:kg,visina:vi,oc,nap:kg+" kg, "+vi+" cm",grloId:id(g)}))}));
+ const PL={};J.plan.forEach(([g,bik1,bik2,bik3,napomena])=>{PL[id(g)]={id:"dmpl-"+g,stadoId:DEMO_ID,grloId:id(g),bik1,bik2,bik3,napomena}});
+ return{bikovi:J.bikovi.map((b,i)=>({id:"dmb-"+i,...b,demo:true})),G:G1,D:D1,EVG:E1,GXR:GX1,PSES:PS,PLAN:PL}}
+function demoPostavi(){BIK=demoBik();G=DEMOP.G;D=DEMOP.D;EVG=DEMOP.EVG;GXR=DEMOP.GXR;PSES=DEMOP.PSES;PLAN=DEMOP.PLAN;STJ=[];PROC={};PSES.forEach(d=>d.grla.forEach(g=>(PROC[g.grloId]=PROC[g.grloId]||[]).push({datum:d.datum,vrsta:d.vrsta,ocenjivac:d.ocenjivac,g})));pvoVidi(PSES.map(p=>p.id));dlSve();if(!ED)render()}
+async function demoUcitaj(){if(DEMOP){demoPostavi();return}render();try{const v=(document.querySelector('meta[name="gl-verzija"]')||{}).content||Date.now(),r=await fetch("demo-podaci.json?v="+v);if(!r.ok)throw Error(r.status);DEMOP=demoRasp(await r.json());if(jeDemo())demoPostavi()}catch(e){toast("Demo farma nije učitana ("+(e.message||e)+")")}}
