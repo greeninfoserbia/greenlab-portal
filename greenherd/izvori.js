@@ -25,10 +25,11 @@ const IZVL=[
 function izvNase(){const p=x=>famF(x*100,0)+"%";return[
  ["Težine osobina u ciljevima","Koliko se koja osobina gleda u svakom od četiri cilja.","Odgajivački ciljevi"],
  ["Ciljevi i okviri kontrolnih tačaka","Cilj, okvir i granica za svaku kontrolnu tačku.","Mapa puta"],
- ["Junica ostaje za priplod",`${famF(KO.p1,0)}% sa testiranjem, ${famF(KO.p0,0)}% bez njega. Može da se menja u kartici.`,"Korist testiranja"],
- [`Gubitak od ${IB_USD} $ za 1% inbridinga`,"Obračun: gubitak po osobinama iz navedenih radova puta težine iz NM$ 2025.","Inbriding"],
+ ["Junica ostaje za priplod",`${famF(KO.p1,0)}% sa testiranjem, ${famF(KO.p0,0)}% bez njega, uz marginu od ${famF(KO.mp,0)}%. Može da se menja u kartici.`,"Korist testiranja"],
+ [`Gubitak od ${IB_USD} $ za 1% inbridinga (od ${IB_USDm[0]} do ${IB_USDm[1]} $)`,"Obračun, sa najmanjom i najvećom vrednošću iz istraživanja: gubitak po osobinama iz navedenih radova puta težine iz NM$ 2025.","Inbriding"],
  ["Steonost i odgoj",`Godišnje ostane steono ${p(SM_P.stJ)} junica i ${p(SM_P.stK)} krava, ${p(SM_P.odgoj)} ženske teladi stigne do prvog teljenja, ${p(SM_P.remont)} krava se zameni.`,"Simulacija plana parenja"],
  ["Seksirano seme",`${p(SM_P.seks)} ženske teladi.`,"Simulacija plana parenja"],
+ ["Pravilo matične službe","Isti predak ne sme da bude u I, II ni III kolenu sa obe strane.","Inbriding, Simulacija plana parenja, upis osemenjavanja"],
  ["Jedan poen DPR","Računa se kao oko četiri dana kraći servis period.","Mapa puta, Inbriding"],
  ["Demo farma","Grla, događaji i bikovi (NAAB 999) su izmišljeni, za prikaz rada programa.","Demo farma"]]}
 function izvori(){const st=mpSt(),d=danas();let sn=0,n=0;const uk=IZVL.reduce((a,[,L])=>a+L.length,0),H3=t=>`<h3>${++sn}. ${t}</h3>`;
