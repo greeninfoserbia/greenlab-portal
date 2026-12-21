@@ -4,7 +4,7 @@
    Raniji datumi teljenja koji nisu upisani se procenjuju: prvo teljenje sa PV_T1 meseci (krave sa poznatim 1. teljenjem u Topoli: medijana 24,2). Procena nosi oznaku ~. */
 const PV_T1=24,PV_M=30.4375;let STJ=[],PVC=null;
 const pvSpisak=L=>L.map(x=>({d:x.datum,S:new Set((x.grla||[]).map(g=>norm(g.id)).filter(Boolean))})).filter(x=>x.d&&x.S.size).sort((a,b)=>a.d.localeCompare(b.d));
-function pvKraj(g,s){if(s.iskl)return{d:s.iskl.d,zasto:"isključena"};const L=PVC.L,I=[g.idBroj,g.markica].map(norm).filter(Boolean);let i=-1;L.forEach((x,j)=>{if(I.some(k=>x.S.has(k)))i=j});
+function pvKraj(g,s){if(s.iskl)return{d:s.iskl.d,zasto:s.iskl.auto?"nije na farmi":"isključena"};const L=PVC.L,I=[g.idBroj,g.markica].map(norm).filter(Boolean);let i=-1;L.forEach((x,j)=>{if(I.some(k=>x.S.has(k)))i=j});
  const n=i>=0&&L[i+1];if(n&&!(EVG[g.id]||[]).some(e=>e.vrsta!=="pocetno"&&e.datum>n.d))return{d:n.d,zasto:"nije na spisku"};return{d:danas(),tece:true}}
 /* {ziv: životni vek mes., pv: proizvodni vek mes. (null = nije se telila), pr: procena, kraj, prvo: prvo teljenje} */
 function pvek(g){if(!PVC||PVC.G!==G||PVC.D!==D||PVC.J!==STJ||PVC.dan!==danas()||PVC.P!==par().suvo)PVC={G,D,J:STJ,dan:danas(),P:par().suvo,L:pvSpisak(STJ),M:new Map()};let r=PVC.M.get(g.id);if(r)return r;

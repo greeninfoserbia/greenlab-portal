@@ -10,7 +10,7 @@ const auRasa=r=>{const u=String(r||"").toUpperCase();return!u?"HO":/HOL[SŠ]|HOL
 const auRegG=g=>{const x=[g.idBroj,g.markica,g.tetovir,g.rfid].map(x=>String(x||"").trim()).find(x=>/^[A-Z]{2,5}\d{6,}$/i.test(x.replace(/\s/g,"")));return x?auRegI(x,auRasa(g.rasa)):""};
 const auD=d=>{const m=String(d||"").match(/^(\d{4})-(\d\d)-(\d\d)/);return m?m[3]+"."+m[2]+"."+m[1]:""};
 function auBikId(n){n=String(n||"").trim();if(!n)return"";const B=bk(n);return B?String(B.hbBroj||B.naab||auReg(B.regBroj)||B.naziv).trim():n}
-function auZenska(){return G.filter(g=>{const s=stanje(g);return s.kat!=="Isključena"&&s.kat!=="Bik"&&s.kat!=="Muško tele"})}
+function auZenska(){return G.filter(g=>{const s=stanje(g);return!s.iskl&&s.kat!=="Bik"&&s.kat!=="Muško tele"})}
 /* poslednja laktacija: mleko, mast i protein do 305 dana; nezavršena se produžava poslednjom kontrolom do 305 dana */
 function auLakt(g){const s=stanje(g);if(!s.dt)return null;const K=(EVG[g.id]||[]).filter(e=>e.vrsta==="kontrola"&&e.datum>=s.dt&&num((e.p||{}).mleko)>0);
  let pd=0,pm=null,pf=null,pp=null,ml=0,f=0,p=0,imS=true;for(const e of K){const dd=Math.min(razl(e.datum,s.dt),305);if(dd<=pd)continue;const m=num(e.p.mleko),mm=num(e.p.mm),pt=num(e.p.prot),kg=pm==null?m*dd:(pm+m)/2*(dd-pd);ml+=kg;if(mm==null||pt==null)imS=false;else{f+=kg*mm/100;p+=kg*pt/100;pf=mm;pp=pt}pd=dd;pm=m}
