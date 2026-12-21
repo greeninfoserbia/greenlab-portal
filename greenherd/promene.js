@@ -10,6 +10,12 @@ function nfNema(g){const L=nfSp();if(L.length<2)return null;const I=[g.idBroj,g.
 const prUz=(dat,d)=>dat?razl(d,dat)/30.44:null;
 const prPoj=u=>u==null?"nepoznat":u<6?"0–6 meseci":u<12?"6–12 meseci":u<15?"12–15 meseci (pred VO)":u<24?"15–24 meseca":"preko 24 meseca";
 const PR_POJ=["0–6 meseci","6–12 meseci","12–15 meseci (pred VO)","15–24 meseca","preko 24 meseca","nepoznat"];
+/* KRETANJE IZMEĐU FARMI (Vladimir 21.12.2026): kod farmi istog vlasnika uvek se po broju markice proverava
+   da li je grlo prešlo sa jedne farme na drugu. Spiskovi druge farme čitaju se jednom, kad se izveštaj otvori. */
+const PR_GRUPE=[["topola-delta","petrovic-salas"]];let PRSJ={};
+function prSestre(){const g=PR_GRUPE.find(x=>x.includes(SID));if(!g)return[];
+ return g.filter(i=>i!==SID).map(i=>{if(!(i in PRSJ)){PRSJ[i]=null;try{db.collection("ghStanja").where("stadoId","==",i).get().then(s=>{PRSJ[i]=s.docs.map(d=>d.data());if(IZV==="prom")render()}).catch(()=>{PRSJ[i]="x";if(IZV==="prom")render()})}catch(e){PRSJ[i]="x"}}
+  const s=STADA.find(x=>x.id===i)||{};return{id:i,naziv:s.naziv||i,L:PRSJ[i]}})}
 function prIzv(){const st=STADA.find(s=>s.id===SID)||{},L=nfSp(),dan=danas();
  if(L.length>=2&&(!L.some(x=>x.d===PRF.a)||!L.some(x=>x.d===PRF.b)||PRF.a>=PRF.b)){PRF.a=L[L.length-2].d;PRF.b=L[L.length-1].d}
  const vrh=`<div class="card nopr"><div class="bar"><button class="btn" data-act="izback">‹ Svi izveštaji</button>${L.length>=2?`<span>Stari spisak</span><select id="prA">${L.map(x=>`<option value="${x.d}"${x.d===PRF.a?" selected":""}>${esc(dmy(x.d))}</option>`).join("")}</select><span>Novi spisak</span><select id="prB">${L.map(x=>`<option value="${x.d}"${x.d===PRF.b?" selected":""}>${esc(dmy(x.d))}</option>`).join("")}</select>`:""}<span class="sp"></span><button class="btn pri" data-act="izprint">Štampa / PDF</button></div></div>`;
@@ -18,7 +24,10 @@ function prIzv(){const st=STADA.find(s=>s.id===SID)||{},L=nfSp(),dan=danas();
  const AG=A.x.grla,BG=B.x.grla,BM=new Map(BG.map(e=>[norm(e.id),e])),AS=A.S;
  const jun=e=>/junica/i.test(e.kat||""),god=n=>n+" "+F0(n,"grlo","grla","grla");
  const OT=AG.filter(e=>!BM.has(norm(e.id))).map(e=>{const g=ix.get(norm(e.id))||null,ev=g&&(EVG[g.id]||[]).find(x=>x.vrsta==="iskljucenje");return{e,g,j:jun(e),u:prUz(e.dat,A.d),r:ev?[(ev.p||{}).nacin,(ev.p||{}).razlog].filter(Boolean).join(", "):""}});
- const NV=BG.filter(e=>!AS.has(norm(e.id))),TEL=NV.filter(e=>e.dat&&e.dat>A.d),KAS=NV.filter(e=>!(e.dat&&e.dat>A.d));
+ const SE=prSestre(),SEM=new Map();SE.forEach(s=>Array.isArray(s.L)&&s.L.forEach(x=>(x.grla||[]).forEach(e=>{const k=norm(e.id);if(!k)return;if(!SEM.has(k))SEM.set(k,[]);SEM.get(k).push({s:s.naziv,d:x.datum})})));
+ const otisla=e=>(SEM.get(norm(e.id))||[]).filter(y=>y.d>A.d).sort((a,b)=>a.d.localeCompare(b.d))[0],dosla=e=>(SEM.get(norm(e.id))||[]).filter(y=>y.d<=dB).sort((a,b)=>b.d.localeCompare(a.d))[0];
+ OT.forEach(x=>{const m=otisla(x.e);if(m){x.pre=m;if(!x.r)x.r="prešla na farmu "+m.s}});
+ const NV=BG.filter(e=>!AS.has(norm(e.id))),NSE=NV.map(e=>({e,m:dosla(e)})).filter(x=>x.m),TEL=NV.filter(e=>e.dat&&e.dat>A.d&&!dosla(e)),KAS=NV.filter(e=>!(e.dat&&e.dat>A.d)&&!dosla(e)),OPR=OT.filter(x=>x.pre);
  const OTEL=AG.filter(e=>jun(e)&&BM.has(norm(e.id))&&!jun(BM.get(norm(e.id))));
  const JB=BG.filter(jun).map(e=>({e,g:ix.get(norm(e.id))||null,p:prPoj(prUz(e.dat,dB))}));
  const cnt=(X,f)=>X.reduce((c,x)=>{const k=f(x);c[k]=(c[k]||0)+1;return c},{});
@@ -26,6 +35,17 @@ function prIzv(){const st=STADA.find(s=>s.id===SID)||{},L=nfSp(),dan=danas();
  const t=[];
  t.push(H3("Ukratko")+`<p>Na spisku od ${esc(dmy(A.d))} bilo je <b>${god(AG.length)}</b>, a na spisku od ${esc(dmy(dB))} ima ih <b>${BG.length}</b>. Za to vreme sa farme je otišlo <b>${god(OT.length)}</b> (${OK.length} ${F0(OK.length,"krava","krave","krava")} i ${OJ.length} ${F0(OJ.length,"junica","junice","junica")}). ${NV.length?`Na spisak je stiglo <b>${NV.length}</b> ${F0(NV.length,"novo grlo","nova grla","novih grla")}, a od toga je ${TEL.length} ${F0(TEL.length,"tele rođeno","teleta rođena","teladi rođeno")} posle prethodnog spiska.`:"<b>Na spisak nije stiglo nijedno novo grlo.</b>"} Otelilo se <b>${OTEL.length}</b> ${F0(OTEL.length,"junica","junice","junica")}.</p>`+
   nrTab(["","Grla"],[["Stari spisak",AG.length],["Otišlo sa farme",OT.length],["Novo na spisku",NV.length],["Novi spisak",BG.length]].map(r=>[r[0],String(r[1])]),"izfm izus"));
+ if(SE.length){const nz=SE.map(s=>esc(s.naziv)).join(", "),ucit=SE.some(s=>s.L===null),gr=SE.filter(s=>s.L==="x"),bez=SE.filter(s=>Array.isArray(s.L)&&!s.L.length);
+  let h=`<p>Farma ${esc(st.naziv||"")} i ${nz} imaju istog vlasnika. Zato je svako grlo koje je otišlo i svako novo grlo provereno po broju markice i na spiskovima te farme.</p>`;
+  if(ucit)h+=`<p>Spiskovi farme ${nz} se učitavaju…</p>`;
+  else if(gr.length)h+=`<p class="zn">Spiskovi farme ${gr.map(s=>esc(s.naziv)).join(", ")} nisu dostupni sa ovim nalogom, pa kretanje između farmi nije provereno.</p>`;
+  else if(bez.length)h+=`<p class="zn">Za farmu ${bez.map(s=>esc(s.naziv)).join(", ")} još nema nijednog spiska, pa kretanje nije moglo da se proveri.</p>`;
+  else{const sp=SE.map(s=>`${esc(s.naziv)}: ${s.L.map(x=>esc(dmy(x.datum))).sort().join(", ")}`).join("; ");
+   h+=OPR.length||NSE.length?`<p>Sa ove farme na ${nz} prešlo je <b>${god(OPR.length)}</b>, a sa ${nz} na ovu farmu <b>${god(NSE.length)}</b>. Ta grla nisu gubitak za vlasnika i ne računaju se u izlučenje. Grla koja su došla ne računaju se kao nova telad.</p>`+
+    nrTab(["Broj","ID","Kategorija","Rođena","Kretanje","Spisak druge farme"],OPR.map(x=>({g:x.g&&x.g.id,c:[`<b>${esc(x.g?x.g.ib:(x.e.tet||""))}</b>`,esc(x.e.id),x.j?"junica":"krava",esc(dmy(x.e.dat)),"otišla na "+esc(x.pre.s),esc(dmy(x.pre.d))]})).concat(NSE.map(x=>{const g=ix.get(norm(x.e.id));return{g:g&&g.id,c:[`<b>${esc(g?g.ib:(x.e.tet||""))}</b>`,esc(x.e.id),jun(x.e)?"junica":"krava",esc(dmy(x.e.dat)),"došla sa "+esc(x.m.s),esc(dmy(x.m.d))]}})))
+    :`<p><b>Nijedno grlo nije prešlo sa jedne farme na drugu.</b> Nijedan broj markice sa ovih spiskova nije pronađen na spiskovima farme ${nz}. Sva grla koja su otišla napustila su oba imanja.</p>`;
+   h+=`<p class="izpod">Provereni spiskovi druge farme: ${sp}</p>`}
+  t.push(H3("Kretanje između farmi")+h)}
  t.push(prKom({A,dB,AG,BG,BM,OT,OK,OJ,TEL,KAS,OTEL,JB,ix,jun,cnt,H3}));
  const ras=cnt(OT,x=>x.r||"nije upisan");
  t.push(H3("Grla koja više nisu na farmi")+`<p>Ova grla su na spisku od ${esc(dmy(A.d))}, a na novom ih nema. U programu su označena kao <b>Nije na farmi</b> (od ${esc(dmy(dB))}) i ne ulaze u planove osemenjavanja, analize ni stanje stada. Iz spiska se ne vidi da li je grlo uginulo ili prodato. Razlog se upisuje u kartonu grla (događaj Isključenje iz stada), klikom na red u tabeli.</p>`+
@@ -42,12 +62,12 @@ function prIzv(){const st=STADA.find(s=>s.id===SID)||{},L=nfSp(),dan=danas();
  t.push(H3("Spisak grla koja su otišla")+(red.length?nrTab(["Broj","ID","Kategorija","Rođena","Kl.","Otac","Razlog"],red):"<p>Nijedno grlo nije otišlo.</p>"));
  return vrh+zagDok(st,"Promene na farmi",`${esc(st.naziv||"")} · spisak od ${esc(dmy(A.d))} prema spisku od ${esc(dmy(dB))}`)+`<style>.izdv{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}.izdv table,.izus{width:auto!important;min-width:220px}</style>`+t.join("")+"</div>"}
 /* KOMENTAR I PREPORUKE (Vladimir 21.12.2026): poslovna zapažanja iz razlike dva spiska. Sve se računa iz samih spiskova i kartona grla. */
-function prKom(o){const{A,dB,AG,BG,BM,OT,OK,OJ,TEL,KAS,OTEL,JB,ix,jun,cnt,H3}=o,pr=(a,b)=>b?Math.round(a/b*100):0,f1=v=>String(Math.round(v*10)/10).replace(".",","),F=n=>Number(n).toLocaleString("sr-RS");
+function prKom(o){const{A,dB,AG,BG,BM,TEL,KAS,OTEL,JB,ix,jun,cnt,H3}=o,OT=o.OT.filter(x=>!x.pre),OK=o.OK.filter(x=>!x.pre),OJ=o.OJ.filter(x=>!x.pre),npr=o.OT.length-OT.length,god0=n=>n+" "+F0(n,"grlo","grla","grla"),pr=(a,b)=>b?Math.round(a/b*100):0,f1=v=>String(Math.round(v*10)/10).replace(".",","),F=n=>Number(n).toLocaleString("sr-RS");
  const mes=Math.max(.5,razl(dB,A.d)/30.44),god=12/mes,KA=AG.filter(e=>!jun(e)),KB=BG.filter(e=>!jun(e)),ost=KA.filter(e=>BM.has(norm(e.id))),gg=e=>ix.get(norm(e.id))||null;
  const Z=[],P=[];
  /* 1. izlazak krava */
  const sk=pr(OK.length,KA.length),skg=Math.round(sk*god);
- Z.push(`<b>Izlazak krava.</b> Za oko ${Math.round(mes)} meseci farmu je napustilo ${OK.length} od ${KA.length} krava sa starog spiska, odnosno ${sk}%. Preračunato na godinu, to je oko ${skg}% krava. ${skg>40?"To je visoko. Ovakav tempo zahteva veliki broj junica za zamenu i podiže troškove remonta.":skg>=25?"To je nivo koji stado može da nadoknadi sopstvenim junicama, ako je odgoj junica uredan.":"To je umeren izlazak, pa stado ima prostora za strožu selekciju."}`);
+ Z.push(`<b>Izlazak krava.</b> Za oko ${Math.round(mes)} meseci farmu je napustilo ${OK.length} od ${KA.length} krava sa starog spiska${npr?` (ne računa${npr===1?" se 1 grlo koje je prešlo":"ju se "+god0(npr)+" koja su prešla"} na drugu farmu istog vlasnika)`:""}, odnosno ${sk}%. Preračunato na godinu, to je oko ${skg}% krava. ${skg>40?"To je visoko. Ovakav tempo zahteva veliki broj junica za zamenu i podiže troškove remonta.":skg>=25?"To je nivo koji stado može da nadoknadi sopstvenim junicama, ako je odgoj junica uredan.":"To je umeren izlazak, pa stado ima prostora za strožu selekciju."}`);
  /* starost i klasa krava koje su otišle */
  const mlade=OK.filter(x=>x.u!=null&&x.u<48).length,mladeU=KA.filter(e=>{const u=prUz(e.dat,A.d);return u!=null&&u<48}).length;
  if(OK.length>=10){const pm=pr(mlade,OK.length),pu=pr(mladeU,KA.length);Z.push(`<b>Starost krava koje su otišle.</b> Mlađih od četiri godine bilo je ${mlade} (${pm}% krava koje su otišle), dok je u stadu takvih krava bilo ${pu}%. ${pm>=pu+10?"Mlade krave odlaze češće nego što bi se očekivalo po njihovom udelu u stadu. Rano izlučenje znači da se trošak odgoja junice ne vraća, pa razloge treba proveriti pre svega (plodnost, vime, noge, posledice teljenja).":pm<=pu-10?"Odlaze uglavnom starije krave, što je očekivan i zdrav obrazac izlučenja.":"Starosna struktura krava koje su otišle odgovara strukturi stada."}`);
