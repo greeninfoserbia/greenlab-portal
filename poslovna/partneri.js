@@ -157,6 +157,12 @@ function spedHtml(F){const fal=F.filter(d=>!STAV[d.id]);if(fal.length&&!SPJ.radi
    Izvor: poslovna/dugovanja {stanje:"YYYY-MM-DD", red:[[pib,naziv,broj,datum,rok,otvoreno]]} = otvorene stavke od knjigovođe (IOS),
    + izlazne SEF fakture posle tog datuma, umanjene za uplate iz izvoda (kad izvodi stignu). Bez početnog stanja ništa se ne izmišlja. */
 const DG={doc:null,ucit:false,kor:"120",g:119,lin:"",otv:{}};
+/* 22.12.2026 Vladimir: potpis više nije javna slika na sajtu. Čuva se u bazi (poslovna/potpis, čita samo administrator);
+   u štampi se ubacuje iz baze, a u mejlu ide kao slika u prilogu (cid:potpisvk). */
+let POTPIS=null;
+function potpisUcitaj(){if(POTPIS!==null)return Promise.resolve(POTPIS);return db.collection("poslovna").doc("potpis").get().then(d=>POTPIS=d.exists&&d.data().png||"").catch(()=>POTPIS="")}
+const potpisSrc=mejl=>mejl?(POTPIS?"cid:potpisvk":""):(POTPIS?"data:image/png;base64,"+POTPIS:"");
+auth.onAuthStateChanged(u=>{if(u)potpisUcitaj()});
 /* 12.12.2026 Vladimir: pragovi uključuju i taj dan (120 dana = kasni 120 ili više, tj. >119); podrazumevano 120 */const KOR=[["sve","Svi dužnici",0],["30","30+ dana",29],["60","60+ dana",59],["90","90+ dana",89],["120","120+ dana",119],["150","150+ dana",149],["365","1+ godina",364],["730","2+ godine",729]];
 function dugUcitaj(){if(DG.ucit)return;DG.ucit=true;let D=null;try{D=typeof db!=="undefined"?db:null}catch(e){}if(!D)return;D.doc("poslovna/dugovanja").get().then(x=>{DG.doc=x.exists?x.data():null;dugCrtaj();document.dispatchEvent(new Event("gl-dug"))}).catch(()=>{})}
 function dugStavke(){const d0=DG.doc;if(!d0||!d0.stanje)return null;const dan=new Date().toISOString().slice(0,10),dd=(a,b)=>Math.floor((new Date(a)-new Date(b))/864e5);
@@ -218,7 +224,7 @@ function dugObav(k,stampa){const p=DG.P[k],dan=new Date().toISOString().slice(0,
    +'<p style="font-size:13px;color:#333">Uplate su proknjižene zaključno sa '+dIso(DG.doc.uplateDo||DG.doc.stanje)+' Ukoliko ste u međuvremenu izvršili uplatu, molimo Vas da ovaj podsetnik smatrate bespredmetnim, uz naše izvinjenje. Ako primetite bilo kakvo neslaganje, slobodno nas pozovite – rado ćemo zajedno uskladiti stanje.</p>'
    +'<p>Još jednom Vam zahvaljujemo i radujemo se nastavku uspešne saradnje.</p>'
    +'<table style="width:100%;margin-top:18px;border-collapse:collapse"><tr><td style="width:50%;vertical-align:top;font-size:14px;color:#111">S poštovanjem,<br><b>Greenlab doo Kraljevo</b><br><span style="font-size:13px">dr vet.med. Vladimir Krstić</span></td>'
-   +'<td style="vertical-align:bottom;text-align:center;font-size:12px;color:#333"><img src="https://greeninfoserbia.github.io/greenlab-portal/img/potpis-vk.png" alt="" style="height:70px;display:block;margin:0 auto -8px;mix-blend-mode:multiply" onerror="this.remove()"><div style="border-top:1px solid #333;padding-top:4px">M.P. &nbsp;&nbsp;&nbsp; Potpis ovlašćenog lica</div></td></tr></table>'
+   +'<td style="vertical-align:bottom;text-align:center;font-size:12px;color:#333"><img src="'+potpisSrc(!stampa)+'" alt="" style="height:70px;display:block;margin:0 auto -8px;mix-blend-mode:multiply" onerror="this.remove()"><div style="border-top:1px solid #333;padding-top:4px">M.P. &nbsp;&nbsp;&nbsp; Potpis ovlašćenog lica</div></td></tr></table>'
    +'</div>'}
 
 function dugPreg(k){const p=DG.P&&DG.P[k];if(!p)return;const o=$("#pkPop");if(!o)return;const kon=p.kon||{},M=[kon.mejl,...(kon.kontakti||[]).map(c=>c.mejl1)].filter(Boolean);
@@ -240,7 +246,10 @@ async function dugMejl(k){const p=DG.P[k],kon=p.kon||{},M=[kon.mejl,...(kon.kont
   catch(e){if(/popup-closed|cancelled-popup/.test(String(e&&e.code)))return;alert("Slanje nije uspelo: "+String(e&&e.message||e).slice(0,200))}}
 async function dugPosalji(k,to){
   const NL="\r\n",b64=t=>{const u=new TextEncoder().encode(t);let x="";for(let i=0;i<u.length;i+=0x8000)x+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(x)};
-  const raw="To: "+to+NL+"Subject: =?UTF-8?B?"+b64("Greenlab – ljubazni podsetnik o otvorenim računima")+"?="+NL+"MIME-Version: 1.0"+NL+"Content-Type: text/html; charset=UTF-8"+NL+"Content-Transfer-Encoding: base64"+NL+NL+b64(dugObav(k)).replace(/.{76}/g,"$&"+NL);
+  await potpisUcitaj();const lom=t=>t.replace(/.{76}/g,"$&"+NL),gr="==GLP"+Date.now().toString(36),zag="To: "+to+NL+"Subject: =?UTF-8?B?"+b64("Greenlab – ljubazni podsetnik o otvorenim računima")+"?="+NL+"MIME-Version: 1.0"+NL;
+  const raw=POTPIS?zag+"Content-Type: multipart/related; boundary=\""+gr+"\""+NL+NL+"--"+gr+NL+"Content-Type: text/html; charset=UTF-8"+NL+"Content-Transfer-Encoding: base64"+NL+NL+lom(b64(dugObav(k)))+NL
+    +"--"+gr+NL+"Content-Type: image/png"+NL+"Content-Transfer-Encoding: base64"+NL+"Content-ID: <potpisvk>"+NL+"Content-Disposition: inline; filename=\"potpis.png\""+NL+NL+lom(POTPIS)+NL+"--"+gr+"--"
+    :zag+"Content-Type: text/html; charset=UTF-8"+NL+"Content-Transfer-Encoding: base64"+NL+NL+lom(b64(dugObav(k)));
   const enc=b64(raw).replace(/[+]/g,"-").replace(/[/]/g,"_").replace(/=+$/,"");
   const sl=t=>fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send",{method:"POST",headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({raw:enc})});
   let t=await dugToken(false),x=await sl(t);if(x.status===401){t=await dugToken(true);x=await sl(t)}if(!x.ok){let m="";try{m=(await x.json()).error.message}catch(e){}throw new Error(x.status+" "+m)}return true}
@@ -321,7 +330,7 @@ function kompHtml(k){const P=kompPod(k),d0=P.d0||{},kl=KL.pib[String(d0.pib||"")
    +tab('2. Obaveze GREENLAB DOO prema '+esc(ime)+' (vaše fakture):',P.U)
    +'<p style="margin:14px 0 6px">Kompenzovani iznos: <b style="font-size:16px">'+f2(P.K)+' dinara</b>. '+ostT+'</p>'
    +'<p>Molimo Vas da predlog proverite, potpišete, overite i jedan primerak vratite nama (može i skeniran na mejl). Potpisivanjem obe strane kompenzacija je izvršena i navedene fakture se do kompenzovanih iznosa smatraju plaćenim.</p>'
-   +'<table style="width:100%;border-collapse:collapse;margin-top:34px;font-size:12px"><tr><td style="width:45%;text-align:center;vertical-align:bottom"><b>Za GREENLAB DOO</b><br>dr vet.med. Vladimir Krstić<img src="https://greeninfoserbia.github.io/greenlab-portal/img/potpis-vk.png" alt="" style="height:64px;display:block;margin:0 auto -8px;mix-blend-mode:multiply" onerror="this.remove()"><div style="border-top:1px solid #333;padding-top:4px">M.P. &nbsp;&nbsp; Potpis ovlašćenog lica</div></td><td></td><td style="width:45%;text-align:center;vertical-align:bottom"><b>Za '+esc(ime)+'</b><br>&nbsp;<div style="height:64px"></div><div style="border-top:1px solid #333;padding-top:4px">M.P. &nbsp;&nbsp; Potpis ovlašćenog lica</div></td></tr></table></div>'}
+   +'<table style="width:100%;border-collapse:collapse;margin-top:34px;font-size:12px"><tr><td style="width:45%;text-align:center;vertical-align:bottom"><b>Za GREENLAB DOO</b><br>dr vet.med. Vladimir Krstić<img src="'+potpisSrc(false)+'" alt="" style="height:64px;display:block;margin:0 auto -8px;mix-blend-mode:multiply" onerror="this.remove()"><div style="border-top:1px solid #333;padding-top:4px">M.P. &nbsp;&nbsp; Potpis ovlašćenog lica</div></td><td></td><td style="width:45%;text-align:center;vertical-align:bottom"><b>Za '+esc(ime)+'</b><br>&nbsp;<div style="height:64px"></div><div style="border-top:1px solid #333;padding-top:4px">M.P. &nbsp;&nbsp; Potpis ovlašćenog lica</div></td></tr></table></div>'}
 function kompOtvori(k){const w=window.open("","_blank");if(!w){alert("Pregledač je blokirao novi prozor – dozvoli iskačuće prozore.");return}
   w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Predlog kompenzacije</title><style>@media print{.np{display:none}}@page{margin:14mm}body{margin:16px}</style></head><body><div class="np" style="text-align:center;margin-bottom:14px"><button onclick="print()" style="font-size:16px;padding:8px 18px;cursor:pointer">🖨 Štampaj / sačuvaj kao PDF</button></div>'+kompHtml(k)+'</body></html>');w.document.close()}
 function kdRec(p,I,U,vel){const s=I.o-U.o,ime=esc(p);if(Math.abs(s)<1)return '<b>✓ Prebijeno – niko nikome ne duguje</b>';
