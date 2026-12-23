@@ -464,7 +464,7 @@ function mkStampa(el){mkStCss();const F=S.mk.fajlovi||[],NS=F.filter(f=>f.status
    Upisuje tabele u folder za laser i čita brojač „Total num“ iz EzCAD-a; kad brojač poraste, aplikacija sama upisuje +1 kalup (prekidač AUTO +1). */
 const MK_MOST="http://localhost:17017";
 async function mkMostStanje(sila){const s=S.mkMost;if(!sila&&s&&Date.now()-s.t<15000)return s;
-  let o={ok:false};try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),700);const r=await fetch(MK_MOST+"/stanje",{cache:"no-store",signal:ac.signal});clearTimeout(tm);o=await r.json()}catch(e){o={ok:false}}
+  let o={ok:false};try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),3000);/* 23.12.2026 LASER2: MOST ponekad odgovara sporije (traži prozor EzCAD-a) – čeka se 3 s */const r=await fetch(MK_MOST+"/stanje",{cache:"no-store",signal:ac.signal});clearTimeout(tm);o=await r.json()}catch(e){o={ok:false}}
   o.t=Date.now();S.mkMost=o;return o}
 const mkAutoOn=()=>localStorage.getItem("mkAuto")==="1";
 function mkMostHtml(){const s=S.mkMost;if(!s||!s.ok)return '<span class="mks-most n" title="Program Greenlab MOST nije pokrenut na ovom računaru – tabele se upisuju kao do sada, +1 se klikće ručno">MOST ✕</span>';
@@ -473,8 +473,8 @@ function mkMostHtml(){const s=S.mkMost;if(!s||!s.ok)return '<span class="mks-mos
    +(s.sim?'<button type="button" class="btn" data-mkst-sim title="Glumi jedan odštampan kalup">🧪 Probni Mark</button>':'')}
 function mkMostPrati(el){if(window.__mkMostTm)return;let preth=null,radi=false;
   window.__mkMostTm=setInterval(async()=>{if(!(S.tab==="markice"&&S.mkSeg==="stampa"&&document.getElementById("mkSad"))){clearInterval(window.__mkMostTm);window.__mkMostTm=null;return}
-    if(radi)return;radi=true;try{let o;try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),800);const r=await fetch(MK_MOST+"/brojac",{cache:"no-store",signal:ac.signal});clearTimeout(tm);o=await r.json()}catch(e){o=null}
-      if(!o){if(S.mkMost&&S.mkMost.ok){S.mkMost={ok:false,t:Date.now()};mkStampa($("#mkSad"))}return}
+    if(radi)return;radi=true;try{let o;try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),2500);const r=await fetch(MK_MOST+"/brojac",{cache:"no-store",signal:ac.signal});clearTimeout(tm);o=await r.json()}catch(e){o=null}
+      if(!o){window.__mkMostPad=(window.__mkMostPad||0)+1;/* tek posle 3 uzastopna neuspeha MOST se prikazuje kao isključen */if(window.__mkMostPad>=3&&S.mkMost&&S.mkMost.ok){S.mkMost={ok:false,t:Date.now()};mkStampa($("#mkSad"))}return}window.__mkMostPad=0;
       if(!S.mkMost||!S.mkMost.ok){await mkMostStanje(true);mkStampa($("#mkSad"));return}
       S.mkMost.ezcad=o;const mk=document.getElementById("mkMark");if(mk&&o.ok)mk.textContent=mkBr(o.total);
       if(!o.ok){preth=null;return}
