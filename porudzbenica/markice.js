@@ -344,7 +344,7 @@ function mkStCss(){if(document.getElementById("mkStCss"))return;const s=document
 +'.mks-s .v{font-size:clamp(1.5rem,2.5vw,2.5rem);font-weight:900;font-family:Tahoma,Arial,sans-serif;line-height:1.1;white-space:nowrap}'
 +'.mks-s .m{font-size:1.05rem;font-weight:700}'
 +'.mks-bar{height:12px;background:#ddd}.mks-bar>div{height:100%;background:#0a7a3a}'
-+'.mks-p{display:grid;gap:10px;padding:10px;align-items:stretch}'
++'.mks-f{display:flex;flex-direction:column}.mk-pop>.sec:has(.mks-p){width:1504px;max-width:100%;box-sizing:border-box;margin:0 auto;padding:4px 6px!important}.mks-p{order:9;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:6px;background:#e9ecef;border-top:2px solid #111}.mks-kr{border:3px solid var(--b);border-radius:10px;overflow:hidden;background:var(--b)}.mks-p .kt{color:#fff;font-size:1rem;height:36px;padding:0 8px;display:flex;justify-content:space-between;align-items:center;white-space:nowrap}.mks-p .kt b{font-size:1.45rem;font-weight:900}.mks-p .kt .btn{color:#111;background:#fff;padding:0 9px}.mks-sl3{position:relative;width:480px;height:360px;overflow:hidden;display:flex}'
 +'.mks-k{border:3px solid #555;border-radius:12px;padding:10px 12px;background:#5b6168}.mks-k .kt{font-size:1.1rem;font-weight:800;color:#fff;margin:0 0 8px}'
 +'.mks-c{border:3px solid #111;border-radius:12px;padding:8px;background:#111;display:flex;flex-direction:column}.mks-c .kt{color:#fff;font-weight:800;font-size:1.1rem;margin:0 0 6px}'
 +'.mks-c video{width:100%;flex:1;min-height:160px;border-radius:8px;background:#333;object-fit:contain}'
@@ -396,13 +396,13 @@ function mkStampa(el){mkStCss();if(S.mkStIzb===undefined)S.mkStIzb=localStorage.
        +'<div><div class="l">Ostalo za štampu</div><div class="v" style="color:#c8102e">'+mkBr(n-d)+' br.</div><div class="m">'+mkBr((n-d)*mp)+' markica</div></div></div>'
      +'<div class="mks-bar"><div style="width:'+(n?Math.round(d/n*100):0)+'%"></div></div>'
      +(um?'<div style="padding:10px 10px 0">'+mkUmetakHtml(t,f)+'</div>':'')
-     +'<div class="mks-p" style="grid-template-columns:minmax(0,'+odn+'fr) minmax(0,'+(100-odn)+'fr)">'
-       +'<div class="mks-k"><div class="kt">🧩 Na laseru – kalup '+mkBr(kn)+' (uporedite sa kamerom)</div>'+'<div style="zoom:.6">'+mkKalupMarkice(t,f)+'</div><div class="kt" style="margin-top:10px">🖥 EzCAD – kalup uživo (MOST)</div><img id="mkEzSl" alt="" style="display:block;width:100%;background:#333;border-radius:8px;min-height:40px"><div id="mkEzSlP" style="color:#ffb3b3;font-size:1rem"></div></div>'
-       +(kamOn?'<div class="mks-c"><div class="kt">📷 Kamera – uživo</div><video id="mkKamV" autoplay muted playsinline></video><div id="mkKamP" style="color:#ffb3b3;font-size:1rem;margin-top:6px"></div><select id="mkKamSel" style="margin-top:6px;width:100%;font-size:1rem;padding:4px" title="Izbor kamere"></select></div>'
-         :'<div class="mks-c" style="align-items:center;justify-content:center;gap:12px;text-align:center"><div class="kt">📷 Kamera nije uključena</div><div style="color:#ddd">USB kamerica iznad lasera služi kao kontrola.</div><button type="button" class="btn" data-mkst-kam style="font-size:1.1rem;padding:8px 16px;font-weight:700;color:#111;background:#fff">📷 Uključi kameru</button></div>')+'</div>'
-     +'<div class="mks-odn">Veličina: <button type="button" class="btn" data-mkst-odn="5">◂ veći kalup</button><span>'+odn+' : '+(100-odn)+'</span><button type="button" class="btn" data-mkst-odn="-5">veća kamera ▸</button></div>'
+     +'<div class="mks-p">'
+       +'<div class="mks-kr" style="--b:#0a7a3a"><div class="kt"><b>1 · NA REDU</b><span>kalup '+mkBr(kn)+'</span></div><div class="mks-sl3" style="background:#5b6168">'+mkKalupMali(t,f)+'</div></div>'
+       +'<div class="mks-kr" style="--b:#1d4ed8"><div class="kt"><b>2 · KALUP</b><span>iz EzCAD-a</span></div><div class="mks-sl3" style="background:#fff"><canvas id="mkEzSl" width="960" height="720" style="display:none;width:100%;height:100%"></canvas><div id="mkEzSlP" style="color:#c8102e;font-size:1rem;margin:auto;padding:10px;text-align:center"></div></div></div>'
+       +'<div class="mks-kr" style="--b:#c2570c"><div class="kt"><b>3 · KAMERA</b>'+(kamOn?'<span style="display:flex;gap:4px;align-items:center"><select id="mkKamSel" style="width:64px!important;min-width:0;padding:2px;margin:0;font-size:.8rem" title="Izbor kamere"></select> <button type="button" class="btn" style="padding:0 9px" onclick="mkKamPom(event,1.12)" title="Šire">−</button> <button type="button" class="btn" style="padding:0 9px" onclick="mkKamPom(event,.89)" title="Bliže">+</button></span>':'')+'</div>'
+       +'<div class="mks-sl3" style="background:#333">'+(kamOn?'<video id="mkKamV" autoplay muted playsinline onclick="mkKamPom(event)" title="Kliknite na sredinu kalupa"></video><div id="mkKamP" style="position:absolute;left:6px;bottom:4px;color:#ffb3b3;font-size:1rem"></div>':'<button type="button" class="btn" data-mkst-kam style="margin:auto;font-size:1.1rem;padding:8px 16px;font-weight:700;color:#111;background:#fff">📷 Uključi kameru</button>')+'</div></div></div>'
      +'<div class="mks-a">'
-       +(d<n&&!um?'<button type="button" class="btn gl" data-mkst-plus="'+esc(f.id)+'" title="Kliknite posle svakog odštampanog kalupa (ili recite ŠTAMPA)">✓ ODŠTAMPANO (+1)</button>':'')
+       +(d<n&&!um&&!(mkAutoOn()&&S.mkMost&&S.mkMost.ok&&S.mkMost.ezcad&&S.mkMost.ezcad.ok)?'<button type="button" class="btn gl" data-mkst-plus="'+esc(f.id)+'" title="Kliknite posle svakog odštampanog kalupa (ili recite ŠTAMPA)">✓ ODŠTAMPANO (+1)</button>':'')
        +(d>0&&!um?'<button type="button" class="btn cn" data-mkst-nazad="'+esc(f.id)+'" title="Kalup ponovo u laser (greška, loš otisak)">↩ VRATI NAZAD</button>':'')
        +'<button type="button" class="btn cr" data-mkst-gr="'+esc(f.id)+'" title="Nešto nije dobro odštampano – izaberite grešku">⚠ GREŠKA</button>'
        +(d>0&&d<n&&!um?'<button type="button" class="btn cn" data-mkst-prekid="'+esc(f.id)+'" title="Štampa staje (kraj dana, kvar). U laser ide samo ostatak, kalup ostaje na redu 2.">⏸ PREKID</button>':'')
@@ -437,7 +437,9 @@ function mkStampa(el){mkStCss();if(S.mkStIzb===undefined)S.mkStIzb=localStorage.
     S.mkStIzb=f.id;localStorage.setItem("mkStIzb",f.id);if(ok){try{await db.doc("markiceFajlovi/"+f.id).update({potvrdjenoVreme:new Date().toISOString(),potvrdio:mkRadnik()||S.me||""})}catch(e){}}else S.mkStVise=f.id;mkStampa(el)});
   on("[data-mkst-prom]",b=>b.onclick=()=>{S.mkStIzb=null;localStorage.removeItem("mkStIzb");mkStampa(el)});
   on("[data-mkst-vise]",b=>b.onclick=()=>{S.mkStVise=S.mkStVise===b.dataset.mkstVise?null:b.dataset.mkstVise;mkStampa(el)});
-  {const v=el.querySelector("#mkKamV");if(v)v.onloadedmetadata=()=>mkFit(el)}
+  requestAnimationFrame(()=>mkProzor(el));
+  {const c=el.querySelector("#mkEzSl"),q=window.__mkEzP;if(c&&q&&q.width===960){c.getContext("2d").drawImage(q,0,0);c.style.display="block"}}
+  {const v=el.querySelector("#mkKamV");if(v){mkKamPrim();v.onloadedmetadata=()=>mkFit(el)}}
   mkFit(el);
   el.querySelector("[data-mkst-zat]").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen()}catch(e){}S.mkSeg="meni";renderMarkice()};
   el.querySelector("[data-mkst-ceo]").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else{await el.requestFullscreen()}}catch(e){toast("Ceo ekran nije dozvoljen: "+(e.message||e))}};
@@ -551,6 +553,32 @@ async function mkOgledalo(){try{if(!mkJeLaser())return;const s=await mkMostStanj
   telo+="@@KRAJ|PRIPREMLJENI|"+P.map(mkTxtIme).join(";")+"\n";
   const r=await (await fetch(MK_MOST+"/ogledalo",{method:"POST",body:telo})).json();if(r.ok){S.mkOgK=kljuc;localStorage.setItem("mkOgBaza",JSON.stringify([...og]))}}catch(e){console.warn("ogledalo",e)}}
 /* markice sledećeg kalupa, onakve kakve izlaze sa lasera (bez naslova – naslov je u okviru) */
+/* 23.12.2026 Vladimir: tri iste slike u jednom redu na dnu – brojevi, kalup iz EzCAD-a, kamera (svaka 480×360, isti raspored kao ploča) */
+function mkKalupMali(t,f){const b=f.brojevi||[],d=Math.min(b.length,Math.max(0,num(f.stampanoDo)));if(d>=b.length)return '<div style="color:#0a7a3a;font-weight:900;font-size:1.3rem;margin:auto;text-align:center">✓ Fajl je odštampan do kraja</div>';
+  const pon=t.ponovi||1,po=t.po||1,kol=t.pref==="D"||(t.pref==="S"&&po===6)||po===4?2:Math.min(po,po===6?3:po===9?5:4),red=Math.ceil(po/kol),cw=(472-4*(kol-1))/kol-8,ch=(352-4*(red-1))/red-6,boja=t.id==="svinje_bele"?"#ffffff":"#f5d90a";let h="";
+  for(let i=0;i<po;i++){const k=b[d+Math.floor(i/pon)],poz=t.pref+(i+1);if(!k){h+='<div style="border:2px dashed #aaa;border-radius:8px;color:#777;display:flex;align-items:center;justify-content:center">'+poz+' prazno</div>';continue}
+    const z=mkRazdvoji(t,k),V=t.vr(z.b,z.s),pol={};t.kol.forEach((c,j)=>pol[c]=V[j]);
+    const R=t.kol.filter(c=>!["4","BAR","SLOVO","CEO","DRZ"].includes(c)).map(c=>String(pol[c]==null?"":pol[c]).trim()).filter(Boolean).map(s=>[s,1]);if(pol["4"])R.push([String(pol["4"]),1.6]);if(!R.length)R.push([String(pol.CEO||pol.BAR||k),1]);
+    const uk=R.reduce((a,x)=>a+x[1],0);
+    h+='<div style="position:relative;background:'+boja+';color:#000;border:2px solid #222;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Arial,sans-serif;font-weight:900;line-height:1;overflow:hidden;white-space:nowrap">'
+      +'<span style="position:absolute;left:4px;top:2px;font-size:11px;color:#0a5a2a">'+poz+'</span>'+(pol.SLOVO?'<span style="position:absolute;right:4px;top:2px;font-size:14px">'+esc(pol.SLOVO)+'</span>':'')
+      +R.map(([s,u])=>'<div style="font-size:'+Math.floor(Math.min(ch*.96*u/uk,cw/(s.length*.76),96))+'px">'+esc(s)+'</div>').join("")+'</div>'}
+  return '<div style="display:grid;width:100%;height:100%;box-sizing:border-box;padding:4px;gap:4px;grid-template-columns:repeat('+kol+',minmax(0,1fr));grid-auto-rows:minmax(0,1fr)">'+h+'</div>'}
+/* iseca iz slike EzCAD-a samo markice (crveno na radnoj površini); ako ih ne nađe, prikazuje belu ploču */
+/* 23.12.2026 Vladimir: prozor aplikacije se skupi tačno na širinu tri slike (jednom po izabranom fajlu; samo kad je aplikacija svoj prozor na laseru) */
+function mkProzor(el){const s=el.querySelector(":scope>.sec"),p=el.querySelector(".mks-p");if(!s||!p){S.mkProz=null;return}
+  if(S.mkProz===S.mkStIzb||!mkJeLaser()||document.fullscreenElement||!matchMedia("(display-mode: standalone)").matches)return;S.mkProz=S.mkStIzb;
+  const z=+localStorage.getItem("mkStZum")||.75,w=Math.ceil(1504*z)+62,h=Math.ceil(s.scrollHeight*z)+66;
+  try{window.resizeTo(Math.min(screen.availWidth,w+outerWidth-innerWidth),Math.min(screen.availHeight,h+outerHeight-innerHeight))}catch(e){}}
+function mkEzIseci(im,cv){const W=im.naturalWidth,H=im.naturalHeight,x0=Math.round(W*.2),x1=Math.round(W*.865),y0=Math.round(H*.19),y1=Math.round(H*.86),w=x1-x0,h=y1-y0;
+  let L=w,R=-1,T=h,B=-1,n=0;try{const p=document.createElement("canvas");p.width=w;p.height=h;const g=p.getContext("2d",{willReadFrequently:true});g.drawImage(im,x0,y0,w,h,0,0,w,h);const a=g.getImageData(0,0,w,h).data;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(a[i]>200&&a[i+1]<70&&a[i+2]<70){n++;if(x<L)L=x;if(x>R)R=x;if(y<T)T=y;if(y>B)B=y}}}catch(e){n=0}
+  let sx,sy,sw,sh;if(n>60){const m=Math.round(W*.008);sx=x0+L-m;sy=y0+T-m;sw=R-L+2*m;sh=B-T+2*m}else{sx=Math.round(W*.365);sy=Math.round(H*.205);sw=Math.round(W*.335);sh=Math.round(H*.64)}
+  cv.width=960;cv.height=720;const k=Math.min(960/sw,720/sh),c=cv.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,960,720);c.imageSmoothingQuality="high";c.drawImage(im,sx,sy,sw,sh,(960-sw*k)/2,(720-sh*k)/2,sw*k,sh*k)}
+/* kamera: vidi se samo ploča; klik na sliku = to mesto u sredinu, − i + = šire/bliže (pamti se na ovom računaru) */
+function mkKamIz(){let o;try{o=JSON.parse(localStorage.getItem("mkKamIz"))}catch(e){}return Object.assign({x:.508,y:.32,h:.54},o||{})}
+function mkKamPrim(){const v=document.getElementById("mkKamV");if(!v)return;const o=mkKamIz();v.style.cssText="position:absolute;left:50%;top:50%;width:auto;max-width:none;min-height:0;flex:none;border-radius:0;height:"+(100/o.h)+"%;transform:translate("+(-o.x*100)+"%,"+(-o.y*100)+"%)"}
+function mkKamPom(e,z){const o=mkKamIz(),g=(a,q,b)=>Math.min(b,Math.max(a,q));if(z)o.h=g(.2,o.h*z,1);else{const r=document.getElementById("mkKamV").getBoundingClientRect();o.x=g(0,(e.clientX-r.left)/r.width,1);o.y=g(0,(e.clientY-r.top)/r.height,1)}localStorage.setItem("mkKamIz",JSON.stringify(o));mkKamPrim()}
 function mkKalupMarkice(t,f){const b=f.brojevi||[],d=Math.min(b.length,Math.max(0,num(f.stampanoDo)));if(d>=b.length)return '<div style="color:#fff;font-size:1.3rem;padding:20px;text-align:center">✓ Fajl je odštampan do kraja</div>';
   const pon=t.ponovi||1,po=t.po||1,P=[];for(let i=0;i<po;i++){const k=b[d+Math.floor(i/pon)];P.push([t.pref+(i+1),k])}
   const kol=t.pref==="D"?2:Math.min(po,po===6?3:po===9?5:4);
@@ -1424,4 +1452,4 @@ async function glPokusajGmail(to,naslov,tekst,files){if(!to)return false;if(loca
 (function(){const st=document.createElement("style");st.textContent=".mk-wrap input:not([type=checkbox]):not([type=radio]):not([type=file]),.mk-wrap select,.mk-wrap textarea{border:1.5px solid #64748b!important;background:#fff!important;border-radius:8px}.mk-wrap input:not([type=checkbox]):not([type=radio]):focus,.mk-wrap select:focus,.mk-wrap textarea:focus{border-color:#1d4ed8!important;box-shadow:0 0 0 3px rgba(37,99,235,.18)!important;outline:none}.mk-wrap input::placeholder{color:#94a3b8;opacity:1}";document.head.appendChild(st)})();
 
 /* 23.12.2026 Vladimir: ispod crteža kalupa slika prozora EzCAD-a iz MOST-a (/slika), osvežava se na 2 s */
-setInterval(()=>{const i=document.getElementById("mkEzSl");if(!i||i.dataset.uc==="1")return;i.dataset.uc="1";const p=document.getElementById("mkEzSlP"),im=new Image();im.onload=()=>{i.src=im.src;i.style.display="block";if(p)p.textContent="";i.dataset.uc="0"};im.onerror=()=>{i.style.display="none";if(p)p.textContent="Slika EzCAD-a nije dostupna (EzCAD spušten ili zatvoren, ili stari MOST bez slike).";i.dataset.uc="0"};im.src=MK_MOST+"/slika?t="+Date.now()},2000);
+setInterval(()=>{const i=document.getElementById("mkEzSl");if(!i||i.dataset.uc==="1")return;i.dataset.uc="1";const p=document.getElementById("mkEzSlP"),im=new Image();im.crossOrigin="anonymous";im.onload=()=>{mkEzIseci(im,i);i.style.display="block";if(p)p.textContent="";window.__mkEzP=i;i.dataset.uc="0"};im.onerror=()=>{i.style.display="none";if(p)p.textContent="Slika EzCAD-a nije dostupna (EzCAD spušten ili zatvoren, ili stari MOST bez slike).";i.dataset.uc="0"};im.src=MK_MOST+"/slika?t="+Date.now()},2000);
