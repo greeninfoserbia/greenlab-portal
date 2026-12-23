@@ -11,8 +11,8 @@
   "background_color": "#efefef",
   "theme_color": "#0d0d0d",
   "icons": [
-    {"src": "../porudzbenica/ikona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "../porudzbenica/ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "../porudzbenica/ikona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {"src": "../img/greenherd-logo/greenherd-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "../img/greenherd-logo/greenherd-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "../img/greenherd-logo/greenherd-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ]
 }

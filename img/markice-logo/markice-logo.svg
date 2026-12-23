@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+ <defs><path id="kr" d="M100,100 m-77,0 a77,77 0 1,1 154,0 a77,77 0 1,1 -154,0"/></defs>
+ <circle cx="100" cy="100" r="97" fill="#0a7a3a"/>
+ <circle cx="100" cy="100" r="95" fill="none" stroke="#fff" stroke-width="1.5" opacity=".55"/>
+ <circle cx="100" cy="100" r="63" fill="#c8102e"/>
+ <circle cx="100" cy="100" r="63" fill="none" stroke="#fff" stroke-width="2.5"/>
+ <text font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="16.5" fill="#fff" ><textPath href="#kr" textLength="480" lengthAdjust="spacing">GREENLAB · MARKICE · GREENLAB · MARKICE · </textPath></text>
+ <path d="M80,66 L80,58 Q80,48 92,48 L108,48 Q120,48 120,58 L120,66 Q136,66 138,78 L138,134 Q138,142 130,142 L70,142 Q62,142 62,134 L62,78 Q64,66 80,66 Z" fill="#fff"/>
+ <circle cx="100" cy="57" r="5" fill="#c8102e"/>
+ <text x="100" y="108" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="24" fill="#111">0001</text>
+ <g fill="#111"><rect x="72" y="116" width="3" height="16"/><rect x="78" y="116" width="5" height="16"/><rect x="86" y="116" width="2" height="16"/><rect x="91" y="116" width="5" height="16"/><rect x="99" y="116" width="3" height="16"/><rect x="105" y="116" width="6" height="16"/><rect x="114" y="116" width="2" height="16"/><rect x="119" y="116" width="5" height="16"/><rect x="126" y="116" width="2" height="16"/></g>
+</svg>
