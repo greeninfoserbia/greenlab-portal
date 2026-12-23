@@ -304,7 +304,7 @@ function mkMarkica(t,poz,k,i){if(k&&t.pref==="D"){const z=mkRazdvoji(t,k),V=t.vr
   return '<div style="position:relative;border:2px solid #333;border-radius:'+(ok?"50%":"18px 18px 26px 26px")+';background:'+boja+';padding:12px 10px 10px;text-align:center;min-height:150px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.08)">'
    +'<div style="position:absolute;top:6px;left:50%;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #333"></div>'
    +'<div style="display:flex;justify-content:space-between;font-size:.85rem;font-weight:800;color:#0a5a2a;margin-top:8px"><span>'+poz+'</span>'+(pol.DRZ?'<span style="color:#000;font-size:1rem">'+esc(pol.DRZ)+'</span>':'')+(pol.SLOVO?'<span style="color:#000;font-size:1.2rem;border:2px solid #000;border-radius:6px;padding:0 6px">'+esc(pol.SLOVO)+'</span>':'')+'</div>'
-   +(sit.length?'<div style="font-size:clamp(.9rem,1.2vw,1.15rem);font-weight:700;font-family:Arial,sans-serif;margin-top:4px">'+sit.map(esc).join("<br>")+'</div>':'')
+   +(sit.length?'<div style="font-size:clamp(1.3rem,2.1vw,2rem);font-weight:900;line-height:1.05;letter-spacing:.04em;font-family:Arial,sans-serif;margin-top:4px">'+sit.map(esc).join("<br>")+'</div>':'')
    +(pol["4"]?'<div style="font-size:clamp(1.6rem,2.6vw,2.4rem);font-weight:900;font-family:Arial,sans-serif;line-height:1.05;letter-spacing:.04em">'+esc(pol["4"])+'</div>':'')
    +(pol.BAR?'<div style="height:30px;margin:6px auto 0;display:flex;justify-content:center;overflow:hidden;max-width:96%">'+mkCrte(pol.BAR)+'</div><div style="font-size:.72rem;font-family:monospace">'+esc(pol.BAR)+'</div>':'')
    +(pol.CEO&&pol.CEO!==pol.BAR?'<div style="font-size:.8rem;font-weight:700;margin-top:2px">'+esc(pol.CEO)+'</div>':'')+'</div>'}
@@ -397,12 +397,12 @@ function mkStampa(el){mkStCss();if(S.mkStIzb===undefined)S.mkStIzb=localStorage.
      +'<div class="mks-bar"><div style="width:'+(n?Math.round(d/n*100):0)+'%"></div></div>'
      +(um?'<div style="padding:10px 10px 0">'+mkUmetakHtml(t,f)+'</div>':'')
      +'<div class="mks-p" style="grid-template-columns:minmax(0,'+odn+'fr) minmax(0,'+(100-odn)+'fr)">'
-       +'<div class="mks-k"><div class="kt">🧩 Na laseru – kalup '+mkBr(kn)+' (uporedite sa kamerom)</div>'+mkKalupMarkice(t,f)+'</div>'
+       +'<div class="mks-k"><div class="kt">🧩 Na laseru – kalup '+mkBr(kn)+' (uporedite sa kamerom)</div>'+'<div style="zoom:.6">'+mkKalupMarkice(t,f)+'</div><div class="kt" style="margin-top:10px">🖥 EzCAD – kalup uživo (MOST)</div><img id="mkEzSl" alt="" style="display:block;width:100%;background:#333;border-radius:8px;min-height:40px"><div id="mkEzSlP" style="color:#ffb3b3;font-size:1rem"></div></div>'
        +(kamOn?'<div class="mks-c"><div class="kt">📷 Kamera – uživo</div><video id="mkKamV" autoplay muted playsinline></video><div id="mkKamP" style="color:#ffb3b3;font-size:1rem;margin-top:6px"></div><select id="mkKamSel" style="margin-top:6px;width:100%;font-size:1rem;padding:4px" title="Izbor kamere"></select></div>'
          :'<div class="mks-c" style="align-items:center;justify-content:center;gap:12px;text-align:center"><div class="kt">📷 Kamera nije uključena</div><div style="color:#ddd">USB kamerica iznad lasera služi kao kontrola.</div><button type="button" class="btn" data-mkst-kam style="font-size:1.1rem;padding:8px 16px;font-weight:700;color:#111;background:#fff">📷 Uključi kameru</button></div>')+'</div>'
      +'<div class="mks-odn">Veličina: <button type="button" class="btn" data-mkst-odn="5">◂ veći kalup</button><span>'+odn+' : '+(100-odn)+'</span><button type="button" class="btn" data-mkst-odn="-5">veća kamera ▸</button></div>'
      +'<div class="mks-a">'
-       +(d<n&&!um?'<button type="button" class="btn gl" data-mkst-plus="'+esc(f.id)+'" title="Kliknite posle svakog odštampanog kalupa (ili recite ŠTAMPA)">✓ ŠTAMPA – kalup gotov (+1)</button>':'')
+       +(d<n&&!um?'<button type="button" class="btn gl" data-mkst-plus="'+esc(f.id)+'" title="Kliknite posle svakog odštampanog kalupa (ili recite ŠTAMPA)">✓ ODŠTAMPANO (+1)</button>':'')
        +(d>0&&!um?'<button type="button" class="btn cn" data-mkst-nazad="'+esc(f.id)+'" title="Kalup ponovo u laser (greška, loš otisak)">↩ VRATI NAZAD</button>':'')
        +'<button type="button" class="btn cr" data-mkst-gr="'+esc(f.id)+'" title="Nešto nije dobro odštampano – izaberite grešku">⚠ GREŠKA</button>'
        +(d>0&&d<n&&!um?'<button type="button" class="btn cn" data-mkst-prekid="'+esc(f.id)+'" title="Štampa staje (kraj dana, kvar). U laser ide samo ostatak, kalup ostaje na redu 2.">⏸ PREKID</button>':'')
@@ -1422,3 +1422,6 @@ async function glPokusajGmail(to,naslov,tekst,files){if(!to)return false;if(loca
     alert("Slanje nije uspelo: "+m.slice(0,200)+MK_NL+MK_NL+"Fajl će se preuzeti i otvoriće se Gmail.");return false}}
 /* 10.12.2026: jasniji okviri polja za unos u Markicama (Vladimir: „da bude lako za unos“) */
 (function(){const st=document.createElement("style");st.textContent=".mk-wrap input:not([type=checkbox]):not([type=radio]):not([type=file]),.mk-wrap select,.mk-wrap textarea{border:1.5px solid #64748b!important;background:#fff!important;border-radius:8px}.mk-wrap input:not([type=checkbox]):not([type=radio]):focus,.mk-wrap select:focus,.mk-wrap textarea:focus{border-color:#1d4ed8!important;box-shadow:0 0 0 3px rgba(37,99,235,.18)!important;outline:none}.mk-wrap input::placeholder{color:#94a3b8;opacity:1}";document.head.appendChild(st)})();
+
+/* 23.12.2026 Vladimir: ispod crteža kalupa slika prozora EzCAD-a iz MOST-a (/slika), osvežava se na 2 s */
+setInterval(()=>{const i=document.getElementById("mkEzSl");if(!i||i.dataset.uc==="1")return;i.dataset.uc="1";const p=document.getElementById("mkEzSlP"),im=new Image();im.onload=()=>{i.src=im.src;i.style.display="block";if(p)p.textContent="";i.dataset.uc="0"};im.onerror=()=>{i.style.display="none";if(p)p.textContent="Slika EzCAD-a nije dostupna (EzCAD spušten ili zatvoren, ili stari MOST bez slike).";i.dataset.uc="0"};im.src=MK_MOST+"/slika?t="+Date.now()},2000);

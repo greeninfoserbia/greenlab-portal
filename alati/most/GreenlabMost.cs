@@ -16,7 +16,7 @@ using System.Threading.Tasks;
 using System.Runtime.InteropServices;
 
 class GreenlabMost {
-  const string VERZIJA = "1.2 (23.12.2026)";
+  const string VERZIJA = "1.3 (23.12.2026 excel+slika)";
   static int PORT = 17017;
   static string KOREN = @"C:\GREENLAB MARKICE";
   static readonly string[] PODFOLDERI = { "EZCAD KALUPI", "TABELE ZA STAMPU", @"REZERVA\KALUPI", @"REZERVA\TABELE", "PRIPREMLJENI", "ODSTAMPANO", "MATRICE", "RADNI LIST", "BAZA BROJEVA", "LOG" };
@@ -117,6 +117,7 @@ class GreenlabMost {
         if (!SIM) { Posalji(r, 400, "{\"ok\":false,\"greska\":\"nije simulator\"}"); return; }
         lock (zak) simTotal++; Log("SIM mark -> " + simTotal); Posalji(r, 200, Brojac()); return;
       }
+      if (put == "/slika") { Slika(r); return; }
       if (put == "/dijagnostika") { Posalji(r, 200, Dijagnostika()); return; }
       if (put == "/popravi" && q.HttpMethod == "POST") { var o = Popravi(q.QueryString["sta"] ?? "", q.QueryString["ime"] ?? ""); Posalji(r, 200, o); return; }
       if (put == "/izvestaj" && q.HttpMethod == "POST") {
@@ -142,6 +143,54 @@ class GreenlabMost {
   }
 
   // tabela za štampu: samo ime fajla (bez putanje), samo .xls/.xlsx; stara se prvo kopira u REZERVA\TABELE
+  // 23.12.2026: presnimi tabelu kroz Excel (97-2003, format 56) – tek tada EzCAD vidi kolone
+  static string KrozExcel(string put) {
+    object xl = null; string tmp = put + ".excel.xls";
+    try {
+      var t = Type.GetTypeFromProgID("Excel.Application"); if (t == null) return "nema Excel-a";
+      xl = Activator.CreateInstance(t);
+      t.InvokeMember("DisplayAlerts", System.Reflection.BindingFlags.SetProperty, null, xl, new object[] { false });
+      object wbs = t.InvokeMember("Workbooks", System.Reflection.BindingFlags.GetProperty, null, xl, null);
+      object wb = wbs.GetType().InvokeMember("Open", System.Reflection.BindingFlags.InvokeMethod, null, wbs, new object[] { put });
+      if (File.Exists(tmp)) File.Delete(tmp);
+      wb.GetType().InvokeMember("SaveAs", System.Reflection.BindingFlags.InvokeMethod, null, wb, new object[] { tmp, 56 });
+      wb.GetType().InvokeMember("Close", System.Reflection.BindingFlags.InvokeMethod, null, wb, new object[] { false });
+      File.Copy(tmp, put, true); File.Delete(tmp); return "ok";
+    } catch (Exception e) { try { if (File.Exists(tmp)) File.Delete(tmp); } catch { } return "GRESKA " + e.Message; }
+    finally { if (xl != null) { try { xl.GetType().InvokeMember("Quit", System.Reflection.BindingFlags.InvokeMethod, null, xl, null); } catch { } try { System.Runtime.InteropServices.Marshal.ReleaseComObject(xl); } catch { } } }
+  }
+  // 23.12.2026 (Vladimir): slika prozora EzCAD-a za aplikaciju (ispod crteža kalupa). Samo čita sliku prozora, ništa ne menja.
+  [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint f);
+  [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+  struct RECT { public int L, T, R, B; }
+  static readonly object zakSl = new object(); static byte[] slPosl = null; static DateTime slVreme = DateTime.MinValue;
+  static void Slika(HttpListenerResponse r) {
+    IntPtr h = ezProzor;
+    if (h == IntPtr.Zero || !IsWindow(h)) { Posalji(r, 404, NEMA_EZCAD); return; }
+    if (IsIconic(h)) { Posalji(r, 409, "{\"ok\":false,\"greska\":\"EzCAD je spušten na traku\"}"); return; }
+    byte[] png = null;
+    lock (zakSl) {
+      if (slPosl != null && (DateTime.Now - slVreme).TotalMilliseconds < 800) png = slPosl;
+      else {
+        var t = Task.Run(() => {
+          RECT w; if (!GetWindowRect(h, out w)) return (byte[])null;
+          int sw = w.R - w.L, sh = w.B - w.T; if (sw < 50 || sh < 50 || sw > 8000 || sh > 8000) return null;
+          using (var bmp = new System.Drawing.Bitmap(sw, sh)) {
+            using (var g = System.Drawing.Graphics.FromImage(bmp)) { IntPtr dc = g.GetHdc(); try { PrintWindow(h, dc, 2); } finally { g.ReleaseHdc(dc); } }
+            int nw = Math.Min(1200, sw), nh = (int)((long)sh * nw / sw);
+            using (var m = new System.Drawing.Bitmap(nw, nh)) {
+              using (var g2 = System.Drawing.Graphics.FromImage(m)) { g2.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic; g2.DrawImage(bmp, 0, 0, nw, nh); }
+              using (var ms = new MemoryStream()) { m.Save(ms, System.Drawing.Imaging.ImageFormat.Png); return ms.ToArray(); }
+            }
+          }
+        });
+        if (t.Wait(2000)) { png = t.Result; if (png != null) { slPosl = png; slVreme = DateTime.Now; } }
+      }
+    }
+    if (png == null) { Posalji(r, 503, "{\"ok\":false,\"greska\":\"EzCAD trenutno ne daje sliku\"}"); return; }
+    r.ContentType = "image/png"; r.AddHeader("Cache-Control", "no-store"); r.ContentLength64 = png.Length; r.OutputStream.Write(png, 0, png.Length); r.OutputStream.Close();
+  }
   static void Upisi(HttpListenerRequest q, HttpListenerResponse r) {
     string ime = q.QueryString["ime"] ?? "";
     if (ime == "" || ime.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || ime.Contains("..") ||
@@ -151,7 +200,7 @@ class GreenlabMost {
     byte[] pod; using (var ms = new MemoryStream()) { q.InputStream.CopyTo(ms); pod = ms.ToArray(); }
     if (pod.Length < 100 || pod.Length > 50 * 1024 * 1024) { Posalji(r, 400, "{\"ok\":false,\"greska\":\"prazan ili prevelik fajl\"}"); return; }
     string cilj = Path.Combine(FolderTabela(), ime);
-    string rez = null;
+    string rez = null, excel = "";
     lock (zak) {
       if (File.Exists(cilj)) {
         var at = File.GetAttributes(cilj);
@@ -162,11 +211,12 @@ class GreenlabMost {
       string tmp = cilj + ".novo";
       File.WriteAllBytes(tmp, pod);
       if (File.Exists(cilj)) File.Replace(tmp, cilj, null); else File.Move(tmp, cilj);
+      excel = KrozExcel(cilj); // 23.12.2026: EzCAD ne cita .xls iz aplikacije dok se ne presnimi kroz Excel (LASER2)
     }
-    PamtiUpis(ime, Sha(pod));
+    PamtiUpis(ime, Sha(File.ReadAllBytes(cilj)));
     string opis = q.QueryString["opis"] ?? "";
-    Log("UPISANO " + ime + " (" + pod.Length + " B)" + (opis != "" ? " · " + opis : "") + (rez != null ? " · rezerva " + Path.GetFileName(rez) : ""));
-    Posalji(r, 200, "{\"ok\":true,\"putanja\":" + J(cilj) + ",\"rezerva\":" + J(rez ?? "") + ",\"bajtova\":" + pod.Length + "}");
+    Log("UPISANO " + ime + " (" + pod.Length + " B) excel:" + excel + (opis != "" ? " · " + opis : "") + (rez != null ? " · rezerva " + Path.GetFileName(rez) : ""));
+    Posalji(r, 200, "{\"ok\":true,\"putanja\":" + J(cilj) + ",\"rezerva\":" + J(rez ?? "") + ",\"bajtova\":" + pod.Length + ",\"excel\":" + J(excel) + "}");
   }
 
   // ================= DIJAGNOSTIKA (22.12.2026 Vladimir: svako jutro pre početka štampe) =================
