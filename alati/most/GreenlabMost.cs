@@ -12,11 +12,12 @@ using System.Linq;
 using System.Net;
 using System.Text;
 using System.Threading;
-using System.Windows.Automation;
+using System.Threading.Tasks;
+using System.Runtime.InteropServices;
 
 class GreenlabMost {
-  const string VERZIJA = "1.0 (22.12.2026)";
-  const int PORT = 17017;
+  const string VERZIJA = "1.2 (23.12.2026)";
+  static int PORT = 17017;
   static string KOREN = @"C:\GREENLAB MARKICE";
   static readonly string[] PODFOLDERI = { "EZCAD KALUPI", "TABELE ZA STAMPU", @"REZERVA\KALUPI", @"REZERVA\TABELE", "PRIPREMLJENI", "ODSTAMPANO", "MATRICE", "RADNI LIST", "BAZA BROJEVA", "LOG" };
   static readonly string[] DOZVOLJENI = { "https://greeninfoserbia.github.io", "http://gl.test", "http://localhost:8080" };
@@ -26,7 +27,13 @@ class GreenlabMost {
   static long simTotal = 0;
   static readonly object zak = new object();
 
-  static void Main(string[] args) {
+  // ================= DA SE NIKAD NE UGASI (23.12.2026 LASER2, naredba Vladimir) =================
+  // Bez prozora (ranije je zatvaranje crnog prozora gasilo MOST bez traga). Isti exe radi dvostruko:
+  //   ČUVAR (bez parametra -radnik) pokreće RADNIKA i podiže ga posle 3 s ako stane; drugi čuvar odmah izlazi (jedan MOST po portu).
+  //   Gašenje kad treba (zamena programa): GreenlabMost.exe -ugasi
+  static string Signal(string s) { return @"Local\GreenlabMost_" + s + "_" + PORT; }
+  static int Main(string[] args) {
+    bool radnik = false, ugasi = false;
     foreach (var a0 in args) {
       string a = a0.TrimStart('/', '-');
       if (a.Equals("sim", StringComparison.OrdinalIgnoreCase)) SIM = true;
@@ -34,26 +41,59 @@ class GreenlabMost {
       else if (a.StartsWith("tabele=", StringComparison.OrdinalIgnoreCase)) TABELE = a.Substring(7).Trim('"');
       else if (a.StartsWith("kalupi=", StringComparison.OrdinalIgnoreCase)) KALUPI = a.Substring(7).Trim('"');
       else if (a.StartsWith("izvestaj=", StringComparison.OrdinalIgnoreCase)) IZVESTAJ = a.Substring(9).Trim('"');
+      else if (a.StartsWith("port=", StringComparison.OrdinalIgnoreCase)) int.TryParse(a.Substring(5), out PORT);
+      else if (a.Equals("radnik", StringComparison.OrdinalIgnoreCase)) radnik = true;
+      else if (a.Equals("ugasi", StringComparison.OrdinalIgnoreCase)) ugasi = true;
     }
-    Console.OutputEncoding = Encoding.UTF8;
-    Console.Title = "Greenlab MOST" + (SIM ? " – PROBA (simulator)" : "");
-    try { foreach (var p in PODFOLDERI) Directory.CreateDirectory(Path.Combine(KOREN, p)); }
-    catch (Exception e) { Console.WriteLine("Ne mogu da napravim folder " + KOREN + ": " + e.Message); }
+    AppDomain.CurrentDomain.UnhandledException += (o, e) => Log("GREŠKA (neuhvaćena): " + e.ExceptionObject);
+    TaskScheduler.UnobservedTaskException += (o, e) => { Log("GREŠKA (zadatak): " + e.Exception); e.SetObserved(); };
+    if (ugasi) { EventWaitHandle k; if (EventWaitHandle.TryOpenExisting(Signal("KRAJ"), out k)) { k.Set(); k.Dispose(); } return 0; }
+    bool nov; var kraj = new EventWaitHandle(false, EventResetMode.ManualReset, Signal("KRAJ"), out nov);
+    if (!radnik) return Cuvar(args, kraj);
+    ThreadPool.RegisterWaitForSingleObject(kraj, (o, t) => { Log("UGAŠEN na zahtev (-ugasi)"); Environment.Exit(0); }, null, -1, true);
+    return Radnik();
+  }
+  static int Cuvar(string[] args, EventWaitHandle kraj) {
+    bool moj; using (var m = new Mutex(true, Signal("CUVAR"), out moj)) {
+      if (!moj) { Log("već radi – drugo pokretanje izlazi"); return 0; }
+      string par = "-radnik " + string.Join(" ", args.Select(x => "\"" + x.TrimEnd('\\') + "\""));
+      int zauzet = 0;
+      while (!kraj.WaitOne(0)) {
+        int kod = -1; var od = DateTime.Now;
+        try {
+          using (var p = Process.Start(new ProcessStartInfo(System.Reflection.Assembly.GetExecutingAssembly().Location, par) { UseShellExecute = false, CreateNoWindow = true })) { p.WaitForExit(); kod = p.ExitCode; }
+        } catch (Exception e) { Log("ČUVAR: ne mogu da pokrenem MOST: " + e.Message); }
+        if (kraj.WaitOne(0)) break;
+        if (kod == 7) { if (zauzet++ == 0) Log("ČUVAR: port " + PORT + " je zauzet (radi stari MOST?) – čekam da se oslobodi"); }
+        else { zauzet = 0; Log("ČUVAR: MOST je stao (kod 0x" + kod.ToString("X8") + ", radio " + (DateTime.Now - od).ToString(@"d\.hh\:mm\:ss") + ") – pokrećem ponovo za 3 s"); }
+        kraj.WaitOne(3000);
+      }
+      GC.KeepAlive(m); return 0;
+    }
+  }
+  static HttpListener Slusaj() {
     var l = new HttpListener();
     l.Prefixes.Add("http://localhost:" + PORT + "/");
     l.Prefixes.Add("http://127.0.0.1:" + PORT + "/");
-    try { l.Start(); }
-    catch (Exception e) { Console.WriteLine("MOST se ne pokreće (port " + PORT + " zauzet? da li je već pokrenut?): " + e.Message); Thread.Sleep(8000); return; }
+    try { l.Start(); return l; } catch { try { l.Close(); } catch { } throw; }
+  }
+  static int Radnik() {
+    try { foreach (var p in PODFOLDERI) Directory.CreateDirectory(Path.Combine(KOREN, p)); }
+    catch (Exception e) { Log("Ne mogu da napravim folder " + KOREN + ": " + e.Message); }
+    HttpListener l;
+    try { l = Slusaj(); } catch { return 7; } // port zauzet – čuvar čeka i pokušava ponovo
     Log("pokrenut " + VERZIJA + (SIM ? " SIMULATOR" : "") + ", folder " + KOREN);
-    Console.WriteLine("Greenlab MOST " + VERZIJA + (SIM ? "  *** PROBA – simulator lasera ***" : ""));
-    Console.WriteLine("Folder: " + KOREN);
-    Console.WriteLine("Tabele za laser idu u: " + FolderTabela());
-    Console.WriteLine("Kalupi: " + FolderKalupa());
-    try { var d = Dijagnostika(); int g = d.Split(new[] { "\"stanje\":\"greska\"" }, StringSplitOptions.None).Length - 1; Log("DIJAGNOSTIKA pri pokretanju: " + (g == 0 ? "sve u redu" : g + " grešaka – otvorite 🩺 u aplikaciji")); } catch (Exception e) { Log("dijagnostika: " + e.Message); }
-    Console.WriteLine("Radi. Ovaj prozor može da bude umanjen – NE zatvarajte ga dok se štampa.");
+    if (!SIM) PokreniCitanje();
+    // odgovori kreću odmah; dijagnostika ide sa strane
+    ThreadPool.QueueUserWorkItem(_ => { try { Thread.Sleep(1500); var d = Dijagnostika(); int g = d.Split(new[] { "\"stanje\":\"greska\"" }, StringSplitOptions.None).Length - 1; Log("DIJAGNOSTIKA pri pokretanju: " + (g == 0 ? "sve u redu" : g + " grešaka – otvorite 🩺 u aplikaciji")); } catch (Exception e) { Log("dijagnostika: " + e.Message); } });
     while (true) {
       HttpListenerContext c;
-      try { c = l.GetContext(); } catch { continue; }
+      try { c = l.GetContext(); }
+      catch (Exception e) {
+        Thread.Sleep(200);
+        if (!l.IsListening) { Log("VEZA prekinuta (" + e.Message + ") – otvaram ponovo"); try { l.Close(); } catch { } try { l = Slusaj(); } catch (Exception e2) { Log("VEZA: " + e2.Message); return 8; } }
+        continue;
+      }
       ThreadPool.QueueUserWorkItem(_ => Obradi(c));
     }
   }
@@ -267,30 +307,62 @@ class GreenlabMost {
     return "{\"ok\":true,\"upisano\":" + n + ",\"premesteno\":" + pr + "}";
   }
 
-  // brojač iz EzCAD-a: polje „Total num“ (AutomationId 17005) u glavnom prozoru; čita se, ništa se ne menja
+  // brojač iz EzCAD-a: polje sa brojem 17005 u glavnom prozoru (raste za 1 posle svakog Mark-a; u EzCAD-u 2.1 piše „Part“ – „Total num“ je 17007).
+  // Čita se, ništa se ne menja. Čita ga posebna nit na 0,3 s, a /stanje i /brojac odmah vraćaju poslednje poznato.
+  // Čitanje je preko običnih Windows poruka sa ograničenjem 0,4 s (bez UI Automation) – EzCAD koji se zatvara, otvara ili stoji ne može da zaustavi MOST.
+  delegate bool ZaProzor(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr h, ZaProzor c, IntPtr l);
+  [DllImport("user32.dll")] static extern int GetDlgCtrlID(IntPtr h);
+  [DllImport("user32.dll")] static extern bool IsWindow(IntPtr h);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr h, int m, IntPtr w, StringBuilder l, int f, int ms, out IntPtr r);
+  const string NEMA_EZCAD = "{\"ok\":false,\"greska\":\"EzCAD nije otvoren\"}";
+  static volatile string poslednje = "{\"ok\":false,\"greska\":\"EzCAD se traži…\"}";
+  static IntPtr ezProzor = IntPtr.Zero, ezPolje = IntPtr.Zero;
   static string Brojac() {
     if (SIM) { long t; lock (zak) t = simTotal; return "{\"ok\":true,\"total\":" + t + ",\"fajl\":\"SIMULATOR.ezd\",\"vreme\":" + J(DateTime.Now.ToString("s")) + "}"; }
-    try {
-      var pr = Process.GetProcesses().Where(p => p.ProcessName.IndexOf("ezcad", StringComparison.OrdinalIgnoreCase) >= 0 && p.MainWindowHandle != IntPtr.Zero).FirstOrDefault();
-      if (pr == null) return "{\"ok\":false,\"greska\":\"EzCAD nije pokrenut\"}";
-      var w = AutomationElement.FromHandle(pr.MainWindowHandle);
-      var el = w.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, "17005"));
-      if (el == null) return "{\"ok\":false,\"greska\":\"u EzCAD-u nema polja Total num\"}";
-      string v = "";
-      object vp; if (el.TryGetCurrentPattern(ValuePattern.Pattern, out vp)) v = ((ValuePattern)vp).Current.Value;
-      if (string.IsNullOrWhiteSpace(v)) v = el.Current.Name;
-      long n; if (!long.TryParse(new string((v ?? "").Where(char.IsDigit).ToArray()), out n)) return "{\"ok\":false,\"greska\":" + J("ne mogu da pročitam broj: " + v) + "}";
-      string nas = pr.MainWindowTitle ?? "", fajl = "";
-      int i = nas.LastIndexOf('\\'); fajl = i >= 0 ? nas.Substring(i + 1) : nas;
-      int z = fajl.IndexOf(']'); if (z >= 0) fajl = fajl.Substring(0, z);
-      return "{\"ok\":true,\"total\":" + n + ",\"fajl\":" + J(fajl.Trim()) + ",\"vreme\":" + J(DateTime.Now.ToString("s")) + "}";
-    } catch (Exception e) { return "{\"ok\":false,\"greska\":" + J(e.Message) + "}"; }
+    return poslednje;
+  }
+  static void PokreniCitanje() {
+    var n = new Thread(() => {
+      int losih = 0; string prosliRazlog = "?";
+      while (true) {
+        try {
+          string s = Procitaj(); bool dobar = s.StartsWith("{\"ok\":true");
+          // kratko zastajanje (EzCAD zauzet) ne briše poslednje poznato; zatvoren EzCAD se javlja odmah
+          if (dobar || s == NEMA_EZCAD || ++losih >= 10) { if (dobar || s == NEMA_EZCAD) losih = 0; poslednje = s; }
+          string razlog = dobar ? "" : s == NEMA_EZCAD ? "EzCAD nije otvoren" : losih >= 10 ? s : prosliRazlog;
+          if (razlog != prosliRazlog) { Log(razlog == "" ? "EZCAD: povezan" : "EZCAD: " + razlog); prosliRazlog = razlog; }
+          Thread.Sleep(dobar ? 300 : 700);
+        } catch (Exception e) { try { Log("EZCAD čitanje: " + e.Message); } catch { } ezProzor = ezPolje = IntPtr.Zero; Thread.Sleep(2000); }
+      }
+    });
+    n.IsBackground = true; n.Name = "EzCAD"; n.Start();
+  }
+  static string Procitaj() {
+    if (ezPolje == IntPtr.Zero || !IsWindow(ezPolje) || !IsWindow(ezProzor)) {
+      ezProzor = ezPolje = IntPtr.Zero;
+      foreach (var p in Process.GetProcesses()) using (p) {
+        try { if (ezProzor == IntPtr.Zero && p.ProcessName.IndexOf("ezcad", StringComparison.OrdinalIgnoreCase) >= 0 && p.MainWindowHandle != IntPtr.Zero) ezProzor = p.MainWindowHandle; } catch { } // proces se baš gasi
+      }
+      if (ezProzor == IntPtr.Zero) return NEMA_EZCAD;
+      EnumChildWindows(ezProzor, (h, x) => { if (GetDlgCtrlID(h) != 17005) return true; ezPolje = h; return false; }, IntPtr.Zero);
+      if (ezPolje == IntPtr.Zero) return "{\"ok\":false,\"greska\":\"u EzCAD-u nema polja sa brojačem (još se otvara?)\"}";
+    }
+    var b = new StringBuilder(64); IntPtr r;
+    if (SendMessageTimeout(ezPolje, 0x000D, (IntPtr)64, b, 2, 400, out r) == IntPtr.Zero) return "{\"ok\":false,\"greska\":\"EzCAD trenutno ne odgovara\"}";
+    string v = b.ToString(); long n;
+    if (!long.TryParse(new string(v.Where(char.IsDigit).ToArray()), out n)) return "{\"ok\":false,\"greska\":" + J("ne mogu da pročitam broj: " + v) + "}";
+    var t = new StringBuilder(512); GetWindowText(ezProzor, t, 512);
+    string nas = t.ToString(), fajl;
+    int i = nas.LastIndexOf('\\'); fajl = i >= 0 ? nas.Substring(i + 1) : nas;
+    int z = fajl.IndexOf(']'); if (z >= 0) fajl = fajl.Substring(0, z);
+    return "{\"ok\":true,\"total\":" + n + ",\"fajl\":" + J(fajl.Trim()) + ",\"vreme\":" + J(DateTime.Now.ToString("s")) + "}";
   }
 
   static void Log(string t) {
     string red = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + t;
     try { lock (zak) File.AppendAllText(Path.Combine(KOREN, "LOG", "most_" + DateTime.Now.ToString("yyyy-MM") + ".txt"), red + Environment.NewLine, Encoding.UTF8); } catch { }
-    Console.WriteLine(red);
   }
   static string J(string s) {
     var b = new StringBuilder("\"");
