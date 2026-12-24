@@ -19,6 +19,8 @@ const IZVL=[
  ["Postupak ispravke procena za inbriding","VanRaden, 2005, Interbull","Objašnjenje zašto objavljena PTA već sadrži inbriding.","Inbriding","https://journal.interbull.org/index.php/ib/article/download/1040/1040"],
  ["Inbriding i bolesti kod holštajna u SAD","Lozada-Soto i sar., 2024, 354.043 krave, Journal of Dairy Science","Uticaj na mastitis, metaboličke bolesti, metritis i zaostalu posteljicu.","Inbriding","https://doi.org/10.3168/jds.2023-23909"],
  ["Inbriding i ostanak u stadu kod holštajna u Italiji","2026, Journal of Dairy Science","Raspon gubitka u preživljavanju krava.","Inbriding","https://doi.org/10.3168/jds.2025-27100"]]],
+["Proseci u svetu",[
+ ["Proseci genomski testiranih grla po godini rođenja (prosek i 25% najboljih)","CDCB (Council on Dairy Cattle Breeding), tabela dostavljena Greenlab-u, izdanje decembar 2026; obnavlja se svaka 4 meseca","Prosek i top 25% za mleko, MM, PT, TPI, NM$, CM$, FM$, PL, HCR, SCS, MAS, CCR, DPR, UDC i FLC, godine rođenja 2015–2026.","Genomika → Svet (CDCB), grafikon osobina (linija sveta), štampani listing","https://uscdcb.com/"]]],
 ["Bikovi",[
  ["Procene bikova Select Sires","Select Sires, pretraga bikova","Objavljene vrednosti bikova (NM$, TPI, proizvodnja, zdravlje, tip). Mesec procene piše u kartici Bikovi.","Bikovi, Plan parenja, Odgajivački ciljevi, Simulacija plana parenja","https://selectsires.com/bull-search"]]]];
 /* vrednosti koje nisu iz objavljenog rada */
