@@ -440,7 +440,6 @@ function mkStampa(el){mkStCss();if(S.mkStIzb===undefined)S.mkStIzb=localStorage.
   mkMostPrati(el);
   on("[data-mkst-dijag]",b=>b.onclick=()=>mkDijagDlg(el,false));
   if(mkJeLaser()&&localStorage.getItem("mkDijagDan")!==mkDanD()&&!document.getElementById("mkDlg")&&!S.mkDijagOtv){S.mkDijagOtv=1;setTimeout(()=>{S.mkDijagOtv=0;if(localStorage.getItem("mkDijagDan")!==mkDanD())mkDijagDlg(el,true)},400)}
-  on("[data-mkst-auto]",b=>b.onclick=()=>{const n=!mkAutoOn();if(n&&!confirm("Uključiti AUTO +1?\n\nSvaki Mark u EzCAD-u (papučica ili F2) upisuje se kao odštampan kalup.\nZa probe i crveno svetlo ISKLJUČITE AUTO +1."))return;localStorage.setItem("mkAuto",n?"1":"0");mkStampa(el)});
   on("[data-mkst-sim]",b=>b.onclick=async()=>{try{await fetch(MK_MOST+"/sim/mark",{method:"POST",body:""})}catch(e){toast("MOST ne odgovara")}});
   on("[data-mkst-kam]",b=>b.onclick=()=>{if(kamOn){localStorage.setItem("mkKam","0");mkKamStop()}else localStorage.setItem("mkKam","1");mkStampa(el)});
   if(kamOn)mkKamStart();
@@ -490,10 +489,14 @@ const MK_MOST="http://localhost:17017";
 async function mkMostStanje(sila){const s=S.mkMost;if(!sila&&s&&Date.now()-s.t<15000)return s;
   let o={ok:false};try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),3000);/* 23.12.2026 LASER2: MOST ponekad odgovara sporije (traži prozor EzCAD-a) – čeka se 3 s */const r=await fetch(MK_MOST+"/stanje",{cache:"no-store",signal:ac.signal});clearTimeout(tm);o=await r.json()}catch(e){o={ok:false}}
   o.t=Date.now();S.mkMost=o;return o}
-const mkAutoOn=()=>localStorage.getItem("mkAuto")==="1";
+/* 24.12.2026 Vladimir: AUTO +1 je STALNO uključen i zelen, ne može da se ugasi (ranije je pamćen u Chrome-u i jedan klik ga je gasio bez pitanja). */
+const mkAutoOn=()=>true;
+/* Pošto se više ne gasi, +1 se upisuje samo kad je u EzCAD-u otvoren kalup iste vrste kao izabrani fajl. "" = u redu, "HID" = HID kalup (ne broji se), inače naziv pogrešnog kalupa. */
+const mkKalupNeOdg=(fajl,tip)=>{const n=String(fajl||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(!n)return"";const naz=String(fajl).replace(/^\s*-Lite\s*-\s*/i,"").trim();
+  if(/HID/.test(n))return"HID";const rec=MK_EZD_REC[tip];return rec&&!n.includes(rec)?naz:""};
 function mkMostHtml(){const s=S.mkMost;if(!s||!s.ok)return '<span class="mks-most n" title="Program Greenlab MOST nije pokrenut na ovom računaru – tabele se upisuju kao do sada, +1 se klikće ručno">MOST ✕</span>';
   const e=s.ezcad||{};return '<span class="mks-most" title="Greenlab MOST '+esc(s.most||"")+(s.sim?" – PROBA":"")+'">🔗 '+(s.sim?"PROBA · ":"")+(e.ok?'EzCAD · Mark <b id="mkMark">'+mkBr(e.total)+'</b>':'<span style="color:#c8102e">'+esc(e.greska||"EzCAD?")+'</span>')+'</span>'
-   +(e.ok?'<button type="button" class="btn" data-mkst-auto style="'+(mkAutoOn()?'background:#0a7a3a;color:#fff;border-color:#0a7a3a':'')+'" title="Kad EzCAD odštampa kalup, aplikacija sama upisuje +1. Isključite za probe i crveno svetlo.">AUTO +1: '+(mkAutoOn()?"UKLJ.":"ISKLJ.")+'</button>':'')
+   +(e.ok?'<span class="btn" style="background:#0a7a3a;color:#fff;border-color:#0a7a3a;cursor:default" title="Kad EzCAD odštampa kalup, aplikacija sama upisuje +1. Stalno je uključeno. Posle probe vratite broj dugmetom VRATI NAZAD.">AUTO +1: UKLJ.</span>':'')
    +(s.sim?'<button type="button" class="btn" data-mkst-sim title="Glumi jedan odštampan kalup">🧪 Probni Mark</button>':'')}
 function mkMostPrati(el){if(window.__mkMostTm)return;let preth=null,radi=false;
   window.__mkMostTm=setInterval(async()=>{if(!(S.tab==="markice"&&S.mkSeg==="stampa"&&document.getElementById("mkSad"))){clearInterval(window.__mkMostTm);window.__mkMostTm=null;return}
@@ -507,6 +510,11 @@ function mkMostPrati(el){if(window.__mkMostTm)return;let preth=null,radi=false;
       const NS=(S.mk.fajlovi||[]).filter(f=>f.status==="na_stampi"&&mkMoj(f)),f0=NS.find(f=>f.id===S.mkStIzb);
       if(!f0){mkBip();alert("⛔ Laser je odštampao kalup, a u Štampi nije izabran fajl!\n\nZaustavite laser, u Štampi izaberite fajl koji je u EzCAD-u, pa ispravite broj (dugme ISPRAVKA BROJA).");return}
       if(f0.umetak&&(f0.umetak.brojevi||[]).length){mkBip();toast("EzCAD: odštampan umetak – kliknite Nastavi kad je gotov");return}
+      const los=mkKalupNeOdg(o.fajl,f0.tip);
+      if(los){try{fetch(MK_MOST+"/log",{method:"POST",body:"auto NIJE upisano (kalup "+(o.fajl||"")+") "+(f0.ime||"")+" Mark "+o.total})}catch(e){}
+        if(los==="HID")toast("HID kalup – ne upisuje se u „"+f0.ime+"“");
+        else{mkBip();alert("⛔ STOP – u EzCAD-u je otvoren „"+los+"“, a na štampi je „"+f0.ime+"“!\n\nOvaj kalup NIJE upisan. Zaustavite laser i otvorite pravi kalup.")}
+        return}
       for(let i=0;i<dlt;i++){const f=(S.mk.fajlovi||[]).find(x=>x.id===f0.id),b=f&&f.brojevi||[];if(!f)break;
         if(num(f.stampanoDo)>=b.length){mkBip();alert("⛔ STOP – laser je štampao, a fajl „"+f.ime+"“ je već odštampan do kraja!\n\nU laseru je možda STARI fajl. Zaustavite laser.");break}
         await mkPlusKalup($("#mkSad"),f)}
