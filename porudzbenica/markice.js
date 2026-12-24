@@ -5,6 +5,13 @@
    - Tabela za laser se pravi tačno po matricama sa lasera (Excel 97-2003) i preuzima pod stalnim imenom koje EzCAD čita.
    Brojevi se nikad ne računaju – samo prenose (iz baze se vraćaju tačno oni brojevi koji su uvezeni i provereni kontrolnom cifrom). */
 "use strict";
+/* Strane goveđe markice (Vladimir 23.12.2026): oznaka zemlje umesto RS; brojevi se slažu od pozadi, najviše MK_STR_CIF cifara, ako ih ima manje štampa se koliko ima. Bar kod: 0 + ISO broj zemlje + ceo broj na 12 cifara + kraj. */
+const MK_DRZ={DE:"276",AT:"040",HU:"348",CZ:"203",DK:"208",SK:"703",SI:"705",HR:"191",PL:"616",NL:"528",BE:"056",LU:"442",FR:"250",IT:"380",ES:"724",PT:"620",CH:"756",RO:"642",BG:"100",GR:"300",EL:"300",IE:"372",GB:"826",UK:"826",SE:"752",FI:"246",NO:"578",EE:"233",LV:"428",LT:"440",BA:"070",ME:"499",MK:"807"};
+const MK_STR_CIF=10;
+const mkStrani=x=>{const m=String(x??"").toUpperCase().replace(/[\s\-._\/]+/g,"").match(/^([A-Z]{2})(\d{4,15})$/);return m&&MK_DRZ[m[1]]?m:null};
+const mkStrIzT=(z,ceo,bar)=>{const v=String(ceo).slice(2),q=String(bar).slice(4,16).replace(/^0+/,"");return z+(q.length>v.length?q:v)};
+const mkSaDrz=k=>mkStrani(k)?String(k):"RS"+k;
+const mkGovVr=kraj=>(b,s)=>{if(!MK_DRZ[s])return["RS",b.slice(0,6),b.slice(6),"068800"+b+kraj,"RS"+b];const v=b.slice(-MK_STR_CIF);return[s,v.slice(0,-4)||" ",v.slice(-4),"0"+MK_DRZ[s]+b.slice(-12).padStart(12,"0")+kraj,s+v]};
 const MK_TIPOVI=[
  {id:"goveda_stampa",naziv:"Goveda – prvo obeležavanje",vrsta:"Goveda",izvor:"uprava",kontingent:true,poFajlu:500,prefiks:"GOVEDA",ponovi:2,
   fajl:"Goveda_stampa.xls",list:"STAMPA",po:2,pref:"D",cif:10,kol:["DRZ","6","4","BAR","CEO"],vr:b=>["RS",b.slice(0,6),b.slice(6),"068800"+b+"07","RS"+b]},
@@ -17,9 +24,9 @@ const MK_TIPOVI=[
  {id:"svinje_bele",naziv:"Svinje bele – farme",vrsta:"Svinje",izvor:"uprava",kontingent:true,poFajlu:10000,prefiks:"SVINJE_BELE",boja:true,
   fajl:"Svinje_stampa_BELE.xls",list:"STAMPA",po:6,pref:"S",cif:9,kol:["5","4","BAR"],vr:b=>[b.slice(0,5),b.slice(5),b]},
  {id:"goveda_duplikati",naziv:"Goveda – duplikati sa II",vrsta:"Duplikati goveda",izvor:"uprava",
-  fajl:"Goveda_duplikati.xls",list:"STAMPA",po:2,pref:"D",cif:10,kol:["DRZ","6","4","BAR","CEO"],vr:b=>["RS",b.slice(0,6),b.slice(6),"068800"+b+"02","RS"+b]},
+  fajl:"Goveda_duplikati.xls",list:"STAMPA",po:2,pref:"D",cif:10,strane:true,kol:["DRZ","6","4","BAR","CEO"],vr:mkGovVr("02")},
  {id:"goveda_duplikati_bez_II",naziv:"Goveda – selekcijske (bez II)",vrsta:"Goveda",izvor:"klijenti",
-  fajl:"Goveda_duplikati_bez_II.xls",list:"STAMPA",po:2,pref:"D",cif:10,kol:["DRZ","6","4","BAR","CEO"],vr:b=>["RS",b.slice(0,6),b.slice(6),"068800"+b+"07","RS"+b]},
+  fajl:"Goveda_duplikati_bez_II.xls",list:"STAMPA",po:2,pref:"D",cif:10,strane:true,kol:["DRZ","6","4","BAR","CEO"],vr:mkGovVr("07")},
  {id:"ovce_duplikati",naziv:"Ovce – duplikati",vrsta:"Ovce",izvor:"klijenti",
   fajl:"Ovce_duplikati.xls",list:"Sheet1",po:4,pref:"M",kolPref:{CEO:"PAR"},cif:9,slovo:true,kol:["SLOVO","CEO","5","4","BAR"],vr:(b,s)=>[String(s||"I").toUpperCase(),b,b.slice(0,5),b.slice(5),"173"+b]}, /* 13.12.2026 Vladimir: vraćena kolona Mn_SLOVO (slovo iz spiska, podrazumevano I) – EzCAD polje za slovo vezati za M1_SLOVO…M4_SLOVO */ /* 10.12.2026 Vladimir: isti raspored kao Ovce_stampa (PARn_CEO, Mn_5, Mn_4, Mn_BAR) */ /* slovo je promenljivo (I, H, K…) i broj markica kako je naručeno – iz spiska */
  /* 9.12.2026: selekcijske markice – štampa u dva reda; parametri se zadaju u Radnom fajlu (nema unosa tabela) */
@@ -100,7 +107,9 @@ function mkAnaliziraj(t,redovi){
   const reK=t.kontingent?null:new RegExp("^(?:RS)?([A-Z])?(\\d{"+t.cif+"})([12])([A-Z])?$","i");
   const SL=x=>{const y=N(x).replace(/^RS(?=[A-Z]$)/i,"");return /^[A-Z]$/i.test(y)?y.toUpperCase():""};
   redovi.forEach(({izv,c,kom:kk})=>{if(!c.length)return;
-    const nadji=C=>{const B=[];C.forEach((x,i)=>{let m=N(x).match(re),kx=0;if(!m){const mm=N2(x).match(re);if(mm&&mm[2].length===t.cif)m=mm}
+    if(t.strane){c=c.slice(); // oznaka zemlje u posebnoj koloni (DE | 0123456789) → jedno polje
+      for(let i=0;i<c.length-1;i++){const z=String(c[i]).trim().toUpperCase();if(MK_DRZ[z]&&/^[\d\s\-.\/]{4,}$/.test(String(c[i+1]))&&mkStrani(z+c[i+1])){c[i+1]=z+c[i+1];c[i]=""}}}
+    const nadji=C=>{const B=[];C.forEach((x,i)=>{const st=t.strane&&mkStrani(x);if(st){B.push({0:st[0],1:st[1],2:st[2],i,kx:0,str:1});return}let m=N(x).match(re),kx=0;if(!m){const mm=N2(x).match(re);if(mm&&mm[2].length===t.cif)m=mm}
       if(!m&&reK){const y=N2(x).match(reK);if(y){m=[y[0],y[1],y[2],y[4]];kx=+y[3]}}
       if(m)B.push(Object.assign(m,{i,kx}))});return B};
     let brojevi=nadji(c);
@@ -116,30 +125,33 @@ function mkAnaliziraj(t,redovi){
       else if(c.some(x=>/^(RS)?[A-Z]$/i.test(x.replace(/\s+/g,"")))){greske.push(izv+": ima samo slovo „"+c.join(" ")+"“, a nema broja. Proverite spisak (možda je broj obrisan).");G.push([izv,c.join(" | "),"Ima samo slovo, a nema broja","Tražiti od klijenta ceo broj markice"])}
       return}
     const uRedu=new Set(); // isti broj napisan dva puta u istom redu (npr. „H123456789 | RSH123456789“) = jedan broj
-    brojevi.forEach(m=>{const b=m[2],s=(m[1]||m[3]||slovoZa(m.i)||"").toUpperCase();
+    brojevi.forEach(m=>{const b=m[2],s=(m[1]||m[3]||(m.str?"":slovoZa(m.i))||"").toUpperCase();
       if(uRedu.has(s+b))return;uRedu.add(s+b);
-      if(b.length<t.cif){greske.push(izv+": broj "+b+" ima "+b.length+" cifara, a treba "+t.cif+" (možda je Excel obrisao nulu na početku). Ispravite spisak.");G.push([izv,c.join(" | "),"Broj ima "+b.length+" cifara, a treba "+t.cif,"Proveriti broj – verovatno fali nula na početku"]);return}
+      if(!m.str&&b.length<t.cif){greske.push(izv+": broj "+b+" ima "+b.length+" cifara, a treba "+t.cif+" (možda je Excel obrisao nulu na početku). Ispravite spisak.");G.push([izv,c.join(" | "),"Broj ima "+b.length+" cifara, a treba "+t.cif,"Proveriti broj – verovatno fali nula na početku"]);return}
       if(t.slovo&&!s){greske.push(izv+": broj "+b+" nema slovo firme (I, F, K, H…).");G.push([izv,c.join(" | "),"Broj nema slovo (I, F, K, H…)","Tražiti od klijenta slovo sa markice"]);return}
       const desno=t.kontingent?null:c.slice(m.i+1).find(x=>/^[1-9]$/.test(String(x).trim())); // R.br je levo od broja i ne računa se
       const k=/^[1-9]$/.test(km)?+km:oz?kom:m.kx?m.kx:desno?+desno:1;
-      for(let i=0;i<k;i++)zap.push((t.slovo||t.kontingent?s:"")+b)})});
+      for(let i=0;i<k;i++)zap.push((m.str||t.slovo||t.kontingent?s:"")+b)})});
   if(t.kontingent){const vid=new Set(),dup=[];zap.forEach(k=>{if(vid.has(k))dup.push(k);vid.add(k)});
     if(dup.length){greske.push(dup.length+" brojeva se ponavlja u spisku (npr. "+dup.slice(0,5).join(", ")+"). Kod prvog obeležavanja svaki broj sme samo jednom.");dup.forEach(k=>G.push(["",k,"Broj se ponavlja","Kod prvog obeležavanja broj sme samo jednom – štampa se jednom"]))}}
   else if(zap.length){ // duplikati (Vladimir 7.12.2026): isti broj najviše 2 puta (ispale obe markice), nikad više; oba primerka idu jedan do drugog
     const br=new Map();zap.forEach(k=>br.set(k,(br.get(k)||0)+1));
-    const vise=[...br].filter(([,n])=>n>2);if(vise.length){greske.push(vise.length+" brojeva se traži više od 2 puta (npr. "+vise.slice(0,5).map(([k,n])=>k+" × "+n).join(", ")+"). Isti broj se štampa najviše dva puta – ispravite spisak.");vise.forEach(([k,n])=>G.push(["","RS"+k,"Broj se traži "+n+" puta","Isti broj najviše 2 puta (obe markice) – izbačen iz štampe, proveriti sa klijentom"]))}
+    const vise=[...br].filter(([,n])=>n>2);if(vise.length){greske.push(vise.length+" brojeva se traži više od 2 puta (npr. "+vise.slice(0,5).map(([k,n])=>k+" × "+n).join(", ")+"). Isti broj se štampa najviše dva puta – ispravite spisak.");vise.forEach(([k,n])=>G.push(["",mkSaDrz(k),"Broj se traži "+n+" puta","Isti broj najviše 2 puta (obe markice) – izbačen iz štampe, proveriti sa klijentom"]))}
     const dva=[...br].filter(([,n])=>n===2).length;if(dva)upoz.push(dva+" brojeva se štampa dva puta (obe markice).");
     zap.length=0;br.forEach((n,k)=>{for(let i=0;i<n;i++)zap.push(k)})}
   // spisak bez pogrešnih: kod prvog obeležavanja svaki broj jednom, kod duplikata izbačeni brojevi koji se traže više od 2 puta
   const izb=new Set(G.filter(g=>/više|puta/.test(g[2])).map(g=>String(g[1]).replace(/^RS/,"")));
   const zapBez=t.kontingent?[...new Set(zap)]:zap.filter(k=>!izb.has(k));
+  if(t.strane){const V=new Map();new Set(zap.filter(mkStrani)).forEach(k=>{const z=mkRazdvoji(t,k),p=z.s+z.b.slice(-MK_STR_CIF);V.set(p,[...(V.get(p)||[]),k])});
+    const ns=[...V.values()].flat().length;if(ns)upoz.push(ns+" stranih brojeva – na markici je najviše poslednjih "+MK_STR_CIF+" cifara.");
+    [...V].filter(([,L])=>L.length>1).forEach(([p,L])=>upoz.push("⚠ "+L.join(" i ")+" na markici izgledaju isto ("+p+") – proverite spisak."))}
   return{zap,upoz,greske,G,zapBez}}
 // izveštaj o greškama (Excel) – šta je izbačeno iz štampe i zašto (Vladimir 7.12.2026)
 async function mkGreskeFajl(t,p){const X=await mkXlsx(),A=[["Red u spisku","Šta piše u spisku","Greška","Šta uraditi"],...(p.G||[])];
   const ws=X.utils.aoa_to_sheet(A);ws["!cols"]=[{wch:14},{wch:34},{wch:36},{wch:60}];const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,"Greske");
   X.writeFile(wb,String(p.izvor||"spisak").replace(/[\\/:*?"<>|]+/g,"")+"_GRESKE_"+mkDanas()+".xlsx")}
 // zapis „I710945001“ → slovo + broj
-const mkRazdvoji=(t,k)=>{if(t.sel){const i=String(k).lastIndexOf("|");return i<0?{s:"",b:String(k)}:{s:String(k).slice(0,i),b:String(k).slice(i+1)}}const m=String(k).match(/^([A-Z]?)(\d+)$/);return m?{s:m[1],b:m[2]}:{s:"",b:String(k)}};
+const mkRazdvoji=(t,k)=>{if(t.sel){const i=String(k).lastIndexOf("|");return i<0?{s:"",b:String(k)}:{s:String(k).slice(0,i),b:String(k).slice(i+1)}}const m=String(k).match(/^([A-Z]{0,2})(\d+)$/);return m?{s:m[1],b:m[2]}:{s:"",b:String(k)}};
 
 // ---------- tabela za laser ----------
 function mkRedovi(t,brojevi){
@@ -220,7 +232,7 @@ async function renderMarkice(){
 /* ---------- 🖨 ŠTAMPA (14.12.2026 Vladimir): pregledan ekran za rad na laseru – krupni brojevi, šta je u laseru, Odštampano, šta sledi ---------- */
 const mkRedTip=t=>(S.mk.fajlovi||[]).filter(x=>x.tip===t.id&&(x.status==="pripremljen"||(x.status==="na_stampi"&&mkMoj(x)))).sort(mkRedSort);
 /* 23.12.2026: selekcijske (tekst¦tekst|broj) se prikazuju čitljivo: „GREENLAB · FARMA PUSIN · 3704“ */
-const mkBrPrik=(t,k)=>{if(t&&t.sel){const z=mkRazdvoji(t,k);return String(z.s).split("¦").map(x=>x.trim()).filter(Boolean).concat(z.b?[z.b]:[]).join(" · ")}return(t.pref==="S"?"":"RS")+String(k).replace(/^RS/i,"")};
+const mkBrPrik=(t,k)=>{if(t&&t.sel){const z=mkRazdvoji(t,k);return String(z.s).split("¦").map(x=>x.trim()).filter(Boolean).concat(z.b?[z.b]:[]).join(" · ")}return(t.pref==="S"||(t.strane&&mkStrani(k))?"":"RS")+String(k).replace(/^RS/i,"")};
 const mkKom=(t,f)=>(f.brojevi||[]).length*(t.mpb||t.ponovi||1);
 /* 14.12.2026 Vladimir: Štampa sama puni Radni list (dan, artikal, komada, ko je štampao, sa kog lasera) */
 const MK_RL_ART={goveda_stampa:"MARKICA GOVEDA ULTRA",goveda_duplikati:"MARKICA GOVEDA DUPLIKAT",goveda_duplikati_bez_II:"SELEKCIJSKA MARKICA ULTRA GOVEDA",ovce_stampa:"MARKICA OVCE MINISHEEP",ovce_duplikati:"MARKICA OVCE DUPLIKAT",svinje_bele:"MARKICA SVINJE M10 BELA",svinje_zute:"MARKICA SVINJE M10 ŽUTA",svinje_stampa:"MARKICA SVINJE M10 BELA",sel_c76:"SELEKCIJSKA C-76",sel_okrugle:"SELEKCIJSKA OKRUGLA",sel_okrugle_farme:"SELEKCIJSKA OKRUGLA ZA FARME",sel_trakaste:"SELEKCIJSKA TRAKASTA"}; /* goveda_stampa: privremeno ULTRA – čeka Vladimirovu potvrdu */
@@ -461,7 +473,7 @@ function mkStampa(el){mkStCss();if(S.mkStIzb===undefined)S.mkStIzb=localStorage.
   on("[data-mkst-pon]",b=>b.onclick=async()=>{const f=nadji(b.dataset.mkstPon);if(!f)return;const t=mkT(f.tip);if(num(f.stampanoDo)>0&&!confirm("U laser se upisuje CEO fajl od početka, a već je odštampano "+mkBr(num(f.stampanoDo))+" brojeva.\n\nZa nastavak posle prekida koristite ⏸ PREKID. Nastaviti ipak?"))return;try{const g=await mkPreuzmiXls(t,f.brojevi,t.fajl);toast(g==="folder"?"✓ Ponovo upisano: "+t.fajl:"✓ Preuzeto kao „"+t.fajl+"“")}catch(e){alert(e.message||e)}});
   const upisi=async id=>{const f=nadji(id);if(!f)return;const t=mkT(f.tip),b=f.brojevi||[],v=String(el.querySelector('[data-mkst-in="'+id+'"]').value||"").trim().toUpperCase().replace(/^RS/,"").replace(/\s/g,"");if(!v)return;
     let d=-1;const cif=v.replace(/\D/g,"");
-    if(cif.length>=7){const i=b.findIndex(k=>String(k).toUpperCase().replace(/^RS/,"")===v||String(k).replace(/\D/g,"")===cif);if(i<0){alert("Broj "+v+" nije u ovom fajlu.\n\nProverite broj na markici.");return}d=i+1}
+    if(cif.length>=7){const i=b.findIndex(k=>String(k).toUpperCase().replace(/^RS/,"")===v||String(k).replace(/\D/g,"")===cif||(t.strane&&mkStrani(k)&&cif===mkStrani(k)[2].slice(-MK_STR_CIF)));if(i<0){alert("Broj "+v+" nije u ovom fajlu.\n\nProverite broj na markici.");return}d=i+1}
     else{d=+cif;if(!(d>=0&&d<=b.length)){alert("U fajlu ima "+b.length+" brojeva – upišite broj od 0 do "+b.length+".");return}}
     if(!mkRadnik()){alert("Prvo gore upišite ko štampa (ime radnika).");return}
     await mkStNapred(el,t,f,d)};
@@ -560,7 +572,7 @@ function mkKalupMali(t,f){const b=f.brojevi||[],d=Math.min(b.length,Math.max(0,n
   const pon=t.ponovi||1,po=t.po||1,kol=t.pref==="D"||(t.pref==="S"&&po===6)||po===4?2:Math.min(po,po===6?3:po===9?5:4),red=Math.ceil(po/kol),cw=(472-4*(kol-1))/kol-8,ch=(352-4*(red-1))/red-6,boja=t.id==="svinje_bele"?"#ffffff":"#f5d90a";let h="";
   for(let i=0;i<po;i++){const k=b[d+Math.floor(i/pon)],poz=t.pref+(i+1);if(!k){h+='<div style="border:2px dashed #aaa;border-radius:8px;color:#777;display:flex;align-items:center;justify-content:center">'+poz+' prazno</div>';continue}
     const z=mkRazdvoji(t,k),V=t.vr(z.b,z.s),pol={};t.kol.forEach((c,j)=>pol[c]=V[j]);
-    const R=t.kol.filter(c=>!["4","BAR","SLOVO","CEO","DRZ"].includes(c)).map(c=>String(pol[c]==null?"":pol[c]).trim()).filter(Boolean).map(s=>[s,1]);if(pol["4"])R.push([String(pol["4"]),1.6]);if(!R.length)R.push([String(pol.CEO||pol.BAR||k),1]);
+    const R=t.kol.filter(c=>!["4","BAR","SLOVO","CEO","DRZ"].includes(c)).map(c=>String(pol[c]==null?"":pol[c]).trim()).filter(Boolean).map(s=>[s,1]);if(t.strane)R.unshift([String(pol.DRZ),.8]);if(pol["4"])R.push([String(pol["4"]),1.6]);if(!R.length)R.push([String(pol.CEO||pol.BAR||k),1]);
     const uk=R.reduce((a,x)=>a+x[1],0);
     h+='<div style="position:relative;background:'+boja+';color:#000;border:2px solid #222;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Arial,sans-serif;font-weight:900;line-height:1;overflow:hidden;white-space:nowrap">'
       +'<span style="position:absolute;left:4px;top:2px;font-size:11px;color:#0a5a2a">'+poz+'</span>'+(pol.SLOVO?'<span style="position:absolute;right:4px;top:2px;font-size:14px">'+esc(pol.SLOVO)+'</span>':'')
@@ -685,7 +697,7 @@ function mkHitnoDlg(el,t,f){if(f.umetak){alert("U laseru je već umetak – prvo
     +'<div data-dlg-gr style="color:#c8102e;font-size:1.2rem;font-weight:700;margin-top:6px"></div>'
     +'<div style="display:flex;gap:12px;margin-top:14px"><button type="button" class="btn pri" data-dlg-ok style="font-size:1.5rem;padding:12px 26px;font-weight:800">⚡ Pošalji u laser</button></div>');
   const ta=o.querySelector("[data-dlg-in]");setTimeout(()=>ta.focus(),50);
-  const salji=()=>{const L=[],G=[];String(ta.value||"").split(/[\n,;]+/).map(x=>x.trim().toUpperCase().replace(/^RS/,"").replace(/[\s.\-]/g,"")).filter(Boolean).forEach(x=>{const m=x.match(/^([A-Z]?)(\d+)$/);if(!m||m[2].length!==t.cif||(m[1]&&!t.slovo))G.push(x);else L.push(t.slovo?(m[1]||"I")+m[2]:m[2])});
+  const salji=()=>{const L=[],G=[];String(ta.value||"").split(/[\n,;]+/).map(x=>x.trim().toUpperCase().replace(/^RS/,"").replace(/[\s.\-]/g,"")).filter(Boolean).forEach(x=>{if(t.strane&&mkStrani(x)){L.push(x);return}const m=x.match(/^([A-Z]?)(\d+)$/);if(!m||m[2].length!==t.cif||(m[1]&&!t.slovo))G.push(x);else L.push(t.slovo?(m[1]||"I")+m[2]:m[2])});
     if(G.length){o.querySelector("[data-dlg-gr]").textContent="Neispravno ("+t.cif+" cifara): "+G.join(", ");return}if(!L.length){o.querySelector("[data-dlg-gr]").textContent="Upišite bar jedan broj.";return}
     const ima=new Set((f.brojevi||[]).map(String)),van=L.filter(k=>!ima.has(k));if(van.length&&!confirm("Ovi brojevi NISU u fajlu na štampi:\n"+van.join(", ")+"\n\nIpak štampati?"))return;
     mkUmetakSalji(el,t,f,L,"hitno")};
@@ -1153,7 +1165,7 @@ async function mkUvoz(files){if(!mkSmePraviti())return;
     const n=f.name.toLowerCase();let t=kand.find(t=>t.kontingent&&new RegExp(t.prefiks+"_\\d{4}_BR","i").test(f.name))||kand.filter(t=>n.includes(t.fajl.replace(".xls","").toLowerCase())).sort((a,b)=>b.fajl.length-a.fajl.length)[0]||(kand.length===1?kand[0]:null);
     if(!t){los.push(f.name+" (ne znam vrstu – kolone: "+(rows[0]||[]).slice(0,3).join(",")+"…)");continue}
     const L=[];for(let i=2;i<rows.length;i++)for(let j=0;j<t.po;j++){const c=rows[i].slice(j*t.kol.length,(j+1)*t.kol.length);if(c.every(x=>String(x).trim()===""))continue;const g=k=>String(c[t.kol.indexOf(k)]||"");
-      const b=t.kol.includes("CEO")?g("CEO").replace(/^RS/,""):(t.kol.includes("6")?g("6")+g("4"):g("5")+g("4"));L.push((t.slovo?g("SLOVO"):"")+b)}
+      const b=t.strane&&MK_DRZ[g("DRZ")]?mkStrIzT(g("DRZ"),g("CEO"),g("BAR")):t.kol.includes("CEO")?g("CEO").replace(/^RS/,""):(t.kol.includes("6")?g("6")+g("4"):g("5")+g("4"));L.push((t.slovo?g("SLOVO"):"")+b)}
     let br=L;if(t.ponovi>1)br=L.filter((x,i)=>i%t.ponovi===0);
     if(t.id==="ovce_stampa"||t.id==="svinje_stampa"){/* slovo firme iz Uprave nije u tabeli – uzima se iz baze (I za ovce, G za svinje) */const sl=(S.brBaza?.fajlovi||[]).find(x=>x.vrsta===t.vrsta)?.prvi?.match(/^RS([A-Z])/)?.[1]||"";br=br.map(x=>sl+x)}
     if(F_imaIme(f.name)){los.push(f.name+" (već uvezen)");continue}
@@ -1207,7 +1219,7 @@ function mkMatrice(el){
     for(const f of e.target.files){const wb=X.read(await f.arrayBuffer(),{type:"array"}),list=wb.SheetNames[0],rows=X.utils.sheet_to_json(wb.Sheets[list],{header:1,raw:false,defval:""});
       const n=f.name.toLowerCase().replace(/\s+/g,"_"),t=MK_TIPOVI.filter(t=>n.includes(t.fajl.replace(".xls","").toLowerCase())).sort((a,b)=>b.fajl.length-a.fajl.length)[0];
       if(!t){out.push('<li>'+esc(f.name)+': ne znam vrstu po imenu</li>');continue}
-      const R=[];for(let i=2;i<rows.length-1;i++)for(let j=0;j<t.po;j++){const c=rows[i].slice(j*t.kol.length,(j+1)*t.kol.length);if(c.every(x=>x===" "||x===""))continue;const g=k=>String(c[t.kol.indexOf(k)]||"");R.push((t.slovo?g("SLOVO"):"")+(t.kol.includes("CEO")?g("CEO").replace(/^RS/,""):(t.kol.includes("6")?g("6")+g("4"):g("5")+g("4"))))}
+      const R=[];for(let i=2;i<rows.length-1;i++)for(let j=0;j<t.po;j++){const c=rows[i].slice(j*t.kol.length,(j+1)*t.kol.length);if(c.every(x=>x===" "||x===""))continue;const g=k=>String(c[t.kol.indexOf(k)]||"");R.push((t.slovo?g("SLOVO"):"")+(t.strane&&MK_DRZ[g("DRZ")]?mkStrIzT(g("DRZ"),g("CEO"),g("BAR")):t.kol.includes("CEO")?g("CEO").replace(/^RS/,""):(t.kol.includes("6")?g("6")+g("4"):g("5")+g("4"))))}
       const br=t.ponovi>1?R.filter((x,i)=>i%t.ponovi===0):R,nova=mkRedovi(t,br),isto=JSON.stringify(nova)===JSON.stringify(rows)&&list===t.list;
       out.push('<li>'+esc(f.name)+': '+(isto?'<b style="color:#15803d">✓ program pravi istu tabelu</b> ('+mkBr(R.length)+' markica)':'<b style="color:#c8102e">razlika</b>'+(list!==t.list?' – list „'+esc(list)+'“, a program „'+esc(t.list)+'“':""))+'</li>')}
     $("#mkMatRez").innerHTML='<ul>'+out.join("")+'</ul>'}}
