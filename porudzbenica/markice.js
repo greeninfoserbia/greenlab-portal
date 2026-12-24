@@ -272,6 +272,22 @@ async function mkRlUpis(t,f,brojeva,dod){const mp=t.mpb||t.ponovi||1,k=Math.roun
       if(d.exists){const x=d.data(),st=(x.stavke||[{a:art,k:0}]).slice();st[0]={a:st[0].a||art,k:num(st[0].k)+k};tx.update(ref,{stavke:st,vreme:v.toISOString(),...(dod&&dod.brojevi?{brojevi:(x.brojevi||[]).concat(dod.brojevi)}:{})})}
       else tx.set(ref,{datum:dat,stavke:[{a:art,k}],ko,laser:las,tip:t.id,fajl:f.ime||"",fajlId:f.id,auto:true,vremeOd:v.toISOString(),vreme:v.toISOString(),...(dod||{})})});S.mkDanas=null;clearTimeout(window.__mkRlK);window.__mkRlK=setTimeout(mkRlKopija,3000)}
   catch(e){toast("Radni list nije upisan: "+(e.message||e))}}
+/* 24.12.2026 Vladimir: HID evidencija – HID nema raspon (uvek isti broj), pa se broji koliko je kalupa odštampano za koji HID.
+   Jedan HID kalup = 12 markica (6 muških + 6 ženskih) = 6 pari = 6 životinja. U Radni list se upisuju ŽIVOTINJE (Vladimir: „računa se po jednoj životinji“). HID broj (12 cifara) i farma se čitaju iz imena kalupa u EzCAD-u. */
+const MK_HID_KALUP=6; /* broji se po životinji (par = muška + ženska): 6 po kalupu */
+const mkHidIzImena=ime=>{const n=String(ime||"").replace(/^\s*-Lite\s*-\s*/i,"").replace(/\.ezd$/i,"").trim(),m=n.match(/\d{12}/);
+  return{hid:m?m[0]:"",farma:n.replace(/\d{12}/,"").replace(/HID/ig," ").replace(/[_\-]+/g," ").replace(/\s+/g," ").trim()||"?",kalup:n}};
+async function mkHidUpis(ime,dlt,total){const h=mkHidIzImena(ime);
+  if(!h.hid){mkBip();try{fetch(MK_MOST+"/log",{method:"POST",body:"HID NIJE upisano – u imenu kalupa nema HID broja ("+(ime||"")+") Mark "+total})}catch(e){}
+    alert("⛔ HID kalup „"+h.kalup+"“ nema HID broj (12 cifara) u imenu!\n\nOvaj kalup NIJE upisan u evidenciju. Ako je to radni kalup (RADNI, MATRICA), NE ŠTAMPATI. Zaustavite laser i otvorite pravi HID kalup.");return}
+  /* štampa se ono što je u EzCAD-u – upisuje se taj HID; ako je u meniju izabran drugi, STOP upozorenje */
+  const iz=mkHidIzb();if(iz&&mkHidKljuc(iz)!==mkHidKljuc(h)){mkBip();setTimeout(()=>alert("⛔ STOP – u EzCAD-u je otvoren „"+h.kalup+"“, a u HID ŠTAMPI je izabran "+iz.farma+" "+iz.hid+"!\n\nUpisano je na kalup koji je stvarno odštampan ("+h.farma+" "+h.hid+"). Proverite koji HID treba da se štampa."),50)}
+  const k=dlt*MK_HID_KALUP;
+  try{const uk=await mkHidDodaj(h,k,{kalupa:dlt});
+    try{fetch(MK_MOST+"/log",{method:"POST",body:"HID +"+dlt+" kalup ("+k+" kom) "+h.farma+" "+h.hid+" danas "+uk+" Mark "+total})}catch(e){}
+    toast("HID "+h.farma+" "+h.hid+": +"+k+" kom · danas "+mkBr(uk)+" kom ("+mkBr(uk)+" muških + "+mkBr(uk)+" ženskih)");
+    const el=document.getElementById("mkSad");if(el&&!document.getElementById("mkDlg"))setTimeout(()=>mkStampa(el),800)}
+  catch(e){mkBip();alert("HID nije upisan u Radni list: "+(e.message||e))}}
 async function mkOdstampaj(t,f){const L=mkRedTip(t),nx=L.find(x=>x.id!==f.id&&x.status==="pripremljen");
   if(!confirm("Da li je „"+f.ime+"“ odštampan do kraja?\n\nDA = ide u Odštampane fajlove"+(nx?", a sledeći „"+nx.ime+"“ se ODMAH upisuje u folder za laser kao „"+t.fajl+"“.":". Za ovu vrstu nema više pripremljenih fajlova.")))return false;
   let gde=null,gr=null;if(nx){try{gde=await mkPreuzmiXls(t,nx.brojevi,t.fajl)}catch(e){gr=e.message||String(e)}}
@@ -400,6 +416,7 @@ function mkStampa(el){mkStCss();if(S.mkStIzb===undefined)S.mkStIzb=localStorage.
   if(false)h+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px"><b>Na štampi ('+NS.length+'):</b>'+NS.map(f=>{const t=mkT(f.tip);return '<button type="button" class="btn" data-mkst-izb="'+esc(f.id)+'" style="font-size:1rem;padding:6px 12px;font-weight:700;'+(f===IZB?'background:#111;color:#fff;border-color:#111':'')+'">'+esc(t?(MK_KRATKO[t.id]||t.naziv):f.tip)+(mkBRiz(f)?' br'+mkP2(mkBRiz(f)):'')+'</button>'}).join("")+'</div>';
   /* 24.12.2026 Vladimir: STOP poruka se prikazuje, ali može da se ugasi (✕ UGASI). Pamti se po fajlu, pa se za sledeći završen fajl poruka opet pojavi. */
   mkStopTipovi().filter(([,f])=>!mkStopUg().includes(f.id)).forEach(([t,f])=>{h+='<div '+K.replace("#111","#c8102e").replace("#fff","#fdecee")+'><button type="button" class="btn" data-mkst-stopug="'+esc(f.id)+'" style="float:right;margin:0 0 6px 12px;font-size:1.1rem;font-weight:800" title="Skloni ovu poruku">✕ UGASI</button><div style="font-size:clamp(1.6rem,2.6vw,2.3rem);font-weight:900;color:#c8102e">⛔ STOP – '+esc(t.naziv.toUpperCase())+'</div><div style="font-size:1.25rem;margin-top:6px;line-height:1.4">Fajl <b>'+esc(f.ime)+'</b> je odštampan do kraja ('+esc(vr(f.odstampanVreme))+').<br><b style="color:#c8102e">Sledeći fajl NIJE napravljen.</b> U laseru je još STARI fajl – <b>ne pokrećite laser</b>. Prvo napravite sledeći fajl (Radni fajl).</div></div>'});
+  h+=mkHidHtml(); /* 24.12.2026 HID ŠTAMPA */
   if(!NS.length)h+='<div '+K+'><div style="font-size:1.7rem;font-weight:800">🖨 Trenutno ništa nije na štampi</div><div style="font-size:1.15rem;margin-top:4px">Ispod su fajlovi koji su sledeći na redu – kliknite „Pošalji u laser“.</div></div>';
   NS.filter(f=>f===IZB).forEach(f=>{const t=mkT(f.tip);if(!t)return;const b=f.brojevi||[],n=b.length,d=Math.min(n,Math.max(0,num(f.stampanoDo))),mp=t.mpb||t.ponovi||1,kb=mkKb(t),uk=Math.ceil(n/kb),kn=Math.min(uk,Math.floor(d/kb)+1);
     const L=mkRedTip(t),nx=L.find(x=>x.id!==f.id&&x.status==="pripremljen"),vise=S.mkStVise===f.id,sp=S.mkStSp===f.id,P=s=>esc(mkBrPrik(t,s));
@@ -436,7 +453,7 @@ function mkStampa(el){mkStCss();if(S.mkStIzb===undefined)S.mkStIzb=localStorage.
   const cek=MK_TIPOVI.filter(t=>!MK_SKR.includes(t.id)&&!NS.some(f=>f.tip===t.id)).map(t=>[t,mkRedTip(t).find(x=>x.status==="pripremljen")]).filter(x=>x[1]);
   if(cek.length&&!IZB)h+='<div '+K.replace("#111","#bbb")+'><div style="font-size:1.3rem;font-weight:800;margin-bottom:8px">Sledeće za laser (nije na štampi)</div>'
     +cek.map(([t,f])=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding:10px 0;border-top:1px solid #ddd;flex-wrap:wrap"><div style="font-size:1.2rem"><b>'+esc(t.naziv)+'</b> · '+esc(f.ime)+' · '+mkBr((f.brojevi||[]).length)+' brojeva<br><span style="font-size:1.35rem;font-weight:800">'+esc(mkBrPrik(t,(f.brojevi||[])[0]||""))+' – '+esc(mkBrPrik(t,(f.brojevi||[]).slice(-1)[0]||""))+'</span></div><button type="button" class="btn" data-mkst-pos="'+esc(f.id)+'" style="font-size:1.2rem;padding:12px 20px;font-weight:700">⬇ Pošalji u laser</button></div>').join("")+'</div>';
-  el.innerHTML='<div class="sec" style="padding:10px 12px">'+h+'</div>';
+  el.innerHTML='<div class="sec" style="padding:10px 12px">'+h+'</div>';mkHidVezi(el);
   const nadji=id=>F.find(x=>x.id===id),on=(s,fn)=>el.querySelectorAll(s).forEach(fn);
   if(!S.mkMost||Date.now()-S.mkMost.t>15000)mkMostStanje().then(o=>{if(o.ok&&!el.querySelector(".mks-most:not(.n)"))mkStampa(el)});
   mkMostPrati(el);
@@ -510,6 +527,8 @@ function mkMostPrati(el){if(window.__mkMostTm)return;let preth=null,radi=false;
       if(!o.ok){preth=null;return}
       if(preth===null||o.total<preth){preth=o.total;return}
       const dlt=o.total-preth;preth=o.total;if(!dlt||!mkAutoOn()||!mkJeLaser()&&!S.mkMost.sim)return;
+      /* 24.12.2026 Vladimir: HID se broji uvek kad je otvoren HID kalup (12 markica = 6 pari po kalupu), bez obzira koji je fajl izabran – upis u Radni list */
+      if(/HID/i.test(String(o.fajl||""))){await mkHidUpis(o.fajl,dlt,o.total);return}
       const NS=(S.mk.fajlovi||[]).filter(f=>f.status==="na_stampi"&&mkMoj(f)),f0=NS.find(f=>f.id===S.mkStIzb);
       if(!f0){mkBip();alert("⛔ Laser je odštampao kalup, a u Štampi nije izabran fajl!\n\nZaustavite laser, u Štampi izaberite fajl koji je u EzCAD-u, pa ispravite broj (dugme ISPRAVKA BROJA).");return}
       if(f0.umetak&&(f0.umetak.brojevi||[]).length){mkBip();toast("EzCAD: odštampan umetak – kliknite Nastavi kad je gotov");return}
@@ -1478,3 +1497,109 @@ async function glPokusajGmail(to,naslov,tekst,files){if(!to)return false;if(loca
 
 /* 23.12.2026 Vladimir: ispod crteža kalupa slika prozora EzCAD-a iz MOST-a (/slika), osvežava se na 2 s */
 setInterval(()=>{const i=document.getElementById("mkEzSl");if(!i||i.dataset.uc==="1")return;i.dataset.uc="1";const p=document.getElementById("mkEzSlP"),im=new Image();im.crossOrigin="anonymous";im.onload=()=>{mkEzIseci(im,i);i.style.display="block";if(p)p.textContent="";window.__mkEzP=i;i.dataset.uc="0"};im.onerror=()=>{i.style.display="none";if(p)p.textContent="Slika EzCAD-a nije dostupna (EzCAD spušten ili zatvoren, ili stari MOST bez slike).";i.dataset.uc="0"};im.src=MK_MOST+"/slika?t="+Date.now()},2000);
+
+/* ===== 24.12.2026 Vladimir: HID ŠTAMPA – padajući meni za izbor HID-a, brojač kese/kutije i labele =====
+   HID nema raspon: uvek isti broj. 1 kalup = 12 markica = 6 muških + 6 ženskih = 6 kom (1 kom = 1 životinja = 1 par).
+   Pakovanje: kesa 200 muških + kesa 200 ženskih (= 200 kom); 5 + 5 kesa = kutija 1000 kom. Labela kese 50×25 mm, labela kutije 60×40 mm.
+   Evidencija je u Radnom listu (tip "svinje_hid", polja hid, farma) – ukupno po HID-u se računa iz svih zapisa. */
+const MK_HID_KESA=200,MK_HID_KUTIJA=1000;
+/* spisak HID kalupa sa LASER2 (sa-lasera2\kalupi, 24.12.2026); dopunjuje se sam iz Radnog lista i iz kalupa otvorenog u EzCAD-u */
+const MK_HID_SPISAK=["AVLAVE_HID_721280002446","CARNEX BECEJ_HID_801003006112","CARNEX VRBAS 1_HID_804827003513","CARNEX VRBAS 2_HID_804819004081","DELTA HID_BANATSKO SELO_802123001322","DELTA HID_HALOVO_715921001684","DELTA HID_NUKLEUS_715921001684","DELTA HID_NUKLEUS_801798005832","DELTA HID_PETROVIC_804363004230","DELTA HID_VLADIMIROVAC_800082003818","DOKIVET HID1_804908001519","DOKIVET HID2_804908001501","IMT1_HID_800651000062","IMT2_HID_800635000329","KNEZAGRARVET_HID_801771005155","KRUSEVC VS_HID_721026000332","MOKRINVET_HID_802166008176","SOMBOR_HID_803901000569","UNIONVES MUSTAPIC_HID_722847002036","UNIONVES TRNOVCE_HID_709476000829","VOGANJ_HID_803502003095","VTULUS_HID_803707021470"];
+const mkHidKljuc=h=>h.hid+"|"+h.farma;
+function mkHidSvi(){const M={};MK_HID_SPISAK.map(mkHidIzImena).forEach(h=>M[mkHidKljuc(h)]=h);
+  (S.rl||[]).filter(x=>x.tip==="svinje_hid"&&x.hid).forEach(x=>{const h={hid:x.hid,farma:x.farma||"?",kalup:x.fajl||""};if(!M[mkHidKljuc(h)])M[mkHidKljuc(h)]=h});
+  const e=(S.mkMost||{}).ezcad||{};if(e.ok&&/HID/i.test(String(e.fajl||""))){const h=mkHidIzImena(e.fajl);if(h.hid&&!M[mkHidKljuc(h)])M[mkHidKljuc(h)]=h}
+  return Object.values(M).sort((a,b)=>a.farma.localeCompare(b.farma,"sr"))}
+const mkHidIzb=()=>{const k=S.mkHidIzb!==undefined?S.mkHidIzb:(S.mkHidIzb=localStorage.getItem("mkHidIzb")||"");return mkHidSvi().find(h=>mkHidKljuc(h)===k)||null};
+/* ukupno, danas i poslednji datum štampe za jedan HID (svi laseri) */
+function mkHidStanje(h){const dt=typeof danas==="function"?danas():new Date().toISOString().slice(0,10);let uk=0,dn=0,kal=0,zad="";
+  (S.rl||[]).filter(x=>x.tip==="svinje_hid"&&x.hid===h.hid&&(x.farma||"?")===h.farma).forEach(x=>{const k=(x.stavke||[]).reduce((a,s)=>a+num(s.k),0);uk+=k;kal+=num(x.kalupa);if(x.datum===dt)dn+=k;if(String(x.vreme||"")>zad)zad=String(x.vreme||"")});
+  const kesa=Math.floor(uk/MK_HID_KESA)+1,uKesi=uk%MK_HID_KESA,kutija=Math.floor(uk/MK_HID_KUTIJA)+1,kesaUKut=Math.floor((uk%MK_HID_KUTIJA)/MK_HID_KESA)+1;
+  return{uk,dn,kal,zad,kesa,uKesi,kutija,kesaUKut}}
+/* zajednički upis u Radni list (automatski iz EzCAD-a ili ručno) */
+async function mkHidDodaj(h,k,dod){const v=new Date(),dat=typeof danas==="function"?danas():v.toISOString().slice(0,10),ko=mkRadnik()||S.me||mkLaser(),las=mkLaser();
+  const kl=String(ko).toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"").slice(0,20)||"x",ref=db.doc("radnilist/h"+dat.replace(/-/g,"")+"_"+h.hid+"_"+h.farma.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,20)+"_"+las.replace(/[^A-Za-z0-9]/g,"")+"_"+kl),art="MARKICA SVINJE HID";
+  const pre=mkHidStanje(h).uk;let uk=k;
+  await db.runTransaction(async tx=>{const d=await tx.get(ref);
+    if(d.exists){const x=d.data(),st=(x.stavke||[{a:art,k:0}]).slice();uk=num(st[0].k)+k;st[0]={a:st[0].a||art,k:uk};tx.update(ref,{stavke:st,vreme:v.toISOString(),kalupa:num(x.kalupa)+num(dod.kalupa),rucno:num(x.rucno)+num(dod.rucno)})}
+    else tx.set(ref,{datum:dat,stavke:[{a:art,k}],ko,laser:las,tip:"svinje_hid",hid:h.hid,farma:h.farma,fajl:h.kalup||"",kalupa:num(dod.kalupa),rucno:num(dod.rucno),auto:!dod.rucno,napomena:"HID "+h.hid+" "+h.farma,vremeOd:v.toISOString(),vreme:v.toISOString()})});
+  S.mkDanas=null;clearTimeout(window.__mkRlK);window.__mkRlK=setTimeout(mkRlKopija,3000);
+  /* pun kesa / kutija – upozorenje sa labelom */
+  const posle=pre+k;
+  if(k>0&&Math.floor(posle/MK_HID_KUTIJA)>Math.floor(pre/MK_HID_KUTIJA)){mkBip();const n=Math.floor(posle/MK_HID_KUTIJA);setTimeout(()=>mkHidLabDlg(h,"kutija",{br:n,kom:MK_HID_KUTIJA,ost:posle%MK_HID_KUTIJA}),300)}
+  /* 24.12.2026 Vladimir: na kese se labela ne lepi (providne su, u kutiji) – samo poruka; dugme Labela kese ostaje za kesu koja ide sama */
+  else if(k>0&&Math.floor(posle/MK_HID_KESA)>Math.floor(pre/MK_HID_KESA)){mkBip();const n=Math.floor(posle/MK_HID_KESA),ost=posle%MK_HID_KESA;setTimeout(()=>alert("🛍 KESA "+n+" JE PUNA – "+h.farma+" "+h.hid+"\n\n200 muških u jednu kesu, 200 ženskih u drugu – zatvorite kese i stavite u kutiju."+(ost?"\n\nIz poslednjeg kalupa "+ost+" kom ide već u sledeću kesu.":"")),300)}
+  return uk}
+function mkHidHtml(){if(!mkJeLaser()&&!(S.mkMost&&S.mkMost.sim))return"";try{rlPretplati()}catch(e){}
+  if(!S.rl&&!S.__hidCek){S.__hidCek=1;const tm=setInterval(()=>{if(S.rl){clearInterval(tm);S.__hidCek=0;const el=document.getElementById("mkSad");if(el&&S.mkSeg==="stampa")mkStampa(el)}},500);setTimeout(()=>clearInterval(tm),20000)}
+  const L=mkHidSvi(),h=mkHidIzb(),e=(S.mkMost||{}).ezcad||{},ot=e.ok&&/HID/i.test(String(e.fajl||""))?mkHidIzImena(e.fajl):null;
+  let x='<div class="mks-hid" style="border:3px solid #be185d;border-radius:14px;padding:12px 18px;margin:0 0 10px;background:#fdf2f8">'
+   +'<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><b style="font-size:1.5rem;color:#be185d">🐷 HID ŠTAMPA</b>'
+   +'<select id="mkHidSel" style="font-size:1.2rem;padding:6px 10px;min-width:340px;font-weight:700"><option value="">— izaberite HID —</option>'+L.map(o=>'<option value="'+esc(mkHidKljuc(o))+'"'+(h&&mkHidKljuc(o)===mkHidKljuc(h)?" selected":"")+'>'+esc(o.farma+" · "+o.hid)+'</option>').join("")+'</select>'
+   +(h?'<button type="button" class="btn" data-hid-x title="HID se više ne štampa">✕ Ne štampam HID</button>':'')+'</div>';
+  if(h){const s=mkHidStanje(h),los=ot&&mkHidKljuc(ot)!==mkHidKljuc(h);
+    x+=(los?'<div style="margin-top:8px;padding:8px 12px;border:3px solid #c8102e;border-radius:10px;background:#fdecee;color:#c8102e;font-weight:900;font-size:1.2rem">⛔ U EzCAD-u je otvoren „'+esc(ot.kalup)+'“, a izabran je '+esc(h.farma+" "+h.hid)+'! Otvorite pravi kalup.</div>':'')
+     +(ot&&!los?'<div style="margin-top:6px;color:#0a7a3a;font-weight:800">✓ U EzCAD-u je otvoren pravi kalup: '+esc(ot.kalup)+'</div>':'')
+     +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px">'
+     +'<div><div style="color:#555">HID</div><div style="font-size:1.6rem;font-weight:900">'+esc(h.hid)+'</div><div style="font-weight:700">'+esc(h.farma)+'</div></div>'
+     +'<div><div style="color:#555">Danas</div><div style="font-size:1.6rem;font-weight:900;color:#0a7a3a">'+mkBr(s.dn)+' kom</div><div>'+mkBr(s.dn)+' muških + '+mkBr(s.dn)+' ženskih</div></div>'
+     +'<div><div style="color:#555">Kesa br. '+s.kesa+' (u kutiji '+s.kesaUKut+'. od 5)</div><div style="font-size:1.6rem;font-weight:900">'+mkBr(s.uKesi)+' / '+MK_HID_KESA+'</div><div style="height:12px;border:1px solid #be185d;border-radius:6px;background:#fff;overflow:hidden"><div style="height:100%;width:'+Math.round(s.uKesi/MK_HID_KESA*100)+'%;background:#be185d"></div></div></div>'
+     +'<div><div style="color:#555">Kutija br. '+s.kutija+'</div><div style="font-size:1.6rem;font-weight:900">'+mkBr(s.uk%MK_HID_KUTIJA)+' / '+MK_HID_KUTIJA+'</div><div>ukupno '+mkBr(s.uk)+' kom</div></div></div>'
+     +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" data-hid-lab="kesa" style="font-weight:800">🏷 Labela kese</button><button type="button" class="btn" data-hid-lab="kutija" style="font-weight:800">🏷 Labela kutije</button>'
+     +'<button type="button" class="btn" data-hid-ruc title="Upis štampe koja nije zabeležena (npr. pre objave) ili ispravka">✎ Ručni upis / ispravka</button>'
+     +'<span style="color:#555;align-self:center">1 kalup = 12 markica = 6 kom · upisuje se samo posle svakog kalupa</span></div>'}
+  else x+='<div style="margin-top:6px;color:#555">Izaberite HID koji se štampa. Program svaki odštampan HID kalup sam upisuje (+6 kom).</div>';
+  return x+'</div>'}
+function mkHidVezi(el){const sel=el.querySelector("#mkHidSel");if(!sel)return;
+  sel.onchange=()=>{S.mkHidIzb=sel.value;try{localStorage.setItem("mkHidIzb",sel.value)}catch(e){}mkStampa(el)};
+  const bx=el.querySelector("[data-hid-x]");if(bx)bx.onclick=()=>{S.mkHidIzb="";try{localStorage.setItem("mkHidIzb","")}catch(e){}mkStampa(el)};
+  el.querySelectorAll("[data-hid-lab]").forEach(b=>b.onclick=()=>{const h=mkHidIzb();if(!h)return;const s=mkHidStanje(h),kut=b.dataset.hidLab==="kutija";
+    mkHidLabDlg(h,b.dataset.hidLab,kut?{br:Math.max(1,s.uk%MK_HID_KUTIJA?s.kutija:s.kutija-1),kom:s.uk%MK_HID_KUTIJA||(s.uk?MK_HID_KUTIJA:0)}:{br:Math.max(1,s.uKesi?s.kesa:s.kesa-1),kom:s.uKesi||(s.uk?MK_HID_KESA:0)})});
+  const br=el.querySelector("[data-hid-ruc]");if(br)br.onclick=async()=>{const h=mkHidIzb();if(!h)return;
+    const v=prompt("Ručni upis za "+h.farma+" "+h.hid+"\n\nKoliko KOMADA (1 kom = 1 par = muška + ženska) dodati za danas?\nKalupa × 6 = komada. Za ispravku naniže upišite minus, npr. -6.","");if(v===null)return;
+    const k=Math.round(+String(v).replace(",","."));if(!k||!isFinite(k)){alert("Upišite ceo broj komada, npr. 60 ili -6.");return}
+    if(!confirm((k>0?"Dodati ":"Oduzeti ")+Math.abs(k)+" kom za "+h.farma+" "+h.hid+" (danas)?"))return;
+    try{const uk=await mkHidDodaj(h,k,{rucno:k});try{fetch(MK_MOST+"/log",{method:"POST",body:"HID RUČNO "+k+" kom "+h.farma+" "+h.hid+" ("+(mkRadnik()||S.me||"")+")"})}catch(e){}toast("Upisano: "+k+" kom · danas "+mkBr(uk)+" kom");mkStampa(el)}catch(e){alert("Nije upisano: "+(e.message||e))}}}
+/* LABELE – pregled i štampa (za sada preko običnog prozora za štampu; kad stigne Zebra ZD220d, ista labela ide na nju) */
+const mkHidLogo=w=>'<img src="'+(window.MK_HID_LOGO_URL||new URL("../img/greenlab-logo.jpg",location.href).href)+'" style="height:'+w+'mm;width:auto;filter:grayscale(1) brightness(.6) contrast(8);vertical-align:middle;margin-right:1.2mm">'; /* logo crno-beli – termalni labelar štampa samo crno */
+/* QR na kutiji (24.12.2026 Vladimir: „sve što treba da zna kad se skenira, i naziv farme“): GREENLAB;HID;broj HID-a;farma;K broj kutije;komada;datum
+   – samo ASCII (Č→C…), čita ga 2D skener (Sunmi) i telefon */
+const mkAscii=x=>String(x||"").replace(/[ČĆ]/g,"C").replace(/[čć]/g,"c").replace(/Š/g,"S").replace(/š/g,"s").replace(/Ž/g,"Z").replace(/ž/g,"z").replace(/Đ/g,"DJ").replace(/đ/g,"dj").replace(/;/g,",");
+const mkHidQrTekst=(h,o)=>["GREENLAB","HID",h.hid,mkAscii(h.farma),"K"+o.br,o.kom,mkAscii(o.datum||"")].join(";");
+function mkHidLabHtml(h,vrsta,o){const d=o.datum||mkDatT(new Date().toISOString()),fz=(n,a,b,c)=>h.farma.length<=n?a:h.farma.length<=n+4?b:c;
+  /* 24.12.2026 Vladimir: gore farma sa HID brojem, dole ispod crte GREENLAB i datum */
+  /* jedna rolna 60×40 mm za sve labele (Vladimir 24.12.2026) – kesa ista veličina kao kutija */
+  if(vrsta==="kesa")return '<div class="lab" style="width:60mm;height:40mm;box-sizing:border-box;padding:2mm 2.5mm 1.5mm;font-family:Arial,sans-serif;color:#000;background:#fff;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden">'
+    +'<div style="font-size:'+fz(13,5,4.2,3.4)+'mm;font-weight:900;white-space:nowrap;overflow:hidden">'+esc(h.farma)+'</div>'
+    +'<div style="font-size:4.4mm;font-weight:900;white-space:nowrap">HID '+esc(h.hid)+'</div>'
+    +'<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:3.6mm;font-weight:900;white-space:nowrap">KESA '+o.br+'</span><span style="font-size:5.2mm;font-weight:900;white-space:nowrap">'+o.kom+' '+(o.pol==="Ž"?"ŽENSKIH":"MUŠKIH")+'</span></div>'
+    +'<div style="display:flex;justify-content:space-between;font-size:2.8mm;font-weight:700;border-top:.3mm solid #000;padding-top:.6mm"><span>GREENLAB · SVINJE HID</span><span>'+esc(d)+'</span></div></div>';
+  return '<div class="lab" style="width:60mm;height:40mm;box-sizing:border-box;padding:1.5mm 2.5mm;font-family:Arial,sans-serif;color:#000;background:#fff;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden">'
+    +'<div style="display:flex;gap:2mm;align-items:flex-start"><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2mm;padding-top:1mm">'
+    +'<div style="font-size:'+fz(12,3.8,3.1,2.5)+'mm;font-weight:900;white-space:nowrap;overflow:hidden">'+esc(h.farma)+'</div>'
+    +'<div style="font-size:3.4mm;font-weight:900;white-space:nowrap">HID '+esc(h.hid)+'</div></div>'
+    +'<div class="qr" data-kod="'+esc(mkHidQrTekst(h,{...o,datum:d}))+'" style="width:18mm;height:18mm;flex:none"></div></div>'
+    +'<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:4.2mm;font-weight:900">KUTIJA '+o.br+'</span><span style="font-size:4.2mm;font-weight:900">'+o.kom+' kom</span></div>'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;font-size:2.6mm;font-weight:700;border-top:.3mm solid #000;padding-top:.6mm"><span style="display:flex;align-items:center">'+mkHidLogo(6.5)+'GREENLAB · SVINJE HID</span><span>'+esc(d)+'</span></div></div>'}
+function mkHidQrSvg(t){const q=window.qrcode(0,"M");q.addData(t);q.make();const n=q.getModuleCount();let p="";for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+="M"+c+" "+r+"h1v1h-1z";
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+n+' '+n+'" shape-rendering="crispEdges" style="width:100%;height:100%;display:block"><path d="'+p+'" fill="#000"/></svg>'}
+function mkHidBarkod(root){const f=()=>root.querySelectorAll("div.qr").forEach(e=>{try{e.innerHTML=mkHidQrSvg(e.dataset.kod)}catch(x){e.textContent="QR?"}});
+  if(window.qrcode)return Promise.resolve(f());if(!window.__mkQr){window.__mkQr=new Promise(r=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";sc.onload=r;sc.onerror=r;document.head.appendChild(sc)})}return window.__mkQr.then(f)}
+function mkHidLabDlg(h,vrsta,o){const s=mkHidStanje(h),dz=s.zad?mkDatT(s.zad):mkDatT(new Date().toISOString());const st={br:o.br||1,kom:o.kom||(vrsta==="kutija"?MK_HID_KUTIJA:MK_HID_KESA),datum:dz};
+  const crt=()=>{const p=document.getElementById("mkHidPrev");if(!p)return;p.innerHTML=vrsta==="kesa"?['M','Ž'].map(pol=>'<div style="display:inline-block;margin:0 10px 10px 0;border:1px dashed #999;zoom:2">'+mkHidLabHtml(h,"kesa",{...st,pol})+'</div>').join(""):'<div style="display:inline-block;border:1px dashed #999;zoom:2">'+mkHidLabHtml(h,"kutija",st)+'</div>';mkHidBarkod(p)};
+  const pun=o.ost!==undefined;
+  const telo=(pun?'<div style="font-size:1.4rem;font-weight:900;color:#be185d;margin:10px 0">'+(vrsta==="kutija"?"📦 KUTIJA "+o.br+" JE PUNA – 1000 kom (5 kesa muških + 5 kesa ženskih)":"🛍 KESA "+o.br+" JE PUNA – 200 muških + 200 ženskih")+(o.ost?'<br><span style="font-size:1.1rem;color:#111">Iz poslednjeg kalupa '+o.ost+' kom ide već u sledeću '+(vrsta==="kutija"?"kutiju":"kesu")+'.</span>':'')+'</div>':'')
+    +'<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:10px 0"><label>'+(vrsta==="kutija"?"Kutija br.":"Kesa br.")+'<br><input id="mkHlBr" type="number" min="1" value="'+st.br+'" style="width:90px;font-size:1.1rem"></label>'
+    +'<label>Komada<br><input id="mkHlKom" type="number" min="1" value="'+st.kom+'" style="width:100px;font-size:1.1rem"></label>'
+    +'<label>Datum<br><input id="mkHlDat" value="'+esc(st.datum)+'" style="width:130px;font-size:1.1rem"></label>'
+    +'<span style="color:#555">'+(vrsta==="kesa"?"2 labele: kesa MUŠKIH i kesa ŽENSKIH · 60×40 mm (ista rolna kao za kutiju)":"1 labela · 60×40 mm · datum = dan kad je odštampana poslednja markica")+'</span></div>'
+    +'<div id="mkHidPrev" style="background:#eee;padding:14px;border-radius:10px;margin:8px 0"></div>'
+    +'<div style="display:flex;gap:10px;margin-top:10px"><button type="button" class="btn pri" id="mkHlStampa" style="font-size:1.2rem;font-weight:800">🖨 Štampaj label'+(vrsta==="kesa"?"e":"u")+'</button><button type="button" class="btn" id="mkHlZat">Zatvori</button></div>'
+    +'<p class="note" style="margin-top:8px">Probna labela: dok ne stigne Zebra ZD220d štampa se na običnom štampaču. Na Zebri se u prozoru za štampu bira „ZDesigner ZD220“ i veličina labele.</p>';
+  const ov=mkDlg("🏷 "+(vrsta==="kutija"?"Labela kutije":"Labele kese")+" · "+esc(h.farma),"#be185d",telo);
+  const rd=()=>{st.br=Math.max(1,+ov.querySelector("#mkHlBr").value||1);st.kom=Math.max(1,+ov.querySelector("#mkHlKom").value||1);st.datum=ov.querySelector("#mkHlDat").value||dz;crt()};
+  ov.querySelectorAll("#mkHlBr,#mkHlKom,#mkHlDat").forEach(i=>i.oninput=rd);ov.querySelector("#mkHlZat").onclick=mkDlgZatvori;crt();
+  ov.querySelector("#mkHlStampa").onclick=()=>{rd();const w=window.open("","mkHidLab","width=520,height=420");if(!w){alert("Prozor za štampu je blokiran – dozvolite iskačuće prozore za ovaj sajt.");return}
+    const vel="60mm 40mm",lab=vrsta==="kesa"?["M","Ž"].map(pol=>mkHidLabHtml(h,"kesa",{...st,pol})).join('<div style="break-after:page"></div>'):mkHidLabHtml(h,"kutija",st);
+    const tmp=document.createElement("div");tmp.innerHTML=lab;mkHidBarkod(tmp).then(()=>{w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Labela HID</title><style>@page{size:'+vel+';margin:0}html,body{margin:0;padding:0}.lab{break-inside:avoid}</style></head><body>'+tmp.innerHTML+'<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>');w.document.close()});
+    try{fetch(MK_MOST+"/log",{method:"POST",body:"HID labela "+vrsta+" br "+st.br+" "+st.kom+" kom "+h.farma+" "+h.hid})}catch(e){}}}
