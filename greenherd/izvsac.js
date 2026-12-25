@@ -25,5 +25,5 @@ async function izsOtvori(id){const w=window.open("","_blank");if(!w){alert("Preg
   const I=await zbSlike();let h=d.data().html||"";Object.entries(I).forEach(([k,v])=>{h=h.split("§"+k+"§").join(v)});
   w.document.open();w.document.write(zbDugme(h));w.document.close()}
  catch(e){w.document.body.innerHTML="<p style='font:14px Segoe UI,Arial;padding:20px'>Izveštaj nije otvoren: "+String(e&&e.message||e).replace(/</g,"&lt;")+"</p>"}}
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest('[data-act="izsac"],[data-act="izsotv"],[data-act="izszb"]');if(!t)return;const a=t.dataset.act;
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest('[data-act="izsac"],[data-act="izsotv"],[data-act="izszb"],[data-act="zbirni"]');if(!t)return;const a=t.dataset.act;if(a==="zbirni"){zbOtvori(+t.dataset.k);return}
  if(a==="izsac"){IZV="sac";render();window.scrollTo(0,0)}else if(a==="izsotv")izsOtvori(t.dataset.id);else if(a==="izszb")zbOtvori(+t.dataset.k)});
