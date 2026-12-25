@@ -1,3 +1,5 @@
+/* Vladimir 25.12.2026: grlo se prikazuje po ušnoj markici, farmski broj (IB) samo sitno – farme imaju svoje brojeve */
+const ghMk=g=>g?(g.markica||g.idBroj||g.ib||""):"",ghMkR=r=>{const k=gxRs(r.regId);return k?"RS"+k.cif:(r.regId||r.ib||"")};
 /* MALI KARTON GRLA (Vladimir 25.12.2026): klik na grlo u tabeli Genomika otvara prozor sa sažetkom:
    mali pedigre (tri kolena), majka i baba ako su u stadu, status (steona, u radu, pred teljenje…),
    proizvodnja zaključenih laktacija i zbirna napomena o lečenju. Dugme „Ceo karton“ otvara puni karton. */
@@ -28,17 +30,17 @@ const mkBik=n=>n?`<span class="bikn">${esc(typeof nzBik==="function"?(nzBik(n)||
 function gxMaliKarton(id){const r=(GXR||[]).find(x=>x.id===id);if(!r)return;const g=r.grloId?G.find(x=>x.id===r.grloId):null;ED="gxmk";
  const m=g?mkGrlo(g.majka):null,b=m?mkGrlo(m.majka):null,gm=mkGen(m),gb=mkGen(b);
  const om=(m&&m.otac)||(g&&g.otacMajke)||"",ob=b&&b.otac||(m&&m.otacMajke)||"";
- const gn=(x,rr)=>x?`${esc(x.ib||"")}${x.datumRodjenja?", rođena "+esc(dmy(x.datumRodjenja)):""}${rr?` · NM$ <b>${mkV(rr,"NET MERIT")}</b>`:""}`:"";
+ const gn=(x,rr)=>x?`${esc(ghMk(x))}${x.datumRodjenja?", rođena "+esc(dmy(x.datumRodjenja)):""}${rr?` · NM$ <b>${mkV(rr,"NET MERIT")}</b>`:""}`:"";
  const ped=`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 10px;align-items:center">
-  <div>${mkCel("Grlo",`${esc((g&&g.ib)||r.ib||r.regId)}`,`NM$ <b>${mkV(r,"NET MERIT")}</b> · TPI ${mkV(r,"TPI")} · PL ${mkV(r,"PRODUCTIVE LIFE")}`)}</div>
-  <div>${mkCel("Otac",mkBik((g&&g.otac)||r.otac),r.otacNaab?esc(r.otacNaab):"")}${mkCel("Majka",m?esc(m.ib):esc((g&&g.majka)||r.majka||""),m?gn(m,gm).replace(esc(m.ib||"")+", ",""):"nije u stadu")}</div>
-  <div>${mkCel("Deda po ocu",mkBik((bk((g&&g.otac)||r.otac)||{}).otac||""),"")}${mkCel("Otac majke (deda)",mkBik(om),"")}${mkCel("Baba (majka majke)",b?esc(b.ib):esc((m&&m.majka)||""),b?gn(b,gb).replace(esc(b.ib||"")+", ",""):m?"nije u stadu":"")}${b||ob?mkCel("Otac babe",mkBik(ob),""):""}</div></div>`;
+  <div>${mkCel("Grlo",`${esc(g?nzGrlo(g):ghMkR(r))}`,`NM$ <b>${mkV(r,"NET MERIT")}</b> · TPI ${mkV(r,"TPI")} · PL ${mkV(r,"PRODUCTIVE LIFE")}`)}</div>
+  <div>${mkCel("Otac",mkBik((g&&g.otac)||r.otac),r.otacNaab?esc(r.otacNaab):"")}${mkCel("Majka",m?esc(ghMk(m)):esc((g&&g.majka)||r.majka||""),m?gn(m,gm).replace(esc(ghMk(m))+", ",""):"nije u stadu")}</div>
+  <div>${mkCel("Deda po ocu",mkBik((bk((g&&g.otac)||r.otac)||{}).otac||""),"")}${mkCel("Otac majke (deda)",mkBik(om),"")}${mkCel("Baba (majka majke)",b?esc(ghMk(b)):esc((m&&m.majka)||""),b?gn(b,gb).replace(esc(ghMk(b))+", ",""):m?"nije u stadu":"")}${b||ob?mkCel("Otac babe",mkBik(ob),""):""}</div></div>`;
  let h=`<div style="max-width:760px"><p style="margin:0 0 6px">${g?mkStatus(g):'<b style="color:#b3001b">Grlo nije nađeno u stadu</b> (proverite broj ili ušnu markicu).'}</p>`;
  h+=`<h4 style="margin:10px 0 4px">Rezultat testa</h4><table class="izt" style="font-size:.8rem;width:auto"><thead><tr><th>NM$</th><th>TPI</th><th>Mleko, lb</th><th>MM, lb</th><th>PT, lb</th><th>PL</th><th>SCS</th><th>DPR</th><th>UDC</th><th>FLC</th><th>Rođena</th><th>CDCB</th></tr></thead><tbody><tr><td><b>${mkV(r,"NET MERIT")}</b></td><td>${mkV(r,"TPI")}</td><td>${mkV(r,"MILK")}</td><td>${mkV(r,"FAT")}</td><td>${mkV(r,"PROTEIN")}</td><td>${mkV(r,"PRODUCTIVE LIFE")}</td><td>${mkV(r,"SOMATIC CELL SCORE")}</td><td>${mkV(r,"DAUGHTER PREGNANCY RATE")}</td><td>${mkV(r,"UDC")}</td><td>${mkV(r,"FLC")}</td><td>${esc(r.datumRodj?dmy(r.datumRodj):"")}</td><td>${esc(r.cdcb||"")}</td></tr></tbody></table>`;
  h+=`<h4 style="margin:12px 0 4px">Mali pedigre</h4>${ped}`;
  if(g){const P=mkProizv(g);h+=`<h4 style="margin:12px 0 4px">Proizvodnja</h4>${P||'<p class="zn" style="margin:0">Nema zaključene laktacije.</p>'}`;
-  if(m){const Pm=mkProizv(m);h+=`<h4 style="margin:12px 0 4px">Majka ${esc(m.ib)}</h4><p style="margin:0 0 4px">${mkStatus(m)}${gm?` · test NM$ <b>${mkV(gm,"NET MERIT")}</b>, mleko ${mkV(gm,"MILK")} lb`:""}</p>${Pm||'<p class="zn" style="margin:0">Majka nema zaključenu laktaciju u programu.</p>'}`}
-  if(b){const Pb=mkProizv(b);h+=`<h4 style="margin:12px 0 4px">Baba ${esc(b.ib)}</h4><p style="margin:0 0 4px">${mkStatus(b)}${gb?` · test NM$ <b>${mkV(gb,"NET MERIT")}</b>`:""}</p>${Pb}`}
+  if(m){const Pm=mkProizv(m);h+=`<h4 style="margin:12px 0 4px">Majka ${esc(ghMk(m))}</h4><p style="margin:0 0 4px">${mkStatus(m)}${gm?` · test NM$ <b>${mkV(gm,"NET MERIT")}</b>, mleko ${mkV(gm,"MILK")} lb`:""}</p>${Pm||'<p class="zn" style="margin:0">Majka nema zaključenu laktaciju u programu.</p>'}`}
+  if(b){const Pb=mkProizv(b);h+=`<h4 style="margin:12px 0 4px">Baba ${esc(ghMk(b))}</h4><p style="margin:0 0 4px">${mkStatus(b)}${gb?` · test NM$ <b>${mkV(gb,"NET MERIT")}</b>`:""}</p>${Pb}`}
   h+=`<h4 style="margin:12px 0 4px">Lečenje</h4><p style="margin:0">${mkLecenje(g)}</p>`}
  h+="</div>";
- dlg(`Mali karton – ${esc((g&&g.ib)||r.ib||r.regId)}`,h,`${g?`<button class="btn pri" data-act="gxmkk" data-id="${esc(g.id)}">Ceo karton</button>`:""}<button class="btn" data-act="zat">Zatvori</button>`)}
+ dlg(`Mali karton – ${esc(g?nzGrlo(g):ghMkR(r))}`,h,`${g?`<button class="btn pri" data-act="gxmkk" data-id="${esc(g.id)}">Ceo karton</button>`:""}<button class="btn" data-act="zat">Zatvori</button>`)}
