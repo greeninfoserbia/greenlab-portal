@@ -7,7 +7,7 @@ function mkGrlo(ib){if(!ib)return null;const k=norm(ib);return G.find(x=>norm(x.
 function mkGen(g){if(!g)return null;const r=(GXR||[]).filter(x=>x.grloId===g.id).sort((a,b)=>String(b.cdcb||"").localeCompare(String(a.cdcb||"")))[0];return r||null}
 const mkV=(r,h)=>{const v=r?gxBr((r.v||{})[h]):null;return v==null?"–":gxFm(v)};
 /* status grla jednim redom: kategorija, reprodukcija, pred teljenje, laktacija */
-function mkStatus(g){const s=stanje(g),dan=danas(),T=[];if(s.iskl)return`<b style="color:#b3001b">${esc(s.kat)}</b> od ${esc(dmy(s.iskl.d))}${[s.iskl.nacin,s.iskl.razlog].filter(Boolean).length?" – "+esc([s.iskl.nacin,s.iskl.razlog,s.iskl.razlog2].filter(Boolean).join(", ")):""}`;
+function mkStatus(g){const s=stanje(g),dan=danas(),T=[];if(s.iskl)return`<b style="color:#b3001b">${esc(s.kat)}</b> od ${esc(dmy(s.iskl.d))}${(()=>{const R=[s.iskl.nacin,s.iskl.razlog,s.iskl.razlog2].filter(x=>x&&!/^isklju[čc]ena$/i.test(String(x).trim()));return R.length?" – "+esc(R.join(", ")):""})()}`;
  T.push(`<b>${esc(katP(s))}</b>`);if(s.lakt>0)T.push(`${s.lakt}. laktacija${s.dim!=null&&!s.suvo?`, ${s.dim}. dan`:""}`);if(s.suvo)T.push("suvostaj");
  const pred=s.st&&s.ocek?razl(s.ocek,dan):null;
  if(s.st)T.push(`<span style="color:#1b7a34;font-weight:700">steona</span>${s.dST!=null?` (${s.dST} dana)`:""}${s.ocek?`, teljenje oko <b>${esc(dmy(s.ocek))}</b>`:""}`);
@@ -99,7 +99,7 @@ function ktKcerke(g){if(!g)return"";const ms=[norm(g.ib),g.markica?norm(g.markic
 /* srodnik u kartonu (Vladimir 25.12.2026): naziv grla, stanje (ako je isključena – razlog), genomski rezultati kao gore (vrednost i ± prema farmi, Srbiji, CDCB), proizvodnja */
 function ktGenMini(r){const{S,SL,YG}=ktS(r);if(!S.length)return"";const TB=["#1e6fd9","#2e9d44","#9a7400","#d7261e"];
  const dif=(o,ref)=>{if(ref==null)return"<td>–</td>";const d=o.v-ref,bo=o.man?d<0:d>0;return`<td style="color:${Math.abs(d)<1e-9?"#555":bo?"#1b7a34":"#b3001b"};font-weight:700">${d>0?"+":d<0?"−":""}${gxFm(Math.abs(d))}</td>`};
- return`<div style="overflow-x:auto"><table class="izt ktt ktm"><thead><tr><th>Genomika <small>(${esc(r.cdcb||"")})</small></th>${S.map(o=>`<th>${esc(o.c.s)}</th>`).join("")}</tr></thead><tbody>
+ return`<div class="ktgm" style="overflow-x:auto"><table class="izt ktt ktm"><thead><tr><th>Genomika <small>(${esc(r.cdcb||"")})</small></th>${S.map(o=>`<th>${esc(o.c.s)}</th>`).join("")}</tr></thead><tbody>
   <tr><td><b>Vrednost</b></td>${S.map(o=>`<td style="color:${TB[o.z]};font-weight:800">${gxFm(o.v)}</td>`).join("")}</tr>
   <tr><td>± farma</td>${S.map(o=>dif(o,o.far)).join("")}</tr><tr><td>± Srbija (${esc(SL.replace(". kvartal",". kv."))})</td>${S.map(o=>dif(o,o.srb)).join("")}</tr><tr><td>± CDCB (${esc(YG)}.)</td>${S.map(o=>dif(o,o.cd)).join("")}</tr></tbody></table></div>`}
 function ktSrodnik(x){const s=stanje(x),gx=mkGen(x);
@@ -118,14 +118,23 @@ function ktKarton(g,r){const st=STADA.find(s=>s.id===SID)||{},KTFOOT=k=>`<div cl
  const PG=`<style>@media print{@page{margin:8mm 8mm 24mm 8mm;@bottom-center{content:url("${location.origin}${location.pathname.replace(/[^/]*$/,"")}../img/greenherd-logo/greenherd-32.png") "\\A ${cs(L1)}\\A ${cs(L2)}   ·   strana " counter(page) " od " counter(pages);white-space:pre;text-align:center;vertical-align:top;padding-top:3mm;border-top:0.5mm solid #b3001b;font:600 8.5pt "Segoe UI",Arial,sans-serif;color:#1b1b1b;letter-spacing:.04em}}.ktfoot{display:none!important}}</style>`;
  let h=PG+ktGenom(r)+KTFOOT("ktfoot1")+ktOcena(g,r).replace("<div class=\"kts\">","<div class=\"kts ktnova\">");
  if(g){h+=`<div class="kts"><h3 class="ktn">Proizvodnja izabranog grla</h3>${ktLakt(g)||'<p class="zn" style="margin:0">Nema zaključene laktacije.</p>'}</div>`;
+  {const ph=typeof prodHtml==="function"?prodHtml(g,stanje(g)):"";h+=`<div class="kts"><h3 class="ktn">Kontrole mleka</h3>${ph||`<p class="zn" style="margin:0">Nema upisanih kontrola mleka.</p>`}</div>`}
   h+=`<div class="kts"><h3 class="ktn">Majka grla</h3>${m?ktSrodnik(m):`<p style="margin:0"><b>${esc(g.majka||"–")}</b> – majka nije u stadu.${g.mlekoMajke?` Mleko majke (spisak farme): <b>${nrF(+g.mlekoMajke)} kg</b>.`:""}</p>`}</div>`;
   {const ms=[norm(g.ib),g.markica?norm(g.markica):null,g.idBroj?norm(g.idBroj):null].filter(Boolean),Dk=G.filter(x=>x.majka&&ms.includes(norm(x.majka))).sort((a,b)=>String(a.datumRodjenja||"").localeCompare(String(b.datumRodjenja||"")));
-  h+=`<div class="kts"><h3 class="ktn">Kćerke grla${Dk.length?` <small>(${Dk.length})</small>`:""}</h3>${Dk.length?Dk.map(ktSrodnik).join(""):'<p class="zn" style="margin:0">Nema kćerki u stadu.</p>'}</div>`}}
+  h+=`<div class="kts"><h3 class="ktn">Kćerke grla${Dk.length?` <small>(${Dk.length})</small>`:""}</h3>${Dk.length?Dk.map(ktSrodnik).join(""):'<p class="zn" style="margin:0">Nema kćerki u stadu.</p>'}</div>`}
+  h+=ktFamilija(g);}
  /* 25.12.2026: otac po laboratoriji (SIRE NAME / SIRE NAAB) mora da se slaže sa ocem u evidenciji farme */
  {const ln=r&&r.v?String(r.v["SIRE NAME"]||"").trim():"",lc=r&&r.v?String(r.v["SIRE NAAB"]||"").trim():"",fo=g?String(g.otac||""):"";if(ln&&fo&&!norm(fo).includes(norm(ln)))h+=`<div class="upoz" style="border-color:#b3001b;background:#fef2f2;color:#7f1d1d;margin:6px 0"><b>⚠ Otac se ne slaže – proveriti:</b> laboratorija (genomski test) navodi oca <b>${esc(ln)}</b>${lc?" ("+esc(lc)+")":""}, a evidencija farme <b>${esc(fo)}</b>${g.otacSifra?" ("+esc(g.otacSifra)+")":""}.</div>`}
  h+=`<div class="kts"><h3 class="ktn">Pedigre</h3>${ktPed(g,r)}</div>`;
  return`<div class="ktk">${h}${KTFOOT("")}</div>`}
 
+/* FAMILIJA U IZVEŠTAJU (Vladimir 25.12.2026): krava, ćerke, unuke… i poređenje familije sa stadom */
+function ktFamilija(g){try{if(typeof famMreza!=="function")return"";const M=famMreza(),F=M.N.get(kanon(g.ib));const A=F?famSvi(F).filter(x=>x.n.g):[];
+ if(A.length<2)return`<div class="kts"><h3 class="ktn">Familija</h3><p class="zn" style="margin:0">Grlo nema potomaka u stadu, pa familija još ne postoji.</p></div>`;
+ const O=famOsob(),z=famZbir(A.map(x=>x.n.g),O),S=famZbir(G.filter(famZ),O),kol=Math.max(...A.map(x=>x.d))+1,f0=v=>v!=null?nrF(Math.round(v)):"–";
+ const rd=A.map(({n,d})=>{const r=famGrlo(n.g,O),s=r.s;return`<tr${s.iskl?' style="color:#777"':""}><td style="padding-left:${6+d*18}px">${d?"└ ":""}<b>${esc(nzGrlo(n.g))}</b></td><td>${esc(dmy(n.g.datumRodjenja||""))}</td><td>${esc(s.iskl?"isključena":s.kat)}</td><td>${s.lakt||""}</td><td>${r.ml!=null?f0(r.ml)+" kg":""}</td></tr>`}).join("");
+ const ml=z.ml!=null&&S.ml!=null?` Prosek mleka familije je <b>${f0(z.ml)} kg</b> (${z.nml} krava), a stada <b>${f0(S.ml)} kg</b> – ${z.ml>=S.ml?"▲ "+f0(z.ml-S.ml)+" kg više":"▼ "+f0(S.ml-z.ml)+" kg manje"}.`:"";
+ return`<div class="kts"><h3 class="ktn">Familija <small>(${A.length} grla kroz ${kol} ${kol>1?"kolena":"koleno"}, aktivnih ${z.akt})</small></h3><p style="margin:0 0 6px">${ml||"Familija još nema zaključenih laktacija za poređenje sa stadom."}</p><table class="ktm"><thead><tr><th>Grlo</th><th>Rođena</th><th>Stanje</th><th>Lakt.</th><th>Mleko</th></tr></thead><tbody>${rd}</tbody></table></div>`}catch(e){return""}}
 /* OCENA GRLA (Vladimir 25.12.2026): kratka analiza – proizvodnja i proizvodni vek prema proseku farme, genomika, kćerke */
 let KTFP=null;
 function ktMl(g){const L=(typeof nrLakt==="function"?nrLakt(g):[]).filter(x=>x.ml!=null);if(L.length)return L[L.length-1].ml;const v=+g.mlekoPoslLakt;return v>0?v:null}
@@ -152,7 +161,7 @@ function ktOcena(g,r){if(!g)return"";const F=ktFarma(),s=stanje(g),T=[],pr=(a,b)
  else if(s.kat==="Krava")T.push("<b>Proizvodnja.</b> Nema upisane zaključene laktacije, pa se proizvodnja ne može porediti sa farmom.");
  else if(!s.iskl)T.push(`<b>Proizvodnja.</b> ${esc(katP(s))} – još nema proizvodnju.`);
  /* 3. proizvodni vek */
- if(s.iskl)T.push(`<b>Status.</b> Grlo nije više na farmi od ${esc(dmy(s.iskl.d))}${[s.iskl.nacin,s.iskl.razlog].filter(Boolean).length?" – "+esc([s.iskl.nacin,s.iskl.razlog].filter(Boolean).join(", ")):""}.`);
+ if(s.iskl)T.push(`<b>Status.</b> Grlo nije više na farmi od ${esc(dmy(s.iskl.d))}${(()=>{const R=[s.iskl.nacin,s.iskl.razlog].filter(x=>x&&!/^isklju[čc]ena$/i.test(String(x).trim()));return R.length?" – "+esc(R.join(", "))+".":""})()}`);
  else if(s.kat==="Krava"){const l=s.lakt||0;if(l>0&&F.la)T.push(`<b>Proizvodni vek.</b> Grlo je u ${l}. laktaciji, ima ${zr(s.uz,1)} meseci; prosečna krava na farmi je u ${String(F.la.toFixed(1)).replace(".",",")}. laktaciji i ima ${zr(F.uz,1)} meseci – ${l>F.la+0.5?"grlo je duže u proizvodnji od proseka, što je dobar znak zdravlja i plodnosti":l<F.la-0.5?"grlo je mlađe od prosečne krave, pa se vek još ne može oceniti":"oko proseka farme"}.`);
   else if(F.uz&&s.uz)T.push(`<b>Proizvodni vek.</b> Grlo ima ${zr(s.uz,1)} meseci, a prosečna krava na farmi ${zr(F.uz,1)}. Broj laktacija nije upisan, pa vek ne možemo tačno oceniti – ${s.uz<F.uz?"grlo je mlađe od proseka":"grlo je starije od proseka, što govori da se dobro drži"}.`)}
  /* 4. potomstvo */
