@@ -31,6 +31,10 @@ let CDV1S=false,CDGL=null;
 function cdV1(L){const R=gxRang(L);return L.filter(r=>gxVoU(R[r.id],"1"))}
 async function cdGlUcitaj(){try{const s=await db.collection("ghGenom").get(),P={};s.docs.forEach(x=>{const r=gxHhp({id:x.id,...x.data()}),k=(r.stadoId||"")+"|"+(norm(r.regId)||r.id),p=P[k];if(!p||String(r.cdcb||"")+String(r.proof||"")>String(p.cdcb||"")+String(p.proof||""))P[k]=r});
  const S={};Object.values(P).forEach(r=>{(S[r.stadoId]=S[r.stadoId]||[]).push(r)});CDGL={v1:Object.values(S).flatMap(L=>cdV1(L)),farmi:Object.keys(S).length}}catch(x){CDGL={v1:[],farmi:0,greska:x.code||x.message}}if(!ED&&TAB==="gen")render()}
+/* datum uzorkovanja / testa grla (kolona CDCB iz laboratorije), kao GGGG-MM; ako ga nema – prazno */
+function cdUzK(r){for(const x of [r.cdcb,r.testD,r.proof]){if(x==null||x==="")continue;const d=xDat(x);if(/^20\d\d-\d\d/.test(d))return d.slice(0,7);const s=String(x),m=s.match(/(20\d\d)[-\/.]?(\d\d)?/),m2=s.match(/^(\d{1,2})[\/.](20\d\d)$/);if(m2)return m2[2]+"-"+m2[1].padStart(2,"0");if(m)return m[1]+"-"+(m[2]&&+m[2]>=1&&+m[2]<=12?m[2]:"00")}return""}
+/* 1. VO za grafikon Srbije: administrator i tim – sve Greenlab farme, ostali – svoja farma */
+function cdV1Srb(){if(ME.admin||ME.tim){if(CDGL===null){CDGL=undefined;cdGlUcitaj()}return CDGL&&CDGL.v1?CDGL.v1:[]}return cdV1(gxNaj())}
 function cdV1Lista(L){if(!CDV1S)return cdV1(L);if(CDGL===null){CDGL=undefined;cdGlUcitaj()}return CDGL&&CDGL.v1?CDGL.v1:[]}
 /* ---------- kartica Svet (CDCB) ---------- */
 function cdKartica(mozeUvoz,L){const A=cdAkt(),uv=mozeUvoz?'<button class="btn pri" data-act="gxcdcbuvoz">📥 Uvoz tabele CDCB (Excel)</button>':"";
