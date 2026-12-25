@@ -32,7 +32,12 @@ function gxNos(r){const N=[];for(const [h,v] of Object.entries(r.v||{})){const s
   if(gxNosK(h,v))N.push(h.replace(/_GV$/i,"").replace(/^GART\//i,"").replace(/ \*$/,"").trim())}return N}
 const gxRs=reg=>{const m=String(reg||"").toUpperCase().replace(/\s/g,"").match(/^[A-Z]{2}([A-Z]{3})0*(\d+)$/);return m?{dr:m[1],cif:m[2]}:null};
 function gxNadjiGrlo(L,r){const k=gxRs(r.regId);if(k){const g=L.find(g=>[g.markica,g.idBroj,g.ib].some(x=>{const n=norm(x);return n&&n.length>=8&&n.endsWith(k.cif)}));if(g)return g}
- return r.ib?L.find(g=>norm(g.ib)===norm(r.ib))||null:null}
+ return r.ib?L.find(g=>norm(g.ib)===norm(r.ib)&&gxDatOk(g,r))||null:null}
+/* 25.12.2026: kratak broj grla (1116…) se ponavlja kroz godine – veza po broju važi samo ako se slaže i datum rođenja */
+const gxDatOk=(g,r)=>!g||!g.datumRodjenja||!r.datumRodj||Math.abs(new Date(g.datumRodjenja)-new Date(r.datumRodj))<=120*864e5;
+function gxVeze(){if(!GXR.length)return;const M=new Map(G.map(g=>[g.id,g]));let ch=false;const N=GXR.map(r=>{const g=r.grloId&&M.get(r.grloId);if(g&&!gxDatOk(g,r)){ch=true;const n=gxNadjiGrlo(G,r);return{...r,grloId:n?n.id:"",grloPog:g.ib+" (rođ. "+dmy(g.datumRodjenja)+")"}}return r});if(ch)GXR=N}
+const gxNevez=()=>gxNajnoviji().filter(r=>!r.grloId);
+function gxNevezHtml(NV,izv){const P=NV.filter(r=>r.grloPog),god=[...new Set(NV.map(r=>String(r.datumRodj||"").slice(0,4)).filter(Boolean))].sort().join(", ");return`<div class="${izv?"izpoe":"card"}" style="border-left:4px solid #b3001b;${izv?"":"background:#fff5f5;"}"><b style="color:#b3001b">${NV.length} testiranih grla nije pronađeno u spisku farme</b>${god?` (rođena ${esc(god)})`:""}. Rezultati testa su sačuvani, ali nisu povezani ni sa jednim grlom, pa se ne vidi da li su još u stadu, kakvo im je stanje i šta su proizvela. Proverite da li su ta grla u spisku farme pod drugim brojem markice ili su na drugoj farmi; kad se uveze spisak u kome su, program će ih sam povezati.${P.length?`<br><span style="font-size:.92em">Ranije su ${P.length} rezultata bila vezana za druga grla sa istim kratkim brojem, ali drugim datumom rođenja: ${P.map(r=>`${esc(r.ib)} (test: rođ. ${esc(dmy(r.datumRodj))}, u stadu: ${esc(r.grloPog)})`).join("; ")}. Te veze program više ne koristi.</span>`:""}<details style="margin-top:6px"><summary style="cursor:pointer">Spisak (${NV.length})</summary><div class="sc" style="max-height:240px"><table class="izt"><thead><tr><th>Broj</th><th>REG ID</th><th>Rođena</th><th>Otac</th></tr></thead><tbody>${NV.slice().sort((a,b)=>String(a.ib).localeCompare(String(b.ib),"sr",{numeric:true})).map(r=>`<tr><td>${esc(r.ib||"")}</td><td>${esc(r.regId||"")}</td><td>${esc(dmy(r.datumRodj||""))}</td><td>${esc(r.otac||"")}</td></tr>`).join("")}</tbody></table></div></details></div>`}
 const gxBr=v=>{const n=typeof v==="number"?v:parseFloat(String(v).replace(",","."));return isNaN(n)?null:n};
 const gxF=v=>v==null||v===""?"":typeof v==="number"?String(Math.round(v*100)/100).replace(".",","):esc(String(v));
 /* najnoviji rezultat po grlu (ako je isto grlo testirano/obračunato više puta) */
@@ -185,6 +190,7 @@ function genomika(){const st=STADA.find(s=>s.id===SID)||{},L=gxNaj(),mozeUvoz=ME
  const rangKol=kolone.filter(h=>["eko","proiz","zdr","plod","robot","doi"].includes(gxSeg(h))&&L.some(r=>gxBr(r.v[h])!=null));if(rangKol.length&&!rangKol.includes(GXRANG))GXRANG=rangKol.includes("NET MERIT")?"NET MERIT":rangKol[0];
  if(GXSEG==="prot"||GXSEG==="ost")GXSEG="eko";/* Ostalo izbačeno (Vladimir) – kolone su u Izvozu u Excel */const R=gxRang(L),seg=GXSEG==="osn"?[]:kolone.filter(h=>gxSeg(h)===GXSEG||(GXSEG==="ost"&&gxSeg(h)==="prot"));/* proteini mleka su pod Ostalo (Vladimir) */{const Lr=GX_L[GXSEG]||[],ix=h=>{const i=Lr.indexOf(gxU(h).replace(/ \(\d+\)$/,""));return i<0?999:i},o=new Map(seg.map((h,i)=>[h,i]));seg.sort((a,b)=>ix(a)-ix(b)||o.get(a)-o.get(b))}if(GXSEG==="eko"){const pr=h=>{const u=gxU(h);const i=GX_EKO_RED.findIndex(re=>re.test(u));return i<0?99:i};seg.sort((a,b)=>pr(a)-pr(b))}
  let h=gxVrh(st,L,R,kolone,mozeUvoz);
+ {const NV=G.length?gxNevez():[];if(NV.length&&GXPOG!=="cdcb"&&GXPOG!=="krit"&&GXPOG!=="srb")h+=gxNevezHtml(NV,false)}
  if(GXPOG==="krit")return h+gxKriterijumi();
  if(GXPOG==="srb")return h+gxSrbKartica(mozeUvoz);
  if(GXPOG==="cdcb")return h+cdKartica(mozeUvoz,L);
