@@ -21,6 +21,7 @@ r=Z(r,'const VOF=JSON.parse(fs.readFileSync(__dirname+"/zb-vo-"+SID+".json","utf
 r=Z(r,'const GM=new Map(O.ghGrla.map(','const GM=new Map(GLX.map(');
 r=Z(r,'const g=G.get(r.id)||{},m=GM.get(','const g=GM0.get(r.id)||{},m=GM.get(');
 r=Z(r,'naziv:(F.stada.find(s=>s.id===SID)||{}).naziv','naziv:(STADA.find(s=>s.id===SID)||{}).naziv,proof:zbProofNaz(GXN),katNaz:zbMesNaz(SSX.mesec||""),cdNaz:CDK');
+r=r.replace(/const zbCen=\/\*CEN\*\/[^\n]*\n/,"const zbCen=n=>cnRed(n);\n");
 if(/\bF\.|\bO\.|fs\.|require\(/.test(r))throw new Error("ostao fajl u proračunu: "+(r.match(/.{40}(\bF\.|\bO\.|fs\.|require\().{40}/)||[""])[0]);
 /* ---------- izgled ---------- */
 let h=isec(htm,"const danas=new Date()","fs.writeFileSync(DIR+\"/zb-izvestaj1.html\"");
@@ -55,7 +56,7 @@ function zbDugme(html){const dug='<div class="zbdug" style="position:fixed;top:1
 /* otvaranje: koji = 1 zbirni, 2 očekivano potomstvo */
 async function zbOtvori(koji){const w=window.open("","_blank");if(!w){alert("Pregledač je blokirao novi prozor. Dozvolite iskačuće prozore za ovu stranu.");return}
  w.document.write("<p style='font:14px Segoe UI,Arial;padding:20px'>Pravim izveštaj…</p>");
- try{const S=ssAkt();for(let i=0;i<60&&S.ceka&&!(SSP&&SSP.R&&SSP.R.length);i++)await new Promise(r=>setTimeout(r,250));
+ try{const S=ssAkt();cnAkt();for(let i=0;i<40&&CEN===null;i++)await new Promise(r=>setTimeout(r,250));for(let i=0;i<60&&S.ceka&&!(SSP&&SSP.R&&SSP.R.length);i++)await new Promise(r=>setTimeout(r,250));
   if(!SSP||!SSP.R||!SSP.R.length){w.document.body.innerHTML="<p style='font:14px Segoe UI,Arial;padding:20px'>Katalog bikova Select Sires nije učitan. Uvezite ga u kartici Bikovi (Select Sires) pa pokušajte ponovo.</p>";return}
   if(!gxNajnoviji().filter(x=>x.grloId).length){w.document.body.innerHTML="<p style='font:14px Segoe UI,Arial;padding:20px'>Za ovo stado nema genomskih rezultata.</p>";return}
   const D=zbRacun(),I=await zbSlike(),H=zbHtml(D,I);let html=koji===2?H.I2:H.I1;

@@ -83,11 +83,11 @@ ${[[3.125,"rođaci u drugom kolenu",""],[6.25,"rođaci u prvom kolenu – <b>gor
 <p class="zn">* Svaki 1% inbridinga smanjuje životni neto prihod krave za 22–24 $ (manje mleka, kraći proizvodni vek, slabija plodnost). Izvor: Smith, Cassell i Pearson (1998), Journal of Dairy Science 81:2729; VanRaden i Smith, Virginia Tech. Iznosi su u dolarima iz vremena istraživanja – danas je gubitak veći.</p>`;
 const opcije=[["A","Najveća zarada","Bikovi sa najvišim NM$ u katalogu. Kćeri donose najviše novca tokom života – kroz mleko, komponente, zdravlje i vek. Ovo je izbor za brz genetski napredak cele farme.",D.optA],
  ["B","Popravka slabosti farme",`Bikovi koji najviše popravljaju ono gde farma zaostaje: <b>${sl.map(s=>TT[s.k].ime).join(", ")}</b>, a pri tome ne gube na zaradi (NM$ iznad ${n0(D.medNM)} $).`,D.optB],
- ["C","Mleko, mast i protein",`Bikovi sa najviše kilograma masti i proteina (CFP), uz dobar proizvodni vek (PL ≥ 1,5) i niske somatske ćelije. Za farmu koja mleko prodaje po komponentama.`,D.optC]];
+ ["C","Mleko, mast i protein",`Bikovi sa najviše kilograma masti i proteina (CFP), uz dobar proizvodni vek (PL ≥ 1,5) i niske somatske ćelije. Za farmu koja mleko prodaje po komponentama.`,D.optC],...(D.optD&&D.optD.length?[["D","Za 2. VO grupu – povoljnija cena","Bikovi visoke vrednosti iz donje polovine cena ponude, konvencionalno seme. Namenjeni radnoj grupi krava: kćeri ostaju na farmi, a seme je jeftinije.",D.optD]]:[])];
 const bikRed=b=>`<tr><td>${bikIme(b)}<br><span class="zn">${esc(b.naab)} · ${esc(b.stack.slice(0,2).join(" × "))}</span></td><td><b>${n0(b.v["NM$"])}</b></td><td>${n0(b.v.TPI)}</td><td>${fm(b.v.Mleko,"Mleko")}</td><td>${fm(b.cfp,"Mast")}</td><td>${fm(b.v.PL,"PL")}</td><td>${fm(b.v.DPR,"DPR")}</td><td>${fm(b.v.SCS,"SCS")}</td><td>${fm(b.v.UDC,"UDC")}</td><td>${fm(b.gfi,"PL")}%</td><td>${esc(b.beta||"–")}</td></tr>`;
 const opcHtml=([o,naz,opis,L])=>`<div class="opc"><h3>Opcija ${o} – ${naz}</h3><p style="margin:1mm 0">${opis}</p><table><thead><tr><th>Bik</th><th>NM$</th><th>TPI</th><th>Mleko<br><small>kg</small></th><th>Mast+prot.<br><small>kg</small></th><th>PL</th><th>DPR</th><th>SCS</th><th>UDC</th><th>GFI</th><th>Beta-kazein</th></tr></thead><tbody>${L.map(bikRed).join("")}</tbody></table></div>`;
-const nNx=[...D.optA,...D.optB,...D.optC].filter(b=>b.nx).length;
-const konf6=b=>b.konf.filter(x=>x.f>=6.25).length,svi3=[...D.optA,...D.optB,...D.optC],sviCisti=svi3.every(b=>!konf6(b)),nKonf=svi3.filter(b=>konf6(b));
+const nNx=[...D.optA,...D.optB,...D.optC,...(D.optD||[])].filter(b=>b.nx).length;
+const konf6=b=>b.konf.filter(x=>x.f>=6.25).length,svi3=[...D.optA,...D.optB,...D.optC,...(D.optD||[])],sviCisti=svi3.every(b=>!konf6(b)),nKonf=svi3.filter(b=>konf6(b));
 const srodTxt=sviCisti?"${srodTxt}":`kod ${nKonf.map(b=>esc(b.ime)+" ("+konf6(b)+" krava)").join(", ")} ima krava sa kojima bi parenje dalo 6,25% ili više – te krave se pare drugim bikom`;
 const PROOF=`Svi brojevi važe za genomski proof CDCB 12-2026 i katalog Select Sires decembar 2026. Svaki novi proof (april, avgust, decembar) menja vrednosti grla i bikova, pa se izveštaj i svako uparivanje računaju iznova.`;
 /* ---------- STRATEGIJA: tri VO grupe ---------- */
@@ -111,7 +111,7 @@ const nxSek=`<h2 class="nova">NxGEN – zašto se farmi višestruko isplati <img
 <li><b>Mogućnost prodaje genetike.</b> Članovi programa mogu najbolje potomstvo da ponude Select Sires-u. Elitna junica ili bikovsko tele sa takve farme vredi mnogo više od proseka.</li></ol>
 <p class="zn">Izvor: Select Sires, program NxGEN (selectsires.com/nxgen); proseci izračunati iz kataloga Select Sires, decembar 2026.</p>`;
 /* ---------- PRILOG: simulacija sa tri bika ---------- */
-const sviP=[...D.optA,...D.optB,...D.optC],bX=sviP.filter(b=>b.nx).sort((a,b)=>b.v["NM$"]-a.v["NM$"])[0];
+const sviP=[...D.optA,...D.optB,...D.optC,...(D.optD||[])],bX=sviP.filter(b=>b.nx).sort((a,b)=>b.v["NM$"]-a.v["NM$"])[0];
 const bY=D.optA.filter(b=>!b.nx).sort((a,b)=>b.v["NM$"]-a.v["NM$"])[0],bZ=[...D.optC,...D.optB].filter(b=>!b.nx&&b!==bY).sort((a,b)=>b.cfp-a.cfp)[0];
 const P3=[bX,bY,bZ].filter(Boolean),PK=["NM$","TPI","Mleko","Mast","Protein","PL","DPR","SCS","UDC"];
 const zbog=b=>{const L=PK.filter(k=>!["NM$","TPI"].includes(k)).map(k=>({k,z:TT[k].smer*(b.v[k]-H[k].m)/(D.bsd[k]||1)})).sort((a,c)=>c.z-a.z).slice(0,2);return L.map(x=>TT[x.k].ime).join(" i ")};
@@ -154,7 +154,7 @@ ${G.map(g=>`<h3>Godište ${g.god}.</h3>${godKom(g)}${godTab(g)}`).join("")}
 <p class="zn">Ocena se daje prema razlici od američkog proseka istog godišta, merenoj rasponom vrednosti bikova u katalogu – tako se porede i osobine sa različitim jedinicama.</p>
 <h2 class="nova">Inbriding</h2>${inb}
 <h2>Predlog bikova</h2>
-<p>Bikovi su izabrani iz kataloga Select Sires (decembar 2026, ${D.nBik} bikova, seksirano seme). Za svaku opciju su po tri bika različitih očinskih linija. Svaki bik je proveren prema očevima krava na farmi: nijedan predloženi bik nije u bliskom srodstvu sa grlima na farmi, pa nijedno parenje ne prelazi 6,25%.${nNx?` Bikovi sa oznakom <img class="nx" src="${NX}" alt="NxGEN"> pripadaju ekskluzivnom programu NxGEN.`:""}</p>
+<p>${D.cenOk?`Bikovi su izabrani samo iz ponude World Wide Sires koja je dostupna za Srbiju – bikovi sa najmanje 100 EU doza (${D.nDostS} bikova sa seksiranim i ${D.nDostK} sa konvencionalnim semenom). Vrednosti bikova su iz kataloga Select Sires (decembar 2026).`:`Bikovi su izabrani iz kataloga Select Sires (decembar 2026, ${D.nBik} bikova, seksirano seme).`} Za svaku opciju su po tri bika različitih očinskih linija. Svaki bik je proveren prema očevima krava na farmi: nijedan predloženi bik nije u bliskom srodstvu sa grlima na farmi, pa nijedno parenje ne prelazi 6,25%.${nNx?` Bikovi sa oznakom <img class="nx" src="${NX}" alt="NxGEN"> pripadaju ekskluzivnom programu NxGEN.`:""}</p>
 ${opcije.map(opcHtml).join("")}<div class="kut"><b>NxGEN</b> <img class="nx" src="${NX}" alt="NxGEN"> – u katalogu ${NXS.n} od ${NXS.uk} bikova, sa prosečnim NM$ ${n0(NXS.nm)} $ (ostali ${n0(NXS.nmOst)} $). Zato u svakoj opciji ima bar jedan NxGEN bik, namenjen grlima iz 1. VO grupe. Više o programu i primer sa tri bika su u izveštaju <b>Očekivano potomstvo</b>.</div>
 ${D.srod.length?`<p class="zn">Bikovi iz kataloga koji su u srodstvu sa delom krava na ovoj farmi – za te krave ih ne koristiti: ${D.srod.map(b=>`${esc(b.ime)} (${b.zab?b.zab+" krava 12,5% ili više":b.gr+" krava 6,25%"})`).join(", ")}.</p>`:""}
 <div class="kut"><b>Šta dalje.</b> Uz ovaj izveštaj ide drugi – <b>Očekivano potomstvo</b> – sa tačnim proračunom šta svaki od predloženih bikova donosi u sledećoj generaciji na ovoj farmi. Na osnovu oba izveštaja pravimo plan osemenjavanja za svako grlo pojedinačno, pratimo rezultate kroz GreenHerd i svake godine pokazujemo koliko je farma napredovala.</div>
@@ -170,7 +170,7 @@ const triOpc=([o,naz,opis,L])=>{const cel=[];cel.push(`<div class="h l">Osobina 
  const pop=L.map(b=>{const P=sl.map(s=>s.k).filter(k=>b.v[k]!=null&&TT[k].smer*(b.v[k]-H[k].m)>0);return P.length?P.map(k=>TT[k].ime).join(", "):"–"});
  cel.push(`<div class="l">Popravlja slabosti stada</div>`,...pop.map(p=>`<div class="ex" style="color:#1b1b1b">${p}</div>`));
  return`<div class="opc"><h3>Opcija ${o} – ${naz}</h3><div class="tri">${cel.join("")}</div></div>`};
-const sviB=[...D.optA,...D.optB,...D.optC],bNM=sviB.slice().sort((a,b)=>b.v["NM$"]-a.v["NM$"])[0],bG=sviB.slice().sort((a,b)=>a.gfi-b.gfi)[0];
+const sviB=[...D.optA,...D.optB,...D.optC,...(D.optD||[])],bNM=sviB.slice().sort((a,b)=>b.v["NM$"]-a.v["NM$"])[0],bG=sviB.slice().sort((a,b)=>a.gfi-b.gfi)[0];
 const I2=`<!doctype html><html lang="sr"><head><meta charset="utf-8"><title>Očekivano potomstvo – ${esc(st)}</title>${CSS("Očekivano potomstvo – predlog bikova")}</head><body>
 ${zag("Očekivano potomstvo",`Predlog bikova za ${esc(st)} · ${dmy}`)}
 <div class="kut"><b>Kako je računato.</b> Kćerka dobija polovinu gena od oca i polovinu od majke. Zato je očekivana vrednost kćeri jednaka <b>polovini zbira</b> vrednosti bika i proseka majki. Za majke je uzet prosek ${D.nAkt} genomski testiranih grla koja su sada na farmi. Pored svake vrednosti je promena prema sadašnjem proseku stada (▲ bolje, ▼ slabije; kod SCS manja vrednost je bolja).</div>

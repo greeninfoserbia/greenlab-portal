@@ -59,6 +59,8 @@ const godT=GOD.map(god=>{const L=R.filter(r=>r.god===god);return{god,n:L.length,
 /* aktivno stado: proseci i SD, poređenje sa CDCB istog godišta (prosek razlika po grlu) */
 const herd=Object.fromEntries(T.map(t=>{const x=A.map(r=>tv(r.v,t));const dc=A.map(r=>{const a=tv(r.v,t),c=cdGod(r.god,t);return a==null||c==null?null:a-c});const ds=A.map(r=>{const a=tv(r.v,t),s=srbKv(r.kv,t)??srbGod(r.god,t);return a==null||s==null?null:a-s});return[t[2],{m:avg(x),sd:sd(x),dC:avg(dc),dS:avg(ds),n:x.filter(v=>v!=null).length}]}));
 /* katalog bikova */
+/* cenovnik WWS: zbCen(naab) -> {kat,cK,euK,cS,euS} ili null; undefined = cenovnik nije učitan (tada se gleda ceo katalog) */
+const zbCen=n=>cnRed(n);
 const SSX=ssAkt(),B=(SSX.R||[]).filter(o=>ssKuca(o.NAAB)==="Select Sires"&&String(o.Name||"").trim()).map(o=>({naab:o.NAAB,ime:o.Name,reg:o["Registration Name"],lin:o["Lineups/Designations"]||"",nx:/NXGEN/.test(o["Lineups/Designations"]||""),stack:(o["Sire Stack"]||"").split(/\s+x\s+/i).map(s=>s.trim()).filter(Boolean),efi:num(o.EFI),gfi:num(o.GFI),rel:num(o.Rel),beta:o["Beta-Casein"],kapa:o["Kappa-Casein"],sexed:/GENDER_SELECTED/.test(o["Lineups/Designations"]||""),
  v:Object.fromEntries(T.map(t=>{const x=num(o[t[1]]);return[t[2],x==null?null:(t[6]?x*LBS:x)]})),cfp:num(o.CFP)!=null?num(o.CFP)*LBS:null}));
 /* srodstvo bik – krava: otac bika / MGS bika prema ocu krave */
@@ -72,7 +74,11 @@ const SAMO=["Mleko","Mast","Protein","PL","LIV","DPR","CCR","HCR","SCS","Mastiti
 const slab=SAMO.map(k=>{const t=T.find(x=>x[2]===k),h=herd[k];if(h.dC==null)return null;return{k,ime:t[3],z:t[4]*h.dC/(bsd[k]||1),dC:h.dC,dS:h.dS}}).filter(Boolean).sort((a,b)=>a.z-b.z);
 const slabK=slab.slice(0,4).map(x=>x.k);
 /* izbor bikova */
-const ok=b=>b.sexed&&b.v["NM$"]!=null&&b.zabPct<10&&b.gfi!=null;
+/* dostupnost po cenovniku: najmanje 100 EU doza */
+const ZB_MIN_DOZA=100;
+B.forEach(b=>{const c=zbCen(b.naab);b.cen=c||null;b.imaCen=c!==undefined;b.dostS=c===undefined?true:!!(c&&c.euS>=ZB_MIN_DOZA);b.dostK=c===undefined?true:!!(c&&c.euK>=ZB_MIN_DOZA);if(c&&c.kat==="NXGEN")b.nx=true;b.kat=c?c.kat:""});
+const CEN_OK=B.some(b=>b.imaCen);
+const ok=b=>b.sexed&&b.dostS&&b.v["NM$"]!=null&&b.zabPct<10&&b.gfi!=null;
 const P=B.filter(ok);
 const izaberi=(ocena,uslov)=>{const L=P.filter(uslov||(()=>true)).map(b=>({b,o:ocena(b)})).filter(x=>x.o!=null).sort((x,y)=>y.o-x.o);const out=[],linije=new Set();
  for(const {b} of L){if(out.length>=3)break;const lin=nz(b.stack[0]);if(linije.has(lin))continue;out.push(b);linije.add(lin)}
@@ -83,6 +89,9 @@ const optA=izaberi(b=>b.v["NM$"]);
 const zImp=b=>slabK.reduce((s,k)=>{const t=T.find(x=>x[2]===k),v=b.v[k];return v==null?s:s+t[4]*(v-herd[k].m)/(bsd[k]||1)},0);
 const optB=izaberi(zImp,b=>b.v["NM$"]>=medNM&&!optA.includes(b));
 const optC=izaberi(b=>b.cfp,b=>b.v.PL>=1.5&&b.v.SCS<=2.9&&!optA.includes(b)&&!optB.includes(b));
+/* 2. VO grupa: konvencionalno seme sa EU dozama, cena do sredine ponude, najviši NM$, različite linije, bez NxGEN */
+const kCene=B.filter(b=>b.dostK&&b.cen&&b.cen.cK>0).map(b=>b.cen.cK).sort((a,b)=>a-b),kMed=kCene.length?kCene[Math.floor(kCene.length/2)]:null;
+const optD=(()=>{if(!CEN_OK||kMed==null)return[];const L=B.filter(b=>b.dostK&&!b.nx&&b.v["NM$"]!=null&&b.gfi!=null&&b.zabPct<10&&b.cen&&b.cen.cK>0&&b.cen.cK<=kMed&&![...optA,...optB,...optC].includes(b)).sort((x,y)=>y.v["NM$"]-x.v["NM$"]);const o=[],ln=new Set();for(const b of L){if(o.length>=3)break;const l=nz(b.stack[0]);if(ln.has(l))continue;o.push(b);ln.add(l)}return o})();
 /* vodeća i najslabija grla (aktivna) po NM$; jake/slabe strane prema proseku stada (±0,75 SD) */
 const strane=r=>{const J=[],S=[];SAMO.forEach(k=>{const t=T.find(x=>x[2]===k),v=tv(r.v,t),h=herd[k];if(v==null||h.sd==null)return;const z=t[4]*(v-h.m)/h.sd;if(z>=0.75)J.push([k,t[3],z]);else if(z<=-0.75)S.push([k,t[3],z])});return{J:J.sort((a,b)=>b[2]-a[2]).slice(0,4),S:S.sort((a,b)=>a[2]-b[2]).slice(0,3)}};
 const nmK=T[0];const As=A.filter(r=>tv(r.v,nmK)!=null).sort((a,b)=>tv(b.v,nmK)-tv(a.v,nmK));
@@ -91,7 +100,7 @@ const vod=As.slice(0,15).map(r=>({...r,nm:tv(r.v,nmK),tpi:tv(r.v,T[1]),...strane
 const dno=As.slice(-q);
 /* očevi sa bar 3 testirane kćeri */
 const oc=Object.entries(R.reduce((m,r)=>{if(r.otac)(m[r.otac]=m[r.otac]||[]).push(r);return m},{})).filter(([,L])=>L.length>=3).map(([o,L])=>({o,n:L.length,t:Object.fromEntries(T.map(t=>[t[2],sred(L,t)])),kv:[...new Set(L.map(r=>r.kv))].sort()})).sort((a,b)=>b.t["NM$"]-a.t["NM$"]);
-[...optA,...optB,...optC].forEach(b=>{b.konf=A.map(r=>({mk:r.mk,otac:r.otac,f:rizik(b,r)})).filter(x=>x.f>=3.125)});
+[...optA,...optB,...optC,...optD].forEach(b=>{b.konf=A.map(r=>({mk:r.mk,otac:r.otac,f:rizik(b,r)})).filter(x=>x.f>=3.125)});
 const cdYr=Object.keys(CD.god).map(y=>[y,cdGod(y,T[0])]).filter(x=>x[1]!=null);
 const srod=B.filter(b=>b.zab>0||b.gr>0).map(b=>({ime:b.ime,nx:b.nx,stack:b.stack,zab:b.zab,gr:b.gr}));
 /* VO grupe po programu (gxRang), samo aktivna grla */
@@ -107,7 +116,7 @@ const maj1={n:majL.length,test:majL.filter(m=>RT.has(m.id)).length,gr:[1,2,3].ma
 /* NxGEN u katalogu */
 const nxL=B.filter(b=>b.nx&&b.v["NM$"]!=null),neL=B.filter(b=>!b.nx&&b.v["NM$"]!=null),top20=B.filter(b=>b.v["NM$"]!=null).sort((a,b)=>b.v["NM$"]-a.v["NM$"]).slice(0,20);
 const nxS={n:nxL.length,uk:B.length,nm:avg(nxL.map(b=>b.v["NM$"])),nmOst:avg(neL.map(b=>b.v["NM$"])),top20:top20.filter(b=>b.nx).length,t:Object.fromEntries(KLJ.map(k=>[k,[avg(nxL.map(b=>b.v[k])),avg(neL.map(b=>b.v[k]))]])),pro:nxL.filter(b=>/PRO/.test(b.lin)).length};
-const out={vo,maj1,nxS,srod,cdYr,SID,naziv:(STADA.find(s=>s.id===SID)||{}).naziv,proof:zbProofNaz(GXN),katNaz:zbMesNaz(SSX.mesec||""),cdNaz:CDK,n:R.length,nAkt:A.length,T:T.map(t=>({k:t[2],ime:t[3],smer:t[4],jed:t[5]})),kvT,godT,herd,slab,slabK,optA,optB,optC,vod,dnoN:dno.length,dnoNM:avg(dno.map(r=>tv(r.v,nmK))),topNM:avg(As.slice(0,q).map(r=>tv(r.v,nmK))),oc,inbA:avg(A.map(r=>r.inb)),inbMax:Math.max(...A.map(r=>r.inb).filter(v=>v!=null)),inbOver:A.filter(r=>r.inb!=null&&r.inb>avg(A.map(x=>x.inb))+2).length,bsd,medNM,nBik:B.length,nPool:P.length};
+const out={vo,maj1,nxS,srod,cdYr,SID,naziv:(STADA.find(s=>s.id===SID)||{}).naziv,proof:zbProofNaz(GXN),katNaz:zbMesNaz(SSX.mesec||""),cdNaz:CDK,n:R.length,nAkt:A.length,T:T.map(t=>({k:t[2],ime:t[3],smer:t[4],jed:t[5]})),kvT,godT,herd,slab,slabK,optA,optB,optC,optD,cenOk:CEN_OK,nDostS:B.filter(b=>b.sexed&&b.dostS).length,nDostK:B.filter(b=>b.dostK).length,vod,dnoN:dno.length,dnoNM:avg(dno.map(r=>tv(r.v,nmK))),topNM:avg(As.slice(0,q).map(r=>tv(r.v,nmK))),oc,inbA:avg(A.map(r=>r.inb)),inbMax:Math.max(...A.map(r=>r.inb).filter(v=>v!=null)),inbOver:A.filter(r=>r.inb!=null&&r.inb>avg(A.map(x=>x.inb))+2).length,bsd,medNM,nBik:B.length,nPool:P.length};
 return out}
 function zbHtml(D,IMG){const {LG,GH,NX,GH32,LGF,GHF}=IMG;
 const danas=new Date(),dmy=`${danas.getDate()}.${danas.getMonth()+1}.${danas.getFullYear()}.`;
@@ -188,11 +197,11 @@ ${[[3.125,"rođaci u drugom kolenu",""],[6.25,"rođaci u prvom kolenu – <b>gor
 <p class="zn">* Svaki 1% inbridinga smanjuje životni neto prihod krave za 22–24 $ (manje mleka, kraći proizvodni vek, slabija plodnost). Izvor: Smith, Cassell i Pearson (1998), Journal of Dairy Science 81:2729; VanRaden i Smith, Virginia Tech. Iznosi su u dolarima iz vremena istraživanja – danas je gubitak veći.</p>`;
 const opcije=[["A","Najveća zarada","Bikovi sa najvišim NM$ u katalogu. Kćeri donose najviše novca tokom života – kroz mleko, komponente, zdravlje i vek. Ovo je izbor za brz genetski napredak cele farme.",D.optA],
  ["B","Popravka slabosti farme",`Bikovi koji najviše popravljaju ono gde farma zaostaje: <b>${sl.map(s=>TT[s.k].ime).join(", ")}</b>, a pri tome ne gube na zaradi (NM$ iznad ${n0(D.medNM)} $).`,D.optB],
- ["C","Mleko, mast i protein",`Bikovi sa najviše kilograma masti i proteina (CFP), uz dobar proizvodni vek (PL ≥ 1,5) i niske somatske ćelije. Za farmu koja mleko prodaje po komponentama.`,D.optC]];
+ ["C","Mleko, mast i protein",`Bikovi sa najviše kilograma masti i proteina (CFP), uz dobar proizvodni vek (PL ≥ 1,5) i niske somatske ćelije. Za farmu koja mleko prodaje po komponentama.`,D.optC],...(D.optD&&D.optD.length?[["D","Za 2. VO grupu – povoljnija cena","Bikovi visoke vrednosti iz donje polovine cena ponude, konvencionalno seme. Namenjeni radnoj grupi krava: kćeri ostaju na farmi, a seme je jeftinije.",D.optD]]:[])];
 const bikRed=b=>`<tr><td>${bikIme(b)}<br><span class="zn">${esc(b.naab)} · ${esc(b.stack.slice(0,2).join(" × "))}</span></td><td><b>${n0(b.v["NM$"])}</b></td><td>${n0(b.v.TPI)}</td><td>${fm(b.v.Mleko,"Mleko")}</td><td>${fm(b.cfp,"Mast")}</td><td>${fm(b.v.PL,"PL")}</td><td>${fm(b.v.DPR,"DPR")}</td><td>${fm(b.v.SCS,"SCS")}</td><td>${fm(b.v.UDC,"UDC")}</td><td>${fm(b.gfi,"PL")}%</td><td>${esc(b.beta||"–")}</td></tr>`;
 const opcHtml=([o,naz,opis,L])=>`<div class="opc"><h3>Opcija ${o} – ${naz}</h3><p style="margin:1mm 0">${opis}</p><table><thead><tr><th>Bik</th><th>NM$</th><th>TPI</th><th>Mleko<br><small>kg</small></th><th>Mast+prot.<br><small>kg</small></th><th>PL</th><th>DPR</th><th>SCS</th><th>UDC</th><th>GFI</th><th>Beta-kazein</th></tr></thead><tbody>${L.map(bikRed).join("")}</tbody></table></div>`;
-const nNx=[...D.optA,...D.optB,...D.optC].filter(b=>b.nx).length;
-const konf6=b=>b.konf.filter(x=>x.f>=6.25).length,svi3=[...D.optA,...D.optB,...D.optC],sviCisti=svi3.every(b=>!konf6(b)),nKonf=svi3.filter(b=>konf6(b));
+const nNx=[...D.optA,...D.optB,...D.optC,...(D.optD||[])].filter(b=>b.nx).length;
+const konf6=b=>b.konf.filter(x=>x.f>=6.25).length,svi3=[...D.optA,...D.optB,...D.optC,...(D.optD||[])],sviCisti=svi3.every(b=>!konf6(b)),nKonf=svi3.filter(b=>konf6(b));
 const srodTxt=sviCisti?"${srodTxt}":`kod ${nKonf.map(b=>esc(b.ime)+" ("+konf6(b)+" krava)").join(", ")} ima krava sa kojima bi parenje dalo 6,25% ili više – te krave se pare drugim bikom`;
 const PROOF=`Svi brojevi važe za genomski proof CDCB ${D.proof} i katalog Select Sires ${D.katNaz}. Svaki novi proof (april, avgust, decembar) menja vrednosti grla i bikova, pa se izveštaj i svako uparivanje računaju iznova.`;
 /* ---------- STRATEGIJA: tri VO grupe ---------- */
@@ -216,7 +225,7 @@ const nxSek=`<h2 class="nova">NxGEN – zašto se farmi višestruko isplati <img
 <li><b>Mogućnost prodaje genetike.</b> Članovi programa mogu najbolje potomstvo da ponude Select Sires-u. Elitna junica ili bikovsko tele sa takve farme vredi mnogo više od proseka.</li></ol>
 <p class="zn">Izvor: Select Sires, program NxGEN (selectsires.com/nxgen); proseci izračunati iz kataloga Select Sires, ${D.katNaz}.</p>`;
 /* ---------- PRILOG: simulacija sa tri bika ---------- */
-const sviP=[...D.optA,...D.optB,...D.optC],bX=sviP.filter(b=>b.nx).sort((a,b)=>b.v["NM$"]-a.v["NM$"])[0];
+const sviP=[...D.optA,...D.optB,...D.optC,...(D.optD||[])],bX=sviP.filter(b=>b.nx).sort((a,b)=>b.v["NM$"]-a.v["NM$"])[0];
 const bY=D.optA.filter(b=>!b.nx).sort((a,b)=>b.v["NM$"]-a.v["NM$"])[0],bZ=[...D.optC,...D.optB].filter(b=>!b.nx&&b!==bY).sort((a,b)=>b.cfp-a.cfp)[0];
 const P3=[bX,bY,bZ].filter(Boolean),PK=["NM$","TPI","Mleko","Mast","Protein","PL","DPR","SCS","UDC"];
 const zbog=b=>{const L=PK.filter(k=>!["NM$","TPI"].includes(k)).map(k=>({k,z:TT[k].smer*(b.v[k]-H[k].m)/(D.bsd[k]||1)})).sort((a,c)=>c.z-a.z).slice(0,2);return L.map(x=>TT[x.k].ime).join(" i ")};
@@ -259,7 +268,7 @@ ${G.map(g=>`<h3>Godište ${g.god}.</h3>${godKom(g)}${godTab(g)}`).join("")}
 <p class="zn">Ocena se daje prema razlici od američkog proseka istog godišta, merenoj rasponom vrednosti bikova u katalogu – tako se porede i osobine sa različitim jedinicama.</p>
 <h2 class="nova">Inbriding</h2>${inb}
 <h2>Predlog bikova</h2>
-<p>Bikovi su izabrani iz kataloga Select Sires (${D.katNaz}, ${D.nBik} bikova, seksirano seme). Za svaku opciju su po tri bika različitih očinskih linija. Svaki bik je proveren prema očevima krava na farmi: nijedan predloženi bik nije u bliskom srodstvu sa grlima na farmi, pa nijedno parenje ne prelazi 6,25%.${nNx?` Bikovi sa oznakom <img class="nx" src="${NX}" alt="NxGEN"> pripadaju ekskluzivnom programu NxGEN.`:""}</p>
+<p>${D.cenOk?`Bikovi su izabrani samo iz ponude World Wide Sires koja je dostupna za Srbiju – bikovi sa najmanje 100 EU doza (${D.nDostS} bikova sa seksiranim i ${D.nDostK} sa konvencionalnim semenom). Vrednosti bikova su iz kataloga Select Sires (${D.katNaz}).`:`Bikovi su izabrani iz kataloga Select Sires (${D.katNaz}, ${D.nBik} bikova, seksirano seme).`} Za svaku opciju su po tri bika različitih očinskih linija. Svaki bik je proveren prema očevima krava na farmi: nijedan predloženi bik nije u bliskom srodstvu sa grlima na farmi, pa nijedno parenje ne prelazi 6,25%.${nNx?` Bikovi sa oznakom <img class="nx" src="${NX}" alt="NxGEN"> pripadaju ekskluzivnom programu NxGEN.`:""}</p>
 ${opcije.map(opcHtml).join("")}<div class="kut"><b>NxGEN</b> <img class="nx" src="${NX}" alt="NxGEN"> – u katalogu ${NXS.n} od ${NXS.uk} bikova, sa prosečnim NM$ ${n0(NXS.nm)} $ (ostali ${n0(NXS.nmOst)} $). Zato u svakoj opciji ima bar jedan NxGEN bik, namenjen grlima iz 1. VO grupe. Više o programu i primer sa tri bika su u izveštaju <b>Očekivano potomstvo</b>.</div>
 ${D.srod.length?`<p class="zn">Bikovi iz kataloga koji su u srodstvu sa delom krava na ovoj farmi – za te krave ih ne koristiti: ${D.srod.map(b=>`${esc(b.ime)} (${b.zab?b.zab+" krava 12,5% ili više":b.gr+" krava 6,25%"})`).join(", ")}.</p>`:""}
 <div class="kut"><b>Šta dalje.</b> Uz ovaj izveštaj ide drugi – <b>Očekivano potomstvo</b> – sa tačnim proračunom šta svaki od predloženih bikova donosi u sledećoj generaciji na ovoj farmi. Na osnovu oba izveštaja pravimo plan osemenjavanja za svako grlo pojedinačno, pratimo rezultate kroz GreenHerd i svake godine pokazujemo koliko je farma napredovala.</div>
@@ -275,7 +284,7 @@ const triOpc=([o,naz,opis,L])=>{const cel=[];cel.push(`<div class="h l">Osobina 
  const pop=L.map(b=>{const P=sl.map(s=>s.k).filter(k=>b.v[k]!=null&&TT[k].smer*(b.v[k]-H[k].m)>0);return P.length?P.map(k=>TT[k].ime).join(", "):"–"});
  cel.push(`<div class="l">Popravlja slabosti stada</div>`,...pop.map(p=>`<div class="ex" style="color:#1b1b1b">${p}</div>`));
  return`<div class="opc"><h3>Opcija ${o} – ${naz}</h3><div class="tri">${cel.join("")}</div></div>`};
-const sviB=[...D.optA,...D.optB,...D.optC],bNM=sviB.slice().sort((a,b)=>b.v["NM$"]-a.v["NM$"])[0],bG=sviB.slice().sort((a,b)=>a.gfi-b.gfi)[0];
+const sviB=[...D.optA,...D.optB,...D.optC,...(D.optD||[])],bNM=sviB.slice().sort((a,b)=>b.v["NM$"]-a.v["NM$"])[0],bG=sviB.slice().sort((a,b)=>a.gfi-b.gfi)[0];
 const I2=`<!doctype html><html lang="sr"><head><meta charset="utf-8"><title>Očekivano potomstvo – ${esc(st)}</title>${CSS("Očekivano potomstvo – predlog bikova")}</head><body>
 ${zag("Očekivano potomstvo",`Predlog bikova za ${esc(st)} · ${dmy}`)}
 <div class="kut"><b>Kako je računato.</b> Kćerka dobija polovinu gena od oca i polovinu od majke. Zato je očekivana vrednost kćeri jednaka <b>polovini zbira</b> vrednosti bika i proseka majki. Za majke je uzet prosek ${D.nAkt} genomski testiranih grla koja su sada na farmi. Pored svake vrednosti je promena prema sadašnjem proseku stada (▲ bolje, ▼ slabije; kod SCS manja vrednost je bolja).</div>
@@ -305,7 +314,7 @@ function zbDugme(html){const dug='<div class="zbdug" style="position:fixed;top:1
 /* otvaranje: koji = 1 zbirni, 2 očekivano potomstvo */
 async function zbOtvori(koji){const w=window.open("","_blank");if(!w){alert("Pregledač je blokirao novi prozor. Dozvolite iskačuće prozore za ovu stranu.");return}
  w.document.write("<p style='font:14px Segoe UI,Arial;padding:20px'>Pravim izveštaj…</p>");
- try{const S=ssAkt();for(let i=0;i<60&&S.ceka&&!(SSP&&SSP.R&&SSP.R.length);i++)await new Promise(r=>setTimeout(r,250));
+ try{const S=ssAkt();cnAkt();for(let i=0;i<40&&CEN===null;i++)await new Promise(r=>setTimeout(r,250));for(let i=0;i<60&&S.ceka&&!(SSP&&SSP.R&&SSP.R.length);i++)await new Promise(r=>setTimeout(r,250));
   if(!SSP||!SSP.R||!SSP.R.length){w.document.body.innerHTML="<p style='font:14px Segoe UI,Arial;padding:20px'>Katalog bikova Select Sires nije učitan. Uvezite ga u kartici Bikovi (Select Sires) pa pokušajte ponovo.</p>";return}
   if(!gxNajnoviji().filter(x=>x.grloId).length){w.document.body.innerHTML="<p style='font:14px Segoe UI,Arial;padding:20px'>Za ovo stado nema genomskih rezultata.</p>";return}
   const D=zbRacun(),I=await zbSlike(),H=zbHtml(D,I);let html=koji===2?H.I2:H.I1;
