@@ -2,7 +2,7 @@
    Izvor: javna pretraga selectsires.com/bull-search → Export Excel (All Sires, sve kolone). Cela procena je JEDAN dokument
    ghBikProcene/{GGGG-MM} (podaci = JSON tekst), da se ne čita po jedan zapis za svakog bika. Najnoviji mesec je aktuelan.
    PDF list bika (World Wide Sires) → zapis u ghBikovi: pedigre u prazna polja + pv={mesec,v}. Nema podatka = prazno polje. */
-let SSP,SSK=false,SSQ="",SSS={k:"HHP$",d:-1},SSU=null;
+let SSP,SSK="wws",/* kartica Bikovi se otvara na WWS ponudi (Vladimir 25.12.2026) */SSQ="",SSS={k:"HHP$",d:-1},SSU=null;
 const SS_KOL=["HHP$","DWP$","TPI","NM$","CM$","PTAM","PTAF","PTAP","PL","DPR","CCR","LIV","SCS","MAST","UDC","FLC","SCE","MS"];
 const SS_NAZ={PTAM:"Mleko",PTAF:"Mast",PTAP:"Protein","PTAF%":"Mast %","PTAP%":"Protein %",CFP:"Mast + protein",MAST:"Mastitis"};
 const SS_GR=[["Indeksi",["HHP$","DWP$","TPI","NM$","CM$","FM$","GM$","GP$","WT$","CW$"]],["Proizvodnja",["PTAM","PTAF","PTAF%","PTAP","PTAP%","CFP","Rel"]],["Plodnost",["FI","DPR","CCR","HCR","EFC","FSC","SCR"]],
