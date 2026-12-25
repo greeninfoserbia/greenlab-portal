@@ -21,7 +21,10 @@ async function osvezi(){const b=document.getElementById("glOsv");if(b){b.disable
     try{if(window.caches){const K=await caches.keys();await Promise.all(K.filter(n=>!/cdn/.test(n)).map(n=>caches.delete(n)))}}catch(e){}}
   window.__glIzlaz=true;const u=new URL(location.href);u.searchParams.set("osv",Date.now().toString(36));location.replace(u.href)}
 async function proveri(){if(!MOJA||navigator.onLine===false)return;try{const r=await fetch(VURL+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();
-  const b=document.getElementById("glOsv");if(b&&j&&j.v&&String(j.v)!==MOJA&&!b.classList.contains("nova")){b.classList.add("nova");b.textContent="🔄 Nova verzija – osveži";b.title="Objavljena je nova verzija ("+(j.vreme||"")+"). Kliknite da je učitate."}}catch(e){}}
+  const b=document.getElementById("glOsv");if(!b||!j||!j.v||String(j.v)===MOJA||b.classList.contains("nova"))return;
+  /* 25.12.2026: objava ne menja svaku stranu – crveno samo ako je baš ova strana na sajtu novija od učitane */
+  try{const p=await fetch(location.pathname+"?t="+Date.now(),{cache:"no-store"});if(p.ok){const m=(await p.text()).match(/<meta name="gl-verzija" content="([^"]*)"/);if(m&&m[1]===MOJA)return}}catch(x){}
+  {b.classList.add("nova");b.textContent="🔄 Nova verzija – osveži";b.title="Objavljena je nova verzija ("+(j.vreme||"")+"). Kliknite da je učitate."}}catch(e){}}
 function start(){postavi();setTimeout(proveri,4000);setInterval(proveri,180000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)proveri()})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 /* zaglavlje se ponekad iscrta ponovo – vrati dugme ako nestane */
