@@ -12,7 +12,7 @@ const SS_GR=[["Indeksi",["HHP$","DWP$","TPI","NM$","CM$","FM$","GM$","GP$","WT$"
 const ssK=h=>String(h).replace(/[®™]/g,"").trim().replace(/^Z Disp\. Abomasum$/,"Z DA");
 const ssNaab=c=>{const m=naabN(c).match(/^(\d{3})([A-Z]{2})(\d{5})$/);return m?{c:+m[1],k:m[1]+m[2]+m[3],o:m[2]+m[3]}:null};
 /* kuća bika po NAAB prefiksu (grupe iz šifarnika kuća; 744 Showbox je u spisku Select Sires) */
-const SS_KUCE=["Select Sires","Alta / CRI (URUS)","ABS","AI Total"];let SSH=SS_KUCE[0],SSO="";
+const SS_KUCE=["Select Sires","Alta / CRI (URUS)","Jetstream","ABS","AI Total"];let SSH=SS_KUCE[0],SSO="";
 const ssKuca=n=>{const q=ssNaab(n);if(!q)return"";const p=q.k.slice(0,3);return p==="744"?SS_KUCE[0]:(kuca(p)||{}).gr||""};
 /* oznake Select Sires: sličice u kartici bika, gore desno */
 const SS_OZN=[["ROBOTPRO","RobotPRO","robotpro"],["MASTITIS_RESISTANCE_PRO","Mastitis ResistantPRO","mastitispro"],["FEEDPRO","FeedPRO","feedpro"]];

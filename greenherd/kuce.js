@@ -656,7 +656,7 @@ const KU0={"001":["Genex Cooperative","USA",0,1],
 const KU_WWS="https://ct.wwsires.com/bull/{K}";
 /* Vlasništvo (Vladimir, 20.12.2026): Select Sires preuzeo Accelerated Genetics (014) i GenerVations (250); Alta, CRI/Genex i Jetstream su u istoj grupi (URUS).
    Jetstream je po spisku NAAB 534, 634, 664 i 734; 724 je Validity Genetic Testing. */
-const KU_GR=[[/select sires|accelerated genetics|genervations|world wide sires/i,"Select Sires"],[/^alta( genetics|\/)|genex|jetstream|^urus/i,"Alta / CRI (URUS)"],[/^abs global/i,"ABS"],[/^a\.i\. total/i,"AI Total"]],KU_RAN={"014":"Accelerated Genetics","250":"GenerVations"};
+const KU_GR=[[/select sires|accelerated genetics|genervations|world wide sires/i,"Select Sires"],[/jetstream/i,"Jetstream"],[/^alta( genetics|\/)|genex|^urus/i,"Alta / CRI (URUS)"],[/^abs global/i,"ABS"],[/^a\.i\. total/i,"AI Total"]],KU_RAN={"014":"Accelerated Genetics","250":"GenerVations"};
 /* Seksirano seme ima poseban prefiks (Vladimir, 20.12.2026): 507HO13250 je isti bik kao 007HO13250. Jetstream: 734 = seksirano (po Vladimiru; spisak NAAB ga ne označava). */
 const KU_SEKS=new Set(["734"]);
 const KU_FAM=n=>{n=String(n||"");const g=KU_GR.find(r=>r[0].test(n));return g?g[1]:/inguran|sexing tech|stgenetics|^tag|^st-/i.test(n)?"ST":norm(n.split(/[\s,]/)[0])};
