@@ -8,7 +8,7 @@ function mkGen(g){if(!g)return null;const r=(GXR||[]).filter(x=>x.grloId===g.id)
 const mkV=(r,h)=>{const v=r?gxBr((r.v||{})[h]):null;return v==null?"–":gxFm(v)};
 /* status grla jednim redom: kategorija, reprodukcija, pred teljenje, laktacija */
 function mkStatus(g){const s=stanje(g),dan=danas(),T=[];if(s.iskl)return`<b style="color:#b3001b">${esc(s.kat)}</b> od ${esc(dmy(s.iskl.d))}${[s.iskl.nacin,s.iskl.razlog].filter(Boolean).length?" – "+esc([s.iskl.nacin,s.iskl.razlog,s.iskl.razlog2].filter(Boolean).join(", ")):""}`;
- T.push(`<b>${esc(s.kat)}</b>`);if(s.lakt>0)T.push(`${s.lakt}. laktacija${s.dim!=null&&!s.suvo?`, ${s.dim}. dan`:""}`);if(s.suvo)T.push("suvostaj");
+ T.push(`<b>${esc(katP(s))}</b>`);if(s.lakt>0)T.push(`${s.lakt}. laktacija${s.dim!=null&&!s.suvo?`, ${s.dim}. dan`:""}`);if(s.suvo)T.push("suvostaj");
  const pred=s.st&&s.ocek?razl(s.ocek,dan):null;
  if(s.st)T.push(`<span style="color:#1b7a34;font-weight:700">steona</span>${s.dST!=null?` (${s.dST} dana)`:""}${s.ocek?`, teljenje oko <b>${esc(dmy(s.ocek))}</b>`:""}`);
  if(pred!=null&&pred>=0&&pred<=30)T.push(`<span style="color:#b3001b;font-weight:800">PRED TELJENJE (još ${pred} dana)</span>`);
