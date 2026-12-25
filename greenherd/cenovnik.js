@@ -11,7 +11,7 @@
 /* radna polja tima uz bika (Vladimir 25.12.2026: "pored imena bika još nekoliko praznih polja za unos") – ghCenovnikBeleske/{NAAB}, ostaju i kad stigne novi cenovnik */
 let CNB=new Map(),CNBN=["Količina","Iznos $","Polje 3"];
 /* Vladimir 25.12.2026: polje 1 = količina, polje 2 = izračunato: nabavna cena × količina (konv. / seks.), polje 3 slobodno */
-const cnKol=k=>{const x=+String((CNB.get(k)||{}).p1||"").replace(",",".");return isFinite(x)&&x>0?x:0},cnIznos=c=>{const q=cnKol(c.k);if(!q)return"";return cnBx(c.cK?famF(q*c.cK,0):"–",1)+cnBx(c.cS?famF(q*c.cS,0):"–",1)};
+const cnKol=k=>{const x=+String((CNB.get(k)||{}).p1||"").replace(",",".");return isFinite(x)&&x>0?x:0},cnIznos=c=>{const q=cnKol(c.k);if(!q)return cnBx("&nbsp;")+cnBx("&nbsp;");return cnBx(c.cK?famF(q*c.cK,0):"–")+cnBx(c.cS?famF(q*c.cS,0):"–")};
 /* vrednost u pravougaoniku, gore konv. dole seks. (Vladimir 25.12.2026) */
 const cnBx=(t,b)=>`<span style="display:block;border:1px solid #b9b6ae;border-radius:3px;padding:1px 4px;margin:1px 0;min-width:38px;text-align:right;white-space:nowrap;background:#fff${b?";font-weight:700":""}">${t}</span>`;
 /* kategorija u tri slova (Vladimir 25.12.2026) */
