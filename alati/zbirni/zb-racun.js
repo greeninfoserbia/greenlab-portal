@@ -72,7 +72,7 @@ const slabK=slab.slice(0,4).map(x=>x.k);
 /* izbor bikova */
 /* dostupnost po cenovniku: najmanje 100 EU doza */
 const ZB_MIN_DOZA=100;
-B.forEach(b=>{const c=zbCen(b.naab);b.cen=c||null;b.imaCen=c!==undefined;b.dostS=c===undefined?true:!!(c&&c.euS>=ZB_MIN_DOZA);b.dostK=c===undefined?true:!!(c&&c.euK>=ZB_MIN_DOZA);if(c&&c.kat==="NXGEN")b.nx=true;b.kat=c?c.kat:""});
+B.forEach(b=>{const c=zbCen(b.naab);b.cen=c||null;b.imaCen=c!==undefined;b.dostS=c===undefined?true:!!(c&&c.ok!==false&&c.euS>=(c.min||ZB_MIN_DOZA));b.dostK=c===undefined?true:!!(c&&c.ok!==false&&c.euK>=(c.min||ZB_MIN_DOZA));/* ok = pravila cenovnika i nije ALLOCATED */if(c&&c.kat==="NXGEN")b.nx=true;b.kat=c?c.kat:""});
 const CEN_OK=B.some(b=>b.imaCen);
 const ok=b=>b.sexed&&b.dostS&&b.v["NM$"]!=null&&b.zabPct<10&&b.gfi!=null;
 const P=B.filter(ok);

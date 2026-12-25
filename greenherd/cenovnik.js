@@ -1,27 +1,64 @@
 /* GreenHerd – CENOVNIK WORLD WIDE SIRES (Vladimir, 25.12.2026)
-   "ubacujem cenovnik koji dobijam od Amerikanaca pa da se iz njega popunjavaju padajući meniji"
-   Excel (Holstein … Internal Price List): kategorija bika (NXGEN, ELITE, PROGRAM, STANDARD, DISCOUNT), cena i EU doze za konvencionalno i seksirano seme.
-   Uvoz: kartica Bikovi → isto dugme za uvoz (program sam prepozna cenovnik). Čuva se ceo u ghCenovnik (jedan zapis po uvozu), najnoviji važi.
-   Cene vidi samo naš tim (pravila baze); klijent cenovnik ne učitava, pa mu program radi kao i do sada.
-   Dostupan bik = najmanje CN_MIN EU doza. Vrednosti bikova i dalje su iz kataloga Select Sires, spojeno po NAAB broju. */
-let CEN;const CN_MIN=100;
+   "ubacujem cenovnik koji dobijam od Amerikanaca pa da se iz njega popunjavaju padajući meniji"; "kada izađe novi cenovnik zamenimo sa njim onaj stari";
+   "polja za unos treba da imamo na jednom mestu pa mogu i ja to da ubacim"; "a program neka razvrsta".
+   Excel (Holstein … Internal Price List): kategorija (NXGEN, ELITE, PROGRAM, STANDARD, DISCOUNT), ALLOCATED, linija (pedigre), osobine bika,
+   nabavna cena i EU doze za konvencionalno i seksirano seme. Uvoz: kartica Bikovi → Cenovnik WWS → Uvoz (ili isto dugme kao procene). Važi poslednji uvezeni.
+   Pravila (najmanji/najveći dozvoljeni) su u ghSifarnici/cenovnikPravila – menja ih administrator u pregledu cenovnika.
+   Bik ulazi u predloge ako prolazi sva pravila, nije ALLOCATED i ima najmanje "min" EU doza. NxGEN se koristi samo uz ugovor sa WWS.
+   Cene i cenovnik vidi samo naš tim (pravila baze). Vrednosti za izveštaje i dalje iz kataloga Select Sires (po NAAB broju). */
+let CEN,CNPR,CNV={f:"ok",q:"",kat:"",s:{k:"nm",d:-1}};
+const CN_POLJA=[["ptam","Mleko PTA (lbs)",">=",800],["tpi","TPI",">=",3000],["scs","Somatske ćelije (SCS)","<=",3],["pl","Proizvodni vek (PL)",">=",0],["ccr","Koncepcija krava (CCR)",">=",-1],["hcr","Koncepcija junica (HCR)",">=",-1],["nm","NM$",">=",700],["dpr","Steonost kćeri (DPR)",">=",null],["udc","Vime (UDC)",">=",null],["flc","Noge (FLC)",">=",null]];
+const cnPr=()=>{const P=(CNPR&&CNPR.p)||{};return{min:CNPR&&CNPR.min!=null?+CNPR.min:100,p:Object.fromEntries(CN_POLJA.map(([k,,op,d])=>[k,{op,v:P[k]!==undefined?P[k]:d}]))}};
 const cnK=n=>{const m=String(n||"").toUpperCase().replace(/[^0-9A-Z]/g,"").match(/^0*(\d{1,3})([A-Z]{2})0*(\d+)$/);return m?m[1]+m[2]+m[3]:""};
-function cnPripremi(d){let J={};try{J=JSON.parse(d.podaci||"{}")}catch(e){}const M=new Map(Object.entries(J));return{n:M.size,M,datum:d.datum,fajl:d.fajl,mesec:d.mesec||"",dost:[...M.values()].filter(c=>c.euK>=CN_MIN||c.euS>=CN_MIN).length}}
-async function cnUcitaj(){CEN=null;try{const s=await db.collection("ghCenovnik").orderBy("datum","desc").limit(1).get();CEN=s.empty?{n:0,M:new Map()}:cnPripremi(s.docs[0].data())}catch(e){CEN={n:0,M:new Map(),gr:e.code||String(e)}}try{SMB=null}catch(e){}try{if(TAB==="sim"||TAB==="bik")render()}catch(e){}}
+function cnPripremi(d){let J={};try{J=JSON.parse(d.podaci||"{}")}catch(e){}const M=new Map(Object.entries(J));return{n:M.size,M,datum:d.datum,fajl:d.fajl,mesec:d.mesec||"",ko:d.ko||""}}
+async function cnUcitaj(){CEN=null;try{const [s,p]=await Promise.all([db.collection("ghCenovnik").orderBy("datum","desc").limit(1).get(),db.doc("ghSifarnici/cenovnikPravila").get().catch(()=>null)]);CNPR=p&&p.exists?p.data():null;CEN=s.empty?{n:0,M:new Map()}:cnPripremi(s.docs[0].data())}catch(e){CEN={n:0,M:new Map(),gr:e.code||String(e)}}try{SMB=null}catch(e){}try{if(TAB==="sim"||TAB==="bik")render()}catch(e){}}
 function cnAkt(){if(CEN===undefined){CEN=null;if(typeof db!=="undefined")cnUcitaj();else CEN={n:0,M:new Map()}}return CEN||{n:0,M:new Map(),ceka:true}}
-/* red cenovnika za bika: undefined = cenovnik nije učitan (gleda se ceo katalog), null = bika nema u cenovniku */
-function cnRed(naab){const C=cnAkt();if(!C.n)return undefined;return C.M.get(cnK(naab))||null}
-const cnDost=c=>!!c&&(c.euK>=CN_MIN||c.euS>=CN_MIN);
-function cnOpis(c){if(!c)return"";const d=[];if(c.euS>=CN_MIN)d.push("seks.");if(c.euK>=CN_MIN)d.push("konv.");return[c.kat,d.join("/")].filter(Boolean).join(" · ")}
+/* pravila: koja ne prolazi (prazan niz = prolazi) */
+function cnPada(c){const P=cnPr().p,L=[];CN_POLJA.forEach(([k,naz])=>{const r=P[k];if(r.v==null||r.v==="")return;const x=c[k];if(x==null||isNaN(x)){L.push(naz+": nema podatka");return}if(r.op===">="?x<+r.v:x>+r.v)L.push(naz)});return L}
+const cnOk=c=>!!c&&!c.al&&!cnPada(c).length;
+const cnDost=c=>cnOk(c)&&(c.euK>=cnPr().min||c.euS>=cnPr().min);
+/* red za bika (ok = ulazi u predloge): undefined = cenovnik nije učitan (gleda se ceo katalog), null = bika nema u cenovniku */
+function cnRed(naab){const C=cnAkt();if(!C.n)return undefined;const r=C.M.get(cnK(naab));if(!r)return null;r.ok=cnOk(r);r.min=cnPr().min;return r}
+function cnOpis(c){if(!c)return"";const m=cnPr().min,d=[];if(c.euS>=m)d.push("seks.");if(c.euK>=m)d.push("konv.");return[c.kat==="NXGEN"?"NxGEN (ugovor WWS)":c.kat,d.join("/")].filter(Boolean).join(" · ")}
+/* razvrstavanje za VO grupe (program sam): 1. VO – NxGEN i najviši NM$ sa seksiranim semenom; 2. VO – konvencionalno, cena do sredine ponude */
+function cnRazvrstaj(L){const m=cnPr().min,D=L.filter(cnDost),nmS=D.filter(c=>c.euS>=m).map(c=>c.nm).sort((a,b)=>a-b),p75=nmS.length?nmS[Math.floor(nmS.length*.75)]:Infinity,cK=D.filter(c=>c.euK>=m&&c.cK>0).map(c=>c.cK).sort((a,b)=>a-b),med=cK.length?cK[Math.floor(cK.length/2)]:0;
+ L.forEach(c=>{c.gr=!cnDost(c)?"":c.kat==="NXGEN"?"1. VO – NxGEN":c.euS>=m&&c.nm>=p75?"1. VO – seksirano":c.euK>=m&&c.cK>0&&c.cK<=med?"2. VO – povoljno":"2. VO"})}
+/* ---------- pregled cenovnika ---------- */
+function cnPregled(){const C=cnAkt(),pr=cnPr(),adm=!!(ME&&ME.admin);const top=`<div class="card nopr"><div class="bar"><button class="btn" data-act="cnnazad">‹ Baza bikova</button><b style="margin-left:6px">Cenovnik World Wide Sires – ponuda za Srbiju</b><span class="sp"></span>${(typeof bikMoze!=="function"||bikMoze())?`<button class="btn pri" data-act="cnuvoz">📥 Uvoz novog cenovnika</button>`:""}</div></div>`;
+ if(C.ceka)return top+`<div class="card"><p>Učitavam…</p></div>`;if(C.gr)return top+`<div class="card"><p>Cenovnik nije učitan (${esc(C.gr)}). Cenovnik vidi samo naš tim.</p></div>`;if(!C.n)return top+`<div class="card"><p>Cenovnik još nije uvezen. Kliknite <b>Uvoz novog cenovnika</b> i izaberite Excel od World Wide Sires.</p></div>`;
+ const A=[...C.M.entries()].map(([k,c])=>({...c,k}));cnRazvrstaj(A);const q=norm(CNV.q);
+ let L=A.filter(c=>CNV.f==="svi"||(CNV.f==="ok"?cnDost(c):CNV.f==="pada"?!cnDost(c):true)).filter(c=>!CNV.kat||c.kat===CNV.kat).filter(c=>!q||[c.ime,c.k,c.ped].some(x=>norm(x).includes(q)));
+ const s=CNV.s,val=c=>s.k==="ime"||s.k==="kat"||s.k==="ped"||s.k==="gr"?String(c[s.k]||""):(c[s.k]==null?-1e9:+c[s.k]);L.sort((a,b)=>{const x=val(a),y=val(b);return(typeof x==="string"?x.localeCompare(y,"sr"):x-y)*s.d});
+ const nOk=A.filter(cnDost).length,kat=[...new Set(A.map(c=>c.kat))].filter(Boolean).sort();
+ const polje=([k,naz,op])=>{const r=pr.p[k];return`<label style="display:inline-flex;flex-direction:column;gap:2px;margin:0 10px 6px 0;font-size:.8rem">${esc(naz)} <span style="display:flex;align-items:center;gap:4px"><b>${op==">="?"najmanje":"najviše"}</b><input data-cnp="${k}" value="${r.v==null?"":esc(r.v)}" placeholder="bez pravila" inputmode="decimal" style="width:80px"${adm?"":" disabled"}></span></label>`};
+ const kol=[["ime","Bik"],["kat","Kategorija"],["ped","Linija"],["nm","NM$"],["tpi","TPI"],["ptam","Mleko lbs"],["scs","SCS"],["pl","PL"],["ccr","CCR"],["hcr","HCR"],["euK","Konv. EU doze"],["euS","Seks. EU doze"],["cK","Nabavna konv. $"],["cS","Nabavna seks. $"],["pk","Prodajna"],["gr","Za grupu"]];
+ const f1=v=>v==null||v===""?"–":famF(+v,Math.abs(v)<10&&v%1?2:0),mn=pr.min;
+ return top+`<div class="card nopr"><h3 style="margin-top:0">Pravila za izbor bikova</h3><p class="zn" style="margin-top:0">Bik ulazi u ponudu (padajući meniji, plan parenja, zbirni izveštaj) samo ako ispunjava sva pravila, nije <b>ALLOCATED</b> (teško se dobija ili se dugo čeka) i ima najmanje ${mn} EU doza. Prazno polje = to pravilo se ne gleda.${adm?"":" Pravila menja administrator."}</p>
+ <div style="display:flex;flex-wrap:wrap">${CN_POLJA.map(polje).join("")}<label style="display:inline-flex;flex-direction:column;gap:2px;margin:0 10px 6px 0;font-size:.8rem">EU doza <span style="display:flex;align-items:center;gap:4px"><b>najmanje</b><input data-cnp="min" value="${mn}" inputmode="numeric" style="width:70px"${adm?"":" disabled"}></span></label></div>
+ ${adm?`<button class="btn pri" data-act="cnsnimi">💾 Snimi pravila</button>`:""}</div>
+ <div class="card"><p style="margin-top:0">Cenovnik: <b>${esc(C.fajl||"")}</b>${C.mesec?` · ${esc(C.mesec)}`:""} · uvezen ${C.datum?esc(new Date(C.datum).toLocaleDateString("sr-RS")):""} · ${C.n} holštajn bikova · <b>${nOk} u ponudi</b> po pravilima.</p>
+ <div class="bar"><input class="trazi" id="cnq" placeholder="Ime, NAAB, linija…" value="${esc(CNV.q)}">${[["ok","U ponudi",nOk],["pada","Ne prolaze",A.length-nOk],["svi","Svi",A.length]].map(([k,n,c])=>`<button class="flt" data-act="cnf" data-k="${k}" aria-pressed="${CNV.f===k}">${n} (${c})</button>`).join("")}<select id="cnkat"><option value="">Sve kategorije</option>${kat.map(k=>`<option${CNV.kat===k?" selected":""}>${esc(k)}</option>`).join("")}</select></div>
+ <div class="tw"><table><thead><tr>${kol.map(([k,n])=>`<th data-act="cns" data-k="${k}" style="cursor:pointer;white-space:nowrap">${n}${CNV.s.k===k?(CNV.s.d<0?" ▼":" ▲"):""}</th>`).join("")}</tr></thead><tbody>${L.slice(0,400).map(c=>{const pd=cnPada(c);return`<tr${cnDost(c)?"":` style="color:#888"`}><td><b>${esc(c.ime)}</b><br><small class="zn">${esc(c.k)}</small></td><td>${esc(c.kat==="NXGEN"?"NxGEN":c.kat)}${c.kat==="NXGEN"?`<br><small style="color:#b3001b">ugovor WWS</small>`:""}${c.al?`<br><small style="color:#b3001b;font-weight:700">⚠ ALLOCATED</small>`:""}</td><td class="w" style="font-size:.78rem;min-width:150px">${esc(c.ped||"")}</td><td><b>${f1(c.nm)}</b></td><td>${f1(c.tpi)}</td><td>${f1(c.ptam)}</td><td>${f1(c.scs)}</td><td>${f1(c.pl)}</td><td>${f1(c.ccr)}</td><td>${f1(c.hcr)}</td><td>${c.euK?famF(c.euK,0):"–"}</td><td>${c.euS?famF(c.euS,0):"–"}</td><td>${c.cK?f1(c.cK):"–"}</td><td>${c.cS?f1(c.cS):"–"}</td><td class="zn">–</td><td>${c.gr?`<b>${esc(c.gr)}</b>`:pd.length?`<small>ne prolazi: ${esc(pd.join(", "))}</small>`:c.al?"<small>ALLOCATED</small>":`<small>malo doza</small>`}</td></tr>`}).join("")}</tbody></table></div>${L.length>400?`<p class="zn">Prikazano prvih 400 od ${L.length}. Suzite pretragu.</p>`:""}
+ <p class="zn">Za grupu (razvrstava program): <b>1. VO – NxGEN</b> za najbolja grla, uz ugovor sa WWS; <b>1. VO – seksirano</b> najviši NM$ sa seksiranim semenom (i za majke grla iz 1. VO); <b>2. VO – povoljno</b> konvencionalno seme sa cenom do sredine ponude; <b>2. VO</b> ostali u ponudi. Prodajne cene dodajemo kada budu spremne. Cene vidi samo naš tim.</p></div>`}
+async function cnSnimiPravila(){const v=k=>{const e=document.querySelector(`[data-cnp="${k}"]`);return e?String(e.value).trim().replace(",","."):""};const p={};
+ for(const [k,naz] of CN_POLJA){const x=v(k);if(x===""){p[k]=null;continue}if(isNaN(+x)){alert("Proverite polje: "+naz);return}p[k]=+x}const mn=v("min");if(mn===""||isNaN(+mn)){alert("Upišite najmanji broj EU doza.");return}
+ try{const D={p,min:+mn,izmenjeno:new Date().toISOString(),ko:(ME&&ME.mejl)||""};await db.doc("ghSifarnici/cenovnikPravila").set(D);CNPR=D;try{SMB=null}catch(e){}toast("💾 Pravila snimljena");render()}catch(x){alert("Nije snimljeno: "+(x.code||x.message))}}
 /* prepoznavanje i uvoz Excel-a */
 function cnJe(A){return A.findIndex(r=>r.some(c=>String(c).trim()==="NAAB CODE")&&r.some(c=>String(c).trim()==="SX_CUSTOMER PRICE"))}
-async function cnObradi(A,ime){const hi=cnJe(A),H=A[hi].map(c=>String(c).trim()),ix=k=>H.indexOf(k),n=v=>{const x=+String(v).replace(",",".");return isFinite(x)?x:0};
- const I={br:ix("BREED"),naab:ix("NAAB CODE"),ime:ix("SHORT NAME"),kat:ix("ACTIVE"),ec:ix("EC CODE"),cK:ix("CUSTOMER PRICE"),euK:ix("EU UNITS"),neK:ix("NON EU UNITS"),cS:ix("SX_CUSTOMER PRICE"),euS:ix("SX EU UNITS"),neS:ix("SX NON EU UNITS")};
+async function cnObradi(A,ime){const hi=cnJe(A),H=A[hi].map(c=>String(c).trim()),ix=k=>H.indexOf(k),n=v=>{if(v===""||v==null)return null;const x=+String(v).replace(",",".");return isFinite(x)?x:null},n0=v=>n(v)||0;
+ const I={al:ix("ALLOCATED"),br:ix("BREED"),naab:ix("NAAB CODE"),ped:ix("PEDIGREE"),ime:ix("SHORT NAME"),kat:ix("ACTIVE"),ec:ix("EC CODE"),cK:ix("CUSTOMER PRICE"),euK:ix("EU UNITS"),neK:ix("NON EU UNITS"),cS:ix("SX_CUSTOMER PRICE"),euS:ix("SX EU UNITS"),neS:ix("SX NON EU UNITS"),
+  ptam:ix("PTAM"),ptaf:ix("PTAF"),ptap:ix("PTAP"),nm:ix("NM"),tpi:ix("TPI"),ptat:ix("PTAT"),udc:ix("UDC"),flc:ix("FLC"),pl:ix("PL"),liv:ix("LIV"),scs:ix("SCS"),dpr:ix("DPR"),hcr:ix("HCR"),ccr:ix("CCR")};
  if(I.naab<0||I.euK<0||I.euS<0){alert("Ovo nije cenovnik koji program poznaje (nema kolona NAAB CODE, EU UNITS, SX EU UNITS).");return}
- const J={},kat={};let dost=0;A.slice(hi+1).forEach(r=>{if(I.br>=0&&String(r[I.br]).trim()!=="HO")return;const q=cnK(r[I.naab]);if(!q)return;
-  const c={ime:String(r[I.ime]||"").trim(),kat:String(r[I.kat]||"").trim(),ec:String(r[I.ec]??"").trim(),cK:n(r[I.cK]),euK:n(r[I.euK]),neK:I.neK<0?0:n(r[I.neK]),cS:n(r[I.cS]),euS:n(r[I.euS]),neS:I.neS<0?0:n(r[I.neS])};J[q]=c;if(cnDost(c)){dost++;kat[c.kat]=(kat[c.kat]||0)+1}});
- const N=Object.keys(J).length;if(!N){alert("U fajlu nema holštajn bikova.");return}
+ const T=["ptam","ptaf","ptap","nm","tpi","ptat","udc","flc","pl","liv","scs","dpr","hcr","ccr"],J={};A.slice(hi+1).forEach(r=>{if(I.br>=0&&String(r[I.br]).trim()!=="HO")return;const q=cnK(r[I.naab]);if(!q)return;
+  const c={ime:String(r[I.ime]||"").trim(),kat:String(r[I.kat]||"").trim(),ped:I.ped<0?"":String(r[I.ped]||"").trim(),al:I.al>=0&&/^(yes|da|1|true)$/i.test(String(r[I.al]).trim())?1:0,ec:String(r[I.ec]??"").trim(),cK:n0(r[I.cK]),euK:n0(r[I.euK]),neK:I.neK<0?0:n0(r[I.neK]),cS:n0(r[I.cS]),euS:n0(r[I.euS]),neS:I.neS<0?0:n0(r[I.neS])};T.forEach(k=>{if(I[k]>=0)c[k]=n(r[I[k]])});J[q]=c});
+ const N=Object.keys(J).length;if(!N){alert("U fajlu nema holštajn bikova.");return}const ok=Object.values(J).filter(cnDost),kat={};ok.forEach(c=>kat[c.kat]=(kat[c.kat]||0)+1);
  const mm=String(ime).match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[ _-]?(20\d\d)/i),MS={jan:"01",feb:"02",mar:"03",apr:"04",may:"05",jun:"06",jul:"07",aug:"08",sep:"09",oct:"10",nov:"11",dec:"12"},mes=mm?mm[2]+"-"+MS[mm[1].toLowerCase()]:"";
- if(!confirm(`Cenovnik World Wide Sires${mes?" ("+mes+")":""}\n\nHolštajn bikova: ${N}\nDostupno za Srbiju (najmanje ${CN_MIN} EU doza): ${dost}\n${Object.entries(kat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>"  "+k+": "+v).join("\n")}\n\nSnimiti cenovnik? Od sada se predlog bikova i padajući meniji pune samo dostupnim bikovima.`))return;
- await db.collection("ghCenovnik").add({datum:new Date().toISOString(),mesec:mes,fajl:String(ime).slice(0,200),ko:(ME&&ME.mejl)||"",n:N,dost,podaci:JSON.stringify(J)});
+ if(!confirm(`Cenovnik World Wide Sires${mes?" ("+mes+")":""}\n\nHolštajn bikova: ${N}\nU ponudi po pravilima (nije ALLOCATED, najmanje ${cnPr().min} EU doza): ${ok.length}\n${Object.entries(kat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>"  "+k+": "+v).join("\n")}\n\nSnimiti? Novi cenovnik zamenjuje stari.`))return;
+ await db.collection("ghCenovnik").add({datum:new Date().toISOString(),mesec:mes,fajl:String(ime).slice(0,200),ko:(ME&&ME.mejl)||"",n:N,dost:ok.length,podaci:JSON.stringify(J)});
  alert("Cenovnik je snimljen.");CEN=undefined;try{SMB=null}catch(e){}cnAkt()}
+/* dugmad */
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest('[data-act^="cn"]');if(!t)return;const a=t.dataset.act;
+ if(a==="cnpod"){TAB="bik";SSK="cen";render();window.scrollTo(0,0)}else if(a==="cnnazad"){SSK=false;render()}else if(a==="cnf"){CNV.f=t.dataset.k;render()}
+ else if(a==="cns"){const k=t.dataset.k;CNV.s=CNV.s.k===k?{k,d:-CNV.s.d}:{k,d:["ime","kat","ped","gr"].includes(k)?1:-1};render()}else if(a==="cnsnimi")cnSnimiPravila();else if(a==="cnuvoz"){if(typeof ssUvoz==="function")ssUvoz()}});
+document.addEventListener("input",e=>{if(e.target.id==="cnq"){CNV.q=e.target.value;clearTimeout(window.__cnt);window.__cnt=setTimeout(()=>{render();const i=document.getElementById("cnq");if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},300)}});
+document.addEventListener("change",e=>{if(e.target.id==="cnkat"){CNV.kat=e.target.value;render()}});

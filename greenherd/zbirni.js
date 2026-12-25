@@ -76,7 +76,7 @@ const slabK=slab.slice(0,4).map(x=>x.k);
 /* izbor bikova */
 /* dostupnost po cenovniku: najmanje 100 EU doza */
 const ZB_MIN_DOZA=100;
-B.forEach(b=>{const c=zbCen(b.naab);b.cen=c||null;b.imaCen=c!==undefined;b.dostS=c===undefined?true:!!(c&&c.euS>=ZB_MIN_DOZA);b.dostK=c===undefined?true:!!(c&&c.euK>=ZB_MIN_DOZA);if(c&&c.kat==="NXGEN")b.nx=true;b.kat=c?c.kat:""});
+B.forEach(b=>{const c=zbCen(b.naab);b.cen=c||null;b.imaCen=c!==undefined;b.dostS=c===undefined?true:!!(c&&c.ok!==false&&c.euS>=(c.min||ZB_MIN_DOZA));b.dostK=c===undefined?true:!!(c&&c.ok!==false&&c.euK>=(c.min||ZB_MIN_DOZA));/* ok = pravila cenovnika i nije ALLOCATED */if(c&&c.kat==="NXGEN")b.nx=true;b.kat=c?c.kat:""});
 const CEN_OK=B.some(b=>b.imaCen);
 const ok=b=>b.sexed&&b.dostS&&b.v["NM$"]!=null&&b.zabPct<10&&b.gfi!=null;
 const P=B.filter(ok);
@@ -222,7 +222,7 @@ const nxSek=`<h2 class="nova">NxGEN – zašto se farmi višestruko isplati <img
 <li><b>Brži napredak.</b> Najbolji bikovi se koriste ranije, pa se razmak između generacija skraćuje i farma brže sustiže svetski nivo.</li>
 <li><b>Više od mleka.</b> NxGEN bikovi imaju prosečno ${fm(NXS.t.PL[0],"PL")} meseci proizvodnog veka (ostali ${fm(NXS.t.PL[1],"PL")}), više masti (${fm(NXS.t.Mast[0],"Mast")} prema ${fm(NXS.t.Mast[1],"Mast")} kg) i proteina (${fm(NXS.t.Protein[0],"Protein")} prema ${fm(NXS.t.Protein[1],"Protein")} kg). Većina nosi i dodatne oznake: iskorišćenje hrane (FeedPRO), otpornost na mastitis i pogodnost za robotsku mužu.</li>
 <li><b>Seksirano seme.</b> Iz najboljih grla dobijaju se ženska telad, pa se stado brže obnavlja iz 1. VO grupe.</li>
-<li><b>Mogućnost prodaje genetike.</b> Članovi programa mogu najbolje potomstvo da ponude Select Sires-u. Elitna junica ili bikovsko tele sa takve farme vredi mnogo više od proseka.</li></ol>
+<li><b>Mogućnost prodaje genetike.</b> Članovi programa mogu najbolje potomstvo da ponude Select Sires-u. Elitna junica ili bikovsko tele sa takve farme vredi mnogo više od proseka.</li></ol><p>NxGEN bikovi se koriste na osnovu ugovora sa World Wide Sires. Ugovor i nabavku semena za farmu sređujemo mi.</p>
 <p class="zn">Izvor: Select Sires, program NxGEN (selectsires.com/nxgen); proseci izračunati iz kataloga Select Sires, ${D.katNaz}.</p>`;
 /* ---------- PRILOG: simulacija sa tri bika ---------- */
 const sviP=[...D.optA,...D.optB,...D.optC,...(D.optD||[])],bX=sviP.filter(b=>b.nx).sort((a,b)=>b.v["NM$"]-a.v["NM$"])[0];
@@ -268,7 +268,7 @@ ${G.map(g=>`<h3>Godište ${g.god}.</h3>${godKom(g)}${godTab(g)}`).join("")}
 <p class="zn">Ocena se daje prema razlici od američkog proseka istog godišta, merenoj rasponom vrednosti bikova u katalogu – tako se porede i osobine sa različitim jedinicama.</p>
 <h2 class="nova">Inbriding</h2>${inb}
 <h2>Predlog bikova</h2>
-<p>${D.cenOk?`Bikovi su izabrani samo iz ponude World Wide Sires koja je dostupna za Srbiju – bikovi sa najmanje 100 EU doza (${D.nDostS} bikova sa seksiranim i ${D.nDostK} sa konvencionalnim semenom). Vrednosti bikova su iz kataloga Select Sires (${D.katNaz}).`:`Bikovi su izabrani iz kataloga Select Sires (${D.katNaz}, ${D.nBik} bikova, seksirano seme).`} Za svaku opciju su po tri bika različitih očinskih linija. Svaki bik je proveren prema očevima krava na farmi: nijedan predloženi bik nije u bliskom srodstvu sa grlima na farmi, pa nijedno parenje ne prelazi 6,25%.${nNx?` Bikovi sa oznakom <img class="nx" src="${NX}" alt="NxGEN"> pripadaju ekskluzivnom programu NxGEN.`:""}</p>
+<p>${D.cenOk?`Bikovi su izabrani samo iz ponude World Wide Sires koja je dostupna za Srbiju – bikovi koji ispunjavaju naša pravila za mleko, TPI, NM$, somatske ćelije, proizvodni vek i koncepciju, sa dovoljno EU doza (${D.nDostS} bikova sa seksiranim i ${D.nDostK} sa konvencionalnim semenom). Vrednosti bikova su iz kataloga Select Sires (${D.katNaz}).`:`Bikovi su izabrani iz kataloga Select Sires (${D.katNaz}, ${D.nBik} bikova, seksirano seme).`} Za svaku opciju su po tri bika različitih očinskih linija. Svaki bik je proveren prema očevima krava na farmi: nijedan predloženi bik nije u bliskom srodstvu sa grlima na farmi, pa nijedno parenje ne prelazi 6,25%.${nNx?` Bikovi sa oznakom <img class="nx" src="${NX}" alt="NxGEN"> pripadaju ekskluzivnom programu NxGEN.`:""}</p>
 ${opcije.map(opcHtml).join("")}<div class="kut"><b>NxGEN</b> <img class="nx" src="${NX}" alt="NxGEN"> – u katalogu ${NXS.n} od ${NXS.uk} bikova, sa prosečnim NM$ ${n0(NXS.nm)} $ (ostali ${n0(NXS.nmOst)} $). Zato u svakoj opciji ima bar jedan NxGEN bik, namenjen grlima iz 1. VO grupe. Više o programu i primer sa tri bika su u izveštaju <b>Očekivano potomstvo</b>.</div>
 ${D.srod.length?`<p class="zn">Bikovi iz kataloga koji su u srodstvu sa delom krava na ovoj farmi – za te krave ih ne koristiti: ${D.srod.map(b=>`${esc(b.ime)} (${b.zab?b.zab+" krava 12,5% ili više":b.gr+" krava 6,25%"})`).join(", ")}.</p>`:""}
 <div class="kut"><b>Šta dalje.</b> Uz ovaj izveštaj ide drugi – <b>Očekivano potomstvo</b> – sa tačnim proračunom šta svaki od predloženih bikova donosi u sledećoj generaciji na ovoj farmi. Na osnovu oba izveštaja pravimo plan osemenjavanja za svako grlo pojedinačno, pratimo rezultate kroz GreenHerd i svake godine pokazujemo koliko je farma napredovala.</div>
