@@ -4,8 +4,8 @@
 const SM={},SM_G=[["j1","Junice, 1. VO grupa"],["j2","Junice, 2. VO grupa"],["j3","Junice, 3. VO grupa"],["j0","Junice bez testa"],["k1","Krave, 1. VO grupa"],["k2","Krave, 2. VO grupa"],["k3","Krave, 3. VO grupa"],["k0","Krave bez ocene"]];
 /* radne pretpostavke za jednu godinu */
 const SM_P={stJ:.88,stK:.82,ziva:.95,seks:.9,konv:.48,odgoj:.85,remont:.33};
-/* VO grupa grla: svoj test, a kod netestirane krave najbolja grupa njenih ćerki */
-function smVG(){const P=nrPod();if(P.vg)return P.vg;const M=new Map();P.GL.forEach(c=>{const r=P.GN.get(c.id);if(!r||!r.gr||!c.majka)return;const k=norm(c.majka);M.set(k,Math.min(M.get(k)||9,r.gr))});return P.vg=g=>{const r=P.GN.get(g.id);if(r&&r.gr)return r.gr;return M.get(norm(g.ib))||(g.markica&&M.get(norm(g.markica)))||0}}
+/* VO grupa grla: majka grla iz 1. VO grupe je uvek u 1. VO grupi (Vladimir 25.12.2026), inače svoj test, a kod netestirane krave najbolja grupa njenih ćerki */
+function smVG(){const P=nrPod();if(P.vg)return P.vg;const M=new Map();P.GL.forEach(c=>{const r=P.GN.get(c.id);if(!r||!r.gr||!c.majka)return;const k=norm(c.majka);M.set(k,Math.min(M.get(k)||9,r.gr))});return P.vg=g=>{const r=P.GN.get(g.id),m=M.get(norm(g.ib))||(g.markica&&M.get(norm(g.markica)))||0;if(m===1)return 1;if(r&&r.gr)return r.gr;return m}}
 /* bikovi koji mogu da se izaberu: baza bikova i ponuda Select Sires */
 let SMB=null;function smBikovi(){if(SMB&&SMB.B===BIK&&SMB.S===SSP&&SMB.d===jeDemo())return SMB;const M=new Map();BIK.forEach(b=>{if(jeDemo()&&!b.demo||!jeDemo()&&b.demo)return;const n=b.kratko||b.naziv;if(!n)return;const v=mpBV(b);if(!v&&mpMl(b))return;M.set(norm(n),{n,naab:b.naab||"",v,tov:!mpMl(b),b})});if(!jeDemo()&&SSP&&SSP.R)SSP.R.forEach(v=>{const n=String(v.Name||"").toUpperCase();if(!n||M.has(norm(n)))return;const o={NM:gxBr(v["NM$"])};MP_O.forEach(([k,,q])=>o[k]=gxBr(v[q]));if(o.NM!=null)M.set(norm(n),{n,naab:v.NAAB||"",v:o,tov:false,b:ssUBazi(v)})});return SMB={B:BIK,S:SSP,d:jeDemo(),M,L:[...M.values()].sort((a,b)=>(a.tov-b.tov)||((b.v||{}).NM||0)-((a.v||{}).NM||0))}}
 const smB=n=>n?smBikovi().M.get(norm(n))||smBikovi().M.get(norm(kbN(n)))||null:null;
