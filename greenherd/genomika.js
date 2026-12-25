@@ -31,7 +31,7 @@ function gxNosK(h,v){const u=gxU(h),x=String(v??"").trim().toUpperCase();return 
 function gxNos(r){const N=[];for(const [h,v] of Object.entries(r.v||{})){const s=gxSegS(h);if(s!=="mane"&&s!=="hap")continue;
   if(gxNosK(h,v))N.push(h.replace(/_GV$/i,"").replace(/^GART\//i,"").replace(/ \*$/,"").trim())}return N}
 const gxRs=reg=>{const m=String(reg||"").toUpperCase().replace(/\s/g,"").match(/^[A-Z]{2}([A-Z]{3})0*(\d+)$/);return m?{dr:m[1],cif:m[2]}:null};
-function gxNadjiGrlo(L,r){const k=gxRs(r.regId);if(k){const g=L.find(g=>[g.markica,g.idBroj,g.ib].some(x=>{const n=norm(x);return n&&n.length>=8&&n.endsWith(k.cif)}));if(g)return g}
+function gxNadjiGrlo(L,r){const k=gxRs(r.regId);if(k&&k.cif.length>=8){const g=L.find(g=>[g.markica,g.idBroj,g.ib].some(x=>{const n=norm(x);return n&&n.length>=8&&n.endsWith(k.cif)}));if(g)return g}
  return r.ib?L.find(g=>norm(g.ib)===norm(r.ib)&&gxDatOk(g,r))||null:null}
 /* 25.12.2026: kratak broj grla (1116…) se ponavlja kroz godine – veza po broju važi samo ako se slaže i datum rođenja */
 const gxDatOk=(g,r)=>!g||!g.datumRodjenja||!r.datumRodj||Math.abs(new Date(g.datumRodjenja)-new Date(r.datumRodj))<=120*864e5;
