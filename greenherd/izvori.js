@@ -12,7 +12,7 @@ const IZVL=[
 ["Inbriding",[
  ["Inbriding depresija kod holštajna u Holandiji","Doekes i sar., 2019, Genetics Selection Evolution","Gubitak za 1% inbridinga: mleko, mast, protein, uspeh osemenjavanja i međutelidbeni interval.","Inbriding, Simulacija plana parenja","https://link.springer.com/article/10.1186/s12711-019-0497-z"],
  ["Inbriding depresija kod holštajna u Nemačkoj","Mugambe i sar., 2024, 24.489 krava, Journal of Dairy Science","Raspon vrednosti za iste osobine.","Inbriding","https://doi.org/10.3168/jds.2023-23728"],
- ["Uticaj inbridinga u toku života krave, holštajn u SAD","Smith, Cassell i Pearson, 1998, 2.610.123 krave, Journal of Dairy Science","Mleko u toku života, proizvodni život i uzrast pri prvom teljenju.","Inbriding","https://doi.org/10.3168/jds.S0022-0302(98)75830-8"],
+ ["Uticaj inbridinga u toku života krave, holštajn u SAD","Smith, Cassell i Pearson, 1998, 2.610.123 krave, Journal of Dairy Science","Mleko u toku života, proizvodni život i uzrast pri prvom teljenju. Životni neto prihod krave manji za 22–24 $ za svaki 1% inbridinga.","Inbriding, Zbirni izveštaj, Očekivano potomstvo","https://doi.org/10.3168/jds.S0022-0302(98)75830-8"],
  ["Inbriding depresija kod holštajna u Belgiji","Croquet i sar., 2005, Interbull","Somatske ćelije i osobine tipa.","Inbriding","https://orbi.uliege.be/bitstream/2268/16408/1/Croquet_interbull_2005.pdf"],
  ["Inbriding i osobine tipa kod holštajna u SAD","Misztal, Lawlor i Gengler, 1997.","Potvrda uticaja na tip: dubina trupa, visina i snaga.","Inbriding","https://gsejournal.biomedcentral.com/counter/pdf/10.1186/1297-9686-29-3-319.pdf"],
  ["Uloga inbridinga u promeni genetske baze","CDCB, 2025.","Očekivani budući inbriding (EFI), prosek rase i primer ispravke PTA.","Inbriding","https://uscdcb.com/?p=8187"],
@@ -22,7 +22,8 @@ const IZVL=[
 ["Proseci u svetu",[
  ["Proseci genomski testiranih grla po godini rođenja (prosek i 25% najboljih)","CDCB (Council on Dairy Cattle Breeding), tabela dostavljena Greenlab-u, izdanje decembar 2026; obnavlja se svaka 4 meseca","Prosek i top 25% za mleko, MM, PT, TPI, NM$, CM$, FM$, PL, HCR, SCS, MAS, CCR, DPR, UDC i FLC, godine rođenja 2015–2026.","Genomika → Svet (CDCB), grafikon osobina (linija sveta), štampani listing","https://uscdcb.com/"]]],
 ["Bikovi",[
- ["Procene bikova Select Sires","Select Sires, pretraga bikova","Objavljene vrednosti bikova (NM$, TPI, proizvodnja, zdravlje, tip). Mesec procene piše u kartici Bikovi.","Bikovi, Plan parenja, Odgajivački ciljevi, Simulacija plana parenja","https://selectsires.com/bull-search"]]]];
+ ["Procene bikova Select Sires","Select Sires, pretraga bikova","Objavljene vrednosti bikova (NM$, TPI, proizvodnja, zdravlje, tip). Mesec procene piše u kartici Bikovi.","Bikovi, Plan parenja, Odgajivački ciljevi, Simulacija plana parenja, Zbirni izveštaj, Očekivano potomstvo","https://selectsires.com/bull-search"],
+ ["Program NxGEN","Select Sires","Šta je NxGEN: prvi pristup najboljim mladim genomskim bikovima, kraći generacijski interval, seksirano seme, mogućnost da član ponudi potomstvo Select Sires-u. Proseci NxGEN bikova i ostalih računaju se iz kataloga.","Zbirni izveštaj, Očekivano potomstvo","https://www.selectsires.com/nxgen"]]]];
 /* vrednosti koje nisu iz objavljenog rada */
 function izvNase(){const p=x=>famF(x*100,0)+"%";return[
  ["Težine osobina u ciljevima","Koliko se koja osobina gleda u svakom od četiri cilja.","Odgajivački ciljevi"],
