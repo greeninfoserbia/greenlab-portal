@@ -155,4 +155,4 @@ function rpSkup(){if(typeof SSP==="undefined"||!SSP||!SSP.SVI||!SSP.SVI.length)r
  (BIK||[]).forEach(b=>{const q=ssNaab(b.naab);if(q&&K.has(q.k))[b.naziv,b.kratko,nzBik(b.naziv)].forEach(n=>{if(n)S.add(u(n))})});S.delete("");RPS={s:SSP,b:BIK,S};return S}
 function rpOznake(){const S=rpSkup(),m=document.querySelector("#main");if(!S||!S.size||!m)return;
  m.querySelectorAll("td,th,b,strong,span,a,li,h1,h2,h3,p.bime,label").forEach(e=>{if(e.children.length||e.closest("select,.rpz,.nopr .bar label"))return;const t=e.textContent.trim().toUpperCase();if(!t||t.length>40||!S.has(t))return;const r=e.closest("tr")||e.parentElement;if(r&&r.querySelector('img[alt="RobotPRO"]'))return;
-  const x=document.createElement("span");x.className="rpz";x.title="RobotPRO – Select Sires: bik pogodan za robotsku mužu";x.textContent="ROBOT PRO";e.appendChild(x)})}
+  const x=document.createElement("img");x.className="rpz";x.src="oznake/robotpro.webp";x.alt="RobotPRO";x.title="RobotPRO – Select Sires: bik pogodan za robotsku mužu";e.appendChild(x)})}
