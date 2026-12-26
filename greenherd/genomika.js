@@ -54,7 +54,7 @@ function gxRang(L){const S=L.map(r=>({r,x:gxBr((r.v||{})[GXRANG])})).filter(o=>o
 let GXPOG="rez",GXKX;
 const GX_KRIT0={k:[
  ["INDEKSI","NM$","+",[300,200,0],"NET MERIT"],["INDEKSI","FM$","+",[300,200,0],"FLUID MERIT"],["INDEKSI","TPI","+",[2700,2500,2100],"TPI"],
- ["ROBOT INDEKS","RCI","+",[8,6,4],"RCI"],["ROBOT INDEKS","MS","+",[8,7,4],"MILKING SPEED"],["ROBOT INDEKS","BT","-",[7,7.5,8],"BT"],["ROBOT INDEKS","EMS","-",[4,4.5,5],"EMS"],["DOI INDEKS","DOI","+",[8,6,4],"DOI"],
+ ["ROBOT INDEKS","RCI","+",[7,6,4],"RCI"],["ROBOT INDEKS","MS","+",[8,7,4],"MILKING SPEED"],["ROBOT INDEKS","BT","-",[7,7.5,8],"BT"],["ROBOT INDEKS","EMS","-",[4,4.5,5],"EMS"],["DOI INDEKS","DOI","+",[8,6,4],"DOI"],
  ["PROIZVODNJA","MILK","+",[500,300,-500],"MILK"],["PROIZVODNJA","MM","+",[40,20,0],"FAT"],["PROIZVODNJA","PT","+",[40,20,0],"PROTEIN"],
  ["ZDRAVLJE","PL","+",[2,1,-1],"PRODUCTIVE LIFE"],["ZDRAVLJE","SCS","-",[2.7,2.8,3],"SOMATIC CELL SCORE"],["ZDRAVLJE","zMAS","+",[2,1,-1],"MASTITIS"],
  ["PLODNOST","CCR","+",[2,1,-1],"COW CONCEPTION RATE"],["PLODNOST","HCR","+",[2,1,-1],"HEIFER CONCEPTION RATE"],
@@ -67,7 +67,7 @@ const gxKrit=()=>(GXKX&&GXKX.k&&GXKX.k.length)?GXKX:GX_KRIT0;
 const gxKbr=v=>String(v).replace(".",",");
 function gxKopseg(c,i){const R=c.kol==="RCI"&&Math.abs(c.p[0])<50?100:0,[a,b,x]=c.p.map(v=>v+R),f=gxKbr,plus=c.d==="+";return plus?[`> ${f(a)}`,`${f(b)} do ${f(a)}`,`${f(x)} do ${f(b)}`,`< ${f(x)}`][i]:[`< ${f(a)}`,`${f(a)} do ${f(b)}`,`${f(b)} do ${f(x)}`,`> ${f(x)}`][i]}
 /* razred jedne vrednosti: 0 Nukleus, 1 Perspektivna, 2 Radna, 3 Neperspektivna (za izveštaj i buduće rangiranje) */
-function gxKrazred(c,v){let n=gxBr(v);/* 26.12.2026 Vladimir: RCI u CDCB tabeli ide oko 100, granice 8/6/4 su poeni iznad 100 */if(n!=null&&c.kol==="RCI"&&n>50)n-=100;if(n==null)return null;const [a,b,x]=c.p;return c.d==="+"?(n>a?0:n>b?1:n>x?2:3):(n<a?0:n<b?1:n<x?2:3)}
+function gxKrazred(c,v){let n=gxBr(v);/* 26.12.2026 Vladimir: RCI u CDCB tabeli ide oko 100, granice 7/6/4 su poeni iznad 100 (Vladimir: gornja 7) */if(n!=null&&c.kol==="RCI"&&n>50)n-=100;if(n==null)return null;const [a,b,x]=c.p;return c.d==="+"?(n>a?0:n>b?1:n>x?2:3):(n<a?0:n<b?1:n<x?2:3)}
 async function gxKucitaj(){try{const s=await db.doc("ghSifarnici/genomKriterijumi").get();GXKX=s.exists?s.data():null}catch(x){GXKX=null}if(!ED&&TAB==="gen")render()}
 function gxKriterijumi(){if(GXKX===undefined){GXKX=null;gxKucitaj()}const K=gxKrit();let pg="";
  const red=K.k.map((c,i)=>{const prvi=i===0||K.k[i-1].g!==c.g,ng=K.k.filter(x=>x.g===c.g).length;
