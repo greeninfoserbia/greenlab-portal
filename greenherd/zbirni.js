@@ -307,7 +307,7 @@ return{I1,I2}}
 /* slike kao data: adrese (margine strane ih traže) */
 let ZBIMG=null;
 async function zbSlike(){if(ZBIMG)return ZBIMG;const u=f=>fetch(f).then(r=>r.blob()).then(b=>new Promise(o=>{const fr=new FileReader();fr.onload=()=>o(fr.result);fr.readAsDataURL(b)}));
- const [LG,GH,NX,GH32,LGF,GHF]=await Promise.all(["../img/greenlab-logo.jpg","../img/greenherd-logo/greenherd-ikona.svg","../img/nxgen-360.png","../img/greenherd-logo/greenherd-24.png","../img/greenlab-40.png","../img/greenherd-logo/greenherd-48.png"].map(u));
+ const [LG,GH,NX,GH32,LGF,GHF]=await Promise.all(["../img/greenlab-znak.svg","../img/greenherd-logo/greenherd-ikona.svg","../img/nxgen-360.png","../img/greenherd-logo/greenherd-24.png","../img/greenlab-znak.svg","../img/greenherd-logo/greenherd-48.png"].map(u));
  return ZBIMG={LG,GH,NX,GH32,LGF,GHF}}
 /* dugme za štampu na vrhu prozora (ne štampa se) */
 function zbDugme(html,sac){const dug='<div class="zbdug" style="position:fixed;top:10px;right:10px;z-index:9;display:flex;gap:8px">'+(sac?'<button onclick="var b=this;b.disabled=true;(opener&&opener.__zbSac?opener.__zbSac():Promise.resolve(false)).then(function(ok){b.textContent=ok?\'✓ Sačuvano u arhivi\':\'Nije sačuvano\';if(!ok)b.disabled=false})" style="font:600 13px Segoe UI,Arial;background:#fff;color:#111;border:2px solid #111;border-radius:6px;padding:7px 14px;cursor:pointer">💾 Sačuvaj u arhivu</button>':"")+'<button onclick="print()" style="font:600 13px Segoe UI,Arial;background:#b3001b;color:#fff;border:0;border-radius:6px;padding:9px 16px;cursor:pointer">ŠTAMPA / PDF</button></div><style>@media print{.zbdug{display:none!important}}@media screen{body{max-width:190mm;margin:10mm auto!important;padding:0 6mm}}</style>';return html.replace("<body>","<body>"+dug)}

@@ -172,7 +172,7 @@ function gxVoHtml(){const st=STADA.find(s=>s.id===SID)||{},L=gxNaj(),R=gxRang(L)
  const dat=new Date().toLocaleDateString("sr-Latn-RS"),rk=GX_SKR[gxU(GXRANG)]||GXRANG;
  const str=(GXVO?[GXVO]:["1","2","3"]).map(g=>{const S=L.filter(r=>gxVoU(R[r.id],g)).sort((a,b)=>R[a.id].rang-R[b.id].rang),pr=KR.pr[g==="e"?0:+g-1]||"";
   const red=(n,f,k)=>`<tr class="${k||"pros"}"><td colspan="6">${n}</td>${C.map(o=>`<td class="b">${f(o.h)}</td>`).join("")}<td></td></tr>`;
-  return`<section><header><img src="${new URL("../img/greenlab-logo.jpg",location.href).href}"><div><b>Greenlab d.o.o.</b><br>Preradovićeva br. 4, Beograd</div><div class="d"><b>${esc(st.naziv||"")}</b><br>${esc(dat)}</div></header>
+  return`<section><header><img src="${new URL("../img/greenlab-znak.svg",location.href).href}"><div><b>Greenlab d.o.o.</b><br>Preradovićeva br. 4, Beograd</div><div class="d"><b>${esc(st.naziv||"")}</b><br>${esc(dat)}</div></header>
   <h1>${GX_VON[g]} <span>${S.length} od ${L.length} testiranih grla</span></h1>
   <table><thead><tr><th>Rang</th><th>Broj grla</th><th>REG ID</th><th>Rođena</th><th>Otac</th><th>NAAB</th>${C.map(o=>`<th class="b">${esc(o.c.s)}</th>`).join("")}<th>Nosilac</th></tr></thead><tbody>
   ${S.map(r=>{const q=R[r.id];return`<tr><td>${q.rang}${q.elita&&g!=="e"?"*":""}</td><td><b>${esc(r.ib||"")}</b></td><td>${esc(r.regId||"")}</td><td>${esc(r.datumRodj?dmy(r.datumRodj):"")}</td><td><b>${esc(r.otac||"")}</b></td><td>${esc(r.otacNaab||"")}</td>${C.map(o=>`<td class="b">${gxF(gxBr((r.v||{})[o.h]))}</td>`).join("")}<td class="n">${esc(gxNos(r).join(", "))}</td></tr>`}).join("")}
