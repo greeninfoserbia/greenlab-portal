@@ -148,3 +148,11 @@ function gxHhpRac(x){let s=SS_HHP0;for(let i=0;i<SS_HHP.length;i++){const n=gxBr
 const GX_HHPK="HHP$ PROCENA";
 function gxHhpV(v){const M={};Object.keys(v).forEach(h=>{const u=gxU(h).replace(/ \(\d+\)$/,"");if(!(u in M))M[u]=v[h]});if(M["HHP$"]!=null&&M["HHP$"]!=="")return null;return gxHhpRac(SS_HHP.map(([,k])=>M[k]??(k==="MASTITITS"?M.MASTITIS:undefined)))}
 function gxHhp(r){const h=r.v?gxHhpV(r.v):null;if(h!=null)r.v={...r.v,[GX_HHPK]:Math.round(h)};return r}
+/* 26.12.2026 Vladimir: pored imena bika svuda u programu oznaka RobotPRO, ako je bik ima kod Select Sires (kolona Lineups/Designations) */
+let RPS=null;
+function rpSkup(){if(typeof SSP==="undefined"||!SSP||!SSP.SVI||!SSP.SVI.length)return null;if(RPS&&RPS.s===SSP&&RPS.b===BIK)return RPS.S;const S=new Set(),K=new Set(),u=x=>String(x||"").trim().toUpperCase();
+ SSP.SVI.filter(v=>ssImaOzn(v,"ROBOTPRO")).forEach(v=>{[v.Name,v["Registration Name"]].forEach(n=>{if(n){S.add(u(n));const z=nzBik(n);if(z)S.add(u(z))}});const q=ssNaab(v.NAAB);if(q)K.add(q.k)});
+ (BIK||[]).forEach(b=>{const q=ssNaab(b.naab);if(q&&K.has(q.k))[b.naziv,b.kratko,nzBik(b.naziv)].forEach(n=>{if(n)S.add(u(n))})});S.delete("");RPS={s:SSP,b:BIK,S};return S}
+function rpOznake(){const S=rpSkup(),m=document.querySelector("#main");if(!S||!S.size||!m)return;
+ m.querySelectorAll("td,th,b,strong,span,a,li,h1,h2,h3,p.bime,label").forEach(e=>{if(e.children.length||e.closest("select,.rpz,.nopr .bar label"))return;const t=e.textContent.trim().toUpperCase();if(!t||t.length>40||!S.has(t))return;const r=e.closest("tr")||e.parentElement;if(r&&r.querySelector('img[alt="RobotPRO"]'))return;
+  const x=document.createElement("span");x.className="rpz";x.title="RobotPRO – Select Sires: bik pogodan za robotsku mužu";x.textContent="ROBOT PRO";e.appendChild(x)})}

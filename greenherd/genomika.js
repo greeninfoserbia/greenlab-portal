@@ -65,9 +65,9 @@ const GX_KRIT0={k:[
 const GX_KNAZ=["Nukleus","Perspektivna","Radna","Neperspektivna"],GX_KGR=["1. VO grupa","1. VO grupa","2. VO grupa","3. VO grupa"],GX_KBOJA=["#b3001b","#e2616f","#8a8a8a","#1b1b1b"];
 const gxKrit=()=>(GXKX&&GXKX.k&&GXKX.k.length)?GXKX:GX_KRIT0;
 const gxKbr=v=>String(v).replace(".",",");
-function gxKopseg(c,i){const R=c.kol==="RCI"&&Math.abs(c.p[0])<50?100:0,[a,b,x]=c.p.map(v=>v+R),f=gxKbr,plus=c.d==="+";return plus?[`> ${f(a)}`,`${f(b)} do ${f(a)}`,`${f(x)} do ${f(b)}`,`< ${f(x)}`][i]:[`< ${f(a)}`,`${f(a)} do ${f(b)}`,`${f(b)} do ${f(x)}`,`> ${f(x)}`][i]}
+function gxKopseg(c,i){const R=c.kol==="RCI"&&Math.abs(c.p[0])<50,[a,b,x]=c.p.map(v=>R?100+(v-5)*10:v),f=gxKbr,plus=c.d==="+";return plus?[`> ${f(a)}`,`${f(b)} do ${f(a)}`,`${f(x)} do ${f(b)}`,`< ${f(x)}`][i]:[`< ${f(a)}`,`${f(a)} do ${f(b)}`,`${f(b)} do ${f(x)}`,`> ${f(x)}`][i]}
 /* razred jedne vrednosti: 0 Nukleus, 1 Perspektivna, 2 Radna, 3 Neperspektivna (za izveštaj i buduće rangiranje) */
-function gxKrazred(c,v){let n=gxBr(v);/* 26.12.2026 Vladimir: RCI u CDCB tabeli ide oko 100, granice 7/6/4 su poeni iznad 100 (Vladimir: gornja 7) */if(n!=null&&c.kol==="RCI"&&n>50)n-=100;if(n==null)return null;const [a,b,x]=c.p;return c.d==="+"?(n>a?0:n>b?1:n>x?2:3):(n<a?0:n<b?1:n<x?2:3)}
+function gxKrazred(c,v){let n=gxBr(v);/* 26.12.2026 Vladimir: RCI u CDCB tabeli ide oko 100, granice 7/6/4 na skali 0–10 = 120/110/90 u tabeli (Vladimir: po prezentaciji ST Genetics) */if(n!=null&&c.kol==="RCI"&&n>50)n=(n-100)/10+5;/* ST Genetics: skala 0–10 (prosek 5, SD 1); laboratorija daje 100 = 5, 10 poena = 1 */if(n==null)return null;const [a,b,x]=c.p;return c.d==="+"?(n>a?0:n>b?1:n>x?2:3):(n<a?0:n<b?1:n<x?2:3)}
 async function gxKucitaj(){try{const s=await db.doc("ghSifarnici/genomKriterijumi").get();GXKX=s.exists?s.data():null}catch(x){GXKX=null}if(!ED&&TAB==="gen")render()}
 function gxKriterijumi(){if(GXKX===undefined){GXKX=null;gxKucitaj()}const K=gxKrit();let pg="";
  const red=K.k.map((c,i)=>{const prvi=i===0||K.k[i-1].g!==c.g,ng=K.k.filter(x=>x.g===c.g).length;
