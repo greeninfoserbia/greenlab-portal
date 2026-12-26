@@ -158,7 +158,7 @@ img.nx{height:11px;vertical-align:-1px;margin-left:2px}.zn{color:#555;font-size:
 const zag=(naslov,pod)=>`<div style="display:flex;align-items:center;gap:5mm;margin-bottom:3mm"><img src="${LG}" style="height:16mm"><div style="flex:1"><h1>${naslov}</h1><div class="sub">${pod}</div></div><img src="${GH}" style="height:20mm"></div>`;
 const potpis=`<div class="potpis"><b>Greenlab team</b><br>Aleksandar Vidić, dipl. ing. stočarstva · <b>062 404 076</b><br>Vladimir Krstić, dr vet. med. · <b>063 404 005</b><br>wsires.serbia@gmail.com · www.greenlab-serbia.com</div>`;
 /* ---------- brojke za tekst ---------- */
-const H=D.herd,kv=D.kvT,kv10=kv.filter(k=>k.n>=10);
+const H=D.herd,kv=D.kvT,kv10=(L=>L.length?L:kv.filter(k=>k.n>=3).length?kv.filter(k=>k.n>=3):kv)(kv.filter(k=>k.n>=10));/* 26.12.2026: farma sa malo testiranih grla (npr. 10) nema kvartal sa 10 grla – uzimaju se kvartali sa bar 3, pa svi */
 const best=kv10.slice().sort((a,b)=>b.t["NM$"].f-a.t["NM$"].f)[0],worst=kv10.slice().sort((a,b)=>a.t["NM$"].f-b.t["NM$"].f)[0];
 const G=D.godT,gPrv=G.find(g=>g.n>=10)||G[0],gPos=G[G.length-1];
 const napGod=(gPos.t["NM$"].f-gPrv.t["NM$"].f)/((+gPos.god)-(+gPrv.god)||1),cdNap=(gPos.t["NM$"].c-gPrv.t["NM$"].c)/((+gPos.god)-(+gPrv.god)||1);
@@ -312,7 +312,7 @@ async function zbSlike(){if(ZBIMG)return ZBIMG;const u=f=>fetch(f).then(r=>r.blo
 /* dugme za štampu na vrhu prozora (ne štampa se) */
 function zbDugme(html){const dug='<div class="zbdug" style="position:fixed;top:10px;right:10px;z-index:9;display:flex;gap:8px"><button onclick="print()" style="font:600 13px Segoe UI,Arial;background:#b3001b;color:#fff;border:0;border-radius:6px;padding:9px 16px;cursor:pointer">ŠTAMPA / PDF</button></div><style>@media print{.zbdug{display:none!important}}@media screen{body{max-width:190mm;margin:10mm auto!important;padding:0 6mm}}</style>';return html.replace("<body>","<body>"+dug)}
 /* otvaranje: koji = 1 zbirni, 2 očekivano potomstvo */
-async function zbOtvori(koji){const w=window.open("","_blank");if(!w){alert("Pregledač je blokirao novi prozor. Dozvolite iskačuće prozore za ovu stranu.");return}
+async function zbOtvori(koji){if(!GXR.length){toast("Za ovu farmu nema genomskih testova – zbirni izveštaj i očekivano potomstvo prave se posle testiranja.");return}/* 26.12.2026 */const w=window.open("","_blank");if(!w){alert("Pregledač je blokirao novi prozor. Dozvolite iskačuće prozore za ovu stranu.");return}
  w.document.write("<p style='font:14px Segoe UI,Arial;padding:20px'>Pravim izveštaj…</p>");
  try{const S=ssAkt();cnAkt();for(let i=0;i<40&&CEN===null;i++)await new Promise(r=>setTimeout(r,250));for(let i=0;i<60&&S.ceka&&!(SSP&&SSP.R&&SSP.R.length);i++)await new Promise(r=>setTimeout(r,250));
   if(!SSP||!SSP.R||!SSP.R.length){w.document.body.innerHTML="<p style='font:14px Segoe UI,Arial;padding:20px'>Katalog bikova Select Sires nije učitan. Uvezite ga u kartici Bikovi (Select Sires) pa pokušajte ponovo.</p>";return}
