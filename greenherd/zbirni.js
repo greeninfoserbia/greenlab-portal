@@ -312,12 +312,11 @@ async function zbSlike(){if(ZBIMG)return ZBIMG;const u=f=>fetch(f).then(r=>r.blo
 /* dugme za štampu na vrhu prozora (ne štampa se) */
 function zbDugme(html,sac){const dug='<div class="zbdug" style="position:fixed;top:10px;right:10px;z-index:9;display:flex;gap:8px">'+(sac?'<button onclick="var b=this;b.disabled=true;(opener&&opener.__zbSac?opener.__zbSac():Promise.resolve(false)).then(function(ok){b.textContent=ok?\'✓ Sačuvano u arhivi\':\'Nije sačuvano\';if(!ok)b.disabled=false})" style="font:600 13px Segoe UI,Arial;background:#fff;color:#111;border:2px solid #111;border-radius:6px;padding:7px 14px;cursor:pointer">💾 Sačuvaj u arhivu</button>':"")+'<button onclick="print()" style="font:600 13px Segoe UI,Arial;background:#b3001b;color:#fff;border:0;border-radius:6px;padding:9px 16px;cursor:pointer">ŠTAMPA / PDF</button></div><style>@media print{.zbdug{display:none!important}}@media screen{body{max-width:190mm;margin:10mm auto!important;padding:0 6mm}}</style>';return html.replace("<body>","<body>"+dug)}
 /* otvaranje: koji = 1 zbirni, 2 očekivano potomstvo */
-async function zbOtvori(koji){if(!GXR.length){toast("Za ovu farmu nema genomskih testova – zbirni izveštaj i očekivano potomstvo prave se posle testiranja.");return}/* 26.12.2026 */const w=window.open("","_blank");if(!w){alert("Pregledač je blokirao novi prozor. Dozvolite iskačuće prozore za ovu stranu.");return}
- w.document.write("<p style='font:14px Segoe UI,Arial;padding:20px'>Pravim izveštaj…</p>");
+async function zbOtvori(koji){if(!GXR.length){TAB="izv";IZV=koji===2?"potomstvo":"zbirni";IZPR={k:IZV,sid:SID,tab:"izv",msg:"Za ovu farmu nema genomskih testova – zbirni izveštaj i očekivano potomstvo prave se posle testiranja."};render();return}/* 26.12.2026: prikaz u programu, kartica Izveštaji */
+ const k=koji===2?"potomstvo":"zbirni",sid=SID,poruka=t=>{IZPR={k,sid,tab:"izv",msg:t};render()};TAB="izv";IZV=k;IZPR={k,sid,tab:"izv",msg:"Pravim izveštaj…"};render();scrollTo(0,0);
  try{const S=ssAkt();cnAkt();for(let i=0;i<40&&CEN===null;i++)await new Promise(r=>setTimeout(r,250));for(let i=0;i<60&&S.ceka&&!(SSP&&SSP.R&&SSP.R.length);i++)await new Promise(r=>setTimeout(r,250));
-  if(!SSP||!SSP.R||!SSP.R.length){w.document.body.innerHTML="<p style='font:14px Segoe UI,Arial;padding:20px'>Katalog bikova Select Sires nije učitan. Uvezite ga u kartici Bikovi (Select Sires) pa pokušajte ponovo.</p>";return}
-  if(!gxNajnoviji().filter(x=>x.grloId).length){w.document.body.innerHTML="<p style='font:14px Segoe UI,Arial;padding:20px'>Za ovo stado nema genomskih rezultata.</p>";return}
+  if(!SSP||!SSP.R||!SSP.R.length)return poruka("Katalog bikova Select Sires nije učitan. Uvezite ga u kartici Bikovi (Select Sires) pa pokušajte ponovo.");
+  if(!gxNajnoviji().filter(x=>x.grloId).length)return poruka("Za ovo stado nema genomskih rezultata.");
   const D=zbRacun(),I=await zbSlike(),H=zbHtml(D,I);let html=koji===2?H.I2:H.I1;
-
-  window.__zbSac=()=>zbSacuvaj(koji===2?"potomstvo":"zbirni",D,html,I);/* 26.12.2026: čuva se samo na dugme */w.document.open();w.document.write(zbDugme(html,!jeDemo()&&ME&&!ME.ro));w.document.close()}
- catch(e){console.error(e);w.document.body.innerHTML="<p style='font:14px Segoe UI,Arial;padding:20px'>Izveštaj nije napravljen: "+String(e&&e.message||e).replace(/</g,"&lt;")+"</p>"}}
+  window.__zbSac=()=>zbSacuvaj(k,D,html,I);if(SID!==sid)return;IZPR={k,sid,tab:"izv",html};render()}
+ catch(e){console.error(e);poruka("Izveštaj nije napravljen: "+String(e&&e.message||e))}}
