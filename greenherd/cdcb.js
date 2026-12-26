@@ -34,7 +34,7 @@ async function cdGlUcitaj(){try{const s=await db.collection("ghGenom").get(),P={
 /* datum uzorkovanja / testa grla (kolona CDCB iz laboratorije), kao GGGG-MM; ako ga nema – prazno */
 function cdUzK(r){for(const x of [r.cdcb,r.testD,r.proof]){if(x==null||x==="")continue;const d=xDat(x);if(/^20\d\d-\d\d/.test(d))return d.slice(0,7);const s=String(x),m=s.match(/(20\d\d)[-\/.]?(\d\d)?/),m2=s.match(/^(\d{1,2})[\/.](20\d\d)$/);if(m2)return m2[2]+"-"+m2[1].padStart(2,"0");if(m)return m[1]+"-"+(m[2]&&+m[2]>=1&&+m[2]<=12?m[2]:"00")}return""}
 /* 1. VO za grafikon Srbije: administrator i tim – sve Greenlab farme, ostali – svoja farma */
-function cdV1Srb(){if(ME.admin||ME.tim){if(CDGL===null){CDGL=undefined;cdGlUcitaj()}return CDGL&&CDGL.v1?CDGL.v1:[]}return cdV1(gxNaj())}
+function cdV1Srb(){/* 26.12.2026: u Genomici dugme Aktivna = grla izabrane farme koja su danas na farmi */if(TAB==="gen"&&GXAI==="akt")return cdV1(gxNaj());if(ME.admin||ME.tim){if(CDGL===null){CDGL=undefined;cdGlUcitaj()}return CDGL&&CDGL.v1?CDGL.v1:[]}return cdV1(gxNaj())}
 function cdV1Lista(L){if(!CDV1S)return cdV1(L);if(CDGL===null){CDGL=undefined;cdGlUcitaj()}return CDGL&&CDGL.v1?CDGL.v1:[]}
 /* ---------- kartica Svet (CDCB) ---------- */
 function cdKartica(mozeUvoz,L){const A=cdAkt(),uv=mozeUvoz?'<span class="zn">Nova tabela: Stado → Unos podataka</span>':"";/* 26.12.2026: svi uvozi samo u Unosu podataka */
