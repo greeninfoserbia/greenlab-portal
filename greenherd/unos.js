@@ -1,12 +1,13 @@
 /* UNOS PODATAKA (Vladimir, 20.12.2026): četiri polja za prevlačenje fajlova – pedigre, genomsko testiranje, baza Srbije, podaci o biku.
    Fajl čita postojeći uvoz, pa se uvek prvo vidi pregled, a upisuje se tek na „Snimi“. Link vodi na javni sajt kuće po NAAB prefiksu (kuce.js), ništa se ne preuzima. */
 const unTim=()=>ME.admin||!ME.gl,unMoze=()=>!ME.ro&&bikMoze();
-const UN_P={ped:{n:"Pedigre",o:"PDF rodoslov sa Holstein USA (Family Tree Search), može više fajlova odjednom. Štampa: položeno (Landscape), razmera oko 50.",a:".pdf",vise:1},
+const UN_P={grla:{n:"Spisak grla farme",o:"Excel tabela grla farme. Novi spisak je trenutno stanje; grlo kojeg nema na spisku dobija oznaku Nije na farmi.",a:".xlsx,.xls,.csv"},ped:{n:"Pedigre",o:"PDF rodoslov sa Holstein USA (Family Tree Search), može više fajlova odjednom. Štampa: položeno (Landscape), razmera oko 50.",a:".pdf",vise:1},
  gen:{n:"Genomsko testiranje",o:"Excel tabela iz laboratorije sa kolonom REG ID. Stado se bira u sledećem koraku.",a:".xlsx,.xls,.csv",tim:1},
  srb:{n:"Genetska baza Srbije",o:"Excel tabela svih testiranih grla u Srbiji (april, avgust, decembar). Čuvaju se samo proseci.",a:".xlsx,.xls,.csv",tim:1},
+ cdcb:{n:"Svet (CDCB)",o:"Excel tabela proseka testiranih grla u svetu po godini rođenja (april, avgust, decembar).",a:".xlsx,.xls,.csv",tim:1},
  bik:{n:"Podaci o biku",o:"PDF list bika (World Wide Sires), procena Select Sires (Excel ili CSV) ili naša tabela za unos bikova.",a:".pdf,.xlsx,.xls,.csv",vise:1}};
 function unos(){if(!unMoze())return'<div class="card"><p>Unos nije dozvoljen za ovaj nalog.</p></div>';
- const R={ped:'<button class="btn sm" data-act="bnovi">Upiši ručno</button>',gen:"",srb:"",bik:'<button class="btn sm" data-act="bnovi">Upiši ručno</button> <button class="btn sm" data-act="bxtab">Tabela za unos bikova</button>'};
+ const R={grla:"",cdcb:'<button class="btn sm" data-act="gxcdcbsp">Sve unete tabele</button>',ped:'<button class="btn sm" data-act="bnovi">Upiši ručno</button>',gen:'<button class="btn sm" data-act="gxlog">Uvezene tabele</button>',srb:"",bik:'<button class="btn sm" data-act="bnovi">Upiši ručno</button> <button class="btn sm" data-act="bxtab">Tabela za unos bikova</button>'};
  /* 26.12.2026 Vladimir: sve na jednu stranu bez klizača, mesta za nova polja – manje pločice u jednom redu */
  return`<style>.unp{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:10px}.unk{display:flex;flex-direction:column;margin:0;padding:10px 12px}.und{border:2px dashed #8a8a86;border-radius:8px;padding:10px 8px;text-align:center;cursor:pointer;background:#faf9f6;margin:6px 0;font-size:.85rem}.und:hover,.und:focus-visible,.und.na{border-color:#b3001b;background:#fff}.unk .zn{font-size:.76rem;line-height:1.3;margin:0 0 6px;flex:1}.unk .btn{margin-top:2px}</style>
  <div class="card" style="padding:8px 14px"><h2 style="margin:0;display:inline">Unos podataka</h2> <span class="zn" style="margin-left:10px">Prevucite fajl u polje ili kliknite na polje. Pre snimanja se uvek vidi šta će biti upisano.</span></div>
@@ -15,7 +16,9 @@ function unos(){if(!unMoze())return'<div class="card"><p>Unos nije dozvoljen za 
 async function unFajlovi(k,F){const p=UN_P[k];F=[...F];if(!p||!F.length)return;if(!unMoze()||(p.tim&&!unTim())){toast("Upis nije dozvoljen");return}
  const ok=F.filter(f=>p.a.split(",").some(e=>f.name.toLowerCase().endsWith(e)));if(!ok.length){alert(p.n+": očekuje se fajl "+p.a.replace(/,/g,", ")+".");return}
  if(ok.length<F.length)toast("Preskočeno fajlova pogrešne vrste: "+(F.length-ok.length));toast("Čitam fajl…");
- try{if(k==="gen"||k==="srb"){if(ok.length>1)toast("Uzima se prvi fajl: "+ok[0].name);const b=await ok[0].arrayBuffer();await(k==="gen"?gxObradi:gxSrbObradi)(b,ok[0].name);return}
+ try{if(k==="grla"){if(ok.length>1)toast("Uzima se prvi fajl: "+ok[0].name);xUvoz(ok[0]);return}
+  if(k==="cdcb"){if(ok.length>1)toast("Uzima se prvi fajl: "+ok[0].name);cdObradi(await ok[0].arrayBuffer(),ok[0].name);return}
+  if(k==="gen"||k==="srb"){if(ok.length>1)toast("Uzima se prvi fajl: "+ok[0].name);const b=await ok[0].arrayBuffer();await(k==="gen"?gxObradi:gxSrbObradi)(b,ok[0].name);return}
   const P=ok.filter(f=>/\.pdf$/i.test(f.name)),T=ok.filter(f=>!/\.pdf$/i.test(f.name));
   if(P.length){if(T.length)toast("Prvo PDF; tabelu "+T[0].name+" prevucite posle snimanja.");await ssPdfovi(P);return}
   const b=await T[0].arrayBuffer(),X=await xLib(),wb=X.read(b.slice(0),{type:"array"}),A=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:""});

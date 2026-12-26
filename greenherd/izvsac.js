@@ -27,3 +27,4 @@ async function izsOtvori(id){const w=window.open("","_blank");if(!w){alert("Preg
  catch(e){w.document.body.innerHTML="<p style='font:14px Segoe UI,Arial;padding:20px'>Izveštaj nije otvoren: "+String(e&&e.message||e).replace(/</g,"&lt;")+"</p>"}}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest('[data-act="izsac"],[data-act="izsotv"],[data-act="izszb"],[data-act="zbirni"]');if(!t)return;const a=t.dataset.act;if(a==="zbirni"){zbOtvori(+t.dataset.k);return}
  if(a==="izsac"){IZV="sac";render();window.scrollTo(0,0)}else if(a==="izsotv")izsOtvori(t.dataset.id);else if(a==="izszb")zbOtvori(+t.dataset.k)});
+
