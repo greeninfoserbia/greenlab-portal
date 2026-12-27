@@ -1,6 +1,12 @@
 /* KARTICA IZVORI (Vladimir, 20.12.2026): sve što je preuzeto sa interneta i koristi se u proračunima.
    PRAVILO: kad se u program unese novi podatak sa interneta, ovde se dodaje red. Red = [naziv, ko i kad, šta je preuzeto, gde se koristi, adresa, vrsta linka]. */
 const IZVL=[
+["Lekovi i doze",(typeof LEKOVI!=="undefined"?LEKOVI:[]).map(L=>{const p=L.izv.split(" – ");return[p[0]+" – sažetak karakteristika leka",p.slice(1).join(" – "),"Doze po vrsti ("+Object.keys(L.v).join(", ")+"), put davanja, trajanje i karenca.","Šifarnici → Lekovi i doze; Terapija / lečenje",L.url]})],
+["Rase pasa i mačaka",[
+ ["FCI – nomenklatura rasa pasa","Fédération Cynologique Internationale","Spisak priznatih rasa pasa (nazivi na engleskom gde nema proverenog srpskog naziva).","Nova životinja → Rasa (pas)","https://www.fci.be/en/Nomenclature/"],
+ ["Kinološki savez Republike Srbije – FCI standardi","KSRS","Srpski nazivi rasa pasa.","Nova životinja → Rasa (pas)","https://www.ksrs.rs/fci-standardi"],
+ ["Članci o rasama pasa","Vikipedija na srpskom","Srpski nazivi rasa pasa, gde ih KSRS nema.","Nova životinja → Rasa (pas)","https://sr.wikipedia.org"],
+ ["FIFe – priznate rase mačaka","Fédération Internationale Féline","Spisak rasa mačaka.","Nova životinja → Rasa (mačka)","https://fifeweb.org/cats/breeds/"]]],
 ["Genomska selekcija",[
  ["Promene intenziteta selekcije i generacijskog intervala kod holštajna u SAD posle uvođenja genomske selekcije","García-Ruiz i sar., 2016, PNAS","Generacijski interval 2009. i 2015. (očevi krava 6,9 i 5,0 godina, majke krava 3,8 i 3,6) i godišnji napredak pre i posle genomike.","Korist testiranja","https://pmc.ncbi.nlm.nih.gov/articles/PMC4948329"],
  ["Pouzdanost procene sa genomskim rezultatom i bez njega","USDA, januar 2009.","Pouzdanost NM$ kod mladih grla: 36% samo po poreklu, 66% sa testom. Iz toga je tačnost 0,60 i 0,81.","Korist testiranja","https://ars.usda.gov/ARSUserFiles/80420530/Publications/ARR/AIPLChangestoEvaluationSystemJanuary2009.pdf"],

@@ -37,7 +37,7 @@ function cdUzK(r){for(const x of [r.cdcb,r.testD,r.proof]){if(x==null||x==="")co
 function cdV1Srb(){/* 26.12.2026: u Genomici dugme Aktivna = grla izabrane farme koja su danas na farmi */if(TAB==="gen"&&GXAI==="akt")return cdV1(gxNaj());if(ME.admin||ME.tim){if(CDGL===null){CDGL=undefined;cdGlUcitaj()}return CDGL&&CDGL.v1?CDGL.v1:[]}return cdV1(gxNaj())}
 function cdV1Lista(L){if(!CDV1S)return cdV1(L);if(CDGL===null){CDGL=undefined;cdGlUcitaj()}return CDGL&&CDGL.v1?CDGL.v1:[]}
 /* ---------- kartica Svet (CDCB) ---------- */
-function cdKartica(mozeUvoz,L){const A=cdAkt(),uv=mozeUvoz?'<span class="zn">Nova tabela: Stado → Unos podataka</span>':"";/* 26.12.2026: svi uvozi samo u Unosu podataka */
+function cdKartica(mozeUvoz,L){const A=cdAkt(),uv=mozeUvoz?'<span class="zn">Nova tabela: Životinje → Unos podataka</span>':"";/* 26.12.2026: svi uvozi samo u Unosu podataka */
  if(!A)return`<div class="card"><h3 style="margin-top:0">Svet (CDCB) – proseci testiranih grla</h3><p>${CDX===null?"Učitavam…":"Tabela CDCB još nije uneta."}</p>${uv}</div>`;
  const Y=Object.keys(A.god||{}).sort(),KL=CD_KL.filter(([h])=>Y.some(y=>cdVr(A,h,y,"p")!=null));if(!KL.some(x=>x[0]===CDSO))CDSO=(KL[0]||[])[0];const h=CDSO,ime=cdIme(h);
  const V1=cdV1Lista(L),SG=cdSrbGod(h),FG=cdFarGod(L,h),VG=cdFarGod(V1,h),Sx=typeof gxSrbAkt==="function"?gxSrbAkt():null,st=STADA.find(s=>s.id===SID)||{};
