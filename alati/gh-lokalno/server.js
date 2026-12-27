@@ -4,11 +4,21 @@
    - svaka izmena se upisuje i u C:\GREENHERD\LOG\izmene.jsonl (za kasnije slanje na internet)
    - pre prve izmene u danu pravi se rezervna kopija u C:\GREENHERD\REZERVA; ništa se ne briše
    - sluša samo na ovom računaru (127.0.0.1), spolja nije dostupan
+   27.12.2026 (Vladimir): baza na internetu je glavna. Program radi direktno sa bazom na internetu (kad nema veze, sa kopijom u pregledaču,
+   izmene se šalju same kad se veza vrati). Program se sam ažurira sa interneta (podesavanja.json: program = "internet"), a čuva se i ovde
+   za rad bez interneta. Firebase biblioteke idu preko /_cdn/ i čuvaju se u CDN\. Stari rad sa baza.json: podesavanja.json rezim = "lokalno".
    Pokretanje: node server.js [folder programa] [koren podataka]  */
 const http=require("http"),fs=require("fs"),path=require("path");
 const PROG=path.resolve(process.argv[2]||path.join(__dirname,"..","..")),KOREN=process.argv[3]||"C:\\GREENHERD",PORT=17018;
 const POD=path.join(KOREN,"PODACI"),REZ=path.join(KOREN,"REZERVA"),LOG=path.join(KOREN,"LOG"),BAZA=path.join(POD,"baza.json");
-[POD,REZ,LOG].forEach(d=>fs.mkdirSync(d,{recursive:true}));
+const PRG=path.join(KOREN,"PROGRAM"),CDN=path.join(KOREN,"CDN"),WEB="https://greeninfoserbia.github.io/greenlab-portal";
+[POD,REZ,LOG,PRG,CDN].forEach(d=>fs.mkdirSync(d,{recursive:true}));
+const podes=()=>{try{return JSON.parse(fs.readFileSync(path.join(KOREN,"podesavanja.json"),"utf8"))}catch(e){return{}}};
+/* sa interneta, uz čuvanje kopije; bez interneta – sačuvana kopija */
+async function saNeta(url,kes,ms){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||5000);const r=await fetch(url,{signal:c.signal,cache:"no-store"});clearTimeout(t);
+  if(!r.ok)throw new Error("status "+r.status);const b=Buffer.from(await r.arrayBuffer());fs.mkdirSync(path.dirname(kes),{recursive:true});fs.writeFileSync(kes+".tmp",b);fs.renameSync(kes+".tmp",kes);return b}
+ catch(e){if(fs.existsSync(kes))return fs.readFileSync(kes);return null}}
+const cdnUrl=b=>String(b).split("https://www.gstatic.com/").join("/_cdn/");
 const dnevnik=t=>{const r=new Date().toLocaleString("sr-RS")+"  "+t+"\n";fs.appendFileSync(path.join(LOG,"dnevnik.txt"),r);process.stdout.write(r)};
 let B=null;const ucitaj=()=>{B=fs.existsSync(BAZA)?JSON.parse(fs.readFileSync(BAZA,"utf8")):{napravljeno:null,kolekcije:{}}};ucitaj();
 let rezDan="";const rezerva=()=>{const d=new Date().toISOString().slice(0,10);if(rezDan===d)return;rezDan=d;const f=path.join(REZ,"baza_"+d+".json");if(!fs.existsSync(f)&&fs.existsSync(BAZA)){fs.copyFileSync(BAZA,f);dnevnik("REZERVA: "+path.basename(f))}};
@@ -26,8 +36,14 @@ http.createServer((q,s)=>{const u=new URL(q.url,"http://localhost");
       rezerva();const pre=JSON.stringify(B.kolekcije);try{L.forEach(primeni)}catch(e){B.kolekcije=JSON.parse(pre);throw e}
       sacuvaj();fs.appendFileSync(path.join(LOG,"izmene.jsonl"),L.map(o=>JSON.stringify({vreme:new Date().toISOString(),...o})).join("\n")+"\n");json(200,{ok:true,n:L.length})}
     catch(e){dnevnik("ODBIJENA IZMENA: "+e.message);json(400,{ok:false,greska:e.message})}});return}
+  if(u.pathname==="/podaci/rezim")return json(200,{rezim:podes().rezim==="lokalno"?"lokalno":"internet",program:podes().program==="internet"?"internet":"lokalno"});
+  /* Firebase biblioteke: sa interneta, kopija u CDN\ za rad bez interneta */
+  if(u.pathname.startsWith("/_cdn/")){const r=u.pathname.slice(5).replace(/\.\./g,"");saNeta("https://www.gstatic.com"+r,path.join(CDN,r),8000).then(b=>{if(!b){s.writeHead(404);return s.end()}s.writeHead(200,{"Content-Type":"application/javascript; charset=utf-8","Cache-Control":"no-cache"});s.end(b)});return}
   /* fajlovi programa */
   let p=decodeURIComponent(u.pathname);if(p.endsWith("/"))p+="index.html";const f=path.join(PROG,p);
   if(!f.startsWith(PROG)||/kljuc|\.git[\\/]|node_modules/i.test(f)){s.writeHead(403);return s.end()}
-  fs.readFile(f,(e,d)=>{if(e){s.writeHead(404);return s.end("nema")}s.writeHead(200,{"Content-Type":TIP[path.extname(f).toLowerCase()]||"application/octet-stream","Cache-Control":"no-cache"});s.end(d)})
+  const tip={"Content-Type":TIP[path.extname(f).toLowerCase()]||"application/octet-stream","Cache-Control":"no-cache"},
+   posl=d=>{if(!d){s.writeHead(404);return s.end("nema")}if(/[\\/]index\.html$/i.test(p))d=Buffer.from(cdnUrl(d.toString("utf8")));s.writeHead(200,tip);s.end(d)};
+  if(podes().program==="internet"){if(!path.join(PRG,p).startsWith(PRG)){s.writeHead(403);return s.end()}saNeta(WEB+p.split("/").map(encodeURIComponent).join("/")+u.search,path.join(PRG,p),6000).then(posl);return}
+  fs.readFile(f,(e,d)=>posl(e?null:d))
 }).listen(PORT,"127.0.0.1",()=>dnevnik("GreenHerd lokalno radi: http://localhost:"+PORT+"/greenherd/  (program: "+PROG+", podaci: "+POD+")"));
