@@ -10,7 +10,7 @@
  .glt{position:fixed;z-index:99999;background:#fff;border:1.5px solid #111;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.22);display:flex;flex-direction:column;overflow:hidden;font-family:inherit}
  .glt input{font:inherit;font-size:1rem;padding:10px 12px;border:0;border-bottom:1.5px solid #e5e5e3;outline:none;min-height:44px}
  .glt ul{list-style:none;margin:0;padding:4px 0;overflow:auto;flex:1}
- .glt li{padding:8px 12px;cursor:pointer;font-size:.95rem;line-height:1.25}.glt li.g{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6b6b6b;cursor:default;padding:8px 12px 3px;background:#fafaf9}
+ .glt li{padding:8px 12px;cursor:pointer;font-size:.95rem;line-height:1.25}.glt li.g{font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#1f2a22;cursor:default;padding:9px 12px 4px;background:#f0f0ed;border-top:1px solid #e2e2de;white-space:nowrap;font-family:"Segoe UI",Arial,sans-serif}
  .glt li.a{background:#111;color:#fff}.glt li.s{font-weight:700}.glt li.d{color:#aaa;cursor:default}.glt .n{padding:12px;color:#6b6b6b;font-size:.9rem}
  .glt b.m{background:#fde68a;color:inherit;font-weight:inherit}.glt li.a b.m{background:#c8102e;color:#fff}`;
  document.head.appendChild(css);
