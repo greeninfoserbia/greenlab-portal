@@ -1,6 +1,10 @@
 /* KARTICA IZVORI (Vladimir, 20.12.2026): sve što je preuzeto sa interneta i koristi se u proračunima.
    PRAVILO: kad se u program unese novi podatak sa interneta, ovde se dodaje red. Red = [naziv, ko i kad, šta je preuzeto, gde se koristi, adresa, vrsta linka]. */
 const IZVL0=[
+["Rast teladi i junica (Mapa puta)",[
+ ["Growth Charts for Dairy Heifers","Penn State Extension","Standard težine holštajn junica po mesecima uzrasta (prosek i odstupanje).","Mapa puta → Rast teladi i junica","https://extension.psu.edu/growth-charts-for-dairy-heifers"],
+ ["Customized Dairy Heifer Growth Chart","Penn State Extension (prema NRC 2001)","Cilj 55% težine odrasle krave pri prvom osemenjavanju i 85% posle prvog teljenja.","Mapa puta → Rast teladi i junica","https://extension.psu.edu/customized-dairy-heifer-growth-chart"],
+ ["Target Age and Weight When Breeding Dairy Heifers","University of Wisconsin – Division of Extension","Uzrast i težina junica pri osemenjavanju.","Mapa puta → Rast teladi i junica","https://dairy.extension.wisc.edu/articles/target-age-and-weight-when-breeding-dairy-heifers"]]],
 ["Lekovi i doze",(typeof LEKOVI!=="undefined"?LEKOVI:[]).map(L=>{const p=L.izv.split(" – ");return[p[0]+" – sažetak karakteristika leka",p.slice(1).join(" – "),"Doze po vrsti ("+Object.keys(L.v).join(", ")+"), put davanja, trajanje i karenca.","Šifarnici → Lekovi i doze; Terapija / lečenje",L.url]})],
 ["Rase pasa i mačaka",[
  ["FCI – nomenklatura rasa pasa","Fédération Cynologique Internationale","Spisak priznatih rasa pasa (nazivi na engleskom gde nema proverenog srpskog naziva).","Nova životinja → Rasa (pas)","https://www.fci.be/en/Nomenclature/"],
