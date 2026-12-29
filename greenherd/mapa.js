@@ -30,8 +30,13 @@ const mpRo=z=>{const K=Object.keys(z);let v=0;K.forEach(a=>K.forEach(b=>v+=z[a]*
 const MP_Z0=Object.fromEntries(Object.entries(MP_NMW).map(([k,w])=>[k,w*NS_SD[k]])),MP_R0=mpRo(MP_Z0);
 const mpZ=c=>Object.fromEntries(Object.entries(c.w).map(([k,w])=>[k,(k==="SCS"?-1:1)*w])),mpRc=c=>{const z=mpZ(c),q=mpRo(z),K=Object.keys(z),M=Object.keys(MP_Z0);let a=0;K.forEach(k=>M.forEach(m=>a+=z[k]*MP_Z0[m]*nsR(k,m)));const o={NM:a/q.s/MP_R0.s};MP_O.forEach(([k])=>o[k]=q.r(k));return o};
 const mpSD=k=>k==="NM"?MP_NMSD:NS_SD[k],MP_R00=(()=>{const o={NM:1};MP_O.forEach(([k])=>o[k]=MP_R0.r(k));return o})(),MP_KK=["NM",...MP_O.map(o=>o[0])];
+/* Indeks farme (Vladimir 29.12.2026): mera raspona (SD) svake osobine uzima se iz mesečne WWS tabele svih bikova, pa je redosled bikova i grla isti kao kod WWS i Select Sires.
+   Dok tabela nije učitana, važe vrednosti iz 12/2026. Genetski SD (NS_SD) ostaje za heritabilitet i projekcije. */
+const IF_SDK={MILK:"Milk",FAT:"Fat #",PROT:"Protein #",PL:"Productive Life",LIV:"Livability",SCS:"SCS",DPR:"DPR",CCR:"CCR",HCR:"HCR",MAS:"MAST",UDC:"Udder Comp",FLC:"F & L Comp",BWC:"Body Weight Composite",RFI:"RFI",EFC:"EFC"},
+ IF_SD0={MILK:566.88,FAT:24.88,PROT:15.27,PL:1.7,LIV:1.62,SCS:0.14,DPR:1.37,CCR:1.63,HCR:0.27,MAS:1.4,UDC:0.65,FLC:0.53,BWC:0.76,RFI:76,EFC:2.05};
+const ifSD=k=>{const t=typeof SSP!=="undefined"&&SSP&&SSP.sdSv,x=t&&IF_SDK[k]?t[IF_SDK[k]]:null;return typeof x==="number"&&x>0?x:IF_SD0[k]||NS_SD[k]};
 /* vrednost u jedinicama raspona prema cilju: 100 = prosek porednog skupa, 10 = jedno odstupanje */
-const mpIndeks=(c,v,sr)=>{let s=0,n=0;Object.entries(c.w).forEach(([k,w])=>{if(v[k]==null||sr[k]==null)return;s+=(k==="SCS"?-1:1)*w*(v[k]-sr[k])/NS_SD[k];n+=w});return n<60?null:100+10*s/mpRo(mpZ(c)).s};
+const mpIndeks=(c,v,sr)=>{let s=0,n=0;Object.entries(c.w).forEach(([k,w])=>{if(v[k]==null||sr[k]==null)return;s+=(k==="SCS"?-1:1)*w*(v[k]-sr[k])/ifSD(k);n+=w});return n<60?null:100+10*s/mpRo(mpZ(c)).s};
 const mpGV=r=>{const o={NM:nrV(r,"NET MERIT")};MP_O.forEach(([k,q])=>o[k]=nrV(r,q));return o};
 function mpBV(b){if(!b)return null;const p=b.demo?b.pv:ssPv(b),v=p&&p.v;if(!v)return null;const o={NM:gxBr(v["NM$"])};MP_O.forEach(([k,,q])=>o[k]=gxBr(v[q]));return o.NM==null&&o.MILK==null?null:o}
 const mpAv=L=>{const o={};MP_KK.forEach(k=>o[k]=nrSr(L.map(v=>v&&v[k])));return o},mpMl=b=>b&&(!b.rasa||/hol[sš]taj|hf/i.test(b.rasa));
