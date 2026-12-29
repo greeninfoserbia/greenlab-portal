@@ -8,7 +8,15 @@
      bik nosilac × otac majke nosilac = upozorenje;
    – prvi izbor je bik grupe, ako za to grlo prolazi pravila; inače sledeći bik iste grupe.
    Plan može da se preuzme u Excel i da se upiše u Plan parenja (bik za 1. i 2. osemenjavanje). */
-let GM={lim:6.25,n:3};
+let GM={lim:6.25,n:3,cap:25,sta:1,red:1};
+/* 29.12.2026 – podešavanja pre uparivanja, kao u WMS-u: udeo jednog bika (preporuka WMS: najviše 25 % grla), zaštita gabarita, zadržavanje crvene boje */
+const GM_CAP=[[15,"15 %"],[20,"20 %"],[25,"25 % (preporuka)"],[35,"35 %"],[50,"50 %"],[0,"bez ograničenja"]],GM_STA=1;
+const gmBr=x=>{const n=parseFloat(String(x??"").replace(",","."));return isFinite(n)?n:null};
+/* visina krave iz pedigrea: ½ oca + ¼ oca majke (PTA STA iz Banke bikova) */
+const gmStaK=g=>{const o=gmBr((gmRed(g.otac)||{}).STA),m=gmBr((gmRed(g.otacMajke)||{}).STA);return o==null&&m==null?null:(o||0)/2+(m||0)/4};
+/* crvena boja: bik crven (ime …-RED) ili nosilac crvene (RC); grlo crveno: rasa crveni holštajn ili crven otac */
+const gmCrv=v=>!!v&&(/(^|[-\s])RED(\b|$)/i.test(v.Name||"")||/-RED\b/i.test(v["Registration Name"]||"")),gmRc=v=>!!v&&/(^|\s)RC(\s|$)/.test(v.Recesivi||"");
+const gmCrvG=g=>/crven/i.test(g.rasa||"")||gmCrv(gmRed(g.otac));
 const GM_LIM=[[3.125,"3,125 % (strogo)"],[4.5,"4,5 %"],[6.25,"6,25 % (uobičajeno)"],[8,"8 %"]];
 /* oznake nosilaca genetskih mana u WWS tabeli (…C = nosilac); T… = testiran slobodan, RC/PC/PP su boja i bezrožnost, nisu mane */
 const GM_NOS=/^(HH[1-6]C|HMWC|CV|BY|CD|MW|BL|DP|DR1)$/,GM_NZ={HMWC:"HCD (holesterol)",CV:"CVM",BY:"brahispina",CD:"holesterol (CD)",MW:"mulefoot",BL:"BLAD",DP:"DUMPS",DR1:"DR1"};
@@ -33,21 +41,24 @@ const gmNos=v=>v?String((v.Haplotipovi||"")+" "+(v.Recesivi||"")).split(/\s+/).f
 function gmRec(g,b){const nb=gmNos(b.v);if(!nb.length)return{ne:[],up:[]};const o=gmNos(gmRed(g.otac)),om=gmNos(gmRed(g.otacMajke));return{ne:nb.filter(t=>o.includes(t)),up:nb.filter(t=>om.includes(t)&&!o.includes(t))}}
 const gmPct=f=>f==null?"–":nrF(f,2)+" %",gmCls=f=>f>=GM.lim?"r":f>=3.125?"y":"z";
 function gmRac(){gmIdx();const R=odRac();if(!R.L.length)return{R,X:[]};const PL=odPlanRac(R);if(!PL)return{R,X:[],nema:1};
- const V=new Map();((SSP&&SSP.R)||[]).forEach(v=>{if(v.NAAB)V.set(v.NAAB,v)});const eu=typeof ssEu==="function"?ssEu:()=>true;const X=[];
+ const V=new Map();((SSP&&SSP.R)||[]).forEach(v=>{if(v.NAAB)V.set(v.NAAB,v)});const eu=typeof ssEu==="function"?ssEu:()=>true;const X=[],U=new Map(),N=PL.G.reduce((a,g)=>a+g.X.length,0),lim=GM.cap?Math.max(1,Math.ceil(N*GM.cap/100)):0;
  PL.G.forEach(gr=>{const C=(gr.cand||[]).map(b=>({...b,v:V.get(b.naab)||gmRed(b.naab)})).filter(b=>b.v&&eu(b.v)),prvi=gr.b&&!gr.tov?C.find(b=>b.naab===gr.b.naab):null,red=prvi?[prvi,...C.filter(b=>b!==prvi)]:C;
-  gr.X.forEach(x=>{const izb=[],bilo=new Set(),pre=[];for(const b of red){if(izb.length>=GM.n)break;const kk=odBk(b.naab);if(bilo.has(kk))continue;
+  gr.X.forEach(x=>{const izb=[],bilo=new Set(),pre=[],sk=GM.sta?gmStaK(x.g):null,crv=GM.red&&gmCrvG(x.g),red2=crv?[...red.filter(b=>gmCrv(b.v)),...red.filter(b=>!gmCrv(b.v)&&gmRc(b.v)),...red.filter(b=>!gmCrv(b.v)&&!gmRc(b.v))]:red;for(const b of red2){if(izb.length>=GM.n)break;const kk=odBk(b.naab);if(bilo.has(kk))continue;
     if(odSrod(x.g,b)){pre.push(b.n+": otac ili otac majke grla");continue}const F=gmF(x.g,b),rc=gmRec(x.g,b);
-    if(F.f>=GM.lim){pre.push(b.n+": inbriding "+gmPct(F.f));continue}if(rc.ne.length){pre.push(b.n+": nosilac "+rc.ne.map(gmNz).join(", ")+" kao i otac grla");continue}
-    bilo.add(kk);izb.push({b,F,rc,al:typeof odAlJe==="function"&&odAlJe(b.naab,gr.sx)})}
-   X.push({x,gr,izb,pre:pre.slice(0,3),tov:gr.tov})})});
+    if(F.f>=GM.lim){pre.push(b.n+": inbriding "+gmPct(F.f));continue}
+    if(!x.g.otac&&gmNos(b.v).length){pre.push(b.n+": nosilac "+gmNos(b.v).map(gmNz).join(", ")+", a otac grla nije poznat");continue}
+    const bs=gmBr(b.v&&b.v.STA);if(sk!=null&&bs!=null&&sk>=GM_STA&&bs>=GM_STA){pre.push(b.n+": visok bik za visoko grlo");continue}
+    if(!izb.length&&lim&&(U.get(kk)||0)>=lim){pre.push(b.n+": već ima "+GM.cap+" % grla");continue}if(rc.ne.length){pre.push(b.n+": nosilac "+rc.ne.map(gmNz).join(", ")+" kao i otac grla");continue}
+    bilo.add(kk);if(!izb.length)U.set(kk,(U.get(kk)||0)+1);izb.push({b,F,rc,al:typeof odAlJe==="function"&&odAlJe(b.naab,gr.sx),crv:crv?(gmCrv(b.v)?"crven bik":gmRc(b.v)?"nosilac crvene":"bik nije crven"):""})}
+   X.push({x,gr,izb,pre:pre.slice(0,3),tov:gr.tov,crv,sk})})});
  X.sort((a,b)=>a.x.r-b.x.r);return{R,PL,X}}
-function gmBikT(z,sx){if(!z)return'<span class="zn">–</span>';const u=[];if(z.rc.up.length)u.push("otac majke je nosilac "+z.rc.up.map(gmNz).join(", "));if(z.al)u.push("limitirana isporuka");
+function gmBikT(z,sx){if(!z)return'<span class="zn">–</span>';const u=[];if(z.rc.up.length)u.push("otac majke je nosilac "+z.rc.up.map(gmNz).join(", "));if(z.al)u.push("limitirana isporuka");if(z.crv&&z.crv!=="crven bik")u.push(z.crv);
  return`<b>${esc(z.b.n)}</b> <span class="pill ${gmCls(z.F.f)}">${gmPct(z.F.f)}</span><br><small class="zn">${esc(z.b.naab||"")}${z.b.r?" · "+esc(z.b.r.kat):""}${sx?" · seks.":""}</small>${u.length?`<br><small style="color:#b3001b">⚠ ${esc(u.join("; "))}</small>`:""}`}
 function greenmate(){if(!G.length)return`<div class="card"><h2 style="margin-top:0">GreenMate</h2><p>Izaberite farmu gore.</p></div>`;
  const {R,X,nema}=gmRac(),c=R.c,ok=X.filter(y=>y.izb.length||y.tov),bez=X.filter(y=>!y.izb.length&&!y.tov);
- const set=`<label>Najveći inbriding teleta: <select onchange="GM.lim=+this.value;render()">${GM_LIM.map(([v,n])=>`<option value="${v}"${v===GM.lim?" selected":""}>${n}</option>`).join("")}</select></label> <label>Bikova po grlu: <select onchange="GM.n=+this.value;render()">${[1,2,3].map(v=>`<option${v===GM.n?" selected":""}>${v}</option>`).join("")}</select></label>`;
+ const set=`<label>Najveći inbriding teleta: <select onchange="GM.lim=+this.value;render()">${GM_LIM.map(([v,n])=>`<option value="${v}"${v===GM.lim?" selected":""}>${n}</option>`).join("")}</select></label> <label>Bikova po grlu: <select onchange="GM.n=+this.value;render()">${[1,2,3].map(v=>`<option${v===GM.n?" selected":""}>${v}</option>`).join("")}</select></label> <label>Najviše grla po biku (1. izbor): <select onchange="GM.cap=+this.value;render()">${GM_CAP.map(([v,n])=>`<option value="${v}"${v===GM.cap?" selected":""}>${n}</option>`).join("")}</select></label> <label><input type="checkbox"${GM.sta?" checked":""} onchange="GM.sta=this.checked?1:0;render()"> Zaštita gabarita</label> <label><input type="checkbox"${GM.red?" checked":""} onchange="GM.red=this.checked?1:0;render()"> Zadrži crvenu boju</label>`;
  let h=`<div class="card"><h2 style="margin-top:0">GreenMate – plan parenja krava po krava</h2><p style="margin:.3em 0">Grla i VO grupe su iz <a href="#" onclick="TAB='odab';render();return false">Odabira grla</a>: cilj „<b>${esc(c.n)}</b>“, ${esc(((OD_F.find(x=>x[0]===OD.f)||[,""])[1]||"").toLowerCase())}. Za svako grlo program predlaže do ${GM.n} bika: prvo bika grupe, a ako za to grlo ne prolazi pravila, sledećeg bika iste grupe.</p>
- <p class="zn" style="margin:.3em 0">Pravila: samo bikovi odobreni za uvoz u EU · očekivani inbriding teleta ispod granice · bik i otac grla ne smeju biti nosioci iste genetske mane · bik ne sme biti otac ni otac majke grla. Uz bika je inbriding teleta: <span class="pill z">ispod 3,125 %</span> <span class="pill y">3,125 % i više</span></p>
+ <p class="zn" style="margin:.3em 0">Pravila: samo bikovi odobreni za uvoz u EU · očekivani inbriding teleta ispod granice · bik i otac grla ne smeju biti nosioci iste genetske mane, a grlu bez poznatog oca ne ide bik nosilac · bik ne sme biti otac ni otac majke grla · jedan bik kao prvi izbor najviše za ${GM.cap?GM.cap+" % grla":"bez ograničenja"}${GM.sta?" · zaštita gabarita: bik sa visinom (STA) +1 i više ne ide grlu čija je visina iz pedigrea +1 i više":""}${GM.red?" · crvenim grlima prvo crveni bikovi, pa nosioci crvene":""}. Uz bika je inbriding teleta: <span class="pill z">ispod 3,125 %</span> <span class="pill y">3,125 % i više</span></p>
  <div class="bar" style="flex-wrap:wrap;gap:8px">${set}<span class="sp"></span>${X.length?`<button class="btn" onclick="gmXls()">⬇ Excel</button>${!ME.ro&&!jeDemo()?`<button class="btn pri" onclick="gmUpis(this)">Upiši u Plan parenja</button>`:""}`:""}</div>${jeDemo()?`<p class="zn" style="margin:.4em 0 0">Demo farma se samo gleda: plan može da se preuzme u Excel, ali se ne upisuje.</p>`:""}</div>`;
  if(!R.L.length)return h+`<div class="card"><p>Nema grla sa testom ni sa procenom iz pedigrea u ovom izboru.</p></div>`;
  if(nema)return h+`<div class="card"><p>Nema bikova za predlog: mesečna WWS tabela svih bikova nije učitana.</p></div>`;
