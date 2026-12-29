@@ -1,6 +1,9 @@
 /* KARTICA IZVORI (Vladimir, 20.12.2026): sve što je preuzeto sa interneta i koristi se u proračunima.
    PRAVILO: kad se u program unese novi podatak sa interneta, ovde se dodaje red. Red = [naziv, ko i kad, šta je preuzeto, gde se koristi, adresa, vrsta linka]. */
 const IZVL0=[
+["Doze i isplativost semena",[
+ ["Vrednost doze i plodnosti bika (SCR)","World Wide Sires / Select Sires (mesečna tabela bikova, 12/2026)","1 poen SCR = 4 dana servis-perioda; dan servis-perioda 3 $ krava / 1,5 $ junica; uspeh osemenjavanja 50% / 40%; žensko tele 47% / 90%; prenos gena 1,36; kamata 5% kroz 4 godine; nivo menadžmenta ±20% / ±40%.","Grla i VO grupe → Plan parenja – simulacija → Doze i isplativost","https://wwsires.com/resources/genetics/"],
+ ["Kurs dolara","Narodna banka Srbije","Preračun genetske vrednosti iz dolara u evre; početno 1 $ = 0,92 €, menja se ručno u podešavanjima.","Doze i isplativost → Podešavanja za farmu","https://nbs.rs/sr/finansijsko_trziste/medjubankarsko-devizno-trziste/kursna-lista/"]]],
 ["Rast teladi i junica (Mapa puta)",[
  ["Growth Charts for Dairy Heifers","Penn State Extension","Standard težine holštajn junica po mesecima uzrasta (prosek i odstupanje).","Mapa puta → Rast teladi i junica","https://extension.psu.edu/growth-charts-for-dairy-heifers"],
  ["Customized Dairy Heifer Growth Chart","Penn State Extension (prema NRC 2001)","Cilj 55% težine odrasle krave pri prvom osemenjavanju i 85% posle prvog teljenja.","Mapa puta → Rast teladi i junica","https://extension.psu.edu/customized-dairy-heifer-growth-chart"],

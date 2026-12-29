@@ -57,7 +57,8 @@ function mpBaza(){const P=nrPod();if(MPC&&MPC.P===P&&MPC.S===SSP)return MPC;cons
  const L1=[...P.L1.values()],gm=L1.length?Math.max(...L1.map(x=>x.god)):0,LB=L1.filter(x=>x.god>=gm-1),sdv=L=>{const m=nrSr(L);return L.length>5?Math.sqrt(L.reduce((q,v)=>q+(v-m)**2,0)/(L.length-1)):null};
  return MPC={P,S:SSP,dan,god,GG,gv,C,T,YT,a,S0:S0.NM!=null&&S0.MILK!=null?S0:null,Sy:S,mIb,L1,LB,gm,ml0:nrSr(LB.map(x=>x.ml)),f0:nrSr(LB.map(x=>x.f)),p0:nrSr(LB.map(x=>x.p)),s0:nrSr(LB.map(x=>x.s)),sc0:nrSr(LB.map(x=>x.sc)),sd:{ml:sdv(LB.map(x=>x.ml)),s:sdv(LB.map(x=>x.s).filter(v=>v!=null))},st:new Map()}}
 /* ponuda Select Sires: deset najboljih po cilju i sledećih pedeset */
-function mpPonuda(c){if(jeDemo()||!SSP||!SSP.R||SSP.R.length<50)return null;const L=SSP.R.map(v=>{const o={NM:gxBr(v["NM$"])};MP_O.forEach(([k,,q])=>o[k]=gxBr(v[q]));return{v,o}}).filter(x=>x.o.NM!=null&&x.o.MILK!=null),sr=mpAv(L.map(x=>x.o));return L.map(x=>({...x,i:mpIndeks(c,x.o,sr)})).filter(x=>x.i!=null).sort((a,b)=>b.i-a.i)}
+/* sviDemo: i u DEMO farmi pravi bikovi iz Banke bikova (simulacija plana sa pravim bikovima, Vladimir 29.12.2026) */
+function mpPonuda(c,sviDemo){if((jeDemo()&&!sviDemo)||!SSP||!SSP.R||SSP.R.length<50)return null;const L=SSP.R.map(v=>{const o={NM:gxBr(v["NM$"])};MP_O.forEach(([k,,q])=>o[k]=gxBr(v[q]));return{v,o}}).filter(x=>x.o.NM!=null&&x.o.MILK!=null),sr=mpAv(L.map(x=>x.o));return L.map(x=>({...x,i:mpIndeks(c,x.o,sr)})).filter(x=>x.i!=null).sort((a,b)=>b.i-a.i)}
 /* ---- projekcija: vrednosti teladi po godini rođenja ----
    nac: "plan" = bikovi po cilju + odabir junica po testu; "sada" = isti bikovi kao sada, bez promene cilja; "bez" = prosečni bikovi i bez odabira;
    za poređenje koristi testiranja (korist.js), uz iste bikove kao "plan": "ped" = odabir samo po poreklu, "nista" = bez odabira */
