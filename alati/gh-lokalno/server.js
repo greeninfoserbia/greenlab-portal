@@ -18,6 +18,7 @@ const podes=()=>{try{return JSON.parse(fs.readFileSync(path.join(KOREN,"podesava
 async function saNeta(url,kes,ms){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||5000);const r=await fetch(url,{signal:c.signal,cache:"no-store"});clearTimeout(t);
   if(!r.ok)throw new Error("status "+r.status);const b=Buffer.from(await r.arrayBuffer());fs.mkdirSync(path.dirname(kes),{recursive:true});fs.writeFileSync(kes+".tmp",b);fs.renameSync(kes+".tmp",kes);return b}
  catch(e){if(fs.existsSync(kes))return fs.readFileSync(kes);return null}}
+const SVEZE={};
 const cdnUrl=b=>String(b).split("https://www.gstatic.com/").join("/_cdn/");
 const dnevnik=t=>{const r=new Date().toLocaleString("sr-RS")+"  "+t+"\n";fs.appendFileSync(path.join(LOG,"dnevnik.txt"),r);process.stdout.write(r)};
 let B=null;const ucitaj=()=>{B=fs.existsSync(BAZA)?JSON.parse(fs.readFileSync(BAZA,"utf8")):{napravljeno:null,kolekcije:{}}};ucitaj();
@@ -38,12 +39,15 @@ http.createServer((q,s)=>{const u=new URL(q.url,"http://localhost");
     catch(e){dnevnik("ODBIJENA IZMENA: "+e.message);json(400,{ok:false,greska:e.message})}});return}
   if(u.pathname==="/podaci/rezim")return json(200,{rezim:podes().rezim==="lokalno"?"lokalno":"internet",program:podes().program==="internet"?"internet":"lokalno"});
   /* Firebase biblioteke: sa interneta, kopija u CDN\ za rad bez interneta */
-  if(u.pathname.startsWith("/_cdn/")){const r=u.pathname.slice(5).replace(/\.\./g,"");saNeta("https://www.gstatic.com"+r,path.join(CDN,r),8000).then(b=>{if(!b){s.writeHead(404);return s.end()}s.writeHead(200,{"Content-Type":"application/javascript; charset=utf-8","Cache-Control":"no-cache"});s.end(b)});return}
+  if(u.pathname.startsWith("/_cdn/")){const r=u.pathname.slice(5).replace(/\.\./g,"");/* 29.12.2026: biblioteke imaju verziju u adresi i ne menjaju se – ako postoje na računaru, ne traže se sa interneta */if(fs.existsSync(path.join(CDN,r))&&fs.statSync(path.join(CDN,r)).isFile()){s.writeHead(200,{"Content-Type":"application/javascript; charset=utf-8","Cache-Control":"no-cache"});return s.end(fs.readFileSync(path.join(CDN,r)))}saNeta("https://www.gstatic.com"+r,path.join(CDN,r),8000).then(b=>{if(!b){s.writeHead(404);return s.end()}s.writeHead(200,{"Content-Type":"application/javascript; charset=utf-8","Cache-Control":"no-cache"});s.end(b)});return}
   /* fajlovi programa */
   let p=decodeURIComponent(u.pathname);if(p.endsWith("/"))p+="index.html";const f=path.join(PROG,p);
   if(!f.startsWith(PROG)||/kljuc|\.git[\\/]|node_modules/i.test(f)){s.writeHead(403);return s.end()}
   const tip={"Content-Type":TIP[path.extname(f).toLowerCase()]||"application/octet-stream","Cache-Control":"no-cache"},
    posl=d=>{if(!d){s.writeHead(404);return s.end("nema")}if(/[\\/]index\.html$/i.test(p))d=Buffer.from(cdnUrl(d.toString("utf8")));s.writeHead(200,tip);s.end(d)};
-  if(podes().program==="internet"){if(!path.join(PRG,p).startsWith(PRG)){s.writeHead(403);return s.end()}saNeta(WEB+p.split("/").map(encodeURIComponent).join("/")+u.search,path.join(PRG,p),6000).then(posl);return}
+  if(podes().program==="internet"){if(!path.join(PRG,p).startsWith(PRG)){s.writeHead(403);return s.end()}const kes=path.join(PRG,p),url=WEB+p.split("/").map(encodeURIComponent).join("/")+u.search;
+    /* 29.12.2026 Vladimir: „na farmama je internet slab“ – program se odmah otvara iz kopije na računaru, a nova verzija se skida u pozadini (vidi se pri sledećem otvaranju) */
+    if(fs.existsSync(kes)&&fs.statSync(kes).isFile()){posl(fs.readFileSync(kes));if(!SVEZE[kes]||Date.now()-SVEZE[kes]>60000){SVEZE[kes]=Date.now();saNeta(url,kes,60000).catch(()=>{})}return}
+    saNeta(url,kes,30000).then(posl);return}
   fs.readFile(f,(e,d)=>posl(e?null:d))
 }).listen(PORT,"127.0.0.1",()=>dnevnik("GreenHerd lokalno radi: http://localhost:"+PORT+"/greenherd/  (program: "+PROG+", podaci: "+POD+")"));

@@ -1100,7 +1100,10 @@ function prijava(){$("#topR").innerHTML="";$("#stSel").innerHTML="";$("#main").i
 async function odjava(){try{await auth.signOut()}catch(e){}location.reload()}
 document.addEventListener("click",e=>{if(e.target.closest("#ghOut"))odjava()});
 auth.onAuthStateChanged(async u=>{if(!u){window.__glIzlaz=true;prijava();return}
- const m=String(u.email||"").toLowerCase();let d=null,gr="";for(let i=0;i<4&&!d;i++){try{if(i)await new Promise(r=>setTimeout(r,800*i));await u.getIdToken(i>0);const s=await db.doc("dozvoljeni/"+m).get({source:"server"});d=s.exists?s.data():null;if(!d){gr="nema zapisa";break}}catch(e){gr=e.code||e.message}}
+ const m=String(u.email||"").toLowerCase();let d=null,gr="";/* 29.12.2026 Vladimir: „desktop stalno traži vezu sa internetom, koja je na farmama slaba“ – pristup se proverava na internetu najviše ~8 s; ako je veza slaba ili je nema, koristi se poslednji poznati pristup sa ovog računara (pravila baze i dalje važe na serveru) */
+ const sTo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("spora veza")),ms))]),dK="ghDoz:"+m;
+ for(let i=0;i<2&&!d;i++){try{if(i)await new Promise(r=>setTimeout(r,800));await sTo(u.getIdToken(i>0),5000);const s=await sTo(db.doc("dozvoljeni/"+m).get({source:"server"}),8000);d=s.exists?s.data():null;if(!d){gr="nema zapisa";try{localStorage.removeItem(dK)}catch(e){}break}try{localStorage.setItem(dK,JSON.stringify(d))}catch(e){}}catch(e){gr=e.code||e.message}}
+ if(!d&&gr!=="nema zapisa"){try{const s=await db.doc("dozvoljeni/"+m).get({source:"cache"});if(s.exists)d=s.data()}catch(e){}if(!d){try{d=JSON.parse(localStorage.getItem(dK)||"null")}catch(e){}}if(d){window.__ghSporo=true;setTimeout(()=>{try{toast("Slaba veza sa internetom – radi se sa kopijom na računaru; izmene se šalju same kad se veza popravi.")}catch(e){}},1500)}}
  /* pristup (17.12.2026): samo administrator + nalog za pregled (uloga "gledalac", vidi samo stada iz d.stada, bez upisa) */
  const gl=!!d&&d.uloga==="gledalac"&&Array.isArray(d.moduli)&&d.moduli.includes("greenherd");
  /* 18.12.2026: zaposleni sa modulom GreenHerd (Vidić Aleksandar) – vidi i upisuje sva stada; ne briše, ne menja šifarnike */
