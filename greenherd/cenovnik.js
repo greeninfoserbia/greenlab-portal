@@ -97,7 +97,7 @@ function cnVisina(){const w=document.getElementById("cnw");if(!w)return;const t=
 window.addEventListener("resize",()=>cnVisina());
 async function cnSnimiPravila(){const v=k=>{const e=document.querySelector(`[data-cnp="${k}"]`);return e?String(e.value).trim().replace(",","."):""};const p={};
  for(const [k,naz] of CN_POLJA){const x=v(k);if(x===""){p[k]=null;continue}if(isNaN(+x)){alert("Proverite polje: "+naz);return}p[k]=+x}const mn=v("min");if(mn===""||isNaN(+mn)){alert("Upišite najmanji broj EU doza.");return}const minKat={};for(const [k] of CN_MINK){const x=v("mk_"+k);if(x===""){minKat[k]=null;continue}if(isNaN(+x)){alert("Proverite polje: EU doza – "+k);return}minKat[k]=+x}
- try{const D={p,min:+mn,minKat,...(CNPR&&CNPR.mnoz?{mnoz:CNPR.mnoz}:{}),izmenjeno:new Date().toISOString(),ko:(ME&&ME.mejl)||""};await db.doc("ghSifarnici/cenovnikPravila").set(D);CNPR=D;try{SMB=null}catch(e){}toast("💾 Pravila snimljena");render();cnObjaviKlijentima(true)}catch(x){alert("Nije snimljeno: "+(x.code||x.message))}}
+ try{const D={p,min:+mn,minKat,...(CNPR&&CNPR.mnoz?{mnoz:CNPR.mnoz}:{}),...(CNPR&&CNPR.mnozS?{mnozS:CNPR.mnozS}:{}),izmenjeno:new Date().toISOString(),ko:(ME&&ME.mejl)||""};await db.doc("ghSifarnici/cenovnikPravila").set(D);CNPR=D;try{SMB=null}catch(e){}toast("💾 Pravila snimljena");render();cnObjaviKlijentima(true)}catch(x){alert("Nije snimljeno: "+(x.code||x.message))}}
 /* prepoznavanje i uvoz Excel-a */
 function cnJe(A){return A.findIndex(r=>r.some(c=>String(c).trim()==="NAAB CODE")&&r.some(c=>String(c).trim()==="SX_CUSTOMER PRICE"))}
 async function cnObradi(A,ime){const hi=cnJe(A),H=A[hi].map(c=>String(c).trim()),ix=k=>H.indexOf(k),n=v=>{if(v===""||v==null)return null;const x=+String(v).replace(",",".");return isFinite(x)?x:null},n0=v=>n(v)||0;

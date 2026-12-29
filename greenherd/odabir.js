@@ -109,9 +109,14 @@ function odPlanSum(PL,R){const zt=PL.G.reduce((a,g)=>a+g.zt,0),D=PL.G.flatMap(g=
    SCR: 1 poen = 4 dana servis-perioda, dan servis-perioda 3 $ krava / 1,5 $ junica, puta uspeh osemenjavanja; nivo menadžmenta menja genetsku vrednost ±20% / ±40%. */
 const OD_ROI0={m:"HHP",crK:.5,crS:.4,phK:.47,phS:.9,danK:3,danJ:1.5,niv:1},OD_NIV=[[1.4,"vrhunska farma (gornjih 20%)"],[1.2,"iznad proseka"],[1,"prosečna"],[.8,"ispod proseka"],[.6,"slaba (donjih 20%)"]];
 const odRoiP=()=>OD.roi||(OD.roi={...OD_ROI0}),odBr=x=>{const n=parseFloat(String(x??"").replace(",","."));return isFinite(n)?n:null};
+/* seksirano seme ima drugi broj stanice na početku šifre: 507HO = seksirano od 7HO, 614HO = seksirano od 14HO */
+const OD_SXP={"507":"7","614":"14"},odSxKod=n=>{const m=String(n||"").toUpperCase().match(/^0*(\d{1,3})/);return !!(m&&OD_SXP[m[1]])};
+function odCnRed(n,sx){if(typeof cnRed!=="function")return null;const m=String(n||"").toUpperCase().replace(/[^0-9A-Z]/g,"").match(/^0*(\d{1,3})([A-Z]{2}\d+)$/);if(!m)return cnRed(n);
+ const p=OD_SXP[m[1]],q=Object.keys(OD_SXP).find(k=>OD_SXP[k]===m[1]),dr=p?p+m[2]:q?q+m[2]:null,ima=r=>r&&+(sx?r.cS:r.cK)>0;
+ const r1=cnRed(n);if(ima(r1)||!dr)return r1;const r2=cnRed(dr);return ima(r2)?r2:r1}
 function odRoiRac(PL){const P=odRoiP(),D=1.05**4;return PL.G.filter(g=>g.b&&!g.tov&&g.X.length).map(g=>{const b=g.b,cr=g.sx?P.crS:P.crK,ph=g.sx?P.phS:P.phK,doze=Math.ceil(g.X.length/cr),m=P.m==="NM"?(b.o&&b.o.NM):b.hhp,
   vg=m==null?null:m*P.niv*cr*ph*1.36/D,dan=g.k[0]==="J"?P.danJ:P.danK,vs=b.scr==null?null:b.scr*4*dan*cr,pc=typeof cnProd==="function"?cnProd().get(typeof cnK==="function"?cnK(b.naab):b.naab):null,ck=b.naab+(g.sx?"_s":"_k"),cp0=pc?odBr(g.sx?pc.s:pc.k):null,/* prodajna cena iz ulazne (cenovnik WWS) × množilac kategorije – množioci su u bazi (ghSifarnici/cenovnikPravila.mnoz), vidi ih samo tim */
-  cr0=cp0==null&&typeof cnRed==="function"?cnRed(b.naab):null,mz=cr0&&typeof CNPR!=="undefined"&&CNPR&&CNPR.mnoz?odBr(CNPR.mnoz[cr0.kat]):null,nb=cr0?odBr(g.sx?cr0.cS:cr0.cK):null,cp=cp0!=null?cp0:mz&&nb?Math.round(nb*mz):null,cena=cp!=null?cp:odBr((P.c||{})[ck]),
+  sx2=g.sx||odSxKod(b.naab),cr0=cp0==null?odCnRed(b.naab,sx2):null,mz=cr0&&typeof CNPR!=="undefined"&&CNPR&&CNPR.mnoz?odBr(((sx2&&CNPR.mnozS)||CNPR.mnoz)[cr0.kat]):null,nb=cr0?odBr(sx2?cr0.cS:cr0.cK):null,cp=cp0!=null?cp0:mz&&nb?Math.round(nb*mz):null,cena=cp!=null?cp:odBr((P.c||{})[ck]),
   neto=cena==null?null:cena-(vs||0),pov=cena&&vg!=null?vg/cena*100:null;return{g,b,cr,doze,m,vg,vs,cena,ck,cp,neto,pov,tr:cena==null?null:cena*doze,uk:vg==null?null:vg*doze}})}
 function odRoiTab(PL,R){const P=odRoiP(),L=odRoiRac(PL);if(!L.length)return"";const f0=v=>v==null?"–":nrF(v,0),f1=v=>v==null?"–":nrF(v,1),sd=L.reduce((a,x)=>a+x.doze,0),
   ws=q=>{let s=0,n=0;L.forEach(x=>{const v=q==="HHP"?x.b.hhp:q==="SCR"?x.b.scr:x.b.o&&x.b.o[q];if(v!=null){s+=v*x.doze;n+=x.doze}});return n?s/n:null},tr=L.every(x=>x.tr!=null)?L.reduce((a,x)=>a+x.tr,0):null,uk=L.reduce((a,x)=>a+(x.uk||0),0);
