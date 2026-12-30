@@ -37,14 +37,40 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="unw")
 /* SPISAK GRLA IZ PDF-a (Vladimir 30.12.2026: „podaci o grlima su nam sada u PDF-u, treba nam mogućnost i za to“).
    PDF tabela se čita po položaju teksta na strani: red zaglavlja (Broj grla, Markica, Datum rođenja, Otac…) određuje kolone,
    ostali redovi se slažu ispod; zaglavlje koje se ponavlja na svakoj strani se preskače. Dobijena tabela ide istim putem kao Excel. */
+/* 30.12.2026: PDF spisak grla – čita i „Evidenciju grla (poreklo)“: kolona ID, naslovi u dva reda, svako grlo u dva reda (šifra i ime oca). Tabela se prepisuje u naš oblik Excel tabele pa ide kroz isti uvoz. */
+const UN_IBRE=/br\.?\s*grla|broj\s*grla|broj\s*[žz]ivotinje|[žz]ivotni\s*broj|farmski\s*broj|ušni\s*broj|^broj$|^ib$|^grlo$|^id$|^id\s*broj|^markica|^ušna\s*markica/i;
 async function unPdfTabela(file){const L=await ssPdfLib(),d=await L.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let K=null;const out=[];
- const UN_IBRE=/br\.?\s*grla|broj\s*grla|broj\s*[žz]ivotinje|[žz]ivotni\s*broj|farmski\s*broj|ušni\s*broj|^broj$|^ib$|^grlo$/i,jeZag=ln=>ln.some(o=>UN_IBRE.test(o.s)||/^broj$|^br\.?$/i.test(o.s))&&ln.length>=3;
+ const jeZag=ln=>ln.length>=3&&ln.some(o=>UN_IBRE.test(o.s)||/^br\.?$/i.test(o.s)),bezCif=ln=>ln.every(o=>!/\d/.test(o.s)&&o.s.length<=14),kraj=s=>/^ukupno|page\s*\d+|strana\s*\d+|^\*\s*-|poslednjoj laktaciji/i.test(s);
  for(let p=1;p<=d.numPages;p++){const c=await (await d.getPage(p)).getTextContent(),it=c.items.filter(x=>String(x.str).trim()).map(x=>({x:x.transform[4],y:x.transform[5],w:x.width||0,s:String(x.str).trim()})).sort((a,b)=>b.y-a.y||a.x-b.x);
   const LN=[];it.forEach(o=>{const l=LN.find(l=>Math.abs(l.y-o.y)<=3);l?l.i.push(o):LN.push({y:o.y,i:[o]})});LN.forEach(l=>l.i.sort((a,b)=>a.x-b.x));
-  for(const l of LN){if(jeZag(l.i)){if(!K){/* spoji delove naziva kolone koji su blizu (npr. „Datum“ „rođenja“) */const H=[];l.i.forEach(o=>{const h=H[H.length-1];if(h&&o.x-(h.x+h.w)<4)h.s+=" "+o.s,h.w=o.x+o.w-h.x;else H.push({...o})});K=H}continue}
-   if(!K)continue;const r=K.map(()=>[]);l.i.forEach(o=>{/* kolona: početak teksta u opsegu kolone (od sredine razmaka do prethodne) ili najbliža sredina naslova */const oc=o.x+o.w/2;let j=-1;for(let k=0;k<K.length;k++){const L0=k?(K[k-1].x+K[k-1].w+K[k].x)/2:-1e9,R0=k<K.length-1?(K[k].x+K[k].w+K[k+1].x)/2:1e9;if(oc>=L0&&oc<R0){j=k;break}}if(j<0){let bd=1e9;K.forEach((h,k)=>{const dd=Math.abs(h.x+h.w/2-oc);if(dd<bd){bd=dd;j=k}})}r[j].push(o.s)});const R=r.map(a=>a.join(" "));if(R.filter(Boolean).length>=2)out.push(R)}}
- if(!K)throw new Error("u PDF-u nije nađen red sa kolonom „Broj grla“");return[K.map(h=>h.s),...out]}
-async function unPdfGrla(f){toast("Čitam PDF tabelu…");const A=await unPdfTabela(f);if(A.length<2){alert("U PDF-u nisu nađeni redovi sa grlima.");return}
- {const j=A[0].findIndex(h=>UN_IBRE.test(h));if(j>=0)A[0][j]="Broj grla";else{alert("U PDF-u nije nađena kolona sa brojem grla. Kolone: "+A[0].join(" · "));return}}
- if(!confirm(`PDF „${f.name}“: pročitano ${A.length-1} redova.\nKolone: ${A[0].join(" · ")}\n\nNastaviti uvoz kao tabelu grla (pre upisa sledi pregled)?`))return;
- const X=await xLib(),wb=X.utils.book_new();X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(A),"Grla");const b=X.write(wb,{type:"array",bookType:"xlsx"});xUvoz(new File([b],f.name.replace(/\.pdf$/i,"")+" (iz PDF-a).xlsx"))}
+  const hz=LN.findIndex(l=>jeZag(l.i));let start=0;
+  if(hz>=0){if(!K){const H=[];LN[hz].i.forEach(o=>{const h=H[H.length-1];if(h&&o.x-(h.x+h.w)<4)h.s+=" "+o.s,h.w=o.x+o.w-h.x;else H.push({...o})});
+    /* drugi red naslova (npr. „Mleko“ / „kg“) */const n2=LN[hz+1];if(n2&&LN[hz].y-n2.y<14&&bezCif(n2.i))n2.i.forEach(o=>{const oc=o.x+o.w/2,h=H.find(h=>oc>=h.x-6&&oc<=h.x+h.w+12);if(h){h.s+=" "+o.s;h.w=Math.max(h.w,o.x+o.w-h.x)}});K=H}
+   start=hz+1;const n2=LN[hz+1];if(n2&&LN[hz].y-n2.y<14&&bezCif(n2.i))start++}
+  if(!K)continue;let pY=null;
+  for(const l of LN.slice(start)){if(jeZag(l.i))continue;const t=l.i.map(o=>o.s).join(" ");if(kraj(t))continue;
+   const r=K.map(()=>[]);l.i.forEach(o=>{const oc=o.x+o.w/2;let j=-1;for(let k=0;k<K.length;k++){const L0=k?(K[k-1].x+K[k-1].w+K[k].x)/2:-1e9,R0=k<K.length-1?(K[k].x+K[k].w+K[k+1].x)/2:1e9;if(oc>=L0&&oc<R0){j=k;break}}if(j<0){let bd=1e9;K.forEach((h,k)=>{const dd=Math.abs(h.x+h.w/2-oc);if(dd<bd){bd=dd;j=k}})}r[j].push(o.s)});
+   const R=r.map(a=>a.join(" "));
+   /* nastavak reda: prva kolona prazna, a odmah ispod prethodnog grla – dopisuje se (ime oca ispod šifre) */
+   if(!R[0]&&out.length&&pY!=null&&pY-l.y<14){const P=out[out.length-1];R.forEach((v,k)=>{if(v)P[k]=P[k]?P[k]+" "+v:v});pY=null;continue}
+   if(R.filter(Boolean).length>=2){out.push(R);pY=l.y}}}
+ if(!K)throw new Error("u PDF-u nije nađen red sa naslovima kolona (Broj grla ili ID)");return[K.map(h=>h.s),...out]}
+async function unPdfGrla(f){toast("Čitam PDF tabelu…");let A;try{A=await unPdfTabela(f)}catch(e){alert("PDF nije pročitan: "+e.message);return}if(A.length<2){alert("U PDF-u nisu nađeni redovi sa grlima.");return}
+ const H=A[0].map(h=>String(h).toLowerCase().replace(/\s+/g," ").trim()),ix=re=>H.findIndex(h=>re.test(h)),uzmi=(r,j)=>j<0?"":String(r[j]||"").trim();
+ const jB=ix(/br\.?\s*grla|broj\s*grla|broj\s*[žz]ivotinje|[žz]ivotni\s*broj|farmski\s*broj|ušni\s*broj|^broj$|^ib$|^grlo$/),jID=ix(/^id\b|^id\s*broj|markica/);
+ if(jB<0&&jID<0){alert("U PDF-u nije nađena kolona sa brojem grla ni ID brojem. Kolone: "+A[0].join(" · "));return}
+ const jOt=H.findIndex(h=>/otac/.test(h)&&!/maj/.test(h)),jOm=H.findIndex(h=>/maj[čc]in\s*otac|otac\s*majke/.test(h)),jMa=H.findIndex(h=>/^majka\b/.test(h)&&!/maj[čc]in/.test(h)),jMm=ix(/maj[čc]ina\s*majka|majka\s*majke/),
+  jDr=ix(/datum|ro[dđ]/),jRa=ix(/^rasa/),jKl=ix(/^kl\.?$|klas/),jPol=ix(/^s$|^pol/),jJ=ix(/^j$|kategorij/);
+ const sif=v=>{const m=String(v).match(/^([A-Za-z]{1,3}-\s?\d+)\s*(.*)$/);return m?[m[1].replace(/\s/g,"").toUpperCase(),m[2].trim()]:["",String(v).trim()]};
+ const nrm=s=>String(s||"").toUpperCase().replace(/[\s.\-]/g,"");
+ /* Vladimir 30.12.: uzima se samo ono što je u našoj tabeli za unos grla (tetovir, mleko i šifre V-/K- se ne uzimaju; HB- šifra oca ide u HB broj oca) */const Z=["Broj grla *","Ušna markica","ID broj","Kategorija pri unosu (krava/junica/tele/bik)","Datum rođenja","Rasa","Pol (ž/m)","Ocena klase","Majka","Otac (bik)","HB broj oca","Otac majke","Majka majke"],O=[Z];
+ /* puno ime bika iz baze po šifri (u PDF-u su imena skraćena, npr. „T. BALISTO BOSMAN“) */const KM={};(typeof G!=="undefined"?G:[]).forEach(g=>{[["otacSifra","otac"],["otacMajkeSifra","otacMajke"]].forEach(([a,b])=>{if(g[a]&&g[b])KM[nrm(g[a])]=g[b]})});const ime0=x=>(x[0]&&KM[nrm(x[0])])||x[1]||x[0];
+ for(const r of A.slice(1)){const id=uzmi(r,jID).split(/\s+/)[0];let ib=uzmi(r,jB);
+  if(!ib&&id){const g=(typeof G!=="undefined"?G:[]).find(g=>[g.markica,g.idBroj].some(k=>nrm(k)===nrm(id)));ib=g?g.ib:(id.match(/\d{1,5}$/)||[""])[0]}
+  if(!ib)continue;const so=sif(uzmi(r,jOt)),som=sif(uzmi(r,jOm)),jj=uzmi(r,jJ),pl=uzmi(r,jPol);
+  O.push([ib,id,id,jJ<0?"":/\*|jun/i.test(jj)?"junica":/kra/i.test(jj)?"krava":jj?jj:"krava",uzmi(r,jDr),uzmi(r,jRa),/^m/i.test(pl)?"m":pl?"ž":"",uzmi(r,jKl),uzmi(r,jMa),ime0(so),/^HB-/i.test(so[0])?so[0]:"",ime0(som),uzmi(r,jMm)])}
+ if(O.length<2){alert("U PDF-u nisu nađeni redovi sa grlima.");return}
+ const X=await xLib(),wb=X.utils.book_new();X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(O),"Grla");const b=X.write(wb,{type:"array",bookType:"xlsx"}),ime=f.name.replace(/\.pdf$/i,"")+" (iz PDF-a).xlsx";
+ const nJ=O.filter(r=>r[3]==="junica").length;
+ if(!confirm(`PDF „${f.name}“: pročitano ${O.length-1} grla (krava ${O.length-1-nJ}, junica ${nJ}).\nPrepisano u našu tabelu za unos grla, samo kolone: ${Z.map(z=>z.replace(/ \*$| \(.*\)$/g,"")).join(" · ")}.\n\nU OK – nastavlja se uvoz (pre upisa sledi pregled).\nOtkaži – ništa se ne upisuje, samo se sačuva Excel tabela „${ime}“ da je pogledate.`)){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([b]));a.download=ime;a.click();return}
+ xUvoz(new File([b],ime))}
