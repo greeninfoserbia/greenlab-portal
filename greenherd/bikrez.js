@@ -3,7 +3,7 @@
    Druga provera: ćerke prema ostalim kravama stada u istoj laktaciji, jer prvotelka daje manje od starije majke, a ćerke odličnih majki teško mogu da ih nadmaše. */
 const RB_OS=[["ml","Mleko kg",0,1],["smp","Mast + protein kg",0,1],["mm","Mlečna mast %",2,1],["pt","Protein %",2,1],["sc","Somatske ćelije 000/ml",0,-1]];
 let RBK="ml",RBN=3,RBP="da",RBMIN=6000,RBF="",RBSO={k:"d",d:-1};
-const RB_Z="#1b8a3a",RB_C="#c4001d",RB_S="#b9b4aa",rbOs=k=>RB_OS.find(o=>o[0]===k)||RB_OS[0];
+const RB_Z="#0d0d0d",RB_C="#c4001d",RB_S="#b9b4aa",rbOs=k=>RB_OS.find(o=>o[0]===k)||RB_OS[0];
 function rbV(g,k){const r=famGrlo(g,famOsobK());return k==="smp"?(r.kmm!=null&&r.kpt!=null?r.kmm+r.kpt:null):r[k]}
 /* famOsob čita vrste događaja; dovoljno je jednom po iscrtavanju */
 function famOsobK(){const M=famMreza();return M.O||(M.O=famOsob())}
