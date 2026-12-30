@@ -38,12 +38,13 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="unw")
    PDF tabela se čita po položaju teksta na strani: red zaglavlja (Broj grla, Markica, Datum rođenja, Otac…) određuje kolone,
    ostali redovi se slažu ispod; zaglavlje koje se ponavlja na svakoj strani se preskače. Dobijena tabela ide istim putem kao Excel. */
 async function unPdfTabela(file){const L=await ssPdfLib(),d=await L.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;let K=null;const out=[];
- const jeZag=ln=>ln.some(o=>/broj grla|^ib$|^broj$|^r\.?\s*br/i.test(o.s))&&ln.length>=3;
+ const UN_IBRE=/br\.?\s*grla|broj\s*grla|broj\s*[žz]ivotinje|[žz]ivotni\s*broj|farmski\s*broj|ušni\s*broj|^broj$|^ib$|^grlo$/i,jeZag=ln=>ln.some(o=>UN_IBRE.test(o.s)||/^broj$|^br\.?$/i.test(o.s))&&ln.length>=3;
  for(let p=1;p<=d.numPages;p++){const c=await (await d.getPage(p)).getTextContent(),it=c.items.filter(x=>String(x.str).trim()).map(x=>({x:x.transform[4],y:x.transform[5],w:x.width||0,s:String(x.str).trim()})).sort((a,b)=>b.y-a.y||a.x-b.x);
   const LN=[];it.forEach(o=>{const l=LN.find(l=>Math.abs(l.y-o.y)<=3);l?l.i.push(o):LN.push({y:o.y,i:[o]})});LN.forEach(l=>l.i.sort((a,b)=>a.x-b.x));
   for(const l of LN){if(jeZag(l.i)){if(!K){/* spoji delove naziva kolone koji su blizu (npr. „Datum“ „rođenja“) */const H=[];l.i.forEach(o=>{const h=H[H.length-1];if(h&&o.x-(h.x+h.w)<4)h.s+=" "+o.s,h.w=o.x+o.w-h.x;else H.push({...o})});K=H}continue}
    if(!K)continue;const r=K.map(()=>[]);l.i.forEach(o=>{/* kolona: početak teksta u opsegu kolone (od sredine razmaka do prethodne) ili najbliža sredina naslova */const oc=o.x+o.w/2;let j=-1;for(let k=0;k<K.length;k++){const L0=k?(K[k-1].x+K[k-1].w+K[k].x)/2:-1e9,R0=k<K.length-1?(K[k].x+K[k].w+K[k+1].x)/2:1e9;if(oc>=L0&&oc<R0){j=k;break}}if(j<0){let bd=1e9;K.forEach((h,k)=>{const dd=Math.abs(h.x+h.w/2-oc);if(dd<bd){bd=dd;j=k}})}r[j].push(o.s)});const R=r.map(a=>a.join(" "));if(R.filter(Boolean).length>=2)out.push(R)}}
  if(!K)throw new Error("u PDF-u nije nađen red sa kolonom „Broj grla“");return[K.map(h=>h.s),...out]}
 async function unPdfGrla(f){toast("Čitam PDF tabelu…");const A=await unPdfTabela(f);if(A.length<2){alert("U PDF-u nisu nađeni redovi sa grlima.");return}
+ {const j=A[0].findIndex(h=>UN_IBRE.test(h));if(j>=0)A[0][j]="Broj grla";else{alert("U PDF-u nije nađena kolona sa brojem grla. Kolone: "+A[0].join(" · "));return}}
  if(!confirm(`PDF „${f.name}“: pročitano ${A.length-1} redova.\nKolone: ${A[0].join(" · ")}\n\nNastaviti uvoz kao tabelu grla (pre upisa sledi pregled)?`))return;
  const X=await xLib(),wb=X.utils.book_new();X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(A),"Grla");const b=X.write(wb,{type:"array",bookType:"xlsx"});xUvoz(new File([b],f.name.replace(/\.pdf$/i,"")+" (iz PDF-a).xlsx"))}
