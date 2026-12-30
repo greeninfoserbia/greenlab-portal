@@ -3,7 +3,8 @@
    dobija oznaku „Nije na farmi“ od datuma tog spiska: izlazi iz planova osemenjavanja, analiza i stanja stada.
    Razlog se upisuje u kartonu (događaj Isključenje). Poređenjem dva spiska pravi se izveštaj „Promene na farmi“. */
 let NFC=null,PRF={a:"",b:""};
-const nfSp=()=>{if(!NFC||NFC.J!==STJ){const L=STJ.filter(x=>x.datum&&(x.grla||[]).length).slice().sort((a,b)=>a.datum.localeCompare(b.datum)).map(x=>({x,d:x.datum,S:new Set(x.grla.map(g=>norm(g.id)).filter(Boolean))}));NFC={J:STJ,L}}return NFC.L};
+/* 30.12.2026: više tabela istog datuma (npr. posebno krave i posebno junice) = JEDNO stanje farme – spajaju se, da grla iz jedne tabele ne dobiju „Nije na farmi“ zbog druge */
+const nfSp=()=>{if(!NFC||NFC.J!==STJ){const D=new Map();STJ.filter(x=>x.datum&&(x.grla||[]).length).forEach(x=>{const o=D.get(x.datum)||{x,d:x.datum,S:new Set()};x.grla.forEach(g=>{const k=norm(g.id);if(k)o.S.add(k)});D.set(x.datum,o)});const L=[...D.values()].sort((a,b)=>a.d.localeCompare(b.d));NFC={J:STJ,L}}return NFC.L};
 /* datum od kog grlo nije na farmi, ili null */
 function nfNema(g){const L=nfSp();if(L.length<2)return null;const I=[g.idBroj,g.markica].map(norm).filter(Boolean);if(!I.length)return null;let i=-1;L.forEach((x,j)=>{if(I.some(k=>x.S.has(k)))i=j});
  if(i<0||i===L.length-1)return null;const n=L[i+1];return(EVG[g.id]||[]).some(e=>e.vrsta!=="pocetno"&&e.datum>n.d)?null:n.d}
