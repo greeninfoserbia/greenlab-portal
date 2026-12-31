@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0d0d0d"/>
+<g transform="">
+<path d="M256 92c-17 0-30 13-30 30v10c-58 14-96 64-96 124v74l-34 44c-6 8 0 20 10 20h300c10 0 16-12 10-20l-34-44v-74c0-60-38-110-96-124v-10c0-17-13-30-30-30z" fill="#fff"/>
+<path d="M210 410c4 26 22 42 46 42s42-16 46-42z" fill="#fff"/>
+<rect x="140" y="384" width="232" height="10" fill="#e0262f"/>
+<circle cx="366" cy="150" r="62" fill="#16a34a" stroke="#0d0d0d" stroke-width="16"/>
+<text x="256" y="320" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="120" fill="#0d0d0d">GA</text></g></svg>
