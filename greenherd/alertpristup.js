@@ -1,0 +1,35 @@
+/* GREEN ALERT – KO IMA PRISTUP (31.12.2026, Vladimir: „da se zna ko na farmi ima pravo pristupa aplikaciji Green Alert i da se vodi evidencija kome je to omogućeno“;
+   „možemo da damo prava za veterinare na farmi: 1. opšta prava, 2. provera bikova za kravu“).
+   Svaka osoba ima svoj nalog (mejl ili korisničko ime), da se zna ko je šta upisao. Evidencija je u dozvoljeni/{mejl}.greenAlert[stadoId]. */
+var GA_DOM="@alert.greenherd.test",GA_ULOGE=["Veterinar","Osemenitelj","Zootehničar","Radnik na farmi"];
+const gaMejl=x=>{x=String(x||"").trim().toLowerCase();return x.includes("@")?x:x.replace(/[^a-z0-9._-]/g,"")+GA_DOM},gaKor=m=>String(m||"").endsWith(GA_DOM)?String(m).slice(0,-GA_DOM.length):m;
+function gaSpisak(){const L=[];(typeof KLI!=="undefined"?KLI:[]).forEach(k=>Object.entries(k.greenAlert||{}).forEach(([sid,a])=>L.push({k,sid,a})));
+ return L.sort((x,y)=>String((STADA.find(s=>s.id===x.sid)||{}).naziv||x.sid).localeCompare(String((STADA.find(s=>s.id===y.sid)||{}).naziv||y.sid),"sr")||String(x.k.ime).localeCompare(String(y.k.ime),"sr"))}
+function gaKartica(){const L=gaSpisak(),nz=id=>(STADA.find(s=>s.id===id)||{naziv:id}).naziv,pr=a=>(a.prava||["opsta","bikovi"]);
+ const red=({k,sid,a})=>`<tr${a.ukinut?' style="opacity:.55"':""}><td>${esc(nz(sid))}</td><td><b>${esc(k.ime||"")}</b></td><td>${esc(a.uloga||"")}</td><td>${esc(gaKor(k.mejl))}</td><td>${pr(a).includes("opsta")?"✔":""}</td><td>${pr(a).includes("bikovi")?"✔":""}</td><td>${a.upis?"✔":""}</td><td>${esc(dmy(a.od||""))}${a.ukinut?`<br><span class="pill r">ukinut ${esc(dmy(a.ukinut))}</span>`:""}</td><td class="nopr">${a.ukinut?`<button class="btn sm" data-act="kligavrati" data-m="${esc(k.mejl)}" data-s="${esc(sid)}">Vrati</button>`:`<button class="btn sm del" data-act="kligaukini" data-m="${esc(k.mejl)}" data-s="${esc(sid)}">Ukini</button>`}</td></tr>`;
+ return`<div class="card"><div class="sek" style="margin-top:0">📱 Green Alert – ko ima pristup na farmi</div>
+ <p class="zn" style="margin:0 0 8px">Svaka osoba dobija svoj nalog, da se uz svaki upis zna ko ga je uradio. Ko nema mejl, dobija korisničko ime (npr. petrovic.vet1) i lozinku koju mu vi date.</p>
+ <div class="kt"><label>Farma<select class="u" id="gaS">${STADA.map(s=>`<option value="${esc(s.id)}"${s.id===SID?" selected":""}>${esc(s.naziv)}</option>`).join("")}</select></label><label>Ime i prezime<input class="u" id="gaI"></label><label>Uloga<select class="u" id="gaU">${GA_ULOGE.map(u=>`<option>${u}</option>`).join("")}</select></label>
+ <label>Mejl ili korisničko ime<input class="u" id="gaM" placeholder="ime@gmail.com ili petrovic.vet1"></label><label>Lozinka (samo za korisničko ime)<input class="u" id="gaP" placeholder="najmanje 6 znakova" autocomplete="new-password"></label></div>
+ <div style="display:flex;flex-wrap:wrap;gap:6px 22px;margin:10px 0">${[["gaO","1. Opšta prava – podsetnik, zakazivanje, Urađeno",1],["gaB","2. Provera bikova za kravu – plan parenja po grlu (1. i 2. opcija)",1],["gaW","Sme da upisuje u karton grla (pregled, VO, lečenje)",0]].map(([id,t,c])=>`<label style="display:flex;align-items:center;gap:8px;margin:0;text-transform:none;letter-spacing:normal;font-weight:400"><input type="checkbox" id="${id}"${c?" checked":""} style="width:18px;height:18px;margin:0"> ${t}</label>`).join("")}</div>
+ <button class="btn pri" data-act="kligadodaj">Odobri pristup za Green Alert</button>
+ <div class="sek">Odobreno (${L.filter(x=>!x.a.ukinut).length})</div>${L.length?`<div style="overflow-x:auto"><table><thead><tr><th>Farma</th><th>Ime</th><th>Uloga</th><th>Nalog</th><th>Opšta</th><th>Bikovi</th><th>Upis</th><th>Od</th><th class="nopr"></th></tr></thead><tbody>${L.map(red).join("")}</tbody></table></div>`:'<div class="prazno">Još niko nema pristup.</div>'}</div>`}
+async function gaAkcija(a,t){const F=firebase.firestore.FieldValue,sad=new Date().toISOString(),ko=ME.mejl;
+ if(a==="kligaukini"||a==="kligavrati"){const m=t.dataset.m,sid=t.dataset.s,uk=a==="kligaukini";if(uk&&!confirm("Ukinuti pristup za Green Alert na ovoj farmi?\n"+gaKor(m)))return;
+  const u={["greenAlert."+sid+".ukinut"]:uk?sad:F.delete(),pristupIzmenjen:sad,pristupIzmenio:ko,stada:uk?F.arrayRemove(sid):F.arrayUnion(sid)};
+  if(uk)u.upisStada=F.arrayRemove(sid);try{await db.doc("dozvoljeni/"+m).update(u);await kliUcitaj();toast(uk?"Pristup ukinut":"Pristup vraćen")}catch(e){toast("Nije upisano ("+(e.code||e.message)+")")}return}
+ if(a!=="kligadodaj")return;const sid=gv("gaS"),ime=gv("gaI"),ul=gv("gaU"),ul0=gv("gaM"),m=gaMejl(ul0),kor=!String(ul0).includes("@"),lp=gv("gaP");
+ const prava=[$("#gaO").checked?"opsta":"",$("#gaB").checked?"bikovi":""].filter(Boolean),upis=$("#gaW").checked;
+ if(!sid||!ime||!ul0){toast("Upišite farmu, ime i mejl ili korisničko ime.");return}if(!prava.length){toast("Izaberite bar jedno pravo.");return}
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){toast("Mejl ili korisničko ime nije ispravno.");return}if(kor&&lp.length<6){toast("Za korisničko ime upišite lozinku od bar 6 znakova.");return}
+ const ref=db.doc("dozvoljeni/"+m);t.disabled=true;
+ try{const s=await ref.get(),d=s.exists?s.data():null;if(d&&d.uloga&&d.uloga!=="gledalac"){toast("Ovaj nalog već koristi zaposleni ("+d.uloga+").");t.disabled=false;return}
+  const z={ime:d&&d.ime?d.ime:ime,uloga:"gledalac",moduli:F.arrayUnion("greenherd"),stada:F.arrayUnion(sid),["greenAlert."+sid]:{uloga:ul,prava,upis,od:danas(),odobrio:ko},pristupIzmenjen:sad,pristupIzmenio:ko};
+  if(upis)z.upisStada=F.arrayUnion(sid);if(!d)Object.assign(z,{upisStada:upis?[sid]:[],pozvao:ko,pozvan:sad});
+  if(d)await ref.update(z);else await ref.set({ime,uloga:"gledalac",moduli:["greenherd"],stada:[sid],upisStada:upis?[sid]:[],greenAlert:{[sid]:{uloga:ul,prava,upis,od:danas(),odobrio:ko}},pozvao:ko,pozvan:sad,pristupIzmenjen:sad,pristupIzmenio:ko});
+  if(kor){const A=firebase.apps.find(x=>x.name==="poziv")||firebase.initializeApp(firebase.app().options,"poziv"),au=A.auth();
+   try{await au.createUserWithEmailAndPassword(m,lp);await au.signOut();toast("Nalog napravljen: "+gaKor(m))}catch(x){if(x.code==="auth/email-already-in-use")toast("Nalog "+gaKor(m)+" već postoji – pristup dodat, lozinka ostaje stara.");else throw x}}
+  else{await kliNalog(m);toast("Pristup odobren, mejl za lozinku poslat na "+m)}
+  await kliUcitaj();
+  dlg("Green Alert – "+esc(ime),`<p style="margin-top:0">Pošaljite osobi ovo uputstvo (SMS, Viber ili mejl):</p><textarea class="u" id="kTxt" rows="9" style="width:100%">${esc(`Green Alert – aplikacija za podsetnik i rad na farmi (${(STADA.find(s=>s.id===sid)||{}).naziv||""})\n\n1. Na telefonu u Chrome-u otvorite: https://greeninfoserbia.github.io/greenlab-portal/veterinar/\n2. Meni ⋮ → Instaliraj aplikaciju / Dodaj na početni ekran\n3. Prijava: ${kor?"korisničko ime "+gaKor(m)+", lozinka koju ste dobili":m+" – lozinku postavite preko linka iz mejla koji ste dobili"}\n4. U aplikaciji kliknite Uključi upozorenje.\n\nGreenlab`)}</textarea>`,`<button class="btn" data-act="klikop">Kopiraj tekst</button><button class="btn" data-act="zat">Zatvori</button>`)}
+ catch(e){toast("Nije upisano ("+(e.code||e.message)+")")}t.disabled=false}
