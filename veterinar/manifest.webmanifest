@@ -1,7 +1,7 @@
 {
-  "name": "GreenHerd Veterinar – Greenlab",
-  "short_name": "Veterinar",
-  "description": "Podsetnik za veterinara i plan parenja po grlu (1. i 2. opcija), radi i bez interneta",
+  "name": "Green Alert – Greenlab",
+  "short_name": "Green Alert",
+  "description": "Podsetnik i rad na terenu: šta treba uraditi, plan parenja po grlu (1. i 2. opcija), upis urađenog na licu mesta; radi i bez interneta",
   "lang": "sr",
   "id": "./",
   "start_url": "./",
