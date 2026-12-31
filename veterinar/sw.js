@@ -1,9 +1,11 @@
 /* GreenHerd Veterinar (29.12. i 31.12.2026): aplikacija se otvara odmah iz memorije telefona (radi bez interneta),
-   a nova verzija se preuzima u pozadini kad ima interneta. Plan (podaci) čuva sama baza na telefonu. */
-const C="vet-v16",CDN="vet-cdn-v1",ST="vet-stanje";
-self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","./index.html","./manifest.webmanifest"]).catch(()=>{})))});
+   stranica se sa internetom uvek uzima nova (31.12.), bez interneta iz memorije. Plan (podaci) čuva sama baza na telefonu. */
+const C="vet-v17",CDN="vet-cdn-v1",ST="vet-stanje";
+self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","./index.html","./manifest.webmanifest"].map(p=>new Request(p,{cache:"reload"}))).catch(()=>{})))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(K=>Promise.all(K.filter(k=>k!==C&&k!==CDN&&k!==ST).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
+ /* 31.12.2026 Vladimir: „meni se ništa ne menja u aplikaciji“ – stranica se uzima prvo sa mreže (do 4 s), pa iz memorije; ostalo kao do sada */
+ if(u.origin===location.origin&&(r.mode==="navigate"||/\/(index\.html)?$/.test(u.pathname))){e.respondWith(caches.open(C).then(c=>{const iz=()=>c.match(r,{ignoreSearch:true}).then(x=>x||c.match("./index.html"));return Promise.race([fetch(r,{cache:"no-store"}).then(res=>{if(res.ok)c.put("./index.html",res.clone());return res}),new Promise((_,n)=>setTimeout(()=>n(0),4000))]).catch(()=>iz().then(x=>x||fetch(r)))}));return}
  if(u.origin===location.origin){e.respondWith(caches.open(C).then(c=>c.match(r,{ignoreSearch:true}).then(x=>{const mrez=fetch(r,{cache:"no-cache"}).then(res=>{if(res.ok)c.put(r,res.clone());return res}).catch(()=>x);return x||mrez})));return}
  if(u.hostname==="www.gstatic.com"){e.respondWith(caches.open(CDN).then(c=>c.match(r).then(x=>x||fetch(r).then(res=>{if(res.ok||res.type==="opaque")c.put(r,res.clone());return res}))))}});
 

@@ -65,7 +65,7 @@ function prijava(msg){$("#nav").style.display="none";$("#app").innerHTML=`<div c
  $("#pr").onclick=async e=>{e.preventDefault();const m=$("#pm").value.trim();if(!m){prijava("Upišite mejl, pa kliknite ponovo.");return}if(!m.includes("@")){prijava("Za korisničko ime lozinku daje Greenlab ili vaša farma. Javite im se.");return}try{auth.languageCode="sr";await auth.sendPasswordResetEmail(m);prijava("Poslat je mejl sa linkom za lozinku na "+m+".")}catch(x){prijava("Nije poslato ("+(x.code||x.message)+")")}};
  $("#pb").onclick=async()=>{const m=gaMejl($("#pm").value),l=$("#pl").value;if(!m||!l)return;$("#pb").disabled=true;try{await auth.signInWithEmailAndPassword(m,l)}catch(e){prijava("Prijava nije uspela ("+(e.code||e.message)+")")}}}
 /* prava za Green Alert po farmi (dozvoljeni.greenAlert[farma]): opsta = podsetnik i Urađeno, bikovi = plan parenja po grlu, upis = upis u karton grla */
-const GA_DOM="@alert.greenherd.test",gaMejl=x=>{x=String(x||"").trim().toLowerCase();return!x||x.includes("@")?x:x+GA_DOM};
+const GA_VER="31.12.2026 18:30",GA_DOM="@alert.greenherd.test",gaMejl=x=>{x=String(x||"").trim().toLowerCase();return!x||x.includes("@")?x:x+GA_DOM};
 function GA(id){const a=ME&&ME.uloga!=="admin"&&(ME.greenAlert||{})[id];return a?{prava:a.prava||["opsta","bikovi"],upis:!!a.upis}:{prava:["opsta","bikovi"],upis:!ME||ME.uloga==="admin"||(ME.upisStada||[]).includes(id)}}
 const OP=id=>GA(id).prava.includes("opsta"),BK=id=>GA(id).prava.includes("bikovi"),UP=id=>!!(PL[id]&&PL[id].upisVO)&&GA(id).upis;
 async function pristup(u){const m=String(u.email||"").toLowerCase(),k="osDoz:"+m;
@@ -218,7 +218,7 @@ function crtaj(msg){status();const nav=$("#nav");if(msg){nav.style.display="none
  nav.style.display="flex";alarmZapisi();const d=danas(),nk=sviZad().filter(x=>!x.got&&x.z.d&&x.z.d<=d&&x.z.k!=="kar"&&x.z.k!=="vo").length;
  nav.querySelectorAll("button").forEach(b=>{b.style.display=b.dataset.v==="dan"&&!op||b.dataset.v==="novo"&&!nv||b.dataset.v==="plan"&&!BK(SID)?"none":"";b.className=b.dataset.v===V?"on":"";if(b.dataset.v==="dan")b.innerHTML="Podsetnik"+(nk?`<span class="br">${nk}</span>`:"");b.onclick=()=>{if(b.dataset.v==="novo"&&V!=="novo")NOVO={grloId:"",tip:""};idi(b.dataset.v)}});
  const fokus=document.activeElement&&document.activeElement.id==="q";
- if(V==="got"&&!GP)V="dan";$("#app").innerHTML=(V==="plan"?vPlan():V==="grlo"?vGrlo():V==="novo"?vNovo():V==="got"?vGot():vPodsetnik())+`<p class="zn" style="text-align:center">Podaci od ${esc(dmy(PL[SID].datum))} · ${(PL[SID].grla||[]).length} grla · <a href="#" id="odj">odjava</a></p>`;
+ if(V==="got"&&!GP)V="dan";$("#app").innerHTML=(V==="plan"?vPlan():V==="grlo"?vGrlo():V==="novo"?vNovo():V==="got"?vGot():vPodsetnik())+`<p class="zn" style="text-align:center">Podaci od ${esc(dmy(PL[SID].datum))} · ${(PL[SID].grla||[]).length} grla · <a href="#" id="odj">odjava</a><br><span style="font-size:.72rem;color:#999">verzija aplikacije ${GA_VER}</span></p>`;
  const pq=$("#pq");if(pq){pq.oninput=()=>{PQ=pq.value;crtaj();const x=$("#pq");if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}}}
  const q=$("#q");if(q){q.oninput=()=>{Q=q.value;crtaj()};if(fokus||!Q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
  const nt=$("#nt");if(nt)nt.onchange=()=>{const R=nadji(vr("ng"));NOVO={...(NOVO||{}),tip:nt.value,grloId:R.length===1?R[0].id:(NOVO||{}).grloId||"",ib:vr("ng")};crtaj()};
@@ -226,5 +226,6 @@ function crtaj(msg){status();const nav=$("#nav");if(msg){nav.style.display="none
  $("#odj").onclick=e=>{e.preventDefault();if(confirm("Odjaviti se? Za ponovnu prijavu treba internet."))auth.signOut()}}
 auth.onAuthStateChanged(async u=>{unsub.forEach(f=>f());unsub=[];PL={};RUC={};FARME=[];if(!u){ME=null;status();prijava();return}
  const d=await pristup(u);if(!d){crtaj("Ovaj nalog nema pristup. Javite se Greenlab-u.");return}ME=d;slusaj();crtaj()});
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").then(g=>{document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")g.update().catch(()=>{})})}).catch(()=>{});
+ /* nova verzija preuzeta – osveži jednom, sama */ if(navigator.serviceWorker.controller){let rl=0;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(rl)return;rl=1;location.reload()})}
 </script></body></html>
