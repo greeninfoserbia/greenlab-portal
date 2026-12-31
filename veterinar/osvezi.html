@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="sr-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Green Alert – osvežavanje</title>
+<style>body{font-family:system-ui,sans-serif;background:#0d0d0d;color:#fff;display:flex;align-items:center;justify-content:center;min-height:90vh;margin:0;text-align:center}p{font-size:1.1rem}</style></head>
+<body><p id="t">Učitavam novu verziju Green Alert-a…</p>
+<script>
+/* 31.12.2026: stara verzija ostala u memoriji telefona – ova stranica je izbaci i otvori novu. Prijava i podaci (plan, upisi) ostaju. */
+(async()=>{try{if(navigator.serviceWorker){const R=await navigator.serviceWorker.getRegistrations();for(const r of R)if(/\/veterinar\/$/.test(r.scope))await r.unregister()}
+if(self.caches){const K=await caches.keys();for(const k of K)if(/^vet-v\d+$/.test(k))await caches.delete(k)}}catch(e){}
+document.getElementById("t").textContent="Gotovo. Otvaram Green Alert…";setTimeout(()=>location.replace("./?n="+Date.now()),800)})();
+</script></body></html>
