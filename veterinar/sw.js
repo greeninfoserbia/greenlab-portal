@@ -1,6 +1,6 @@
 /* GreenHerd Veterinar (29.12. i 31.12.2026): aplikacija se otvara odmah iz memorije telefona (radi bez interneta),
    a nova verzija se preuzima u pozadini kad ima interneta. Plan (podaci) čuva sama baza na telefonu. */
-const C="vet-v14",CDN="vet-cdn-v1",ST="vet-stanje";
+const C="vet-v16",CDN="vet-cdn-v1",ST="vet-stanje";
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(["./","./index.html","./manifest.webmanifest"]).catch(()=>{})))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(K=>Promise.all(K.filter(k=>k!==C&&k!==CDN&&k!==ST).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
