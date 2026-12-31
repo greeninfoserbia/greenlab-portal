@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="sr-Latn"><head><!-- © 2026 Greenlab d.o.o., Preradovićeva 4, Beograd. Sva prava zadržana. Program je autorsko delo; kopiranje, menjanje i korišćenje bez pisane dozvole Greenlab d.o.o. nije dozvoljeno. --><meta name="copyright" content="© Greenlab d.o.o. Sva prava zadržana"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="only light">
+<title>GreenHerd Veterinar</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d0d0d">
+<link rel="icon" href="../img/greenherd-logo/greenherd-32.png"><link rel="apple-touch-icon" href="../img/greenherd-logo/greenherd-192.png">
+<!-- GreenHerd Veterinar (Vladimir 29.12. i 31.12.2026): podsetnik (šta kasni, šta je danas, šta sledi), plan parenja po grlu – 1. i 2. opcija, i upis intervencija.
+     Podatke šalje Greenlab iz GreenHerd-a (Plan parenja → Pošalji u aplikaciju Veterinar). Radi i bez interneta; osvežava se sam kad telefon dobije internet,
+     a ono što veterinar upiše bez interneta čuva se na telefonu i šalje se kad se veza vrati. -->
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.4 "Segoe UI",Roboto,Arial,sans-serif;background:#f2f0eb;color:#1a1a1a}
+header{background:#0d0d0d;color:#fff;padding:10px 14px 0;position:sticky;top:0;z-index:5}
+header h1{margin:0;font:700 1.2rem Bahnschrift,"DIN Alternate","Segoe UI",Arial,sans-serif;display:flex;align-items:center;gap:8px}header h1 b{color:#e0262f;font-weight:700}header h1 img{width:30px;height:30px}
+header h1 span.v{font-weight:400;opacity:.85;font-size:.95rem}
+#st{font-size:.76rem;opacity:.85;margin-top:2px}
+nav{display:flex;margin-top:8px}nav button{flex:1;margin:0;border-radius:0;background:transparent;color:#bbb;border-bottom:3px solid transparent;padding:10px 4px;font-size:.95rem}
+nav button.on{color:#fff;border-bottom-color:#e0262f}nav .br{display:inline-block;min-width:20px;padding:0 5px;border-radius:10px;background:#e0262f;color:#fff;font-size:.72rem;margin-left:4px}
+main{padding:12px;max-width:640px;margin:0 auto}
+.card{background:#fff;border-radius:10px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+label{display:block;font-weight:700;font-size:.85rem;margin:8px 0 4px}
+input,select,textarea{width:100%;font-size:1.05rem;padding:11px;border:2px solid #ccc;border-radius:8px;background:#fff;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:#e0262f;outline:none}
+#q{font-size:1.6rem;font-weight:700;letter-spacing:1px;text-align:center}
+button{width:100%;font:700 1rem "Segoe UI",Arial;padding:13px;border:0;border-radius:8px;background:#e0262f;color:#fff;margin-top:12px;cursor:pointer}
+button.sec{background:#fff;color:#111;border:2px solid #111}button.mal{width:auto;padding:7px 12px;margin:0;font-size:.85rem}
+.g{border-left:6px solid #e0262f}.g h2{margin:0 0 2px;font-size:1.35rem}
+.vo{margin-top:10px;padding:10px;border-radius:8px;background:#f6f6f6}.vo .t{font-size:.78rem;font-weight:700;color:#e0262f;text-transform:uppercase;letter-spacing:.5px}
+.vo .b{font-size:1.4rem;font-weight:800;margin:2px 0}.vo .k{font-size:.9rem;color:#333}
+.sx{display:inline-block;background:#111;color:#fff;border-radius:4px;padding:0 6px;font-size:.75rem;font-weight:700;margin-left:6px;vertical-align:middle}
+.nap{margin-top:8px;padding:8px 10px;background:#f4f4f4;border-left:4px solid #111;border-radius:6px;font-size:.92rem}
+.pl{margin-top:12px;font-weight:800;font-size:.85rem;background:#111;color:#fff;border-radius:6px;padding:4px 10px;display:inline-block}
+.zn{color:#666;font-size:.85rem}.ok{color:#111;font-weight:700;margin-top:8px}.err{color:#e0262f;font-weight:700}
+.rd{display:flex;gap:8px;align-items:center;font-weight:700;margin:6px 0}.rd input{width:auto}
+.dot.doff{background:#e0262f}.dot.don{background:#fff}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.sek{font:700 .8rem "Segoe UI",Arial;text-transform:uppercase;letter-spacing:.6px;margin:16px 0 6px;color:#111}.sek.kas{color:#e0262f}
+.zd{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 2px rgba(0,0,0,.1);border-left:5px solid #111}
+.zd.kas{border-left-color:#e0262f}.zd.got{opacity:.5}.zd .tx{flex:1;min-width:0}.zd .gr{font-weight:800;font-size:1.05rem;cursor:pointer}.zd .sta{font-weight:700}.zd .dt{font-size:.82rem;color:#555}
+.zd .dt.kas{color:#e0262f;font-weight:700}.zd .rk{display:flex;flex-direction:column;gap:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.chips button{width:auto;margin:0;padding:6px 10px;font-size:.82rem;background:#fff;color:#111;border:2px solid #111}.chips button.on{background:#111;color:#fff}
+.ruc{display:inline-block;background:#111;color:#fff;border-radius:4px;padding:0 5px;font-size:.7rem;margin-left:5px;vertical-align:middle}
+</style></head><body>
+<header><h1><img src="../img/greenherd-logo/greenherd-ikona.svg" alt=""><span>Green<b>Herd</b></span><span class="v">· Veterinar</span></h1><div id="st">…</div>
+<nav id="nav" style="display:none"><button data-v="dan">Podsetnik</button><button data-v="grlo">Grlo</button><button data-v="novo">＋ Intervencija</button></nav></header>
+<main id="app"><div class="card">Učitavam…</div></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyBd_lqgeoM02cUY5fSajBu6798_MTkxUEQ",authDomain:"greenherd-1990f.firebaseapp.com",projectId:"greenherd-1990f",storageBucket:"greenherd-1990f.firebasestorage.app",messagingSenderId:"1047156658830",appId:"1:1047156658830:web:e8ed1213348723c2176fdf"});
+const auth=firebase.auth(),db=firebase.firestore();try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),norm=s=>String(s??"").toUpperCase().replace(/[^0-9A-ZČĆŠŽĐ]/g,"");
+const dmy=d=>{const m=String(d||"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?`${+m[3]}.${+m[2]}.${m[1]}.`:""};
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),danas=()=>iso(new Date()),plus=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return iso(d)};
+const DAN=["nedelja","ponedeljak","utorak","sreda","četvrtak","petak","subota"],danN=s=>DAN[new Date(s+"T12:00:00").getDay()];
+let ME=null,FARME=[],PL={},RUC={},SID=localStorage.getItem("osSid")||"",unsub=[],Q="",osv=null,izKesa=false,V=localStorage.getItem("vtV")||"dan",FIL="sve",NOVO=null;
+const sTo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("spora veza")),ms))]);
+const ls=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"null")??d}catch(e){return d}},lsS=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const cekaBroj=()=>Object.keys(ls("vtCeka",{})).length+Object.values(RUC[SID]||{}).filter(r=>r._na===false).length;
+function status(){const on=navigator.onLine,P=PL[SID],c=cekaBroj();$("#st").innerHTML=`<span class="dot ${on?"don":"doff"}"></span>${on?"na internetu":"bez interneta – radi sa podacima sa telefona"}${P?` · podaci od ${esc(dmy(P.datum))}`:""}${osv?` · osveženo ${osv.toLocaleTimeString("sr-RS",{hour:"2-digit",minute:"2-digit"})}${izKesa?" (sa telefona)":""}`:""}${c?` · <b>${c} čeka internet</b>`:""}`}
+addEventListener("online",()=>crtaj());addEventListener("offline",status);
+function prijava(msg){$("#nav").style.display="none";$("#app").innerHTML=`<div class="card"><h2 style="margin-top:0">Prijava</h2><p class="zn">Nalog dobijate od Greenlab-a. Prijava je potrebna samo prvi put. Posle aplikacija radi i bez interneta.</p>
+ <label>Mejl</label><input id="pm" type="email" autocomplete="username"><label>Lozinka</label><input id="pl" type="password" autocomplete="current-password">
+ ${msg?`<p class="err">${esc(msg)}</p>`:""}<button id="pb">Prijavi se</button></div>`;
+ $("#pb").onclick=async()=>{const m=$("#pm").value.trim(),l=$("#pl").value;if(!m||!l)return;$("#pb").disabled=true;try{await auth.signInWithEmailAndPassword(m,l)}catch(e){prijava("Prijava nije uspela ("+(e.code||e.message)+")")}}}
+async function pristup(u){const m=String(u.email||"").toLowerCase(),k="osDoz:"+m;
+ try{const s=await sTo(db.doc("dozvoljeni/"+m).get({source:"server"}),8000);const d=s.exists?s.data():null;if(d)localStorage.setItem(k,JSON.stringify(d));else localStorage.removeItem(k);return d}catch(e){}
+ try{const s=await db.doc("dozvoljeni/"+m).get({source:"cache"});if(s.exists)return s.data()}catch(e){}
+ return ls(k,null)}
+/* ručno zakazane intervencije: ghPodsetnik (stadoId, grloId, ib, sta, datum, sat, napomena, gotovo); kopija ostaje na telefonu, pa se vide i bez interneta */
+function slusajRuc(id){RUC[id]=ls("vtRuc:"+id,{});try{unsub.push(db.collection("ghPodsetnik").where("stadoId","==",id).onSnapshot({includeMetadataChanges:true},s=>{const M={};s.docs.forEach(d=>M[d.id]={...d.data(),_id:d.id,_na:!d.metadata.hasPendingWrites});RUC[id]=M;lsS("vtRuc:"+id,M);crtaj()},e=>console.warn("ghPodsetnik",e)))}catch(e){}}
+function slusaj(){unsub.forEach(f=>f());unsub=[];const ok=s=>{osv=new Date();izKesa=s.metadata.fromCache;status()},er=e=>{console.warn(e);if(!Object.keys(PL).length)crtaj("Podaci nisu dostupni ("+(e.code||e.message)+"). Javite se Greenlab-u.")};
+ if(ME.uloga==="admin")unsub.push(db.collection("ghOsem").onSnapshot({includeMetadataChanges:true},s=>{PL={};s.docs.forEach(d=>PL[d.id]=d.data());FARME=Object.keys(PL).map(id=>({id,naziv:PL[id].naziv||id}));FARME.forEach(f=>{if(!RUC[f.id])slusajRuc(f.id)});ok(s);crtaj()},er));
+ else{const L=Array.isArray(ME.stada)?ME.stada:[];if(!L.length){crtaj("Vaš nalog još nema dodeljenu nijednu farmu. Javite se Greenlab-u.");return}
+  L.forEach(id=>{slusajRuc(id);unsub.push(db.doc("ghOsem/"+id).onSnapshot({includeMetadataChanges:true},s=>{if(s.exists)PL[id]=s.data();else delete PL[id];FARME=L.filter(x=>PL[x]).map(x=>({id:x,naziv:PL[x].naziv||x}));ok(s);crtaj()},er))})}}
+/* ---------- podsetnik ---------- */
+const GOT=()=>ls("vtGot",{}),gk=(gid,k,t,d)=>SID+"|"+gid+"|"+k+"|"+t+"|"+d;
+function sviZad(){const P=PL[SID];if(!P)return[];const G=GOT(),out=[],GM=new Map((P.grla||[]).map(g=>[g.id,g]));
+ (P.grla||[]).forEach(g=>(g.z||[]).forEach(z=>{if(z.k!=="ne")out.push({g,z,got:!!G[gk(g.id,z.k,z.t,z.d)]})}));
+ Object.values(RUC[SID]||{}).forEach(r=>{const g=GM.get(r.grloId)||{id:r.grloId,ib:r.ib||"?"};out.push({g,z:{k:"ruc",t:r.sta,d:r.datum,sat:r.sat||"",i:r.napomena||"",rid:r._id,na:r._na},got:!!r.gotovo})});
+ return out.sort((a,b)=>(a.z.d||"9").localeCompare(b.z.d||"9")||String(a.z.sat||"").localeCompare(String(b.z.sat||""))||String(a.g.ib).localeCompare(String(b.g.ib),"sr",{numeric:true}))}
+const ZP=[];/* parametri dugmadi Urađeno, po indeksu */
+function zdHtml(x,bezGrla){const d=danas(),kas=x.z.d&&x.z.d<d&&!x.got&&x.z.k!=="kar",i=ZP.push({gid:x.g.id,k:x.z.k,t:x.z.t,d:x.z.d,rid:x.z.rid||""})-1,kd=kas?Math.round((new Date(d+"T12:00:00")-new Date(x.z.d+"T12:00:00"))/864e5):0;
+ return`<div class="zd${kas?" kas":""}${x.got?" got":""}"><div class="tx">${bezGrla?"":`<div class="gr" onclick="Q='${esc(x.g.ib)}';idi('grlo')">${esc(x.g.ib)}${x.g.kat?` <span class="zn">${esc(x.g.kat)}</span>`:""}</div>`}
+ <div class="sta">${esc(x.z.t)}${x.z.k==="ruc"?`<span class="ruc">zakazano</span>`:""}</div><div class="dt${kas?" kas":""}">${x.z.d?esc(dmy(x.z.d))+(x.z.sat?" u "+esc(x.z.sat)+" h":"")+(kas?" · kasni "+kd+" d.":x.z.d===d?" · danas":""):""}${x.z.i?" · "+esc(x.z.i):""}${x.z.k==="ruc"&&x.z.na===false?" · čeka internet":""}</div></div>
+ <div class="rk">${x.z.k==="kar"?"":`<button class="mal${x.got?" sec":""}" onclick="gotovo(${i},${!x.got})">${x.got?"Vrati":"Urađeno"}</button>`}</div></div>`}
+async function gotovo(i,da){const p=ZP[i];if(!p)return;
+ if(p.rid){const M=RUC[SID]||{};if(M[p.rid]){M[p.rid].gotovo=da;lsS("vtRuc:"+SID,M)}crtaj();try{await sTo(db.doc("ghPodsetnik/"+p.rid).update({gotovo:da,uradio:(auth.currentUser||{}).email||"",uradjeno:new Date().toISOString()}),8000)}catch(e){if(!String(e.message).includes("spora veza"))alert("Nije upisano ("+(e.code||e.message)+")")}return}
+ const G=GOT(),k=gk(p.gid,p.k,p.t,p.d);if(da)G[k]=danas();else delete G[k];lsS("vtGot",G);
+ if(da&&p.k==="vet"&&PL[SID]&&PL[SID].upisVO&&confirm("Upisati rezultat pregleda na steonost?")){NOVO={grloId:p.gid,tip:"steonost"};idi("novo");return}
+ if(da&&p.k==="vo"&&PL[SID]&&PL[SID].upisVO&&confirm("Upisati osemenjavanje?")){NOVO={grloId:p.gid,tip:"vo"};idi("novo");return}crtaj()}
+function vPodsetnik(){ZP.length=0;const d=danas(),L=sviZad(),f=FIL,F=x=>f==="sve"||x.z.k===f||(f==="pre"&&/vet|pue/.test(x.z.k));
+ const ST=x=>x.z.k==="kar"||x.z.k==="vo",kas=L.filter(x=>F(x)&&!ST(x)&&!x.got&&x.z.d&&x.z.d<d),dan=L.filter(x=>F(x)&&!ST(x)&&x.z.d===d),ned=L.filter(x=>F(x)&&!ST(x)&&x.z.d>d&&x.z.d<=plus(d,7)),mes=L.filter(x=>F(x)&&!ST(x)&&x.z.d>plus(d,7)&&x.z.d<=plus(d,30)),kar=L.filter(x=>x.z.k==="kar"&&(f==="sve"||f==="kar")),zvo=L.filter(x=>x.z.k==="vo"&&!x.got&&(f==="sve"||f==="vo"));
+ const ch=[["sve","Sve"],["pre","Pregledi"],["vo","Za VO"],["est","Estrus"],["zas","Zasušenje"],["tel","Teljenje"],["kon","Kontrole"],["ruc","Zakazano"],["kar","Karenca"]];
+ const blok=(n,A,c)=>A.length?`<div class="sek${c?" kas":""}">${n} – ${A.length}</div>${A.map(x=>zdHtml(x)).join("")}`:"";
+ return`<div class="card" style="padding:10px 12px">${farmaSel()}<div class="chips">${ch.map(([k,n])=>`<button class="${f===k?"on":""}" onclick="FIL='${k}';crtaj()">${n}</button>`).join("")}</div></div>
+ ${blok("Kasni",kas,1)}${blok("Danas, "+danN(d)+" "+dmy(d),dan)}${blok("Narednih 7 dana",ned)}${blok("Do 30 dana",mes)}${blok("Spremne za osemenjavanje",zvo)}${blok("Karenca u toku",kar)}
+ ${!kas.length&&!dan.length&&!ned.length&&!mes.length&&!kar.length&&!zvo.length?`<div class="card"><p>Nema zakazanih poslova.</p><p class="zn">Podsetnik pravi GreenHerd iz događaja farme: osemenjavanja, teljenja, pregleda i lečenja. Intervenciju možete zakazati i sami.</p></div>`:""}`}
+/* ---------- grlo ---------- */
+function bik(t,b,pod){if(!b||!b.n)return`<div class="vo"><div class="t">${t}</div><div class="k">nije određen</div></div>`;
+ return`<div class="vo"><div class="t">${t}${pod?` <span class="zn" style="text-transform:none;letter-spacing:0;font-weight:400">· ${pod}</span>`:""}</div><div class="b">${esc(b.n)}${b.sx?`<span class="sx">SEKSIRANO</span>`:""}</div><div class="k">${[b.naab,b.k].filter(Boolean).map(esc).join(" · ")||"&nbsp;"}</div></div>`}
+function nadji(q){const P=PL[SID];if(!P||!q)return[];const n=norm(q),G=P.grla||[],tacno=G.filter(g=>[g.ib,g.m,g.rf].some(x=>x&&norm(x)===n));if(tacno.length)return tacno;
+ return n.length>=3?G.filter(g=>[g.ib,g.m,g.rf].some(x=>x&&norm(x).endsWith(n))).slice(0,20):[]}
+function grloKart(g){const Z=sviZad().filter(x=>x.g.id===g.id),ne=(g.z||[]).some(z=>z.k==="ne");
+ return`<div class="card g"><h2>${esc(g.ib||g.m)}</h2><div class="zn">${[g.m&&g.m!==g.ib?"markica "+g.m:"",g.kat,g.rep].filter(Boolean).map(esc).join(" · ")}</div>
+  ${ne?`<div class="nap" style="border-left-color:#e0262f"><b>Ne osemenjavati.</b></div>`:""}
+  ${g.b1||g.b2?`${g.d1||g.d2?`<div class="pl">Plan 1${g.iz?": "+esc(g.iz):""}</div>`:""}${bik("1. opcija",g.b1,"prvo osemenjavanje")}${bik("2. opcija",g.b2,"ako prvo ne uspe")}${g.n?`<div class="nap">${esc(g.n)}</div>`:""}`:`<div class="nap">Grlo nema plan parenja.</div>`}
+  ${g.d1||g.d2?`<div class="pl">Plan 2${g.diz?": "+esc(g.diz):""}</div>${bik("1. opcija",g.d1,"prvo osemenjavanje")}${bik("2. opcija",g.d2,"ako prvo ne uspe")}${g.dn?`<div class="nap">${esc(g.dn)}</div>`:""}`:""}
+  <div class="sek">Podsetnik za ovo grlo</div>${Z.length?Z.map(x=>zdHtml(x,1)).join(""):`<p class="zn" style="margin:0">Nema zakazanih poslova.</p>`}
+  <button class="sec" onclick="NOVO={grloId:'${esc(g.id)}',tip:''};idi('novo')">＋ Intervencija ili upis za ovo grlo</button></div>`}
+function vGrlo(){ZP.length=0;const R=nadji(Q),res=!Q?`<p class="zn" style="text-align:center">Upišite broj grla ili markice, ili poslednje 3–4 cifre.</p>`:R.length?R.map(grloKart).join(""):`<div class="card"><p class="err">Grlo ${esc(Q)} nije u podacima farme.</p><p class="zn">Proverite broj. Ako je grlo novo, javite se Greenlab-u.</p></div>`;
+ return`<div class="card">${farmaSel()}<label>Broj grla / markice</label><input id="q" inputmode="numeric" autocomplete="off" value="${esc(Q)}" placeholder="npr. 4521"></div><div id="rez">${res}</div>`}
+/* ---------- intervencija / upis ---------- */
+const UPIS=[["podsetnik","Zakaži intervenciju (podsetnik)"],["steonost","Pregled na steonost – rezultat"],["vo","Osemenjavanje"],["tretman","Terapija / lečenje"],["vakcinacija","Vakcinacija"]];
+const STA=["Pregled na steonost","Ginekološki pregled","Kontrola posle lečenja","Sinhronizacija – injekcija","Sinhronizacija – osemenjavanje","Vakcinacija","Revakcinacija","Obrada papaka","Zasušenje","Drugo"];
+function vNovo(){const P=PL[SID];if(!P)return"";const n=NOVO||{grloId:"",tip:""},g=(P.grla||[]).find(x=>x.id===n.grloId),upis=!!P.upisVO,tip=n.tip||"podsetnik",tipovi=UPIS.filter(([k])=>k==="podsetnik"||upis);
+ return`<div class="card">${farmaSel()}<label>Grlo</label><input id="ng" inputmode="numeric" value="${esc(g?g.ib:(n.ib||""))}" placeholder="broj grla ili markice">${g?`<div class="zn" style="margin-top:4px">${esc([g.kat,g.rep].filter(Boolean).join(" · "))}</div>`:""}
+ <label>Šta</label><select id="nt">${tipovi.map(([k,t])=>`<option value="${k}"${k===tip?" selected":""}>${t}</option>`).join("")}</select>
+ ${!upis?`<p class="zn">Ova farma vodi evidenciju u svom programu, pa se ovde samo zakazuju intervencije.</p>`:""}${novoPolja(tip,g)}
+ <label>Ko radi</label><input id="nko" value="${esc(localStorage.getItem("osIme")||"")}" placeholder="ime i prezime">
+ <button onclick="novoSnimi()">Sačuvaj</button><button class="sec" onclick="NOVO=null;idi(Q?'grlo':'dan')">Odustani</button></div>`}
+function novoPolja(tip,g){const d=danas();
+ if(tip==="podsetnik")return`<label>Intervencija</label><select id="ns">${STA.map(s=>`<option>${s}</option>`).join("")}</select><input id="ns2" placeholder="ako je Drugo – upišite šta" style="margin-top:6px">
+  <div style="display:flex;gap:8px"><div style="flex:2"><label>Datum</label><input id="nd" type="date" value="${d}"></div><div style="flex:1"><label>Sat</label><input id="nh" type="time" value="09:00"></div></div><label>Napomena</label><input id="nn" placeholder="lek, doza, šta proveriti">`;
+ if(tip==="steonost")return`<label>Rezultat</label><select id="nr"><option>Steona</option><option>Nije steona</option><option>Sumnja – ponoviti</option><option>Nije za osemenjavanje</option></select><label>Dana steonosti (ako je steona)</label><input id="nds" type="number" inputmode="numeric"><label>Datum</label><input id="nd" type="date" value="${d}"><label>Napomena</label><input id="nn">`;
+ if(tip==="vo"){const o=(b,i,t)=>b&&b.n?`<label class="rd"><input type="radio" name="vb" value="${i}"${i===1?" checked":""}> ${esc(b.n)} <span class="zn">(${t})</span></label>`:"";
+  return`<label>Bik</label>${g?o(g.b1,1,"1. opcija")+(g.b2&&g.b2.n&&g.b2.n!==(g.b1||{}).n?o(g.b2,2,"2. opcija"):"")+(g.d1&&g.d1.n?o(g.d1,3,"plan 2, 1. opcija"):"")+(g.d2&&g.d2.n&&g.d2.n!==(g.d1||{}).n?o(g.d2,4,"plan 2, 2. opcija"):""):""}<label class="rd"><input type="radio" name="vb" value="0"${!g||!(g.b1||{}).n?" checked":""}> drugi bik:</label><input id="vd" placeholder="ime bika">
+  <label class="rd"><input type="checkbox" id="vs"${g&&(g.b1||{}).sx?" checked":""}> seksirano seme</label><label>Datum</label><input id="nd" type="date" value="${d}"><label>Napomena</label><input id="nn">`}
+ if(tip==="tretman")return`<label>Dijagnoza</label><input id="ndg"><label>Lek i doza</label><input id="nl"><div style="display:flex;gap:8px"><div style="flex:1"><label>Karenca mleko (dana)</label><input id="nkm" type="number" inputmode="numeric"></div><div style="flex:1"><label>Karenca meso (dana)</label><input id="nks" type="number" inputmode="numeric"></div></div><label>Kontrola (datum)</label><input id="nk" type="date"><label>Datum lečenja</label><input id="nd" type="date" value="${d}"><label>Napomena</label><input id="nn">`;
+ if(tip==="vakcinacija")return`<label>Vakcina</label><input id="nv"><label>Serija (lot)</label><input id="nlot"><label>Revakcinacija (datum)</label><input id="nrv" type="date"><label>Datum</label><input id="nd" type="date" value="${d}"><label>Napomena</label><input id="nn">`;return""}
+const vr=id=>((document.getElementById(id)||{}).value||"").trim();
+async function novoSnimi(){const P=PL[SID],R=nadji(vr("ng")),g=R.length===1?R[0]:null,tip=vr("nt")||"podsetnik";if(!g){alert(R.length>1?"Više grla odgovara broju – upišite ceo broj.":"Grlo nije nađeno.");return}
+ const ko=(auth.currentUser||{}).email||"",ime=vr("nko"),dt=vr("nd")||danas(),nap=vr("nn");localStorage.setItem("osIme",ime);
+ if(tip==="podsetnik"){const sta=vr("ns")==="Drugo"?(vr("ns2")||"Intervencija"):vr("ns"),sat=vr("nh");
+  const ref=db.collection("ghPodsetnik").doc(),o={stadoId:SID,grloId:g.id,ib:g.ib,sta,datum:dt,sat,napomena:nap,izvrsio:ime,gotovo:false,ko,kreirano:new Date().toISOString()};const M=RUC[SID]||(RUC[SID]={});M[ref.id]={...o,_id:ref.id,_na:false};lsS("vtRuc:"+SID,M);
+  const w=ref.set(o);NOVO=null;Q=g.ib;idi("grlo");w.catch(e=>alert("Intervencija je sačuvana samo na ovom telefonu ("+(e.code||e.message)+"). Javite se Greenlab-u."));try{await sTo(w,8000)}catch(e){}return}
+ if(!P.upisVO){alert("Za ovu farmu upis nije dozvoljen.");return}
+ let vrsta="",p={};
+ if(tip==="steonost"){vrsta="vet";p={razlog:"Potvrda steonosti",rezultat:vr("nr"),...(vr("nds")?{danaST:+vr("nds")}:{})}}
+ else if(tip==="vo"){const r=(document.querySelector("input[name=vb]:checked")||{}).value,b=r==="1"?(g.b1||{}).n:r==="2"?(g.b2||{}).n:r==="3"?(g.d1||{}).n:r==="4"?(g.d2||{}).n:vr("vd");if(!b){alert("Upišite bika.");return}vrsta="vo";p={bik:b,seks:$("#vs")&&$("#vs").checked?"da":"ne",doze:1}}
+ else if(tip==="tretman"){vrsta="tretman";p={dijagnoza:vr("ndg"),lek:vr("nl"),...(vr("nkm")?{karM:+vr("nkm")}:{}),...(vr("nks")?{karS:+vr("nks")}:{}),...(vr("nk")?{kontrola:vr("nk")}:{})};if(!p.dijagnoza){alert("Upišite dijagnozu.");return}}
+ else if(tip==="vakcinacija"){vrsta="vakcinacija";p={vakcina:vr("nv"),serija:vr("nlot"),...(vr("nrv")?{revak:vr("nrv")}:{})};if(!p.vakcina){alert("Upišite vakcinu.");return}}
+ const nz=UPIS.find(x=>x[0]===tip)[1];if(!confirm(`Grlo ${g.ib}\n${nz}\nDatum: ${dmy(dt)}\n\nSačuvati?`))return;
+ const C=ls("vtCeka",{}),ref=db.collection("ghDogadjaji").doc();C[ref.id]={ib:g.ib,t:nz,d:dt};lsS("vtCeka",C);
+ const w=ref.set({stadoId:SID,grloId:g.id,ib:g.ib,datum:dt,vrsta,p,izvrsio:ime,komentar:(nap?nap+" · ":"")+"upisano iz aplikacije Veterinar",ko,kreirano:new Date().toISOString()});
+ const skini=()=>{const M=ls("vtCeka",{});delete M[ref.id];lsS("vtCeka",M);status()};w.then(skini).catch(e=>{skini();alert("Upis nije primljen u bazu ("+(e.code||e.message)+"). Javite se Greenlab-u.")});
+ NOVO=null;Q=g.ib;idi("grlo");try{await sTo(w,8000)}catch(e){if(String(e.message).includes("spora veza"))alert("Sačuvano na telefonu. Poslaće se samo kad bude interneta.")}}
+/* ---------- okvir ---------- */
+function farmaSel(){return FARME.length>1?`<select id="fs" onchange="SID=this.value;localStorage.setItem('osSid',SID);Q='';crtaj()">${FARME.map(f=>`<option value="${esc(f.id)}"${f.id===SID?" selected":""}>${esc(f.naziv)}</option>`).join("")}</select>`:`<div style="font-weight:700">${esc((FARME[0]||{}).naziv||"")}</div>`}
+function idi(v){V=v;localStorage.setItem("vtV",v);crtaj();scrollTo(0,0)}
+function crtaj(msg){status();const nav=$("#nav");if(msg){nav.style.display="none";$("#app").innerHTML=`<div class="card"><p class="err">${esc(msg)}</p><button class="sec" id="odj">Odjava</button></div>`;$("#odj").onclick=()=>auth.signOut();return}
+ if(!FARME.length){nav.style.display="none";$("#app").innerHTML=`<div class="card"><p>Još nema poslatih podataka za vaše farme.</p><p class="zn">Plan parenja i podsetnik šalje Greenlab iz programa GreenHerd. Kad stignu, pojaviće se ovde sami.</p><button class="sec" id="odj">Odjava</button></div>`;$("#odj").onclick=()=>auth.signOut();return}
+ if(!PL[SID]){SID=FARME[0].id;localStorage.setItem("osSid",SID)}
+ nav.style.display="flex";const d=danas(),nk=sviZad().filter(x=>!x.got&&x.z.d&&x.z.d<=d&&x.z.k!=="kar"&&x.z.k!=="vo").length;
+ nav.querySelectorAll("button").forEach(b=>{b.className=b.dataset.v===V?"on":"";if(b.dataset.v==="dan")b.innerHTML="Podsetnik"+(nk?`<span class="br">${nk}</span>`:"");b.onclick=()=>{if(b.dataset.v==="novo"&&V!=="novo")NOVO={grloId:"",tip:""};idi(b.dataset.v)}});
+ const fokus=document.activeElement&&document.activeElement.id==="q";
+ $("#app").innerHTML=(V==="grlo"?vGrlo():V==="novo"?vNovo():vPodsetnik())+`<p class="zn" style="text-align:center">Podaci od ${esc(dmy(PL[SID].datum))} · ${(PL[SID].grla||[]).length} grla · <a href="#" id="odj">odjava</a></p>`;
+ const q=$("#q");if(q){q.oninput=()=>{Q=q.value;crtaj()};if(fokus||!Q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+ const nt=$("#nt");if(nt)nt.onchange=()=>{const R=nadji(vr("ng"));NOVO={...(NOVO||{}),tip:nt.value,grloId:R.length===1?R[0].id:(NOVO||{}).grloId||"",ib:vr("ng")};crtaj()};
+ const ng=$("#ng");if(ng)ng.onchange=()=>{const R=nadji(ng.value);NOVO={...(NOVO||{}),tip:vr("nt"),grloId:R.length===1?R[0].id:"",ib:ng.value};crtaj()};
+ $("#odj").onclick=e=>{e.preventDefault();if(confirm("Odjaviti se? Za ponovnu prijavu treba internet."))auth.signOut()}}
+auth.onAuthStateChanged(async u=>{unsub.forEach(f=>f());unsub=[];PL={};RUC={};FARME=[];if(!u){ME=null;status();prijava();return}
+ const d=await pristup(u);if(!d){crtaj("Ovaj nalog nema pristup. Javite se Greenlab-u.");return}ME=d;slusaj();crtaj()});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>
