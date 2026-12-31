@@ -118,8 +118,17 @@ function vPodsetnik(){ZP.length=0;const d=danas(),L=sviZad(),f=FIL,F=x=>f==="sve
  const ch=[["sve","Sve"],["pre","Pregledi"],["vo","Za VO"],["est","Estrus"],["zas","Zasušenje"],["tel","Teljenje"],["kon","Kontrole"],["ruc","Zakazano"],["kar","Karenca"]];
  const blok=(n,A,c)=>A.length?`<div class="sek${c?" kas":""}">${n} – ${A.length}</div>${A.map(x=>zdHtml(x)).join("")}`:"";
  return`<div class="card" style="padding:10px 12px">${farmaSel()}<div class="chips">${ch.map(([k,n])=>`<button class="${f===k?"on":""}" onclick="FIL='${k}';crtaj()">${n}</button>`).join("")}</div></div>
- ${blok("Kasni",kas,1)}${blok("Danas, "+danN(d)+" "+dmy(d),dan)}${blok("Narednih 7 dana",ned)}${blok("Do 30 dana",mes)}${blok("Spremne za osemenjavanje",zvo)}${blok("Karenca u toku",kar)}
+ ${alarmKart(kas.length+dan.length)}${blok("Kasni",kas,1)}${dan.length?blok("Danas, "+danN(d)+" "+dmy(d),dan):`<div class="sek">Danas, ${danN(d)} ${dmy(d)}</div><div class="zd"><div class="tx zn">Za danas nema poslova.</div></div>`}${[...new Set([...ned,...mes].map(x=>x.z.d))].sort().map(t=>blok((t===plus(d,1)?"Sutra, ":"")+danN(t)+" "+dmy(t),[...ned,...mes].filter(x=>x.z.d===t))).join("")}${blok("Spremne za osemenjavanje",zvo)}${blok("Karenca u toku",kar)}
  ${!kas.length&&!dan.length&&!ned.length&&!mes.length&&!kar.length&&!zvo.length?`<div class="card"><p>Nema zakazanih poslova.</p><p class="zn">Podsetnik pravi GreenHerd iz događaja farme: osemenjavanja, teljenja, pregleda i lečenja. Intervenciju možete zakazati i sami.</p></div>`:""}`}
+/* ---------- upozorenje na telefonu: broj na ikonici i obaveštenje jednom dnevno ---------- */
+function alarmZapisi(){try{const d=danas(),po={};let farma="";Object.keys(PL).forEach(id=>{const o=SID;SID=id;sviZad().forEach(x=>{if(!x.got&&x.z.d&&x.z.k!=="kar"&&x.z.k!=="vo"&&x.z.d<=plus(d,30)){po[x.z.d]=(po[x.z.d]||0)+1}});SID=o});farma=FARME.length===1?FARME[0].naziv:"";
+ const n=Object.entries(po).filter(([k])=>k<=d).reduce((a,[,v])=>a+v,0);if(navigator.setAppBadge){n?navigator.setAppBadge(n).catch(()=>{}):navigator.clearAppBadge().catch(()=>{})}
+ if("caches"in window)caches.open("vet-stanje").then(c=>c.put("./__danas.json",new Response(JSON.stringify({po,farma,izmenjeno:new Date().toISOString()}),{headers:{"Content-Type":"application/json"}}))).catch(()=>{})}catch(e){}}
+const alarmOk=()=>typeof Notification!=="undefined"&&Notification.permission==="granted";
+function alarmKart(n){if(typeof Notification==="undefined")return"";if(alarmOk())return"";return`<div class="card" style="padding:10px 12px;border-left:5px solid #e0262f"><b>🔔 Upozorenje na telefonu</b><div class="zn">Broj poslova za danas na ikonici i jedno obaveštenje dnevno.</div><button class="mal" style="margin-top:8px" onclick="alarmUkljuci()">Uključi upozorenje</button></div>`}
+async function alarmUkljuci(){try{const p=await Notification.requestPermission();if(p!=="granted"){alert("Telefon nije dozvolio obaveštenja. Dozvola se menja u podešavanjima telefona → Aplikacije → Chrome → Obaveštenja.");return}
+ const r=await navigator.serviceWorker.ready;try{if("periodicSync"in r){const st=await navigator.permissions.query({name:"periodic-background-sync"});if(st.state==="granted")await r.periodicSync.register("gh-danas",{minInterval:6*3600*1000})}}catch(e){}
+ alarmZapisi();if(r.active)r.active.postMessage("proveri");crtaj()}catch(e){alert("Upozorenje nije uključeno ("+e.message+")")}}
 /* ---------- grlo ---------- */
 function bik(t,b,pod){if(!b||!b.n)return`<div class="vo"><div class="t">${t}</div><div class="k">nije određen</div></div>`;
  return`<div class="vo"><div class="t">${t}${pod?` <span class="zn" style="text-transform:none;letter-spacing:0;font-weight:400">· ${pod}</span>`:""}</div><div class="b">${esc(b.n)}${b.sx?`<span class="sx">SEKSIRANO</span>`:""}</div><div class="k">${[b.naab,b.k].filter(Boolean).map(esc).join(" · ")||"&nbsp;"}</div></div>`}
@@ -175,7 +184,7 @@ function idi(v){V=v;localStorage.setItem("vtV",v);crtaj();scrollTo(0,0)}
 function crtaj(msg){status();const nav=$("#nav");if(msg){nav.style.display="none";$("#app").innerHTML=`<div class="card"><p class="err">${esc(msg)}</p><button class="sec" id="odj">Odjava</button></div>`;$("#odj").onclick=()=>auth.signOut();return}
  if(!FARME.length){nav.style.display="none";$("#app").innerHTML=`<div class="card"><p>Još nema poslatih podataka za vaše farme.</p><p class="zn">Plan parenja i podsetnik šalje Greenlab iz programa GreenHerd. Kad stignu, pojaviće se ovde sami.</p><button class="sec" id="odj">Odjava</button></div>`;$("#odj").onclick=()=>auth.signOut();return}
  if(!PL[SID]){SID=FARME[0].id;localStorage.setItem("osSid",SID)}
- nav.style.display="flex";const d=danas(),nk=sviZad().filter(x=>!x.got&&x.z.d&&x.z.d<=d&&x.z.k!=="kar"&&x.z.k!=="vo").length;
+ nav.style.display="flex";alarmZapisi();const d=danas(),nk=sviZad().filter(x=>!x.got&&x.z.d&&x.z.d<=d&&x.z.k!=="kar"&&x.z.k!=="vo").length;
  nav.querySelectorAll("button").forEach(b=>{b.className=b.dataset.v===V?"on":"";if(b.dataset.v==="dan")b.innerHTML="Podsetnik"+(nk?`<span class="br">${nk}</span>`:"");b.onclick=()=>{if(b.dataset.v==="novo"&&V!=="novo")NOVO={grloId:"",tip:""};idi(b.dataset.v)}});
  const fokus=document.activeElement&&document.activeElement.id==="q";
  if(V==="got"&&!GP)V="dan";$("#app").innerHTML=(V==="grlo"?vGrlo():V==="novo"?vNovo():V==="got"?vGot():vPodsetnik())+`<p class="zn" style="text-align:center">Podaci od ${esc(dmy(PL[SID].datum))} · ${(PL[SID].grla||[]).length} grla · <a href="#" id="odj">odjava</a></p>`;
