@@ -78,7 +78,7 @@ function gmRac0(T){gmIdx();const R=odRac();if(!R.L.length)return{R,X:[]};const P
   const SX0=gmSxS(gr);
   gr.X.forEach(x=>{if(gr.tov){X.push({x,gr,sxs:[0,0,0],izb:[],pre:[],tov:true,crv:false,sk:null});return}const SX=SXP?(SXP.M.get(x)||[0,0,0]):SX0,RC=gmReach(SX,P0),izb=[],bilo=new Set(),pre=[],sk=GM.sta?gmStaK(x.g):null,crv=GM.red&&gmCrvG(x.g),red2=crv?[...red.filter(b=>gmCrv(b.v)),...red.filter(b=>!gmCrv(b.v)&&gmRc(b.v)),...red.filter(b=>!gmCrv(b.v)&&!gmRc(b.v))]:red,FM=new Map();
    for(let s=0;s<GM.n;s++){/* 31.12.2026 Vladimir: treći bik samo ako 1. i 2. ne mogu da idu */if(s===2&&izb.length>=2&&izb.every(z=>z.F.f<=gmCilj()+1e-9))break;const sx0=!!SX[s],rch=RC[s];let got=null;
-    for(const sx of sx0?[1,0]:[0]){const L=sx&&PL.ima&&typeof odSeks==="function"?red2.filter(odSeks):red2;
+    for(const sx of sx0?[1,0]:[0]){/* 1.1.2027: upisane doze po tipu semena – bik ide samo sa semenom za koje su upisane doze */const dzM=b=>{const o=gmBk(b.naab);return o.dK!=null||o.dS!=null},L=(sx&&PL.ima&&typeof odSeks==="function"?red2.filter(b=>odSeks(b)||(gmBk(b.naab).dS>0)):red2).filter(b=>!dzM(b)||((sx?gmBk(b.naab).dS:gmBk(b.naab).dK)>0));
      for(const thr of [gmCilj(),gmLim()]){for(const b of L){const kk=odBk(b.naab);if(bilo.has(kk))continue;
       if(odSrod(x.g,b)){pre.push(b.n+": otac ili otac majke grla");continue}if(!FM.has(kk))FM.set(kk,gmF(x.g,b));const F=FM.get(kk),rc=gmRec(x.g,b);
       if(F.f>thr+1e-9){if(thr===gmLim())pre.push(b.n+": inbriding "+gmPct(F.f));continue}
@@ -87,9 +87,9 @@ function gmRac0(T){gmIdx();const R=odRac();if(!R.L.length)return{R,X:[]};const P
       if(rc.ne.length){pre.push(b.n+": nosilac "+rc.ne.map(gmNz).join(", ")+" kao i otac grla");continue}
       const bo=gmBk(b.naab),lb=lim?Math.ceil(lim*(bo.fo?GM_FORS:1)):0;if(!s&&lb&&(U.get(kk)||0)>=lb){pre.push(b.n+": već ima "+Math.round(GM.cap*(bo.fo?GM_FORS:1))+" % grla");continue}
       if(!s&&capG&&(UG.get(gr.k+kk)||0)>=capG){pre.push(b.n+": već ima 1/"+nbG+" grupe");continue}
-      if(bo.d!=null&&(UD.get(b.naab)||0)+rch>bo.d+1e-9){pre.push(b.n+": nema više doza");continue}
+      if(bo.dK!=null||bo.dS!=null){const l2=sx?bo.dS:bo.dK;if((UD.get(b.naab+(sx?"|s":"|k"))||0)+rch>(+l2||0)+1e-9){pre.push(b.n+": nema više "+(sx?"seksiranih":"konvencionalnih")+" doza");continue}}else if(bo.d!=null&&(UD.get(b.naab)||0)+rch>bo.d+1e-9){pre.push(b.n+": nema više doza");continue}
       got={b,F,rc,s,sx:!!sx,van:!!(ts&&!ts.has(b.naab)),reach:rch,al:typeof odAlJe==="function"&&odAlJe(b.naab,!!sx),crv:crv?(gmCrv(b.v)?"crven bik":gmRc(b.v)?"nosilac crvene":"bik nije crven"):""};break}if(got)break}if(got)break}
-    if(got){const kk=odBk(got.b.naab);bilo.add(kk);if(!s){U.set(kk,(U.get(kk)||0)+1);UG.set(gr.k+kk,(UG.get(gr.k+kk)||0)+1)}UD.set(got.b.naab,(UD.get(got.b.naab)||0)+rch);izb.push(got)}}
+    if(got){const kk=odBk(got.b.naab);bilo.add(kk);if(!s){U.set(kk,(U.get(kk)||0)+1);UG.set(gr.k+kk,(UG.get(gr.k+kk)||0)+1)}UD.set(got.b.naab,(UD.get(got.b.naab)||0)+rch);UD.set(got.b.naab+(got.sx?"|s":"|k"),(UD.get(got.b.naab+(got.sx?"|s":"|k"))||0)+rch);izb.push(got)}}
    X.push({x,gr,sxs:SX,izb,pre:[...new Set(pre)].slice(0,3),tov:gr.tov,crv,sk})})});
  X.sort((a,b)=>a.x.r-b.x.r);gmRac.PL=PL;return{R,PL,X,SXP}}
 function gmBikT(z,sx){if(!z)return'<span class="zn">–</span>';const u=[];if(z.rc.up.length)u.push("otac majke je nosilac "+z.rc.up.map(gmNz).join(", "));if(z.al)u.push("limitirana isporuka");if(z.crv&&z.crv!=="crven bik")u.push(z.crv);
@@ -129,7 +129,7 @@ async function gmUpis(btn){if(ME.ro)return;const {X}=gmRac(),L=X.filter(y=>y.izb
 /* IZVEŠTAJ GREENMATE (Vladimir 29.12.2026: „podaci o korišćenim bikovima, očekivane vrednosti, plan parenja, inbriding“) */
 const GM_OS=[["NM$","NM$",0],["HHP$","HHP$",0],["TPI","TPI",0],["PTAM","Mleko, lb",0],["PTAF","MM, lb",0],["PTAP","PT, lb",0],["DPR","DPR",1],["PL","PL",1],["SCS","SCS",2],["UDC","UDC",2],["FLC","FLC",2],["SCE","SCE %",1],["STA","STA",2]];
 /* 1.1.2027 Vladimir: doze upisano / potrebno – crveno kad su upisane doze potrošene (bik bi dobio više grla) ili ih nema dovoljno */
-function gmDzT(n,need){const d=gmBk(n).d;if(d==null||d==="")return`– / ${need}`;const kr=need>=d;return`<span${kr?' style="color:#b3001b;font-weight:700" title="Upisane doze su potrošene – dopuniti doze ili zameniti bika"':""}>${d} / ${need}${kr?" ⚠":""}</span>`}
+function gmDzT(n,need){const o0=gmBk(n),d=o0.dK!=null||o0.dS!=null?(+o0.dK||0)+(+o0.dS||0):o0.d;if(d==null||d==="")return`– / ${need}`;const kr=need>=d;return`<span${kr?' style="color:#b3001b;font-weight:700" title="Upisane doze su potrošene – dopuniti doze ili zameniti bika"':""}>${d} / ${need}${kr?" ⚠":""}</span>`}
 function gmIzv(){if(!G.length)return'<div class="card"><p>Izaberite farmu gore.</p></div>';const st=STADA.find(s=>s.id===SID)||{},{R,PL,X,nema,SXP,T:TIM}=gmRac();let sn=0;const H3=x=>`<h3>${++sn}. ${x}</h3>`,f=(v,d)=>v==null?"–":nrF(v,d);
  /* 1.1.2027 Vladimir: finalni izveštaj – analiza plana osemenjavanja „u sitna crevca“, sa ROI kalkulatorom; spisak grla je poseban izveštaj (Listing) */const {cJ,cK}=typeof odGcJK==="function"?odGcJK(R):{cJ:R.c,cK:R.c},cTx=cJ.k===cK.k?`cilj: ${esc(cJ.n)}`:`junice: ${esc(cJ.n)} · krave: ${esc(cK.n)}`;
  let h=zagDok(st,"Analiza plana osemenjavanja",`${esc(st.naziv||"")} · ${cTx} · ${esc(dmy(danas()))}`);if(!X.length||nema)return h+"<p>Nema grla ili bikova za plan.</p>"+izKraj("");
