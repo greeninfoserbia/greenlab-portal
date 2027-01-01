@@ -6,15 +6,16 @@ function osemBik(s){s=String(s||"").trim();if(!s)return null;const q=norm(s),nb=
  return{n:s,naab,k,sx:/\b(sx|seks|sexed|gs|gender)\b/i.test(s)?1:0}}
 /* PODSETNIK ZA VETERINARA (Vladimir 31.12.2026: „aplikacija za veterinare sa podsetnikom – eventualne intervencije i plan parenja za grlo, prva i druga opcija“; „da može da radi i bez interneta, a po potrebi da se apdejtuje kada bude bilo interneta“).
    Za svako grlo idu isti rokovi kao u Akcionim listama: pregled na steonost, pregled posle teljenja, očekivani estrus, za osemenjavanje, zasušenje, teljenje, kontrole i revakcinacije, karenca. */
-function osemZad(g,s,P,d){const z=[],ad=(k,t,dt,i)=>{if(dt&&(dt<plus(d,-30)||dt>plus(d,60)))return;z.push({k,t,d:dt||"",...(i?{i}:{})})};
+function osemZad(g,s,P,d){const z=[],ad=(k,t,dt,i,x)=>{if(dt&&(dt<plus(d,-30)||dt>plus(d,60)))return;z.push({k,t,d:dt||"",...(i?{i}:{}),...(x||{})})};
  if(s.st&&s.ocek)ad("tel","Očekivano teljenje",s.ocek,s.lv&&s.lv.b?"bik "+s.lv.b:"");
  if(s.zaZas)ad("zas","Zasušiti",s.zaZas,s.ocek?"teljenje "+dmy(s.ocek):"");
  if(s.lv&&s.lv.d&&!s.st&&!s.otv&&(!s.vet||s.vet<s.lv.d))ad("vet","Pregled na steonost",plus(s.lv.d,P.potvrda),"VO "+dmy(s.lv.d)+(s.lv.b?", "+s.lv.b:""));
- if(s.kat==="Krava"&&s.dt&&s.dim!=null&&s.dim<=P.puerDo&&(!s.vet||s.vet<s.dt))ad("pue","Pregled posle teljenja",plus(s.dt,P.puerOd),"teljenje "+dmy(s.dt));
+ if(s.kat==="Krava"&&s.dt&&s.dim!=null&&s.dim<=P.puerDo&&(!s.vet||s.vet<s.dt))ad("pue","Pregled posle teljenja",plus(s.dt,P.puerOd),"teljenje "+dmy(s.dt),{do:plus(s.dt,P.puerDo)});
  if(!s.st&&!s.ne){const z0=[s.lv&&s.lv.d,s.estrus].filter(Boolean).sort().pop();if(z0&&razl(d,z0)<=30)ad("est","Očekivan estrus",plus(z0,21),"od "+dmy(z0))}
  if(/za VO|Za osemenjavanje/.test(s.rep||""))ad("vo","Za osemenjavanje",d,s.rep);
  if(s.karM&&s.karM>=d)ad("kar","Karenca mleko do",s.karM);if(s.karS&&s.karS>=d)ad("kar","Karenca meso do",s.karS);
  (s.rok||[]).forEach(o=>{if(o&&o.d)ad("kon",o.r||"Kontrola",o.d)});
+ /* 1.1.2027: i lista Problematične krave, kao u Akcionim listama (datum = dan kad krava prelazi granicu) */if(s.kat==="Krava"&&!s.suvo&&!s.st&&s.dt){const pd=plus(s.dt,P.problem+1);if(pd<=plus(d,60))z.push({k:"pro",t:"Problematična krava – "+(s.dim||0)+" dana u laktaciji, nije steona",d:pd,i:s.rep||""})}
  if(s.ne)z.push({k:"ne",t:"Ne osemenjavati",d:""});return z}
 function osemPaket(){const Pp=par(),d=danas(),PM=new Map(Object.values(PLAN).map(p=>[p.grloId,p])),L=G.filter(aktivna).map(g=>({g,p:PM.get(g.id)||null,s:stanje(g)})).map(x=>({...x,z:osemZad(x.g,x.s,Pp,d)})).filter(x=>x.p||x.z.length);
  return L.map(({p,g,s,z})=>{p=p||{};const q=typeof PLAN2!=="undefined"?PLAN2[g.id]:null;const ob=b=>{const o=osemBik(b);if(!o)return o;try{const r=typeof inbriding==="function"?inbriding(g,b):null,q=typeof inbProv==="function"?inbProv(g,b):null;if(r&&r.f!=null)o.f=Math.round(r.f*100)/100;if(q&&q.blok&&q.blok.length)o.bl=(typeof inbPar==="function"?inbPar(q.blok[0]):"srodstvo")+", VO nije dozvoljen"}catch(e){}return o};
