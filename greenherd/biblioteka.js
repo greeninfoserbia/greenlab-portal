@@ -83,7 +83,7 @@ const BIB_PROT=`<h2 style="margin-top:0">6. Protokoli stada – šta kaže liter
 const BIB_DP=`<h2 style="margin-top:0">7. Kako su složeni drugi programi za stado – DelPro (DeLaval)</h2>
 <p>DelPro je program švedske kompanije DeLaval. Prodaje se uz licencu, najčešće uz njihovu opremu za muženje; javnog priručnika i probne verzije nema. Iz javnih opisa proizvođača vidi se kako je program složen:</p>
 <ul><li><b>Kontrolna tabla</b> – pregled farme po ključnim pokazateljima, „početak radnog dana“. Kod nas: <b>Početna</b> i <b>Pokazatelji</b>.</li>
-<li><b>Spisak grla sa filterima i karton grla</b>. Kod nas: <b>Karton životinje</b> i <b>Repro status</b>.</li>
+<li><b>Spisak grla sa filterima i karton grla</b>. Kod nas: <b>Listing životinja</b> i <b>Repro status</b>.</li>
 <li><b>Upis događaja</b> – osemenjavanje, pregled steonosti, lečenje. Kod nas: <b>Upis događaja</b>.</li>
 <li><b>Liste „za pažnju“</b> – teljenje, zasušenje, osemenjavanje. Kod nas: <b>Akcione liste</b>.</li>
 <li><b>Aplikacija za telefon (Companion)</b> – upis na licu mesta u štali. Kod nas: <b>Green Alert</b>.</li>
