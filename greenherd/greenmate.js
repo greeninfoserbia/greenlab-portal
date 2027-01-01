@@ -10,7 +10,7 @@
    Plan može da se preuzme u Excel i da se upiše u Plan parenja (bik za 1. i 2. osemenjavanje). */
 /* inbriding (Vladimir 29.12.2026): „6,25 je maksimum, ne idemo preko 3, a tražimo max 1,75“ – prvo bik do cilja, pa do granice; preko 6,25 % nikad */
 const gmBN=b=>String(b&&b.n||"").toUpperCase();
-let GM={izb:{},rbK:25,rbS:20,rez:10,prog:1,tim:1,t1:3,sxr:1,buf:10,lim:3,cilj:1.75,n:2,nV:1,cap:25,sta:1,red:1,bk:{},k2:"auto",pros:0};
+let GM={izb:{},izbG:{},rbK:25,rbS:20,rez:10,prog:1,tim:1,t1:3,sxr:1,buf:10,lim:3,cilj:1.75,n:2,nV:1,cap:25,sta:1,red:1,bk:{},k2:"auto",pros:0};
 /* 2. grupa krava (Vladimir 29.12.2026): „bar 2 bika, a ako je farma veća razmisliti i o tri, da imamo 33% istih gena u stadu po biku“ – do 200 krava 2 bika, od 200 krava 3 bika */
 /* seme po osemenjavanju (Vladimir 29.12.2026): 1. VO junica 2× seksirano pa konvencionalno; 1. VO krava 1× seksirano pa konvencionalno;
    ostale junice konvencionalno (kod proširenja stada 1× seksirano pa konvencionalno); ostale krave konvencionalno; 3. grupa krava tovno ili DISCOUNT */
@@ -166,7 +166,7 @@ function gmListIzv(kat){if(!G.length)return'<div class="card"><p>Izaberite farmu
   h+=H3(`${n} – ${Y.length} · cilj: ${esc(c.n)}`)+nrTab(Z,[1,2,3].flatMap(v=>{const V=Y.filter(y=>y.x.vo===v);return V.length?[{s:1,c:[`<b>${v}. VO</b>`,`<b>${V.length} ${F0(V.length,"grlo","grla","grla")}</b>`,"","","","","",...[1,2,3].slice(0,GM.n).map(()=>""),""]},...V.map(y=>[y.x.r,gmMk(y.x.g),esc(dmy(y.x.g.datumRodjenja||"")),esc(nzBik(y.x.g.otac||"")),y.x.p&&y.x.p.t==="test"?"G":"P",famF(y.x.i,0),y.tov?"tovno":gmSem(gmSxY(y)),...[0,1,2].slice(0,GM.n).map(i=>{const z=y.izb[i];return y.tov?"tovna rasa":z?`<b>${esc(gmBN(z.b))}</b><br><small>${esc(z.b.naab||"")} · ${f(z.F.f,2)} %</small>`:"–"}),"☐ ____"])]:[]}))});
  return h+`<p class="zn">Proc.: G = genomski test, P = pedigre. Uz bika: NAAB kod i očekivani inbriding teleta. Kolona Osemenjeno: osemenitelj štiklira i upiše datum.</p>`+izKraj("Listing je iz plana parenja programa GreenHerd (GreenMate); menja se sa svakim novim proofom i svakom promenom plana.")}
 let GMV=null;
-const GM_POD=["izb","rbK","rbS","rez","dpsS","dpsK","av","vZ","vM","vT","cT","prog","tim","t1","sxr","buf","lim","cilj","n","nV","cap","sta","red","k2","pros","bk"],OD_POD=["n","prag","dno","kg","j2","pb","nx","r","vo","f","u1","u2","J","K","cj","ck"],
+const GM_POD=["izb","izbG","rbK","rbS","rez","dpsS","dpsK","av","vZ","vM","vT","cT","prog","tim","t1","sxr","buf","lim","cilj","n","nV","cap","sta","red","k2","pros","bk"],OD_POD=["n","prag","dno","kg","j2","pb","nx","r","vo","f","u1","u2","J","K","cj","ck"],
  gmKop=(O,K)=>{const o={};K.forEach(k=>{if(O[k]!==undefined)o[k]=JSON.parse(JSON.stringify(O[k]))});return o},GM0=gmKop(GM,GM_POD);
 function gmPamti(){try{if(SID&&GM._sid===SID)localStorage.setItem("gmPod_"+SID,JSON.stringify(gmKop(GM,GM_POD)))}catch(e){}}
 function gmVrati(){if(GM._sid===SID)return;GM._sid=SID;Object.assign(GM,JSON.parse(JSON.stringify(GM0)));try{const s=JSON.parse(localStorage.getItem("gmPod_"+SID)||"null");if(s){Object.assign(GM,s);/* 31.12.2026 Vladimir: bez treće opcije – staro podešavanje 3 bika prelazi na 2 */if(!s.nV){if(GM.n===3)GM.n=2;GM.nV=1}}}catch(e){}}
