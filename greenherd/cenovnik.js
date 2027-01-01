@@ -26,7 +26,7 @@ const cnCena=naab=>{const p=cnProd().get(cnK(naab));if(!p||(!p.k&&!p.s))return""
 let CEN,CNPR,CNV={f:"ok",/* uvek samo bikovi u ponudi (Vladimir 25.12.2026) */q:"",kat:"",s:{k:"nm",d:-1},arh:null,lista:null};
 const CN_POLJA=[["ptam","Mleko PTA (lbs)",">=",800],["tpi","TPI",">=",null],["scs","Somatske ćelije (SCS)","<=",null],["pl","Proizvodni vek (PL)",">=",null],["ccr","Koncepcija krava (CCR)",">=",null],["hcr","Koncepcija junica (HCR)",">=",null],["nm","NM$",">=",null],["dpr","Steonost kćeri (DPR)",">=",null],["udc","Vime (UDC)",">=",null],["flc","Noge (FLC)",">=",null]];
 /* najmanje EU doza po klasi (Vladimir 25.12.2026: "količina ispod 500 doza nam ne igra ulogu za klase DISCOUNT, STANDARD") */
-const CN_MINK=[["STANDARD",500],["DISCOUNT",500]];
+const CN_MINK=[/* Vladimir 1.1.2027: za NxGEN nema najmanjeg broja doza */["NXGEN",0],["ELITE",100],["STANDARD",500],["DISCOUNT",500]];
 const cnPr=()=>{const P=(CNPR&&CNPR.p)||{},MK=(CNPR&&CNPR.minKat)||{};return{minKat:Object.fromEntries(CN_MINK.map(([k,d])=>[k,MK[k]!==undefined?MK[k]:d])),min:CNPR&&CNPR.min!=null?+CNPR.min:100,p:Object.fromEntries(CN_POLJA.map(([k,,op,d])=>[k,{op,v:P[k]!==undefined?P[k]:d}]))}};
 const cnK=n=>{const m=String(n||"").toUpperCase().replace(/[^0-9A-Z]/g,"").match(/^0*(\d{1,3})([A-Z]{2})0*(\d+)$/);return m?m[1]+m[2]+m[3]:""};
 function cnPripremi(d){let J={};try{J=JSON.parse(d.podaci||"{}")}catch(e){}const M=new Map(Object.entries(J));return{n:M.size,M,datum:d.datum,fajl:d.fajl,mesec:d.mesec||"",ko:d.ko||"",osS:d.os||"",id:d.id||""}}
