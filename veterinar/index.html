@@ -66,7 +66,7 @@ function prijava(msg){$("#nav").style.display="none";$("#app").innerHTML=`<div c
  $("#pr").onclick=async e=>{e.preventDefault();const m=$("#pm").value.trim();if(!m){prijava("Upišite mejl, pa kliknite ponovo.");return}if(!m.includes("@")){prijava("Za korisničko ime lozinku daje Greenlab ili vaša farma. Javite im se.");return}try{auth.languageCode="sr";await auth.sendPasswordResetEmail(m);prijava("Poslat je mejl sa linkom za lozinku na "+m+".")}catch(x){prijava("Nije poslato ("+(x.code||x.message)+")")}};
  $("#pb").onclick=async()=>{const m=gaMejl($("#pm").value),l=$("#pl").value;if(!m||!l)return;$("#pb").disabled=true;try{await auth.signInWithEmailAndPassword(m,l)}catch(e){prijava("Prijava nije uspela ("+(e.code||e.message)+")")}}}
 /* prava za Green Alert po farmi (dozvoljeni.greenAlert[farma]): opsta = podsetnik i Urađeno, bikovi = plan parenja po grlu, upis = upis u karton grla */
-const GA_VER="1.1.2027 12:00",GA_DOM="@alert.greenherd.test",gaMejl=x=>{x=String(x||"").trim().toLowerCase();return!x||x.includes("@")?x:x+GA_DOM};
+const GA_VER="1.1.2027 18:00",GA_DOM="@alert.greenherd.test",gaMejl=x=>{x=String(x||"").trim().toLowerCase();return!x||x.includes("@")?x:x+GA_DOM};
 function GA(id){const a=ME&&ME.uloga!=="admin"&&(ME.greenAlert||{})[id];return a?{prava:a.prava||["opsta","bikovi"],upis:!!a.upis}:{prava:["opsta","bikovi"],upis:!ME||ME.uloga==="admin"||(ME.upisStada||[]).includes(id)}}
 const OP=id=>GA(id).prava.includes("opsta"),BK=id=>GA(id).prava.includes("bikovi"),UP=id=>!!(PL[id]&&PL[id].upisVO)&&GA(id).upis;
 async function pristup(u){const m=String(u.email||"").toLowerCase(),k="osDoz:"+m;
@@ -99,8 +99,10 @@ async function gotovo(i,da){const p=ZP[i];if(!p)return;if(da){GP={...p,t:(ZPT[i]
 /* 1.1.2027 Vladimir: opcije za Urađeno u zajedničkom šifarniku – menjaju se u programu (Podešavanja → Šifarnici), ovde su podrazumevane */
 const ISH0={vet:["Steona","Nije steona","Sumnja – ponoviti","Problem – lečenje","Nije urađeno"],vak:["Vakcinisano","Nije urađeno"],kon2:["Konci skinuti","Nije urađeno"],sin:["Injekcija data","Nije urađeno"],pue:["Uredno","Problem – lečenje","Nije urađeno"],est:["Povađala – osemenjena","Povađala – nije osemenjena","Nije povađala"],vo:["Osemenjena","Nije osemenjena"],kon:["Uredno / izlečena","Nastaviti terapiju","Nije urađeno"],tel:["Otelila se","Još nije"],zas:["Zasušena","Nije zasušena"],ruc:["Urađeno","Nije urađeno"]};
 const NT0={"Nije steona":[["Estrus / za VO",21]],"Sumnja – ponoviti":[["Ponoviti pregled",14],["Ponoviti pregled",21]],"Povađala – osemenjena":[["Pregled – ultrazvuk",30],["Pregled – rektalno",45]],"Povađala – nije osemenjena":[["Sledeći ciklus – estrus",21]],"Nije povađala":[["Proveriti estrus",7],["Ginekološki pregled",3]],"Osemenjena":[["Pregled – ultrazvuk",30],["Pregled – rektalno",45],["Estrus ako se ne primi",21]],"Nije osemenjena":[["Sledeći ciklus – estrus",21]],"Problem – lečenje":[["Kontrola",3],["Kontrola",7],["Ponovni pregled",14]],"Steona":[["Ponovna potvrda",30]],"Vakcinisano":[["Revakcinacija",21],["Revakcinacija",60],["Revakcinacija",182],["Revakcinacija",365]],"Injekcija data":[["Sledeća injekcija",2],["Osemenjavanje",3],["Sledeća injekcija",7]],"Uredno / izlečena":[["Završna kontrola",7]],"Nastaviti terapiju":[["Kontrola",3],["Kontrola",5]],"Nije urađeno":[["Ponoviti",1],["Ponoviti",3]],"Još nije":[["Proveriti teljenje",3]],"Nije zasušena":[["Zasušiti",3]]};
+/* 1.1.2027 Vladimir: izgled aplikacije (liste, nazivi, dani, intervencije) menja se iz GreenHerd-a, kartica Green Alert */
+let IZG=(()=>{try{return JSON.parse(localStorage.getItem("vtIzg")||"null")}catch(e){return null}})();const IZD=(k,v)=>{const x=IZG&&Array.isArray(IZG.liste)&&IZG.liste.find(l=>l.k===k);return x&&x.dn!=null&&x.dn!==""&&!isNaN(+x.dn)?+x.dn:v},STAL=()=>IZG&&Array.isArray(IZG.sta)&&IZG.sta.length?IZG.sta:STA;
 let SIFU=(()=>{try{return JSON.parse(localStorage.getItem("vtSifU")||"null")}catch(e){return null}})();const ISHf=()=>Object.assign({pro:["Pregledana","Lečenje započeto","Za isključenje","Nije urađeno"]},ISH0,SIFU&&SIFU.ish||{}),NTf=()=>Object.assign({},NT0,SIFU&&SIFU.nt||{});
-function slusajSif(){try{unsub.push(db.doc("ghSifarnici/gaUradjeno").onSnapshot(d=>{if(d.exists){SIFU=d.data();localStorage.setItem("vtSifU",JSON.stringify({ish:SIFU.ish||{},nt:SIFU.nt||{}}))}},e=>console.warn("sifarnik",e)))}catch(e){}}
+function slusajSif(){try{unsub.push(db.doc("ghSifarnici/gaIzgled").onSnapshot(d=>{IZG=d.exists?d.data():null;localStorage.setItem("vtIzg",JSON.stringify(IZG?{liste:IZG.liste||[],sta:IZG.sta||[]}:null));try{crtaj()}catch(e){}},e=>console.warn("izgled",e)))}catch(e){}try{unsub.push(db.doc("ghSifarnici/gaUradjeno").onSnapshot(d=>{if(d.exists){SIFU=d.data();localStorage.setItem("vtSifU",JSON.stringify({ish:SIFU.ish||{},nt:SIFU.nt||{}}))}},e=>console.warn("sifarnik",e)))}catch(e){}}
 let GI="",GN=null;
 /* opcije po poslu (Vladimir 31.12.2026: revakcinacija i pregled ne smeju da nude „nastaviti terapiju“) */
 function ishTip(k,t){t=String(t||"");if(k==="vet"||/steon|ultrazvuk|rektal|potvrd|ginekol/i.test(t))return"vet";if(/vakcin/i.test(t))return"vak";if(/konac|konci/i.test(t))return"kon2";if(/sinhron|injekc/i.test(t))return"sin";if(/osemenjav|estrus/i.test(t)&&k!=="vo")return"est";if(/zasuš/i.test(t))return"zas";if(/telj/i.test(t)&&!/posle teljenja/i.test(t))return"tel";if(/posle teljenja|puerper/i.test(t))return"pue";return k}
@@ -123,15 +125,18 @@ async function gotSnimi(){const p=GP,P=PL[SID];if(!p)return;if(!GI){alert("Izabe
  const ide=GI==="Osemenjena"||GI==="Povađala – osemenjena";GP=null;GI="";GN=null;
  if(ide&&UP(SID)&&confirm("Upisati osemenjavanje (bik)?")){NOVO={grloId:p.gid,tip:"vo"};idi("novo");return}idi("dan")}
 /* 1.1.2027 Vladimir: podsetnik = istih 10 akcionih lista kao u programu (isti nazivi i pravila), plus ručno zakazano */
-function gaListe(d){return[["tel","🐮 Za teljenje – narednih 30 dana","steona grla sa teljenjem do "+dmy(plus(d,30)),x=>x.z.k==="tel"&&x.z.d<=plus(d,30)],
- ["zas","⏸ Za zasušenje – narednih 14 dana","steone krave u laktaciji",x=>x.z.k==="zas"&&x.z.d<=plus(d,14)],
+function gaListe(d){const B=gaListe0(d);if(!IZG||!Array.isArray(IZG.liste)||!IZG.liste.length)return B;const R=[],u=new Set();
+ IZG.liste.forEach(c=>{const b=B.find(x=>x[0]===c.k);if(b){u.add(c.k);if(c.on!==false)R.push([b[0],c.n?c.n+(/^(tel|zas|kon)$/.test(c.k)?" – "+IZD(c.k,{tel:30,zas:14,kon:14}[c.k])+" d":c.k==="est"?" ±"+IZD("est",3)+" d":""):b[1],c.o!=null?c.o:b[2],b[3]])}else if(c.sta&&c.on!==false)R.push([c.k,c.n||c.sta,c.o||"",x=>x.z.k==="ruc"&&x.z.t===c.sta])});
+ B.filter(b=>!u.has(b[0])).forEach(b=>R.push(b));return R}
+function gaListe0(d){const tD=IZD("tel",30),zD=IZD("zas",14),eD=IZD("est",3),kD=IZD("kon",14);return[["tel","🐮 Za teljenje – narednih "+tD+" dana","steona grla sa teljenjem do "+dmy(plus(d,tD)),x=>x.z.k==="tel"&&x.z.d<=plus(d,tD)],
+ ["zas","⏸ Za zasušenje – narednih "+zD+" dana","steone krave u laktaciji",x=>x.z.k==="zas"&&x.z.d<=plus(d,zD)],
  ["vet","🩺 Vet pregled – potvrda steonosti","osemenjene, bez pregleda posle VO",x=>x.z.k==="vet"&&x.z.d<=d],
  ["pue","🩺 Vet pregled – puerperijum","krave posle teljenja, bez pregleda",x=>x.z.k==="pue"&&x.z.d<=d&&(!x.z.do||x.z.do>=d)],
- ["est","🔥 Očekivani estrus – danas ±3 dana","18–24 dana od VO ili estrusa",x=>x.z.k==="est"&&x.z.d>=plus(d,-3)&&x.z.d<=plus(d,3)],
+ ["est","🔥 Očekivani estrus – danas ±"+eD+" dana","18–24 dana od VO ili estrusa",x=>x.z.k==="est"&&x.z.d>=plus(d,-eD)&&x.z.d<=plus(d,eD)],
  ["vo","💉 Za osemenjavanje","spremne za osemenjavanje",x=>x.z.k==="vo"],
  ["pro","⚠ Problematične krave","dugo u laktaciji, a nisu steone",x=>x.z.k==="pro"&&x.z.d<=d],
  ["kar","⏳ Karenca u toku","mleko i meso ne smeju u promet",x=>x.z.k==="kar"&&x.z.d>=d],
- ["kon","📅 Kontrole i revakcinacije – 14 dana","rokovi upisani uz događaje",x=>x.z.k==="kon"&&x.z.d>=plus(d,-7)&&x.z.d<=plus(d,14)],
+ ["kon","📅 Kontrole i revakcinacije – "+kD+" dana","rokovi upisani uz događaje",x=>x.z.k==="kon"&&x.z.d>=plus(d,-7)&&x.z.d<=plus(d,kD)],
  ["ne","⛔ Ne osemenjavati / za isključenje","",x=>x.z.k==="ne"],
  ["ruc","🗓 Zakazano","ručno zakazane intervencije",x=>x.z.k==="ruc"]]}
 function vPodsetnik(){ZP.length=0;const d=danas(),L=sviZad(),AL=gaListe(d);if(FIL!=="sve"&&!AL.some(l=>l[0]===FIL))FIL="sve";
@@ -181,7 +186,7 @@ function vNovo(){const P=PL[SID];if(!P)return"";const n=NOVO||{grloId:"",tip:""}
  <label>Ko radi</label><input id="nko" value="${esc(localStorage.getItem("osIme")||"")}" placeholder="ime i prezime">
  <button onclick="novoSnimi()">Sačuvaj</button><button class="sec" onclick="NOVO=null;idi(Q?'grlo':'dan')">Odustani</button></div>`}
 function novoPolja(tip,g){const d=danas();
- if(tip==="podsetnik")return`<label>Intervencija</label><select id="ns">${STA.map(s=>`<option>${s}</option>`).join("")}</select><input id="ns2" placeholder="ako je Drugo – upišite šta" style="margin-top:6px">
+ if(tip==="podsetnik")return`<label>Intervencija</label><select id="ns">${STAL().map(s=>`<option>${s}</option>`).join("")}</select><input id="ns2" placeholder="ako je Drugo – upišite šta" style="margin-top:6px">
   <div style="display:flex;gap:8px"><div style="flex:2"><label>Datum</label><input id="nd" type="date" value="${d}"></div><div style="flex:1"><label>Sat</label><input id="nh" type="time" value="09:00"></div></div><label>Napomena</label><input id="nn" placeholder="lek, doza, šta proveriti">`;
  if(tip==="steonost")return`<label>Rezultat</label><select id="nr"><option>Steona</option><option>Nije steona</option><option>Sumnja – ponoviti</option><option>Nije za osemenjavanje</option></select><label>Dana steonosti (ako je steona)</label><input id="nds" type="number" inputmode="numeric"><label>Datum</label><input id="nd" type="date" value="${d}"><label>Napomena</label><input id="nn">`;
  if(tip==="vo"){const pr=g&&BK(SID)?(i=>i<0?0:[1,2,5,3,4][i])([g.b1,g.b2,g.b3,g.d1,g.d2].findIndex(b=>b&&b.n&&!b.bl)):0,o=(b,i,t)=>b&&b.n?(b.bl?`<label class="rd" style="opacity:.75"><input type="radio" name="vb" value="${i}" disabled> <span><s>${esc(b.n)}</s> <span class="zn">(${t})</span><br><b style="color:#b3001b;font-size:.85rem">⛔ ${esc(b.bl)}</b></span></label>`:`<label class="rd"><input type="radio" name="vb" value="${i}"${i===pr?" checked":""}> ${esc(b.n)} <span class="zn">(${t}${b.f!=null?" · inbriding "+String(b.f).replace(".",",")+" %":""})</span></label>`):"";
