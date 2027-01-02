@@ -10,6 +10,10 @@ function ppKes(){const k=ppKey();if(!PPC||PPC.k.some((x,i)=>x!==k[i]))PPC={k,m:n
 function ppBik(n){if(!n||pseudo(n))return null;const C=ppKes();if(C.b.has(n))return C.b.get(n);const b=bk(n),v=b?mpBV(b):null;let r=null;
  if(v){const p=b.demo?b.pv:ssPv(b),rv=p&&p.v?gxBr(String(p.v.Rel??"").replace("%","")):null,h=p&&p.v?gxBr(p.v["HHP$"]):null;PP_X.forEach(([k,kb])=>v[k]=p&&p.v?gxBr(p.v[kb]):null);v.HHP=h;r={naziv:b.naziv,v,rel:rv!=null&&rv>1?rv/100:rv!=null?rv:.75}}
  C.b.set(n,r);return r}
+/* 2.1.2027 (Vladimir: „bik bez procene → procena preko pretka sa američkom procenom“): bik bez procene i bez testiranih ćerki – ½ njegovog oca + ¼ oca njegove majke (+ ¼ prosek), iz mreže pedigrea (i dopune sa postera); do 2 kolena unazad */
+function ppBikPr(n,d=0){if(!n||pseudo(n)||d>2)return null;const C=ppKes();C.pr=C.pr||new Map();if(C.pr.has(n))return C.pr.get(n);C.pr.set(n,null);const r0=typeof rod==="function"?rod(n):{o:"",m:""},o=r0.o,mg=r0.m?rod(r0.m).o:"";
+ const So=ppBik(o)||ppBikPr(o,d+1),Sm=ppBik(mg)||ppBikPr(mg,d+1);if(!So&&!Sm)return null;const B=mpBaza(),P0=ppProsek(B,B.god-8),v={};PP_K().forEach(k=>{const a=So&&So.v[k]!=null?So.v[k]:P0[k],b=Sm&&Sm.v[k]!=null?Sm.v[k]:P0[k];v[k]=a==null||b==null||P0[k]==null?null:.5*a+.25*b+.25*P0[k]});
+ const r={naziv:n+" (preko pretka: "+[So?"otac "+So.naziv:"",Sm?"otac majke "+Sm.naziv:""].filter(Boolean).join(", ")+")",v,rel:(So?So.rel:0)/4+(Sm?Sm.rel:0)/16,pr:1};C.pr.set(n,r);return r}
 /* bik bez procene: procena iz njegovih testiranih ćerki u stadu (Vladimir 28.12.: provera na pravim farmama). Otac ≈ 2 × prosek ćerki − prosek njihovih majki; ex = ćerka koja se ne računa */
 function ppBikC(n,ex){if(!n||pseudo(n))return null;const C=ppKes(),B=mpBaza();if(!C.sk){C.sk=new Map();B.P.GL.forEach(g=>{if(!g.otac||pseudo(g.otac))return;const t=ppTest(B,g);if(!t)return;const y=+String(g.datumRodjenja||"").slice(0,4)||B.god,m=g.majka?B.mIb.get(norm(g.majka)):null,mt=m?ppTest(B,m):null,k=norm(kbN(g.otac));if(!C.sk.has(k))C.sk.set(k,[]);C.sk.get(k).push({id:g.id,t,m:mt||ppProsek(B,y-3)})})}
  const L=(C.sk.get(norm(kbN(n)))||[]).filter(x=>x.id!==ex);if(L.length<5)return null;const v={};PP_K().forEach(k=>{const X=L.filter(x=>x.t[k]!=null&&x.m[k]!=null);v[k]=X.length>=5?2*X.reduce((a,x)=>a+x.t[k],0)/X.length-X.reduce((a,x)=>a+x.m[k],0)/X.length:null});return{naziv:kbN(n),v,rel:Math.min(.85,L.length/(L.length+8)),izC:L.length}}
@@ -19,7 +23,7 @@ const ppTest=(B,g)=>{const v=B.gv.get(g.id);if(!v)return null;const r=B.P.GN.get
 /* d = dubina (do 3 kolena) */
 function ppProc(g,d=0,bez=false){if(!g)return null;const C=ppKes(),cs=(id,r)=>{if(!bez)C.m.set(id,r)};if(!bez&&C.m.has(g.id))return C.m.get(g.id);const B=mpBaza(),y=+String(g.datumRodjenja||"").slice(0,4)||B.god,T=bez?null:ppTest(B,g);
  if(T){const r={v:T,rel:.7,t:"test"};cs(g.id,r);return r}
- const K=PP_K(),S=ppBik(g.otac)||ppBikC(g.otac,bez?g.id:null),P0=ppProsek(B,y-3);let M=null,mI="nepoznata",rM=0;
+ const K=PP_K(),S=ppBik(g.otac)||ppBikC(g.otac,bez?g.id:null)||ppBikPr(g.otac),P0=ppProsek(B,y-3);let M=null,mI="nepoznata",rM=0;
  const m=g.majka&&d<3?B.mIb.get(norm(g.majka)):null;
  if(m){const pm=ppProc(m,d+1);if(pm){M=pm.v;rM=pm.rel;mI=pm.t==="test"?"genomski test":"iz njenog pedigrea"}}
  if(!M){const a=ppBik(g.otacMajke),b=ppBik(g.otacMajkeMajke),P1=ppProsek(B,y-6);if(a||b){M={};K.forEach(k=>{const va=a&&a.v[k]!=null?a.v[k]:P0[k],vb=b&&b.v[k]!=null?b.v[k]:P1[k];M[k]=va==null||vb==null||P1[k]==null?null:.5*va+.25*vb+.25*P1[k]});rM=(a?a.rel:0)/4+(b?b.rel:0)/16;mI="iz oca majke"+(b?" i oca majčine majke":"")}}

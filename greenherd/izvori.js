@@ -1,6 +1,12 @@
 /* KARTICA IZVORI (Vladimir, 20.12.2026): sve što je preuzeto sa interneta i koristi se u proračunima.
    PRAVILO: kad se u program unese novi podatak sa interneta, ovde se dodaje red. Red = [naziv, ko i kad, šta je preuzeto, gde se koristi, adresa, vrsta linka]. */
 const IZVL0=[
+["Linearna ocena i korektivno parenje",[
+ ["Definicije linearnih osobina (skala 1–9)","ICAR – Section 5, Appendix 1 (Conformation recording, 2021/2023)","Međunarodne definicije linearnih osobina mlečnih goveda, referentne tačke i skala 1–9.","GreenMate → korak 3 → 4. Inbreeding → Korektivno parenje; tabela za unos linearne ocene","https://www.icar.org/Guidelines/05-Conformation-recording-Appendix-1.pdf"],
+ ["Priručnik za klasifikaciju (linearne osobine sa opisom)","CRV – Manual Classification","Opis svake linearne osobine, kako se ocenjuje i šta je poželjno.","Korektivno parenje – značenje ocena","https://assets.crv4all.com/prod/Manual-Classification.pdf"],
+ ["Vodič za ocenu tipa sa crtežima","NBDC (Velika Britanija) – Type Classification Guide","Referentne tačke i slike za ocene 1–9 po osobinama.","Korektivno parenje – značenje ocena","https://dev.nbdc.uk/media/1086/type-classification-guide-nbdc.pdf"],
+ ["Danska ocena tipa sa crtežima","Landbrugsinfo / SEGES (Danska)","Nordijski način ocene tipa, crteži po osobinama (važno za danske bikove u našim stadima).","Korektivno parenje; danski bikovi","https://www.landbrugsinfo.dk/-/media/landbrugsinfo/public/1/5/a/kar_tekst_incl_tegning_malk_eng.pdf"],
+ ["Linearne osobine holštajna (SAD)","Holstein Association USA","Američki opis linearnih osobina (skala 1–50).","Korektivno parenje – poređenje skala","https://www.holsteinusa.com/pdf/print_material/linear_traits.pdf"]]],
 ["Doze i isplativost semena",[
  ["Vrednost doze i plodnosti bika (SCR)","World Wide Sires / Select Sires (mesečna tabela bikova, 12/2026)","1 poen SCR = 4 dana servis-perioda; dan servis-perioda 3 $ krava / 1,5 $ junica; uspeh osemenjavanja 50% / 40%; žensko tele 47% / 90%; prenos gena 1,36; kamata 5% kroz 4 godine; nivo menadžmenta ±20% / ±40%.","Grla i VO grupe → Plan parenja – simulacija → Doze i isplativost","https://wwsires.com/resources/genetics/"]]],
 ["Rast teladi i junica (Mapa puta)",[
